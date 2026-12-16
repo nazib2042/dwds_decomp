@@ -13,6 +13,7 @@
 #define COMPARE_BLUE RGB15(0, 8, 31)
 
 void colorCompareRows(s32 cool, s32 row0, s32 row1, s32 row2, s32 row3, s32 row4, s32 palette, u8 unk7);
-s32 func_0204d8fc();
+s32 func_0204d8fc(s16 *rects, s32 count);
+u16 *func_0204d8a4(s32 item);
 
 #endif /* MENUS_WIDGETS_COMPARE_COLORS_H */

@@ -73,6 +73,7 @@ src/menus/widgets/text_list.c:
     .text       start:0x0204bf80 end:0x0204c7b8
 
 src/menus/widgets/compare_colors.c:
+    complete
     .text       start:0x0204d144 end:0x0204d9cc
 
 src/menus/widgets/status_window.c:

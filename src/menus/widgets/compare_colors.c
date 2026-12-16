@@ -1,7 +1,47 @@
 #include "menus/widgets/compare_colors.h"
+#include "engine/input/touch.h"
 #include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/system/display.h"
+#include "engine/text/text_banks.h"
+#include "items/inventory_queries.h"
+
+/* Whether the touch is inside one of the rectangles, each four halfwords of x,
+ * y, width and height; FALSE while there is no touch. */
+s32 func_0204d8fc(s16 *rects, s32 count) {
+    s16 x = -1;
+    s16 y = -1;
+    s32 i;
+
+    if (getTouchHeld() != 0 || getTouchReleased() != 0) {
+        x = getTouchX();
+        y = getTouchY();
+    }
+    for (i = 0; i < count; i++) {
+        if (rects[i * 4] <= x && rects[i * 4] + rects[i * 4 + 2] >= x && rects[i * 4 + 1] <= y &&
+            rects[i * 4 + 1] + rects[i * 4 + 3] >= y) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Makes the two-digit text of the stock slot of item: 0x67 followed by the
+ * count. NULL when there is no slot. */
+u16 *func_0204d8a4(s32 item) {
+    struct ItemSlot *slot;
+    u16 *text;
+
+    slot = getItemSlot((u16) item);
+    if (slot == NULL) {
+        return NULL;
+    }
+    text = (u16 *) allocVramTransferData(8);
+    formatNumber(slot->count, 2, text + 1, 0);
+    text[0] = 0x67;
+    return text;
+}
 
 /* Colors the rows of a comparison (of items, equipment or skills): for each
  * row set, colors 6 and 7, 8 and 9, ... 0xE and 0xF of palette `palette` in
