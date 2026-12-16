@@ -97,7 +97,7 @@ void tickMainMapSprites(void) {
         G2_SetOBJAttr(
             &attr, x, y, sprite->priority, GX_OAM_MODE_NORMAL, FALSE, effect, sprite->shapeSize, GX_OAM_COLORMODE_256,
             sprite->cell * sprite->charsPerCell + sprite->vramBlock + MAIN_MAP_SPRITE_VRAM_BASE, sprite->unk42 >> 4, 0);
-        addSubOamEntry(&attr, sprite->unk3A);
+        addMainOamEntry(&attr, sprite->unk3A);
         sprite->drawnCell = sprite->cell;
     }
     for (i = 0; i < MAP_SPRITE_COUNT; i++) {

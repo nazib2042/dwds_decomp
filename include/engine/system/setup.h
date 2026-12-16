@@ -43,5 +43,6 @@ void sortMainOam(void);
 void flushSubOam(void);
 void flushMainOam(void);
 void addSubOamEntry();
+void addMainOamEntry();
 
 #endif /* ENGINE_SYSTEM_SETUP_H */
