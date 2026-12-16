@@ -6,12 +6,15 @@
 #include "engine/input/touch.h"
 #include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/save/game_state.h"
 #include "engine/save/progress.h"
 #include "engine/script/operand.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/text/text_args.h"
 #include "engine/text/text_banks.h"
 #include "engine/ui/gauge.h"
+#include "farm/data.h"
 #include "farm/farms.h"
 #include "field/actors/actor_commands.h"
 #include "field/actors/actor_files.h"
@@ -245,6 +248,47 @@ s32 func_02090904(struct ScriptThread *thread) {
 /* Command 0x161: calls func_0209fa00. */
 s32 func_020908ec(struct ScriptThread *thread) {
     func_0209fa00();
+    return 1;
+}
+
+/* Stores a value in vars[slot]: mode 0 counts the Digimon of all four farms,
+ * mode 1 is the rank of func_020a0864's total against the thresholds in
+ * data_ov005_022950f8 (and writes the total to text slot 0), mode 2 is
+ * func_020a3418's value, and mode 3 is func_020a04a0 of the next operand. */
+s32 func_020907fc(struct ScriptThread *thread) {
+    s16 mode;
+    s16 slot;
+    s16 total;
+    s32 value;
+    s32 i;
+
+    mode = readOperand(thread);
+    slot = readOperand(thread);
+    switch (mode) {
+        case 0:
+            total = 0;
+            for (i = 0; i < 4; i++) {
+                total += func_020b4be4(getFarmIdAt((s8) i));
+            }
+            thread->vars[slot] = total;
+            break;
+        case 1:
+            value = func_020a0864(0);
+            func_0209cfc4(0, value, 6);
+            for (i = 0;; i++) {
+                if (value < data_ov005_022950f8[i]) {
+                    break;
+                }
+            }
+            thread->vars[slot] = i - 1;
+            break;
+        case 2:
+            thread->vars[slot] = func_020a3418();
+            break;
+        case 3:
+            thread->vars[slot] = func_020a04a0(readOperand(thread));
+            break;
+    }
     return 1;
 }
 

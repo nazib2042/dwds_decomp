@@ -8,6 +8,7 @@ struct Farm;
 struct WifiData;
 
 s16 func_020b48a4(void);
+s32 func_020b4be4(s32 id);
 void clearAllDigimonFlags(s32 flags);
 void func_020b4a58(s32 id, s32 flags);
 void setAllDigimonFlags(s32 flags);

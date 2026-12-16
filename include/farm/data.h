@@ -541,5 +541,6 @@ extern s32 data_ov005_022a1d9c[];
 extern u16 FARM_DIGIMON_ACTORS[];
 extern u16 data_ov005_022a1d4c[];
 extern s16 FOOD_PER_STAGE[];
+extern s32 data_ov005_022950f8[];
 
 #endif /* FARM_DATA_H */
