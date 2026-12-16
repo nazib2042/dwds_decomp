@@ -15,6 +15,24 @@
 /* getTouchedRects's result for no rectangle. */
 #define NO_RECT 0xFF
 
+#define EQUIP_SET_COUNT 36
+
+/* One of an equipped Digimon's full sets of equipment, for an equipment kind
+ * (10 for any): the kind and the weapon, armor and accessory that make it. */
+struct EquipSet {
+    /* 0x0 */ u8 kind;
+    /* 0x1 */ u8 unk1;
+    /* 0x2 */ u16 weapon;
+    /* 0x4 */ u16 armor;
+    /* 0x6 */ u16 accessory;
+};
+
+struct EquipSets {
+    /* 0x0 */ struct EquipSet sets[EQUIP_SET_COUNT];
+};
+
+extern struct EquipSets data_02116998;
+
 struct Digimon;
 struct TouchRect;
 

@@ -403,6 +403,7 @@ src/engine/script/operand.c:
     .text       start:0x0208bfd4 end:0x0208c7f8
 
 src/battle/exp_level_up.c:
+    complete
     .text       start:0x0207f118 end:0x0207ff98
 
 src/engine/script/message.c:

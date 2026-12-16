@@ -112,6 +112,11 @@ s32 countLevelUps(struct Digimon *digimon, u32 exp) {
     return levels;
 }
 
+/* countLevelUps for the player's Digimon with the id. */
+s32 countLevelUpsById(s32 id, u32 exp) {
+    return countLevelUps(getDigimon(id), exp);
+}
+
 /* The stats a level up would give: each grows by a tenth of its growth, up to
  * HP_MP_CAP for HP and MP and STAT_CAP for the others. */
 void rollLevelUpStats(struct Digimon *digimon, s16 *stats) {
@@ -216,11 +221,6 @@ s32 gainExp(struct Digimon *digimon, const s32 *exp) {
     return levels;
 }
 
-/* countLevelUps for the player's Digimon with the id. */
-s32 countLevelUpsById(s32 id, u32 exp) {
-    return countLevelUps(getDigimon(id), exp);
-}
-
 /* The sum of (i + 2) / 2 for i from start up to end. */
 s32 func_0207f9d0(s32 start, s32 end) {
     s32 i;
@@ -292,6 +292,52 @@ u16 getTouchedRects(const struct TouchRect *rects, s32 count) {
         }
     }
     return touched | (tapped << 8);
+}
+
+/* Whether the Digimon's equipment is one of the full sets in data_02116998.
+ * kind 0 is one of the player's Digimon, any other one of the link partner's. */
+s32 func_0207f6c0(s32 kind, s32 id) {
+    struct EquipSets sets = data_02116998;
+    struct Digimon *digimon;
+    struct EquipSlot *slot;
+    u32 i;
+    struct EquipSet *set;
+
+    if (kind == 0) {
+        digimon = getDigimon(id);
+    } else {
+        digimon = findLinkPartyDigimon(id);
+    }
+    for (i = 0, set = sets.sets; i < 36; i++, set++) {
+        if (set->kind == 10 || digimon->unk1A == set->kind) {
+            if (kind == 0) {
+                slot = findEquippedWeapon(id);
+                if (slot == NULL || slot->item != set->weapon) {
+                    continue;
+                }
+            } else if (getLinkPartyItem0(id) != set->weapon) {
+                continue;
+            }
+            if (kind == 0) {
+                slot = findEquippedArmor(id);
+                if (slot == NULL || slot->item != set->armor) {
+                    continue;
+                }
+            } else if (getLinkPartyItem1(id) != set->armor) {
+                continue;
+            }
+            if (kind == 0) {
+                slot = findEquippedAccessory(id);
+                if (slot == NULL || slot->item != set->accessory) {
+                    continue;
+                }
+            } else if (getLinkPartyItem2(id) != set->accessory) {
+                continue;
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* The attack the Digimon's equipment adds, the set bonuses included when
