@@ -359,6 +359,7 @@ src/farm/farm_task.c:
     .text       start:0x020b2924 end:0x020b3584
 
 src/farm/farm_groups.c:
+    complete
     .text       start:0x020b48a4 end:0x020b50ac
 
 src/link/wifi.c:
