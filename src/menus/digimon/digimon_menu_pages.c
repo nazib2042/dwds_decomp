@@ -3,12 +3,21 @@
 #include "engine/digimon/game_data.h"
 #include "engine/libs.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_banks.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
+#include "engine/window/window.h"
+#include "engine/window/window_draw.h"
+#include "items/inventory_queries.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/item_menu_open.h"
 #include "menus/digimon/ov006_02281f70.h"
 #include "menus/digimon/ov006_0228666c.h"
+#include "menus/shop/shop.h"
 #include "menus/widgets/item_displays.h"
 #include "menus/widgets/skill_displays.h"
 #include "menus/widgets/status_window.h"
@@ -90,6 +99,46 @@ void func_ov006_02287ab4(void) {
     closeAbilityDisplay(0);
     func_02054cb8(0);
     closeAbilityListDisplay(0);
+}
+
+/* Clears the ability display's area of a window and, for a valid ability,
+ * draws its name as text at x, y on the window's background, using tiles as
+ * its tile base. */
+void func_ov006_02287954(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 flags) {
+    struct TextWindow text;
+    void *name;
+
+    func_02030f18(&text, -1, sizeof(text));
+    getWindow(window);
+    func_020a8a98(window, x, y, 8, 2, 0);
+    if (ability == -1) {
+        redrawWindow(window);
+    }
+    if (ability == -1) {
+        name = NULL;
+    } else {
+        name = getAbilityName(ability);
+    }
+    if (name != NULL) {
+        func_020a5848();
+        text.unk4   = bg;
+        text.unkA   = tiles + 1;
+        text.font   = 2;
+        text.width  = 8;
+        text.height = 2;
+        text.unk1C  = allocVramTransferData(0x200);
+        text.unk20  = allocVramTransferData(0x20);
+        text.flags  = flags;
+        func_020a6b10(&text);
+        func_020a5338(&text, name, 0, 0x270F);
+        func_020a5bbc(&text, x, y, window);
+        func_020a5830();
+    }
+    if (text.width == 0 || text.height == 0) {
+        return;
+    }
+    freeWindowImage(&text);
+    CLEAR(&text, sizeof(text));
 }
 
 /* Shows the Digimon in func_02053200's display, its first learned trait in
@@ -181,6 +230,55 @@ void func_ov006_02287710(struct DigimonMenu *menu) {
 /* Redraws the Digimon's status. */
 void func_ov006_022876f8(struct DigimonMenu *menu) {
     func_02058590(0, menu->work->digimon);
+}
+
+/* Shows the Digimon in func_02051edc's display, the equipment cursor's item
+ * in func_02052c00's display and its status in window 1. */
+void func_ov006_022875b4(struct DigimonMenu *menu) {
+    struct Params02052c00 equip;
+    struct Params02051edc first;
+    struct StatusParams status;
+
+    first.window  = menu->windows[4];
+    first.x       = 0;
+    first.y       = 0;
+    first.digimon = menu->work->digimon;
+    first.unkC    = 5;
+    first.unkE    = 6;
+    first.unk10   = 2;
+    first.unk12   = 0xB9;
+    first.unk14   = 2;
+    first.unk16   = 0;
+    func_02051edc(0, &first);
+    equip.item   = getEquippedItem(menu->work->digimon->id, (u8) menu->equipSlots->cursor);
+    equip.window = menu->windows[3];
+    equip.x      = 0;
+    equip.y      = 0;
+    equip.unk8   = 3;
+    equip.unkA   = 4;
+    equip.unkC   = 2;
+    equip.unkE   = 1;
+    equip.unk10  = 2;
+    equip.unk12  = 0;
+    func_02052c00(0, &equip);
+    func_020e23c0(&status, 0, sizeof(status));
+    status.digimon = menu->work->digimon;
+    status.window  = menu->windows[1];
+    status.x       = 1;
+    status.y       = 5;
+    status.unk6    = 1;
+    status.unk8    = 1;
+    status.unk10   = 0;
+    status.unk12   = 1;
+    status.unk14   = 2;
+    status.unk16   = 0xE;
+    status.unk24   = 2;
+    status.unk26   = 0x50;
+    status.unk28   = 2;
+    status.unk22   = 2;
+    status.unk2A   = 1;
+    status.unk2C   = 1;
+    drawStatusWindow(0, &status);
 }
 
 /* Closes the status display, func_02051edc's and the item display of
