@@ -9,7 +9,10 @@
 
 struct ScriptThread;
 
+s32 func_0208bfd4(struct ScriptThread *thread);
+s32 func_0208c05c(struct ScriptThread *thread);
 s32 func_0208c0e4(struct ScriptThread *thread);
+s32 func_0208c118(struct ScriptThread *thread);
 s32 func_0208c474(struct ScriptThread *thread);
 s16 readOperand(struct ScriptThread *thread);
 s32 func_0208c5a0(struct ScriptThread *thread);

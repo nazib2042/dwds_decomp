@@ -25,7 +25,7 @@ void func_0207e5f4(s32 index, const u16 *src);
 u16 *func_0207e5a0(void);
 u16 *func_0207e5e0(s32 index);
 u16 *func_0207e628(s32 index);
-void func_0207e63c(s8 mode, s8 arg1);
+void func_0207e63c(u8 mode, u8 arg1);
 s32 func_0207e694(void);
 u8 func_0207e6ac(void);
 void func_0207e6bc(s8 value);

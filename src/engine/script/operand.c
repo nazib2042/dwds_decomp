@@ -9,12 +9,15 @@
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "engine/text/text_args.h"
 #include "engine/ui/buttons.h"
+#include "field/actors/actor_commands.h"
 #include "field/actors/actor_files.h"
 #include "field/actors/actor_save_flash.h"
 #include "field/actors/actor_tasks.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
+#include "field/map/map_files.h"
 #include "field/map/ov000_021fbb2c.h"
 #include "menus/widgets/scroll_bar.h"
 
@@ -129,6 +132,39 @@ s16 resolveOperand(struct ScriptThread *thread, s16 value) {
     return value;
 }
 
+/* The next operand of the thread's script, at its program counter, as a local
+ * or global variable's value (SCRIPT_*_VAR_*), else itself; advances the
+ * program counter past it. */
+s16 readOperand(struct ScriptThread *thread) {
+    s16 value = *thread->pc;
+
+    if (value <= SCRIPT_LOCAL_VAR_LAST) {
+        value = thread->vars[value - SCRIPT_LOCAL_VAR_FIRST];
+    } else if (value <= SCRIPT_GLOBAL_VAR_LAST) {
+        value = SCRIPT_GLOBALS[value - SCRIPT_GLOBAL_VAR_FIRST];
+    }
+    thread->pc++;
+    return value;
+}
+
+/* The 32-bit word of the thread's script at index offset into it, without
+ * advancing the program counter. */
+s32 peekScriptWord(struct ScriptThread *thread, s32 index) {
+    u16 *pc = thread->pc;
+
+    return *(pc + index) + (*(pc + index + 1) << 16);
+}
+
+/* The next 32-bit word of the thread's script; advances the program counter
+ * past the word. */
+s32 readScriptWord(struct ScriptThread *thread) {
+    u16 *pc   = thread->pc;
+    s32 value = pc[0] + (pc[1] << 16);
+
+    thread->pc = pc + 2;
+    return value;
+}
+
 /* Command 0xC8: reloads the field (func_0208c170) and ends the thread's frame. */
 s32 func_0208c474(struct ScriptThread *thread) {
     struct StateTask *task;
@@ -212,6 +248,20 @@ void func_0208c170(void) {
     }
 }
 
+/* Command 0xCA: sets the battle mode and argument by func_0207e63c, and
+ * script globals 9 (to 0x13) and 27 (to 2). */
+s32 func_0208c118(struct ScriptThread *thread) {
+    s16 mode;
+    s16 arg;
+
+    mode = readOperand(thread);
+    arg  = readOperand(thread);
+    func_0207e63c(mode, arg);
+    setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
+    setScriptGlobal(SCRIPT_GLOBAL(27), 2);
+    return 0;
+}
+
 /* Command 0x124: starts func_0207e6cc's task. */
 s32 func_0208c0e4(struct ScriptThread *thread) {
     struct StateTask *task;
@@ -219,5 +269,51 @@ s32 func_0208c0e4(struct ScriptThread *thread) {
     task        = createTask(&func_0207e6cc, 0x117);
     task->state = 0;
     task->wait  = 0;
+    return 1;
+}
+
+/* Command 0xCB: the main screen's version of func_0208bfd4: clears its map
+ * flag, sets event flags 0x3F8, 0x3F9, 0x3ED and 0x3F3, and while event flag
+ * 0x3F6 is set rewinds past the command; otherwise marks the main screen's
+ * actor 0, freezes actors 1 to 3, initializes the text arguments and ends
+ * the command. */
+s32 func_0208c05c(struct ScriptThread *thread) {
+    func_ov000_022016ac();
+    setGameFlag(0x3F8);
+    setGameFlag(0x3F9);
+    setGameFlag(0x3ED);
+    setGameFlag(0x3F3);
+    if (getGameFlag(0x3F6) != 0) {
+        thread->pc--;
+        return 0;
+    }
+    func_020c227c(0);
+    freezeMainActor(1);
+    freezeMainActor(2);
+    freezeMainActor(3);
+    func_0209d004();
+    return 1;
+}
+
+/* Command 0xCC: the sub screen's version of func_0208c05c: clears its map
+ * flag and sets event flag 0x5F, sets event flags 0x3F8, 0x3F9, 0x3ED and
+ * 0x3F3, and while event flag 0x3F6 is set rewinds past the command;
+ * otherwise marks the sub screen's actor 0, freezes actors 1 to 3,
+ * initializes the text arguments and ends the command. */
+s32 func_0208bfd4(struct ScriptThread *thread) {
+    func_ov000_0220168c();
+    setGameFlag(0x3F8);
+    setGameFlag(0x3F9);
+    setGameFlag(0x3ED);
+    setGameFlag(0x3F3);
+    if (getGameFlag(0x3F6) != 0) {
+        thread->pc--;
+        return 0;
+    }
+    func_020c2250(0);
+    freezeSubActor(1);
+    freezeSubActor(2);
+    freezeSubActor(3);
+    func_0209d004();
     return 1;
 }

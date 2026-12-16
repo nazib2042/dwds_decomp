@@ -107,7 +107,7 @@ s32 func_0207e658(s32 mode) {
 
 /* Sets the mode and a second value; the script command of engine/script/operand.c
  * does, before it starts the task func_0207e6cc. */
-void func_0207e63c(s8 mode, s8 arg1) {
+void func_0207e63c(u8 mode, u8 arg1) {
     data_021bb7d8 = mode;
     data_021bb7d4 = arg1;
 }

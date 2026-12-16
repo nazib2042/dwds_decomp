@@ -19,6 +19,7 @@ void func_0209ca70(void);
 void func_0209cab0(void);
 void *func_0209cd08(s32 index);
 void *getTextArg(s16 index);
+void func_0209d004(void);
 s32 func_0209d02c();
 void *getTamerRankName(u32 index);
 void *getExpCurveName(u32 index);
