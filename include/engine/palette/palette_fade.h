@@ -5,17 +5,17 @@
 #include "types.h"
 
 void resumePaletteEffects(s32 index, struct PaletteEffect *effects);
-s32 resumeSubPaletteEffects();
-s32 resumeMainPaletteEffects();
+void resumeSubPaletteEffects(s32 index);
+void resumeMainPaletteEffects(s32 index);
 void pausePaletteEffects(s32 index, struct PaletteEffect *effects);
-s32 pauseSubPaletteEffects();
-s32 pauseMainPaletteEffects();
+void pauseSubPaletteEffects(s32 index);
+void pauseMainPaletteEffects(s32 index);
 void stopPaletteEffects(s32 index, struct PaletteEffect *effects);
-s32 stopSubPaletteEffects();
+void stopSubPaletteEffects(s32 index);
 s32 isPaletteEffectRunning(s32 index, struct PaletteEffect *effects);
 s32 isSubPaletteEffectRunning(s32 index);
 s32 isMainPaletteEffectRunning(s32 index);
-void startPaletteFade(s32 start, s32 count, u16 *colors, s32 interval, s32 step, struct PaletteEffect *effects);
+s32 startPaletteFade(s32 start, s32 count, u16 *colors, s32 interval, s16 step, struct PaletteEffect *effects);
 void startSubPaletteFade(s32 start, s32 count, u16 *colors, s32 interval, s16 step);
 void startMainPaletteFade(s32 start, s32 count, u16 *colors, s32 interval, s16 step);
 s32 fadeInSubPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
@@ -24,8 +24,8 @@ void markPaletteDirty(s32 index, struct PaletteSet *palettes);
 void loadPalette(s32 index, s32 count, s32 src, struct PaletteSet *palettes);
 void loadSubPalette(s32 index, s32 count, s32 src);
 void loadMainPalette(s32 index, s32 count, s32 src);
-s32 func_0208448c();
-s32 stopMainPaletteEffects();
+void func_0208448c(s32 color, s32 count, s32 step, u16 *colors);
+void stopMainPaletteEffects(s32 index);
 s32 fadeOutSubPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
 s32 fadeOutMainPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
 void func_020846bc(s16 start, s16 count, s16 delta);

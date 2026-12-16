@@ -186,6 +186,7 @@ src/engine/palette/palette_buffers.c:
     .text       start:0x020833ec end:0x02083ed8
 
 src/engine/palette/palette_fade.c:
+    complete
     .text       start:0x02083ed8 end:0x02084794
 
 src/engine/palette/palette_upload.c:

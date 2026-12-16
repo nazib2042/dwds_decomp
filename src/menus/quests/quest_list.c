@@ -35,7 +35,7 @@ void closeQuestList(void) {
     list = findTask(QUEST_LIST_TASK_ID);
     closeButtonGroup(list->buttons);
     if (list->unk30 != 0xFF) {
-        stopSubPaletteEffects();
+        stopSubPaletteEffects(list->unk30);
     }
     closeWindow(list->windows[0]);
     closeWindow(list->windows[1]);

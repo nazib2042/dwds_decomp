@@ -21,6 +21,7 @@ void func_02083628(void);
 u8 func_0208363c(void);
 void func_0208364c(s8 value);
 s32 restoreSubPalette();
+s32 findFreePaletteEffect(struct PaletteEffect *effects);
 s32 countPaletteEffects(struct PaletteEffect *effects);
 s8 func_020839c8();
 void stopPaletteEffectsButFades(s32 index, struct PaletteEffect *effects);
