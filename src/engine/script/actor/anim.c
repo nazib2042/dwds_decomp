@@ -235,9 +235,29 @@ s32 func_020918ac(struct ScriptThread *thread) {
     return 1;
 }
 
+/* Queues a route wait of the operand's frames on the current sub actor,
+ * unless event flag 0x3E9 is set. */
+s32 func_02091858(struct ScriptThread *thread) {
+    if (getGameFlag(0x3E9) == 0) {
+        func_020c3324((s16) (u16) resolveOperand(thread, *thread->pc));
+    }
+    thread->pc++;
+    return 1;
+}
+
 /* Command 0x5A: func_020c32c0 with the operand. */
 s32 func_02091828(struct ScriptThread *thread) {
     func_020c32c0((u8) resolveOperand(thread, *thread->pc));
+    thread->pc++;
+    return 1;
+}
+
+/* Queues a route facing of the operand on the current sub actor, unless event
+ * flag 0x3E9 is set. */
+s32 func_020917e0(struct ScriptThread *thread) {
+    if (getGameFlag(0x3E9) == 0) {
+        func_020c325c((u8) resolveOperand(thread, *thread->pc));
+    }
     thread->pc++;
     return 1;
 }

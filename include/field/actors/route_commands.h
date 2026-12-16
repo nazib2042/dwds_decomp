@@ -28,6 +28,8 @@ enum RouteCode {
 
 u8 isSubActorRouteDone(u16 id);
 u8 isMainActorRouteDone(u16 id);
+void func_020c325c();
+void func_020c3324();
 void func_020c32c0();
 void func_020c3388();
 void addSubRouteFixFacing(void);

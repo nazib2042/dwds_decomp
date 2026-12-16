@@ -235,6 +235,7 @@ src/engine/script/actor/flags.c:
     .text       start:0x02090fd0 end:0x020917e0
 
 src/engine/script/actor/anim.c:
+    complete
     .text       start:0x020917e0 end:0x02091fe8
 
 src/engine/script/actor/spawn.c:
