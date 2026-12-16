@@ -1,13 +1,16 @@
 #include "menus/digiconvert/digiconvert_view.h"
 #include "engine/data.h"
+#include "engine/digimon/digimon_records.h"
 #include "engine/libs.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
 #include "engine/ui/dial.h"
 #include "engine/window/window.h"
+#include "engine/window/window_draw.h"
 #include "menus/digiconvert/digiconvert_data.h"
 #include "menus/widgets/scroll_bar.h"
+#include "menus/widgets/status_window.h"
 #include "menus/widgets/text_list.h"
 
 /* Loads the Digiconvert screen's fonts. */
@@ -93,6 +96,27 @@ void func_0205f4b0(s16 x, s16 y) {
     params.unk18    = 0xFFFF;
     params.callback = NULL;
     func_020a91c4(&params);
+}
+
+/* Draws the preview's rectangle in window 3, 0x20 or 0x1c pixels wide, and
+ * redraws the window. */
+void func_0205f3bc(struct Digiconvert *digiconvert, s32 arg1) {
+    struct Rect rect;
+
+    if (arg1 == 0) {
+        rect.x      = 0x11;
+        rect.y      = 0x20;
+        rect.width  = 0x1a;
+        rect.height = 4;
+        func_020a89f4(digiconvert->windows[3], 0, rect, 0, 0);
+    } else {
+        rect.x      = 0x11;
+        rect.y      = 0x1c;
+        rect.width  = 0x1a;
+        rect.height = 4;
+        func_020a89f4(digiconvert->windows[3], 0, rect, 0, 0);
+    }
+    redrawWindow(digiconvert->windows[3]);
 }
 
 /* Makes the Digiconvert screen's openDial object on its order. */
@@ -260,4 +284,44 @@ void freeDigiconvertLists(struct Digiconvert *digiconvert) {
     digiconvert->nameList = -1;
     closeTextList(digiconvert->scanList);
     digiconvert->scanList = -1;
+}
+
+/* Shows the selected species' preview in the status window on window 0. */
+void func_0205eeac(struct Digiconvert *digiconvert) {
+    struct StatusParams status;
+
+    func_020e23c0(&status, 0, sizeof(status));
+    if (digiconvert->species >= 0) {
+        func_020a29c4(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
+        digiconvert->work->unk13FC[0x1B] = 0xFF;
+        digiconvert->work->unk13FC[0x1D] = 0xFF;
+    }
+    status.digimon = digiconvert->species >= 0 ? (struct Digimon *) &digiconvert->work->unk13FC : NULL;
+    status.window  = digiconvert->windows[0];
+    status.x       = 1;
+    status.y       = 5;
+    status.unk6    = 1;
+    status.unk8    = 1;
+    status.unk10   = 0;
+    status.unk12   = 1;
+    status.unk14   = 2;
+    status.unk16   = 0xE;
+    status.unk24   = 2;
+    status.unk26   = 1;
+    status.unk28   = 2;
+    status.unk2A   = 1;
+    status.unk22   = 2;
+    status.unk2C   = 0;
+    drawStatusWindow(0, &status);
+}
+
+/* Builds the preview Digimon from the selected species (when there is one),
+ * clears its exp curve and unk1D byte, and updates the status display. */
+void func_0205ee44(struct Digiconvert *digiconvert) {
+    if (digiconvert->species >= 0) {
+        func_020a29c4(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
+        digiconvert->work->unk13FC[0x1B] = 0xFF;
+        digiconvert->work->unk13FC[0x1D] = 0xFF;
+    }
+    func_02058590(0, digiconvert->species >= 0 ? (struct Digimon *) &digiconvert->work->unk13FC : NULL);
 }

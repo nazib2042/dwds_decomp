@@ -100,6 +100,7 @@ src/menus/digiconvert/digiconvert_buttons.c:
     .text       start:0x0205e638 end:0x0205ee44
 
 src/menus/digiconvert/digiconvert_view.c:
+    complete
     .text       start:0x0205ee44 end:0x0205f6b0
 
 src/menus/digiconvert/digiconvert.c:

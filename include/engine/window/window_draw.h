@@ -3,8 +3,11 @@
 
 #include "types.h"
 
+struct Rect;
+
 s32 func_020a8610(void);
 s32 func_020a8a98();
+void func_020a89f4(u8 window, s32 arg1, struct Rect rect, s16 arg3, s16 arg4);
 void redrawWindow(u32 index);
 s32 func_020a85a0();
 void func_020a8638(u32 index, s32 slot, s16 anim);
