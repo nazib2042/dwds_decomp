@@ -6,6 +6,7 @@
 #include "types.h"
 
 void freeMoveScript(void);
+void runMoveScript(s32 id);
 void initMoveScripts(void);
 void tickMoveScriptTask(void);
 void stopMoveScriptTask(void);

@@ -2,6 +2,7 @@
 #include "battle/characters/data.h"
 #include "battle/characters/fade_sprite_slot.h"
 #include "engine/data.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
 #include "engine/system/setup.h"
 #include "engine/system/system.h"
@@ -36,6 +37,25 @@ void freeMoveScript(void) {
         MOVE_SCRIPT_FILE = NULL;
     }
     clearSystemSetUp(8);
+}
+
+/* Loads the move script file for id (its file is id / 100 and its entry in
+ * that file is id % 100, an offset from the file's start) and runs entry
+ * MOVE_SCRIPT_UNTIL_END. */
+void runMoveScript(s32 id) {
+    char name[9];
+    char path[0x47];
+    u8 *file;
+    s16 *script;
+
+    initMoveScripts();
+    func_020e3a68(name, data_ov001_02208cc0, id / 100);
+    joinPath(path, data_ov001_02208cc4, name);
+    file                = func_0204414c(path);
+    script              = (s16 *) (file + ((s32 *) file)[id % 100]);
+    data_ov001_0222b218 = script;
+    MOVE_SCRIPT_FILE    = file;
+    startMoveScriptTask(script, MOVE_SCRIPT_UNTIL_END);
 }
 
 /* Runs script, for length halfwords or, for MOVE_SCRIPT_UNTIL_END, until it

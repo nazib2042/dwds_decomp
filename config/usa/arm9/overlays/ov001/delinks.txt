@@ -17,6 +17,7 @@ src/battle/characters/fade_sprite_slot.c:
     .text       start:0x021fe548 end:0x021ff7c4
 
 src/battle/characters/move_script.c:
+    complete
     .text       start:0x021ff7c4 end:0x021ffa48
 
 src/battle/characters/bg_effect_files.c:
