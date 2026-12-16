@@ -124,5 +124,6 @@ BOOL isSpriteFastRepeatTapped(s32 sprite);
 BOOL isSpriteTapped(s32 sprite);
 void updateMenuChoice(s16 touched, s16 cursor, struct ButtonGroup *group);
 BOOL isPointOnSprite(struct Sprite *sprite, s32 px, s32 py);
+void initCurve(s32 frames, s16 *points, struct Curve *curve);
 
 #endif /* ENGINE_UI_DIGIMON_LIST_H */

@@ -1,5 +1,6 @@
 #include "engine/script/cmd_farm.h"
 #include "engine/data.h"
+#include "engine/digimon/game_data.h"
 #include "engine/script/cmd_battle.h"
 #include "engine/script/cmd_core.h"
 #include "engine/script/interpreter.h"
@@ -8,6 +9,7 @@
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
 #include "engine/text/text_banks.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
@@ -47,6 +49,53 @@ s32 func_0208d7c8(struct ScriptThread *thread) {
     return 1;
 }
 
+/* Command 0xBC: starts a curve move of the thread's sprite from 4 points and
+ * flags read from operands (flags 0x100 and 0x200 add the sprite's position
+ * to a point pair), then marks the thread's curve active. */
+s32 func_0208d6c8(struct ScriptThread *thread) {
+    s16 points[10];
+    struct Sprite *sprite;
+    s32 flags;
+
+    points[2] = readOperand(thread);
+    points[3] = readOperand(thread);
+    points[4] = readOperand(thread);
+    points[5] = readOperand(thread);
+    flags     = readOperand(thread);
+    if (thread->mainSprite != 0xFFFF) {
+        sprite = getMainSprite(thread->mainSprite);
+    }
+    if (thread->subSprite != 0xFFFF) {
+        sprite = getSubSprite(thread->subSprite);
+    }
+    points[0] = sprite->x;
+    points[1] = sprite->y;
+    if (flags & 0x100) {
+        points[2] += sprite->x;
+        points[3] += sprite->y;
+    }
+    if (flags & 0x200) {
+        points[4] += sprite->x;
+        points[5] += sprite->y;
+    }
+    initCurve(flags & 0xFF, points, &thread->curve);
+    thread->flags |= 8;
+    return 0;
+}
+
+/* Command 0xBD: sets the animation of the thread's sprites to the operand. */
+s32 func_0208d660(struct ScriptThread *thread) {
+    u16 anim = readOperand(thread);
+
+    if (thread->mainSprite != 0xFFFF) {
+        setMainSpriteAnim(thread->mainSprite, anim, -1);
+    }
+    if (thread->subSprite != 0xFFFF) {
+        setSubSpriteAnim(thread->subSprite, anim, -1);
+    }
+    return 1;
+}
+
 /* Command 0xBE: waits while the thread has a main sprite. Both tests read
  * mainSprite in the original; the second was probably meant for subSprite. */
 s32 func_0208d628(struct ScriptThread *thread) {
@@ -62,6 +111,49 @@ s32 func_0208d610(struct ScriptThread *thread) {
     thread->mainSprite = 0xFFFF;
     thread->subSprite  = 0xFFFF;
     return 1;
+}
+
+/* Command 0x106: starts func_0208d3e0's choice task with the bank
+ * `unk1D * 6 + 0x23 + operand / 10` of the Digimon of the first operand,
+ * reads the text, second text and kind operands, and suspends the thread. */
+s32 func_0208d550(struct ScriptThread *thread) {
+    struct ChoiceTask *task;
+    s16 index;
+    s16 value;
+
+    task         = (struct ChoiceTask *) createTask(func_0208d3e0, 0x107);
+    task->state  = 0;
+    index        = readOperand(thread);
+    value        = readOperand(thread);
+    task->bank   = ((struct Digimon *) getDigimonAt(index))->unk1D * 6 + 0x23 + value / 10;
+    task->text   = readOperand(thread);
+    task->text2  = readOperand(thread);
+    task->kind   = readOperand(thread);
+    task->thread = thread->index;
+    suspendScriptThread((u8) thread->index);
+    return 0;
+}
+
+/* Command 0xC1: sets game flag 0x3F3, and while game flag 0x3F6 is set
+ * rewinds past the command; otherwise starts func_0208d3e0's choice task
+ * with the four operand fields and suspends the thread. */
+s32 func_0208d4a0(struct ScriptThread *thread) {
+    struct ChoiceTask *task;
+
+    setGameFlag(0x3F3);
+    if (getGameFlag(0x3F6) != 0) {
+        thread->pc -= 1;
+        return 0;
+    }
+    task         = (struct ChoiceTask *) createTask(func_0208d3e0, 0x107);
+    task->state  = 0;
+    task->bank   = readOperand(thread);
+    task->text   = readOperand(thread);
+    task->text2  = readOperand(thread);
+    task->kind   = readOperand(thread);
+    task->thread = thread->index;
+    suspendScriptThread((u8) thread->index);
+    return 0;
 }
 
 /* Commands 0xC1's and 0x106's task: opens func_020a85a0's choice with two
@@ -179,6 +271,20 @@ s32 func_0208d108(struct ScriptThread *thread) {
 
     value = readOperand(thread);
     func_020c2d0c(value, (u16) readOperand(thread));
+    return 1;
+}
+
+/* Command 0xDF: calls func_020c2c74 with the two operands, unless event flag
+ * 0x3E9 is set. */
+s32 func_0208d0b8(struct ScriptThread *thread) {
+    s16 value;
+    s16 arg;
+
+    value = readOperand(thread);
+    arg   = readOperand(thread);
+    if (getGameFlag(0x3E9) == 0) {
+        func_020c2c74(value, (u16) arg);
+    }
     return 1;
 }
 

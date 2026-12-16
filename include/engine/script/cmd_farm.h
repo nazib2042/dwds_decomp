@@ -20,6 +20,11 @@ struct ChoiceTask {
 };
 
 s32 func_0208d170(struct ScriptThread *thread);
+s32 func_0208d0b8(struct ScriptThread *thread);
+s32 func_0208d550(struct ScriptThread *thread);
+s32 func_0208d4a0(struct ScriptThread *thread);
+s32 func_0208d660(struct ScriptThread *thread);
+s32 func_0208d6c8(struct ScriptThread *thread);
 s32 func_0208d1c4(struct ScriptThread *thread);
 s32 func_0208d248(struct ScriptThread *thread);
 s32 func_0208d250(struct ScriptThread *thread);
