@@ -5,6 +5,7 @@
     .bss        start:0x0220abc0 end:0x0220dc40 kind:bss align:32
 
 src/field/map/map_sprite_draw.c:
+    complete
     .text       start:0x021f9be0 end:0x021fa40c
 
 src/field/map/map_sprite.c:
@@ -29,6 +30,7 @@ src/field/map/map_files.c:
     .text       start:0x022011cc end:0x022020d0
 
 src/field/map/map_sub_character.c:
+    complete
     .text       start:0x022020d0 end:0x02202118
 
 src/field/map/ov000_022001c4.c:

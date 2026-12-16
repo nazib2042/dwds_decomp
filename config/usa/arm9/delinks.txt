@@ -21,6 +21,7 @@ src/engine/movie/movie_player.c:
     .text       start:0x0203dcf4 end:0x0203e77c
 
 src/engine/sprite/sprite.c:
+    complete
     .text       start:0x0203f8b0 end:0x020400f8
 
 src/engine/sprite/sprite_create.c:
@@ -153,6 +154,7 @@ src/engine/save/card_backup.c:
     .text       start:0x0207b2e0 end:0x0207c648
 
 src/battle/sprite_slots.c:
+    complete
     .text       start:0x0207c648 end:0x0207d0fc
 
 src/battle/unit_panel_draw.c:
@@ -207,6 +209,7 @@ src/engine/script/cmd_choice.c:
     .text       start:0x0208b7a0 end:0x0208bfd4
 
 src/engine/script/cmd_battle.c:
+    complete
     .text       start:0x0208c7f8 end:0x0208d084
 
 src/engine/script/cmd_farm.c:
@@ -228,6 +231,7 @@ src/engine/script/actor/props.c:
     .text       start:0x020907c4 end:0x02090fd0
 
 src/engine/script/actor/flags.c:
+    complete
     .text       start:0x02090fd0 end:0x020917e0
 
 src/engine/script/actor/anim.c:
@@ -384,6 +388,7 @@ src/menus/shop/shop_ui.c:
     .text       start:0x020d5598 end:0x020d5f14
 
 src/battle/equip_bonus.c:
+    complete
     .text       start:0x0207e874 end:0x0207f118
 
 src/engine/script/operand.c:
