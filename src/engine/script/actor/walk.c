@@ -38,6 +38,27 @@ s32 func_02092ef8(struct ScriptThread *thread) {
     return 1;
 }
 
+/* Command: moves a sub actor (walkSubActorTo) to a point unless event flag
+ * 0x3E9 is set. */
+s32 func_02092e3c(struct ScriptThread *thread) {
+    u16 id;
+    u8 unk1;
+    s16 x;
+    s16 y;
+    s8 mode;
+
+    if (getGameFlag(0x3E9) == 0) {
+        id   = resolveOperand(thread, thread->pc[0]);
+        unk1 = resolveOperand(thread, thread->pc[1]);
+        x    = resolveOperand(thread, thread->pc[2]);
+        y    = resolveOperand(thread, thread->pc[3]);
+        mode = resolveOperand(thread, thread->pc[4]);
+        walkSubActorTo(id, unk1, x, y, mode);
+    }
+    thread->pc += 5;
+    return 1;
+}
+
 /* Command 0x80: func_020c44e4 on a sub actor with a point. */
 s32 func_02092d98(struct ScriptThread *thread) {
     s32 y;
@@ -50,6 +71,27 @@ s32 func_02092d98(struct ScriptThread *thread) {
     x    = resolveOperand(thread, thread->pc[2]);
     y    = resolveOperand(thread, thread->pc[3]);
     func_020c44e4(id, unk1, x, y, (s8) resolveOperand(thread, thread->pc[4]));
+    thread->pc += 5;
+    return 1;
+}
+
+/* Command: moves a sub actor (func_020c4450) to a point unless event flag
+ * 0x3E9 is set. */
+s32 func_02092cdc(struct ScriptThread *thread) {
+    u16 id;
+    u8 unk1;
+    s16 x;
+    s16 y;
+    s8 mode;
+
+    if (getGameFlag(0x3E9) == 0) {
+        id   = resolveOperand(thread, thread->pc[0]);
+        unk1 = resolveOperand(thread, thread->pc[1]);
+        x    = resolveOperand(thread, thread->pc[2]);
+        y    = resolveOperand(thread, thread->pc[3]);
+        mode = resolveOperand(thread, thread->pc[4]);
+        func_020c4450(id, unk1, x, y, mode);
+    }
     thread->pc += 5;
     return 1;
 }
@@ -119,6 +161,36 @@ s32 func_02092a54(struct ScriptThread *thread) {
     right += 8;
     bottom += 8;
     func_020c45f0(id, unk1, (s16) ((right + left) / 2), (s16) ((bottom + top) / 2), mode);
+    thread->pc += 4;
+    return 1;
+}
+
+/* Command: moves a sub actor (walkSubActorTo) to the middle of one of the
+ * sub map's rectangles. */
+s32 func_02092914(struct ScriptThread *thread) {
+    u16 id;
+    u8 unk1;
+    u16 rect;
+    s8 mode;
+    s16 left;
+    s16 top;
+    s16 right;
+    s16 bottom;
+
+    if (getGameFlag(0x3E9) == 0) {
+        id   = resolveOperand(thread, thread->pc[0]);
+        unk1 = resolveOperand(thread, thread->pc[1]);
+        rect = resolveOperand(thread, thread->pc[2]);
+        mode = resolveOperand(thread, thread->pc[3]);
+        getSubMapRect(rect, &left, &top, &right, &bottom, 0);
+        left *= 8;
+        top *= 8;
+        right *= 8;
+        bottom *= 8;
+        right += 8;
+        bottom += 8;
+        walkSubActorTo(id, unk1, (s16) ((right + left) / 2), (s16) ((bottom + top) / 2), mode);
+    }
     thread->pc += 4;
     return 1;
 }

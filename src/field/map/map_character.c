@@ -6,6 +6,153 @@
 #include "field/map/data.h"
 #include "field/map/map_sprite.h"
 #include "field/map/map_sprite_draw.h"
+#include "m2c_macros.h"
+
+/* Scrolls the sub screen's map to (x, y) over value frames; -1 stops it
+ * where it is. The destination is measured from the layer the map's data
+ * selects. */
+void func_ov000_021fb95c(s16 x, s16 y, s16 value) {
+    union Fixed16 dx;
+    union Fixed16 dy;
+    s16 length;
+
+    SUB_MAP_STATE.targetX.value      = 0;
+    SUB_MAP_STATE.targetY.value      = 0;
+    SUB_MAP_STATE.targetX.part.whole = x;
+    SUB_MAP_STATE.targetY.part.whole = y;
+    if (value != -1) {
+        if (M2C_FIELD(data_021ab7a8, u16 *, 0x6) == 0) {
+            dx.part.whole = x - SUB_MAP_STATE.layerX[0].part.whole;
+            dy.part.whole = y - SUB_MAP_STATE.layerY[0].part.whole;
+            length        = func_0202d600((x - SUB_MAP_STATE.layerX[0].part.whole) * (x - SUB_MAP_STATE.layerX[0].part.whole) +
+                                          (y - SUB_MAP_STATE.layerY[0].part.whole) * (y - SUB_MAP_STATE.layerY[0].part.whole));
+        } else if (M2C_FIELD(data_021ab7a8, u16 *, 0x12) == 0) {
+            dx.part.whole = x - SUB_MAP_STATE.layerX[1].part.whole;
+            dy.part.whole = y - SUB_MAP_STATE.layerY[1].part.whole;
+            length        = func_0202d600((x - SUB_MAP_STATE.layerX[1].part.whole) * (x - SUB_MAP_STATE.layerX[1].part.whole) +
+                                          (y - SUB_MAP_STATE.layerY[1].part.whole) * (y - SUB_MAP_STATE.layerY[1].part.whole));
+        } else if (M2C_FIELD(data_021ab7a8, u16 *, 0x1e) == 0) {
+            dx.part.whole = x - SUB_MAP_STATE.layerX[2].part.whole;
+            dy.part.whole = y - SUB_MAP_STATE.layerY[2].part.whole;
+            length        = func_0202d600((x - SUB_MAP_STATE.layerX[2].part.whole) * (x - SUB_MAP_STATE.layerX[2].part.whole) +
+                                          (y - SUB_MAP_STATE.layerY[2].part.whole) * (y - SUB_MAP_STATE.layerY[2].part.whole));
+        }
+        if (length == 0) {
+            length = 1;
+        }
+        SUB_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
+        SUB_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        SUB_MAP_STATE.distanceX  = dx.value;
+        SUB_MAP_STATE.distanceY  = dy.value;
+        SUB_MAP_STATE.directionX = 0;
+        SUB_MAP_STATE.directionY = 0;
+        if (dx.part.whole > 0) {
+            SUB_MAP_STATE.directionX = -1;
+        } else if (dx.part.whole < 0) {
+            SUB_MAP_STATE.directionX = 1;
+        }
+        if (dy.part.whole > 0) {
+            SUB_MAP_STATE.directionY = -1;
+        } else if (dy.part.whole < 0) {
+            SUB_MAP_STATE.directionY = 1;
+        }
+    } else {
+        SUB_MAP_STATE.distanceX  = 0;
+        SUB_MAP_STATE.distanceY  = 0;
+        SUB_MAP_STATE.stepX      = 0;
+        SUB_MAP_STATE.stepY      = 0;
+        SUB_MAP_STATE.directionX = 0;
+        SUB_MAP_STATE.directionY = 0;
+    }
+}
+
+/* Scrolls the main screen's map to (x, y) over value frames; -1 stops it
+ * where it is. */
+void func_ov000_021fb830(s16 x, s16 y, s16 value) {
+    union Fixed16 dx;
+    union Fixed16 dy;
+    s16 length;
+
+    MAIN_MAP_STATE.targetX.value      = 0;
+    MAIN_MAP_STATE.targetY.value      = 0;
+    MAIN_MAP_STATE.targetX.part.whole = MAIN_MAP_STATE.layerX[0].part.whole + x;
+    MAIN_MAP_STATE.targetY.part.whole = MAIN_MAP_STATE.layerY[0].part.whole + y;
+    if (value != -1) {
+        dx.part.whole = x;
+        dy.part.whole = y;
+        length        = func_0202d600(x * x + y * y);
+        if (length == 0) {
+            length = 1;
+        }
+        MAIN_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
+        MAIN_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        MAIN_MAP_STATE.distanceX  = dx.value;
+        MAIN_MAP_STATE.distanceY  = dy.value;
+        MAIN_MAP_STATE.directionX = 0;
+        MAIN_MAP_STATE.directionY = 0;
+        if (dx.part.whole > 0) {
+            MAIN_MAP_STATE.directionX = -1;
+        } else if (dx.part.whole < 0) {
+            MAIN_MAP_STATE.directionX = 1;
+        }
+        if (dy.part.whole > 0) {
+            MAIN_MAP_STATE.directionY = -1;
+        } else if (dy.part.whole < 0) {
+            MAIN_MAP_STATE.directionY = 1;
+        }
+    } else {
+        MAIN_MAP_STATE.distanceX  = 0;
+        MAIN_MAP_STATE.distanceY  = 0;
+        MAIN_MAP_STATE.stepX      = 0;
+        MAIN_MAP_STATE.stepY      = 0;
+        MAIN_MAP_STATE.directionX = 0;
+        MAIN_MAP_STATE.directionY = 0;
+    }
+}
+
+/* Scrolls the sub screen's map by (x, y) over value frames; -1 stops it where
+ * it is. */
+void scrollSubMap(s16 x, s16 y, s16 value) {
+    union Fixed16 dx;
+    union Fixed16 dy;
+    s16 length;
+
+    SUB_MAP_STATE.targetX.value      = 0;
+    SUB_MAP_STATE.targetY.value      = 0;
+    SUB_MAP_STATE.targetX.part.whole = SUB_MAP_STATE.layerX[0].part.whole + x;
+    SUB_MAP_STATE.targetY.part.whole = SUB_MAP_STATE.layerY[0].part.whole + y;
+    if (value != -1) {
+        dx.part.whole = x;
+        dy.part.whole = y;
+        length        = func_0202d600(x * x + y * y);
+        if (length == 0) {
+            length = 1;
+        }
+        SUB_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
+        SUB_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        SUB_MAP_STATE.distanceX  = dx.value;
+        SUB_MAP_STATE.distanceY  = dy.value;
+        SUB_MAP_STATE.directionX = 0;
+        SUB_MAP_STATE.directionY = 0;
+        if (dx.part.whole > 0) {
+            SUB_MAP_STATE.directionX = -1;
+        } else if (dx.part.whole < 0) {
+            SUB_MAP_STATE.directionX = 1;
+        }
+        if (dy.part.whole > 0) {
+            SUB_MAP_STATE.directionY = -1;
+        } else if (dy.part.whole < 0) {
+            SUB_MAP_STATE.directionY = 1;
+        }
+    } else {
+        SUB_MAP_STATE.distanceX  = 0;
+        SUB_MAP_STATE.distanceY  = 0;
+        SUB_MAP_STATE.stepX      = 0;
+        SUB_MAP_STATE.stepY      = 0;
+        SUB_MAP_STATE.directionX = 0;
+        SUB_MAP_STATE.directionY = 0;
+    }
+}
 
 /* Stops the main screen's map scrolling where it is. */
 void stopMainMapScroll(void) {

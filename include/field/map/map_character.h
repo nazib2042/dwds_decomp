@@ -13,7 +13,7 @@ void startSubMapSpriteTask(void);
 void startMainMapSpriteTask(void);
 void stopSubMapSpriteTask(void);
 void stopMainMapSpriteTask(void);
-void func_ov000_021fb830();
+void func_ov000_021fb830(s16 x, s16 y, s16 value);
 void loadSubMapCharacter(u16 character, s32 slot);
 void initMapSprites(void);
 void releaseSubMapCharacter(s32 character);

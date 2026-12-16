@@ -8,6 +8,10 @@
 
 struct ScriptThread;
 
+s32 func_0209224c(struct ScriptThread *thread);
+s32 func_02092454(struct ScriptThread *thread);
+s32 func_02092590(struct ScriptThread *thread);
+s32 func_020926b4(struct ScriptThread *thread);
 s32 func_0209214c(struct ScriptThread *thread);
 s32 func_02091fe8(struct ScriptThread *thread);
 s32 func_020920ac(struct ScriptThread *thread);
@@ -16,6 +20,4 @@ s32 func_0209235c(struct ScriptThread *thread);
 s32 func_02092060(struct ScriptThread *thread);
 s32 func_020920e0(struct ScriptThread *thread);
 s32 func_020921a0(struct ScriptThread *thread);
-s32 func_02092590(struct ScriptThread *thread);
-
 #endif /* ENGINE_SCRIPT_ACTOR_MOVE_H */

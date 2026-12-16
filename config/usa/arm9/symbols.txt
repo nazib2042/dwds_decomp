@@ -878,7 +878,7 @@ func_0202bab0 kind:function(arm,size=0x9e4) addr:0x0202bab0
 .L_0202c27c kind:label(arm) addr:0x0202c27c
 func_0202c628 kind:function(arm,size=0x380) addr:0x0202c628
 _f2d kind:function(arm,size=0xc4) addr:0x0202cd18
-func_0202cde0 kind:function(arm,size=0x9c) addr:0x0202cde0
+_ffix kind:function(arm,size=0x9c) addr:0x0202cde0
 func_0202ce7c kind:function(arm,size=0x5c) addr:0x0202ce7c
 _ffixu kind:function(arm,size=0xfc) addr:0x0202cedc
 func_0202cfd8 kind:function(arm,size=0x148) addr:0x0202cfd8

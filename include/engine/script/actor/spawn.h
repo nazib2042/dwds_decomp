@@ -9,6 +9,9 @@
 struct ScriptThread;
 
 s32 func_020932c8(struct ScriptThread *thread);
+s32 func_02093440(struct ScriptThread *thread);
+s32 func_020935b0(struct ScriptThread *thread);
+s32 func_02093714(struct ScriptThread *thread);
 s32 func_020932e0(struct ScriptThread *thread);
 s32 func_020932f8(struct ScriptThread *thread);
 s32 func_0209339c(struct ScriptThread *thread);

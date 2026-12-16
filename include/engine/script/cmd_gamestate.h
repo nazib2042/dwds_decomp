@@ -18,7 +18,10 @@ struct ScriptThread;
 #define CONDITION_UNK1E 2200
 #define CONDITION_ANY 9999
 
+s32 func_0208af6c(struct ScriptThread *thread);
 s32 func_0208b068(struct ScriptThread *thread);
+s32 func_0208b1ac(s32 condition, struct Digimon *digimon);
+s32 func_0208b40c(struct ScriptThread *thread);
 s32 func_0208b0d8(s32 count);
 s32 func_0208b0f4(s32 condition, s32 count);
 s32 func_0208b2b4(s32 condition, struct Digimon *digimon);

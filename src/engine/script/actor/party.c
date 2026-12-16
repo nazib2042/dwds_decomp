@@ -1,14 +1,18 @@
 #include "engine/script/actor/party.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
+#include "engine/script/cmd_core.h"
+#include "engine/script/interpreter.h"
 #include "engine/script/message.h"
 #include "engine/script/operand.h"
 #include "engine/system/display_modes.h"
 #include "engine/ui/gauge.h"
 #include "field/actors/actor_create.h"
 #include "field/actors/actor_create_sub.h"
+#include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
 #include "field/actors/actor_tasks.h"
+#include "field/map/data.h"
 #include "field/map/map_files.h"
 
 /* Command 0x1F: calls startMainActorTask. */
@@ -39,6 +43,29 @@ s32 func_02093fe8(struct ScriptThread *thread) {
     d = resolveOperand(thread, thread->pc[3]);
     e = resolveOperand(thread, thread->pc[4]);
     func_ov000_02201890(a, b, c, d, e, (u16) resolveOperand(thread, thread->pc[5]));
+    thread->pc += 6;
+    return 1;
+}
+
+/* Command: sets one of the sub map's rectangles from six operands, unless
+ * event flag 0x3E9 is set. */
+s32 func_02093f14(struct ScriptThread *thread) {
+    u16 index;
+    s16 left;
+    s16 top;
+    s16 right;
+    s16 bottom;
+    u16 value;
+
+    if (getGameFlag(0x3E9) == 0) {
+        index  = resolveOperand(thread, thread->pc[0]);
+        left   = resolveOperand(thread, thread->pc[1]);
+        top    = resolveOperand(thread, thread->pc[2]);
+        right  = resolveOperand(thread, thread->pc[3]);
+        bottom = resolveOperand(thread, thread->pc[4]);
+        value  = resolveOperand(thread, thread->pc[5]);
+        setSubMapRect(index, left, top, right, bottom, value);
+    }
     thread->pc += 6;
     return 1;
 }
@@ -85,6 +112,32 @@ s32 func_02093d5c(struct ScriptThread *thread) {
         addSubActorFlags(func_020c7ed8(id, x, y, z), flags);
     }
     thread->pc += 6;
+    return 1;
+}
+
+/* Command: makes a main actor (func_020c79fc) of a kind at x, y and z and
+ * sets its flags; from SCRIPT_DIGIMON_FIRST on, the kind is func_020a3224's
+ * for that party Digimon's unk4. */
+s32 func_02093c68(struct ScriptThread *thread) {
+    u16 id;
+    u16 z;
+    u16 slot;
+    s32 flags;
+    s32 x;
+    s32 y;
+
+    id    = resolveOperand(thread, thread->pc[0]);
+    x     = resolveOperand(thread, thread->pc[1]);
+    y     = resolveOperand(thread, thread->pc[2]);
+    z     = resolveOperand(thread, thread->pc[3]);
+    flags = peekScriptWord(thread, 4);
+    slot  = resolveOperand(thread, thread->pc[6]);
+    if (id >= SCRIPT_DIGIMON_FIRST) {
+        id = func_020a3224(((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->unk4);
+    }
+    func_020c79fc(id, x, y, z, slot);
+    addMainActorFlags(slot, flags);
+    thread->pc += 7;
     return 1;
 }
 
@@ -152,5 +205,63 @@ s32 func_02093a94(struct ScriptThread *thread) {
 /* Command 0x3B: clears data_ov000_0220d954 and sets event flag 0x5F. */
 s32 func_02093a7c(struct ScriptThread *thread) {
     func_ov000_0220168c();
+    return 1;
+}
+
+/* Command: makes an actor at a point, or at the right and bottom of a main
+ * map rectangle when both coordinates are -1, then faces it as the
+ * rectangle's bits say. */
+s32 func_020938d4(struct ScriptThread *thread) {
+    s16 x;
+    s16 y;
+    u16 index;
+    struct Actor *actor;
+    u16 flags;
+    u16 direction;
+
+    x                   = resolveOperand(thread, thread->pc[0]);
+    y                   = resolveOperand(thread, thread->pc[1]);
+    index               = getScriptGlobal(SCRIPT_GLOBAL(3));
+    data_ov000_0220d95c = index;
+    if (x == -1 && y == -1) {
+        s16 left;
+        s16 top;
+        s16 right;
+        s16 bottom;
+
+        left   = MAIN_MAP_RECTS[index].left;
+        top    = MAIN_MAP_RECTS[index].top;
+        right  = MAIN_MAP_RECTS[index].right;
+        bottom = MAIN_MAP_RECTS[index].bottom;
+        x      = (right - left) * 8;
+        x += left * 8;
+        y = (bottom - top) * 8;
+        y += top * 8;
+    }
+    if (getGameFlag(0x68) != 0) {
+        func_020c79fc(1, x, y, 0, 0);
+    } else {
+        func_020c79fc(0, x, y, 0, 0);
+    }
+    actor     = getMainActor(0);
+    flags     = MAIN_MAP_RECTS[index].unk8;
+    direction = 0;
+    if (flags & 1) {
+        direction |= 4;
+    }
+    if (flags & 4) {
+        direction |= 1;
+    }
+    if (flags & 2) {
+        direction |= 8;
+    }
+    if (flags & 8) {
+        direction |= 2;
+    }
+    if (direction != 0) {
+        faceActor(actor, direction);
+    }
+    addMainActorFlags(0, 0x2110);
+    thread->pc += 2;
     return 1;
 }

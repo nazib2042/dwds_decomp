@@ -26,7 +26,7 @@ s32 func_02091f58(struct ScriptThread *thread) {
 s32 func_02091ee0(struct ScriptThread *thread) {
     s16 x;
     s16 y;
-    s32 z;
+    s16 z;
 
     x = (u16) resolveOperand(thread, thread->pc[0]);
     y = (u16) resolveOperand(thread, thread->pc[1]);
