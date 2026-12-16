@@ -2,6 +2,7 @@
 #include "engine/data.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/save/save_data.h"
 #include "engine/script/interpreter.h"
 #include "engine/script/operand.h"
 #include "engine/sprite/sprite_create.h"
@@ -13,6 +14,16 @@
 #include "field/map/map_character.h"
 #include "field/map/ov000_021fbb2c.h"
 #include "title/title_menu.h"
+
+/* Command 0x11: decrements the local variable whose index readOperand
+ * returns. */
+s32 func_020948cc(struct ScriptThread *thread) {
+    s16 index;
+
+    index = readOperand(thread);
+    thread->vars[index]--;
+    return 1;
+}
 
 /* Command 0x15: sets a local variable to a value. */
 s32 cmdSetVar(struct ScriptThread *thread) {
@@ -137,6 +148,33 @@ s32 cmdEndThread(struct ScriptThread *thread) {
     return 0;
 }
 
+/* Command 0xE0: while the thread's curve move is still running, rewinds past
+ * the command; otherwise ends the child thread in the slot given by its
+ * operand, if the slot is in use, and clears the slot. */
+s32 func_020945d0(struct ScriptThread *thread) {
+    s16 index;
+
+    if (thread->curve.frame != -1) {
+        thread->pc -= 1;
+    } else {
+        index = readOperand(thread);
+        if (thread->children[index] != 0xff) {
+            endScriptThread(thread->children[index]);
+            thread->children[index] = 0xff;
+        }
+    }
+    return 0;
+}
+
+/* Command 0x19: calls the overlay 3 function at data_ov003_0227b460
+ * selected by the next script word, with the thread. */
+s32 func_0209459c(struct ScriptThread *thread) {
+    u16 index = *thread->pc++;
+
+    data_ov003_0227b460[index](thread);
+    return 1;
+}
+
 /* Command 0x1C: func_ov000_021ff4f4 with three operands, then lockMainPalettes. */
 s32 func_02094534(struct ScriptThread *thread) {
     s32 b;
@@ -194,6 +232,78 @@ s32 func_02094398(struct ScriptThread *thread) {
     freeMainSprites();
     freeSubSprites();
     return 1;
+}
+
+/* Command 0xFD: closes the message windows, locks both screens' palettes and
+ * starts the save task; when the task ends, restores the sub map through
+ * func_ov000_021fbd40, clears the gauges, sets event flags 0x3E9, 0x3EB and
+ * 0x3F8 and resets the state; until then rewinds past the command. */
+s32 func_020942e8(struct ScriptThread *thread) {
+    u8 result;
+
+    switch (data_021d8ca8) {
+        case 0:
+            func_020ac1f8();
+            func_020ac1cc();
+            lockMainPalettes();
+            lockSubPalettes();
+            startSaveTask(thread);
+            data_021d8ca8++;
+            break;
+        case 1:
+            result = getSaveTaskResult();
+            if (result != 0) {
+                func_ov000_021fbd40(thread);
+                func_020a45c0();
+                setGameFlag(0x3e9);
+                setGameFlag(0x3eb);
+                setGameFlag(0x3f8);
+                data_021d8ca8 = 0;
+                return 0;
+            }
+            break;
+    }
+    thread->pc -= 1;
+    return 0;
+}
+
+/* Command 0xFF: runs the save task through data_021d8ca8's states; when the
+ * task ends, sets game flag 0x3EB and script global 27 from its result, sets
+ * or clears game flag 0x407, and resets the state; state 0x270F sets script
+ * global 9 to 0x14; otherwise rewinds past the command. */
+s32 func_020941d8(struct ScriptThread *thread) {
+    u8 result;
+
+    switch (data_021d8ca8) {
+        case 0:
+            startSaveTask(thread);
+            data_021d8ca8++;
+            break;
+        case 1:
+            result = getSaveTaskResult();
+            if (result != 0) {
+                func_020a45c0();
+                if (result == 1) {
+                    setGameFlag(0x407);
+                    setScriptGlobal(SCRIPT_GLOBAL(27), 1);
+                } else if (result == 2) {
+                    clearGameFlag(0x407);
+                    setScriptGlobal(SCRIPT_GLOBAL(27), 0);
+                } else if (result == 3) {
+                    clearGameFlag(0x407);
+                    setScriptGlobal(SCRIPT_GLOBAL(27), -1);
+                }
+                setGameFlag(0x3eb);
+                data_021d8ca8 = 0;
+                return 0;
+            }
+            break;
+        case 0x270f:
+            setScriptGlobal(SCRIPT_GLOBAL(9), 0x14);
+            break;
+    }
+    thread->pc -= 1;
+    return 0;
 }
 
 /* Command 0xFE: calls func_ov000_021fbd2c and clears event flag 0x3ED. */

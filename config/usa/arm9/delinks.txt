@@ -263,6 +263,7 @@ src/engine/script/actor/party.c:
     .text       start:0x020938d4 end:0x020940e8
 
 src/engine/script/cmd_map.c:
+    complete
     .text       start:0x020940e8 end:0x020948f4
 
 src/engine/script/cmd_core.c:

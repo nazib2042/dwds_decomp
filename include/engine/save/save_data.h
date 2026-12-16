@@ -68,7 +68,7 @@ void func_02062b48(void);
 void clearSaveMenuScreens(void);
 void func_02062ea4(void);
 s32 runSaveTask();
-void startSaveTask(void);
+void startSaveTask(struct ScriptThread *thread);
 void freeSaveMenuBgs(struct SaveMenu *menu);
 BOOL isSaveWriterIdle(void);
 void resetSaveWriter(void);

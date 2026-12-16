@@ -73,7 +73,7 @@ void func_02062b28(void) {
 }
 
 /* Starts the task that saves the game for a script. */
-void startSaveTask(void) {
+void startSaveTask(struct ScriptThread *thread) {
     struct SaveTask *task;
 
     func_020878d4();

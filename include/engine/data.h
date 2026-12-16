@@ -1829,6 +1829,7 @@ extern s8 data_021d8c94;
 extern s8 data_021d8c9c;
 extern s8 data_021d8ca0;
 extern s8 data_021d8ca4;
+extern u8 data_021d8ca8;
 extern s8 data_021d8cb0;
 extern s16 SCRIPT_SAVED_BGM;
 extern s32 SCRIPT_TASK;
