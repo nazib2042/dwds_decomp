@@ -12,6 +12,7 @@
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
 #include "menus/digiconvert/digiconvert_data.h"
+#include "menus/widgets/compare_colors.h"
 #include "menus/widgets/status_window.h"
 
 /* Hides the status of the species picked. */
@@ -178,6 +179,80 @@ void freeDigiconvertArrows(struct Digiconvert *digiconvert) {
     }
     freeMainSprite(digiconvert->arrowSprites[0]);
     freeMainSprite(digiconvert->arrowSprites[1]);
+}
+
+/* The row buttons' callback: while an arrow is held, scrolls the list a row
+ * after the group's delay, then 8 frames sooner each time, down to every 4. */
+void func_0205e758(s16 button, s16 cursor, struct ButtonGroup *group) {
+    struct Digiconvert *digiconvert = DIGICONVERT;
+
+    if (func_0204d8fc(data_02116890, 2) == 0) {
+        return;
+    }
+    if (button == -1) {
+        group->work[0] = 0x20;
+        group->work[1] = 0x20;
+    }
+    switch (button) {
+        case 0:
+            if (digiconvert->scroll->top > 0) {
+                group->work[0]++;
+                if (group->work[0] >= group->work[1]) {
+                    digiconvert->scroll->top--;
+                    setScrollBarPos(digiconvert->scrollBar, digiconvert->scroll->top);
+                    digiconvert->species =
+                        ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
+                    func_0205d8f0();
+                    func_0205ee44(digiconvert);
+                    group->work[0] = 0;
+                    group->work[1] -= 8;
+                    if (group->work[1] < 4) {
+                        group->work[1] = 4;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (digiconvert->scroll->top < digiconvert->scroll->maxTop) {
+                group->work[0]++;
+                if (group->work[0] >= group->work[1]) {
+                    digiconvert->scroll->top++;
+                    setScrollBarPos(digiconvert->scrollBar, digiconvert->scroll->top);
+                    digiconvert->species =
+                        ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
+                    func_0205d8f0();
+                    func_0205ee44(digiconvert);
+                    group->work[0] = 0;
+                    group->work[1] -= 8;
+                    if (group->work[1] < 4) {
+                        group->work[1] = 4;
+                    }
+                }
+            }
+            break;
+    }
+}
+
+/* Makes the list's eight row buttons, picks the cursor's species, and sets
+ * the button group's initial repeat delays. */
+void func_0205e660(struct Digiconvert *digiconvert) {
+    s32 i;
+    struct ButtonGroup *group;
+
+    digiconvert->buttons = createButtonGroup(0x32, digiconvert->scroll->unk8, func_0205dec0);
+    for (i = 0; i < 8; i++) {
+        addRectButton(data_021168e0[i * 4], data_021168e0[i * 4 + 1], data_021168e0[i * 4 + 2], data_021168e0[i * 4 + 3], 0,
+                      digiconvert->buttons);
+    }
+    digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
+    func_0205d8f0();
+    func_0205ee44(digiconvert);
+    group          = findTask(digiconvert->buttons);
+    group->work[0] = 0x20;
+    group->work[1] = 0x20;
+    group->work[5] = 0x40;
+    group->work[6] = -4;
+    group->work[7] = 0;
 }
 
 /* Frees the Digiconvert screen's buttons, if it has them. */

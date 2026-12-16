@@ -96,6 +96,7 @@ src/menus/digiconvert/digiconvert_data.c:
     .text       start:0x0205d750 end:0x0205e638
 
 src/menus/digiconvert/digiconvert_buttons.c:
+    complete
     .text       start:0x0205e638 end:0x0205ee44
 
 src/menus/digiconvert/digiconvert_view.c:

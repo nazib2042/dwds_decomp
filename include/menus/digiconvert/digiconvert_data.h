@@ -72,14 +72,19 @@ struct Digiconvert {
     /* 0xA4 */ s32 unkA4; /* freed by stopMainPaletteEffectsButFades */
 };
 
+struct ButtonGroup;
+
 extern struct Digiconvert *DIGICONVERT;
 /* The rects of the prompt's two buttons and of the two arrows: x, y, width
  * and height, read as a flat array (i * 4 + n). */
 extern s16 data_02116880[];
 extern s16 data_02116890[];
+extern s16 data_021168e0[];
 
 struct SpeciesData *getDigiconvertSpecies(s32 index);
 void func_0205d8f0(void);
+void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group);
+void func_0205ee44(struct Digiconvert *digiconvert);
 void clearSpeciesList(u16 *list);
 void freeDigiconvertChoice(struct Digiconvert *digiconvert);
 void loadDigiconvertSpecies(struct Digiconvert *digiconvert);
