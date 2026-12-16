@@ -51,32 +51,7 @@ s32 func_02083d9c(s32 start, s32 count, s32 interval, s32 step, s32 times, struc
 }
 
 /* Rotates the effect's colors within its range by the effect's stepR, toward
- * lower indexes. */
-void func_02083c0c(struct PaletteSet *palettes, struct PaletteEffect *effect) {
-    u16 colors[PALETTE_EFFECT_COUNT];
-    u16 target[PALETTE_EFFECT_COUNT];
-    u16 base[PALETTE_EFFECT_COUNT];
-    u16 *srcColors = &palettes->colors[effect->start];
-    u16 *srcTarget = &palettes->target[effect->start];
-    u16 *srcBase   = &palettes->base[effect->start];
-    s32 i;
-
-    for (i = effect->count - 1; i >= 0; i--) {
-        s32 dest = i - effect->stepR;
-        if (dest < 0) {
-            dest += effect->count;
-        }
-        colors[dest] = srcColors[i];
-        target[dest] = srcTarget[i];
-        base[dest]   = srcBase[i];
-    }
-    func_020e22f4(colors, srcColors, effect->count * 2);
-    func_020e22f4(target, srcTarget, effect->count * 2);
-    func_020e22f4(base, srcBase, effect->count * 2);
-    markPaletteDirty(effect->start, palettes);
-}
-
-/* The same toward higher indexes. */
+ * higher indexes. */
 void func_02083cd0(struct PaletteSet *palettes, struct PaletteEffect *effect) {
     u16 colors[PALETTE_EFFECT_COUNT];
     u16 target[PALETTE_EFFECT_COUNT];
@@ -90,6 +65,31 @@ void func_02083cd0(struct PaletteSet *palettes, struct PaletteEffect *effect) {
         s32 dest = i + effect->stepR;
         if (dest >= effect->count) {
             dest -= effect->count;
+        }
+        colors[dest] = srcColors[i];
+        target[dest] = srcTarget[i];
+        base[dest]   = srcBase[i];
+    }
+    func_020e22f4(colors, srcColors, effect->count * 2);
+    func_020e22f4(target, srcTarget, effect->count * 2);
+    func_020e22f4(base, srcBase, effect->count * 2);
+    markPaletteDirty(effect->start, palettes);
+}
+
+/* The same toward lower indexes. */
+void func_02083c0c(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+    u16 colors[PALETTE_EFFECT_COUNT];
+    u16 target[PALETTE_EFFECT_COUNT];
+    u16 base[PALETTE_EFFECT_COUNT];
+    u16 *srcColors = &palettes->colors[effect->start];
+    u16 *srcTarget = &palettes->target[effect->start];
+    u16 *srcBase   = &palettes->base[effect->start];
+    s32 i;
+
+    for (i = effect->count - 1; i >= 0; i--) {
+        s32 dest = i - effect->stepR;
+        if (dest < 0) {
+            dest += effect->count;
         }
         colors[dest] = srcColors[i];
         target[dest] = srcTarget[i];
@@ -171,13 +171,50 @@ s32 func_02083a50(s32 start, s32 count, s32 interval, s32 step, s32 times, struc
 
 /* Makes count of the main screen's colors from start blink amount percent of
  * the way to color, times times (PALETTE_FOREVER for no end). */
-void startMainPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 times, s16 step) {
-    startPaletteBlink(start, count, color, amount, interval, times, step, MAIN_PALETTES, MAIN_PALETTE_EFFECTS);
+void startMainPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times) {
+    startPaletteBlink(start, count, color, amount, interval, step, times, MAIN_PALETTES, MAIN_PALETTE_EFFECTS);
 }
 
 /* Starts a sub screen palette blink and returns its effect index. */
-s32 func_020839c8(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 times, s16 step) {
-    return startPaletteBlink(start, count, color, amount, interval, times, step, SUB_PALETTES, SUB_PALETTE_EFFECTS);
+s32 func_020839c8(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times) {
+    return startPaletteBlink(start, count, color, amount, interval, step, times, SUB_PALETTES, SUB_PALETTE_EFFECTS);
+}
+
+/* Copies the target colors to the base, colors them toward color by amount
+ * percent and starts a blinking effect on them. match depends on copying step
+ * to a local before the clamp: clamping step in place swaps the registers of
+ * step and effects. */
+s32 startPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times,
+                      struct PaletteSet *palettes, struct PaletteEffect *effects) {
+    s16 clampedStep;
+    s32 index;
+    u16 *target;
+    u16 *base;
+
+    index       = countPaletteEffects(effects);
+    target      = &palettes->target[start];
+    base        = &palettes->base[start];
+    clampedStep = step;
+    if (clampedStep < 1) {
+        clampedStep = 1;
+    }
+    func_020e22f4(base, target, count * 2);
+    func_0208448c(color, count, (s16) ((s16) amount * 31 / 100), target);
+    if (times == PALETTE_FOREVER) {
+        effects[index].kind = PALETTE_BLINK_FOREVER;
+    } else {
+        effects[index].kind = PALETTE_BLINK;
+    }
+    effects[index].interval = interval;
+    effects[index].wait     = 0;
+    effects[index].start    = start;
+    effects[index].count    = count;
+    effects[index].colors   = target;
+    effects[index].stepR    = clampedStep;
+    effects[index].stepG    = clampedStep << 5;
+    effects[index].stepB    = clampedStep << 10;
+    effects[index].times    = times << 1;
+    return index;
 }
 
 /* Switches a blink's colors between the palettes' target and loaded colors. */

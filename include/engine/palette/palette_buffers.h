@@ -47,8 +47,8 @@ u16 *getMainPaletteTarget(s32 index);
 u16 *getSubPaletteColor(s32 index);
 u16 *getMainPaletteColor(s32 index);
 void restoreMainPalette(s32 index, s32 count);
-s32 startPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 times, s16 step,
+s32 startPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times,
                       struct PaletteSet *palettes, struct PaletteEffect *effects);
-void startMainPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 times, s16 step);
+void startMainPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times);
 
 #endif /* ENGINE_PALETTE_PALETTE_BUFFERS_H */
