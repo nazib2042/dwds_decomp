@@ -15,7 +15,10 @@
 #define BG_AFFINE_COUNT 2 /* BG2 and BG3 */
 #define BG_AFFINE_TASK_PRIORITY 0x122
 
+struct FieldMenuTask;
+
 void endMenuDigivolveTask(void);
+void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, u16 flags);
 void setSubBg3Center(s32 x, s32 y);
 void setMainBg3Center(s32 x, s32 y);
 void scrollSubBg3(s32 x, s32 y);

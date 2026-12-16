@@ -5,8 +5,63 @@
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "engine/text/expand_text.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
 #include "menus/digiconvert/convert_captions.h"
 #include "menus/digimon/menu_digivolve.h"
+#include "menus/field_menu/field_menu.h"
+
+/* Draws the field menu entry's name: clears the old text canvas, draws its
+ * background rectangle and prints the entry's name, taken from the six-entry
+ * table data_021167b8, with the player name as argument 0. */
+void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, u16 flags) {
+    struct FieldMenuEntries table = data_021167b8;
+    struct TextWindow *text;
+    struct ScreenCopy copy;
+    void *title;
+
+    if (task->work->text.width != 0 && task->work->text.height != 0) {
+        freeWindowImage(&task->work->text);
+        func_02030f18(&task->work->text, 0, sizeof(struct TextWindow));
+    }
+    copy.bg        = bg;
+    copy.unk2      = 0;
+    copy.unk4      = 0;
+    copy.x         = x;
+    copy.y         = y;
+    copy.srcX      = 0;
+    copy.srcY      = 0;
+    copy.width     = 0x14;
+    copy.height    = 2;
+    copy.src       = NULL;
+    copy.srcWidth  = 0x20;
+    copy.srcHeight = 0x20;
+    if (flags & 1) {
+        copySubBgScreenAndFlush((u8 *) &copy);
+    } else {
+        copyMainBgScreenAndFlush((u8 *) &copy);
+    }
+    func_020a5848();
+    title = func_0209cd08(table.entries[((s16 *) task->unk20)[4]]);
+    setTextArg(0, &PLAYER_NAME);
+    title        = func_0209e344(title);
+    text         = &task->work->text;
+    text->unk4   = bg;
+    text->unkA   = tiles + 1;
+    text->font   = 2;
+    text->width  = 0x14;
+    text->height = 2;
+    text->unk1C  = allocVramTransferData(0x500);
+    text->unk20  = allocVramTransferData(0x50);
+    text->flags  = flags;
+    func_020a6b10(text);
+    func_020a5338(text, title, 0, 0x270F);
+    func_020a5d1c(x, y, text);
+    func_020a5830();
+}
 
 /* Starts the two tasks that hand the affine parameters to the hardware at the
  * next VBlank, and resets them and the dials. */
@@ -198,9 +253,9 @@ void rotateMainBg3(s32 angle) {
  * 0x100 for none). */
 void rotateSubBg3(s32 divisor, s32 angle) {
     SUB_BG_AFFINE_CHANGED[1]   = TRUE;
-    SUB_BG_AFFINE[1].matrix[3] = (COSINE_TABLE[angle] << 8) / divisor;
+    SUB_BG_AFFINE[1].matrix[3] = func_0202de00(COSINE_TABLE[angle] << 8, divisor);
     SUB_BG_AFFINE[1].matrix[0] = SUB_BG_AFFINE[1].matrix[3];
-    SUB_BG_AFFINE[1].matrix[1] = (SINE_TABLE[angle] << 8) / divisor;
+    SUB_BG_AFFINE[1].matrix[1] = func_0202de00(SINE_TABLE[angle] << 8, divisor);
     SUB_BG_AFFINE[1].matrix[2] = -SUB_BG_AFFINE[1].matrix[1];
 }
 

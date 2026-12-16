@@ -12,8 +12,16 @@
 struct FieldMenuWork {
     /* 0x00 */ struct BgGraphics bg;  /* background 0xF, "m_bg02" */
     /* 0x18 */ struct BgGraphics bg2; /* background 4 */
-    /* 0x30 */ u8 unk30[0xC4];
+    /* 0x30 */ u8 unk30[0x24];
+    /* 0x54 */ struct TextWindow text; /* the entry's name canvas (func_020a6b10) */
+    /* 0x7C */ u8 unk7C[0x78];
 };
+
+struct FieldMenuEntries {
+    /* 0x0 */ u16 entries[6]; /* the field menu's six entries, 0 to 5 */
+};
+
+extern struct FieldMenuEntries data_021167b8;
 
 struct FieldMenuTask {
     /* 0x00 */ struct Task task;
