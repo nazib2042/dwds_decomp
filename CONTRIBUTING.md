@@ -119,8 +119,8 @@ it isn't the game's, and it stays delinked from the original.
    ```
    ninja && ninja report && python tools/check_matched.py
    ```
-5. **Check the progress.** `ninja report` writes the progress that
-   decomp.dev shows.
+5. **Check the progress.** `ninja report` writes the progress report to
+   `build/usa/report.json`, and `python tools/progress.py` summarizes it.
 
 ### The compiler writes functions backwards
 
@@ -274,8 +274,8 @@ breaks a module or a function.
   "Name the species data's fields". Add a body when the change needs
   explaining: what was found, why a form matches. No trailers.
 - One theme per commit. Matches, renames and moves go in separate commits:
-  decomp.dev shows a renamed or moved function as broken under its old name
-  and new under the new one.
+  a rename would otherwise show the function as both broken under its old
+  name and new under the new one in the progress report.
 - A commit that renames lists the renames (address, old name, new name).
 - Before committing, run the checks the CI runs:
   ```

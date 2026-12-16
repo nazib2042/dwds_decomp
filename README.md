@@ -1,9 +1,5 @@
 # Digimon World DS decomp
 
-| Version | Code | Data | Functions |
-|---|---|---|---|
-| 🇺🇸 USA (`ADNE`) | [![Code](https://decomp.dev/ReGame-Labs/dwds_decomp.svg?mode=shield&measure=code&label=Code)](https://decomp.dev/ReGame-Labs/dwds_decomp) | [![Data](https://decomp.dev/ReGame-Labs/dwds_decomp.svg?mode=shield&measure=data&label=Data)](https://decomp.dev/ReGame-Labs/dwds_decomp) | [![Functions](https://decomp.dev/ReGame-Labs/dwds_decomp.svg?mode=shield&measure=functions&label=Functions)](https://decomp.dev/ReGame-Labs/dwds_decomp) |
-
 [![Build](https://github.com/ReGame-Labs/dwds_decomp/actions/workflows/build.yaml/badge.svg)](https://github.com/ReGame-Labs/dwds_decomp/actions/workflows/build.yaml)
 [![Platform](https://img.shields.io/badge/platform-Nintendo%20DS-a6a6a6)](#the-rom)
 [![Compiler](https://img.shields.io/badge/compiler-mwccarm%201.2%2Fsp4-orange)](#toolchain)
@@ -24,14 +20,15 @@ that isn't C yet is delinked from the original ROM by
 [dsd](https://github.com/AetiasHax/ds-decomp) and linked back in, so each
 function decompiled to C replaces its piece of the original while
 `ninja check` keeps the match. Progress is measured by
-[objdiff](https://github.com/encounter/objdiff) and tracked on
-[decomp.dev](https://decomp.dev/ReGame-Labs/dwds_decomp).
+[objdiff](https://github.com/encounter/objdiff): `ninja report` writes its
+report to `build/usa/report.json`, and `python tools/progress.py` summarizes
+it.
 
-On 2026-10-09, 2386 of the game's 3665 functions are C (65.1%): 244,568 of
-its 1,065,540 bytes of code (23.0%). These figures count the game alone,
+As of 2026-12-16, 2532 of the game's 3665 functions are C (69.1%): 271,268
+of its 1,065,540 bytes of code (25.5%). These figures count the game alone,
 the ARM9 program's game code and overlays 0, 1, 2, 5 and 6, from objdiff's
-report and the functions' sizes in `symbols.txt`. The badges count the
-libraries too, so they show less.
+report and the functions' sizes in `symbols.txt`. `tools/progress.py` also
+prints objdiff's totals for all modules, which include the libraries.
 
 ## The ROM
 
@@ -101,8 +98,8 @@ also builds the whole ROM as `dwds_usa.nds`. Its SHA-1 only matches with the
 ARM7 BIOS in the repository's root as `arm7_bios.bin`, because the header's
 secure area checksum needs it; with the BIOS there, `ninja` checks the ROM's
 SHA-1 too. `ninja report` writes objdiff's progress report
-(`build/usa/report.json`), and `ninja objdiff` the `objdiff.json` that
-objdiff's GUI opens.
+(`build/usa/report.json`); `python tools/progress.py` summarizes it, and
+`ninja objdiff` writes the `objdiff.json` that objdiff's GUI opens.
 
 On Windows `configure.py` runs the compilers directly, without wibo.
 
