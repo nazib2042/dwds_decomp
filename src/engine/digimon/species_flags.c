@@ -9,7 +9,7 @@
 
 /* Returns the id of the index-th (0 to 2) Digimon of party slots 5 to 7, or
  * 0. */
-s32 func_020a1188(s32 index) {
+s32 func_020a1188(s16 index) {
     s32 i;
     s16 count;
     s32 id;

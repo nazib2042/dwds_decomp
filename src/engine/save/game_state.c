@@ -38,6 +38,27 @@ s16 func_020a0980(s32 id, s32 amount) {
     return digimon->unk72;
 }
 
+/* Adds amount to a Digimon's unk70, kept within 0 to 100, and updates flags
+ * 2 and 3 from its new value. */
+s32 func_020a0908(s32 id, s32 amount) {
+    struct Digimon *digimon = getDigimon(id);
+
+    digimon->unk70 += amount;
+    if (digimon->unk70 > MAX_UNK72) {
+        digimon->unk70 = MAX_UNK72;
+    }
+    if (digimon->unk70 < 0) {
+        digimon->unk70 = 0;
+    }
+    digimon->flags &= ~0xC;
+    if (digimon->unk70 < 10) {
+        digimon->flags |= 0x8;
+    } else if (digimon->unk70 < 20) {
+        digimon->flags |= 0x4;
+    }
+    return digimon->unk70;
+}
+
 /* Adds to the farms' food, kept within 0 to 999999, and returns it. */
 s32 addFood(s32 amount) {
     struct SaveData *save = SAVE;
@@ -264,6 +285,17 @@ s16 func_020a0428(s32 value) {
     return SAVE->unk4444;
 }
 
+/* Heals the first three party Digimon and the first three of the other
+ * kind (func_020a11e0 and func_020a1188). */
+void func_020a03f0(void) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        healDigimon(func_020a11e0(i));
+        healDigimon(func_020a1188(i));
+    }
+}
+
 /* Heals a Digimon fully: its HP and MP back to their maximum. */
 void healDigimon(s32 id) {
     struct Digimon *digimon;
@@ -304,6 +336,26 @@ void recordHighestLevel(void) {
 /* Returns the highest level the Digimon kept reached. */
 s16 getHighestLevel(void) {
     return SAVE->highestLevel;
+}
+
+/* Raises the save's unk4442 to the number of Digimon records in use. */
+void func_020a02f4(void) {
+    s32 i;
+    s32 count;
+    struct Digimon *digimon;
+
+    count = 0;
+    i     = 0;
+    do {
+        digimon = getDigimonAt(i);
+        i++;
+        if (digimon->id != 0) {
+            count++;
+        }
+    } while (i < 40);
+    if (SAVE->unk4442 < count) {
+        SAVE->unk4442 = count;
+    }
 }
 
 /* Counts the set flags of the 60 from 0x1C9. */

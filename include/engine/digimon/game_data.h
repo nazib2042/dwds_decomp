@@ -17,7 +17,7 @@ s32 findFreeDigimonIndex(void);
 void *func_020a1250(u32 index);
 void *func_020a1268(u32 index);
 s32 findDigimonIndex(s32 id);
-s32 func_020a11e0(s32 index);
+s32 func_020a11e0(s16 index);
 u8 *func_020a128c(u32 id);
 u8 *func_020a137c(s32 id);
 u8 *func_020a142c(u32 id);

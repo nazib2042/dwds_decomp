@@ -537,7 +537,7 @@ struct SaveData {
     /* 0x4438 */ s32 unk4438;
     /* 0x443C */ s32 unk443C; /* a Digimon id, or 0 (func_020a01d8) */
     /* 0x4440 */ s16 highestLevel; /* of the Digimon kept (recordHighestLevel) */
-    /* 0x4442 */ u8 unk4442[2];
+    /* 0x4442 */ s16 unk4442; /* the largest count of Digimon records in use (func_020a02f4) */
     /* 0x4444 */ s16 unk4444; /* up to 9999, only ever raised (func_020a0428) */
 };
 

@@ -25,6 +25,6 @@ s32 func_020a0d10(u32 index, s32 x, s32 y, s32 palette, u16 id);
 s32 func_020a0d88(u32 index, s32 x, s32 y, s32 palette, u16 id);
 s16 func_020a101c(void);
 s32 func_020a10d4(void);
-s32 func_020a1188(s32 index);
+s32 func_020a1188(s16 index);
 
 #endif /* ENGINE_DIGIMON_SPECIES_FLAGS_H */

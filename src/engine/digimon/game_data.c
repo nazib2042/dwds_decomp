@@ -179,7 +179,7 @@ s32 *func_020a1238(void) {
 
 /* Returns the id of the index-th (0 to 2) Digimon of the first 5 party
  * slots, or 0. */
-s32 func_020a11e0(s32 index) {
+s32 func_020a11e0(s16 index) {
     s32 i;
     s16 count;
     s32 id;
