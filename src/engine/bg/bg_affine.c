@@ -24,6 +24,15 @@ void initBgAffine(void) {
     initDials();
 }
 
+/* The files of the background graphics entry index, or NULL for an index past
+ * the last (0xB1). */
+void *func_0204871c(s32 index) {
+    if (index >= 0xB2) {
+        return NULL;
+    }
+    return data_0213537c[index];
+}
+
 /* Whether the main screen's mode makes BG2 an affine background (modes 2, 4
  * and 5). */
 s32 isMainBg2Affine(void) {
