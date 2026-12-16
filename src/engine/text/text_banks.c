@@ -4,6 +4,7 @@
 #include "engine/digimon/game_data.h"
 #include "engine/libs.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/setup.h"
 #include "engine/system/system.h"
 #include "engine/text/expand_text.h"
 #include "engine/text/text_args.h"
@@ -31,14 +32,48 @@
 #define ITEMS_DIJ 429
 #define ITEMS_END 499
 
+/* Draws the sprites of the current sprite text, positioning each one from its
+ * text's fixed position and the screen bounds and adding its OAM entry. */
+void func_0209d9d8(void) {
+    s32 i;
+    struct SpriteText *text = (struct SpriteText *) getCurrentTask();
+    struct SpriteTextSprite *entry;
+    s16 x;
+    s16 y;
+    union OamAttr *attr;
+
+    for (i = 0; i < text->count; i++) {
+        entry = &text->sprites[i];
+        if ((u16) entry->attr.attr[3] == 0xFFFF) {
+            continue;
+        }
+        x = text->x.part.whole + entry->x;
+        y = text->y.part.whole + entry->y;
+        if (x < -0x40) {
+            x = -0x40;
+        } else if (x > 0x100) {
+            x = 0x100;
+        }
+        if (y < -0x40) {
+            y = -0x40;
+        } else if (y > 0xC0) {
+            y = 0xC0;
+        }
+        attr             = &entry->attr;
+        attr->words[0]   = (attr->words[0] & 0xFE00FFFF) | (((u32) x & 0x1FF) << 16);
+        ((u8 *) attr)[0] = (u8) y;
+        addSubOamEntry(attr, text->unk28);
+    }
+}
+
 /* Sets sprite text id's unk30 and unk34 from unk30 and the next variadic
  * argument. */
 void func_0209d9a8(s32 id, s32 unk30, ...) {
     struct SpriteText *text = findTask(id);
     s32 *args               = &unk30;
 
-    text->unk30 = args[0];
-    text->unk34 = args[1];
+    text->x.value = args[0];
+    text->y.value = args[1];
 }
 
 /* Ends a sprite text, giving its tiles back with func_0208558c. */

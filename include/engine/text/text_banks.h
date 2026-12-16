@@ -33,10 +33,18 @@ struct SpriteText {
     /* 0x28 */ u16 unk28;
     u8 unk2A[4];
     /* 0x2E */ u16 count;   /* of its sprites */
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ void *sprites; /* 12 bytes each, freed on its end */
+    /* 0x30 */ union Fixed16 x;
+    /* 0x34 */ union Fixed16 y;
+    /* 0x38 */ struct SpriteTextSprite *sprites;
     /* 0x3C */ s16 unk3C;
+};
+
+/* One of a sprite text's sprites, 12 bytes each: its offset from its text's
+ * position and its OAM entry. attr.attr[3] is 0xFFFF when it is not drawn. */
+struct SpriteTextSprite {
+    /* 0x0 */ s16 x;
+    /* 0x2 */ s16 y;
+    /* 0x4 */ union OamAttr attr;
 };
 
 u16 *formatNumber(s32 value, s32 digits, u16 *buffer, s32 flags);
@@ -57,6 +65,7 @@ BOOL func_0209d8c8(s32 id);
 s16 func_0209d8e8(s32 id);
 void func_0209d900(s32 id);
 void func_0209d954(s32 id);
+void func_0209d9d8(void);
 void func_0209d9a8(s32 id, s32 unk30, ...);
 void *func_0209d41c(s16 id);
 void *getCharacterName(s16 index);
