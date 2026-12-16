@@ -10,6 +10,9 @@ struct Shop;
 
 void func_020d2910(struct Shop *shop);
 s32 isShopBackPressed(void);
+void func_020d3cf4(s32 value);
+void func_020d3c5c(void);
+void func_020d3428(void);
 void func_020d27cc(struct Shop *shop);
 void func_020d2258(struct Shop *shop);
 void func_020d4b1c(struct Shop *shop);
@@ -22,6 +25,7 @@ void setShopDigimonAnimation(s16 animation, struct Shop *shop);
 s32 func_020d3114(void);
 s32 func_020d3188(void);
 s32 func_020d31ec(void);
+void func_020d3dac(void);
 void func_020d3e64(struct Shop *shop);
 void func_020d5108(s32 index);
 void func_020d1ffc(struct Shop *shop);

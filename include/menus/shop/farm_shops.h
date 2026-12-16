@@ -22,6 +22,7 @@ void func_020cf558(struct Shop *shop);
 u8 fillFarmUpgrades(s32 farm);
 s32 func_020cf284();
 void func_020d107c(u16 item, struct Shop *shop);
+void func_020cde88(void);
 s16 fillFarmGoodsSellList(void);
 s32 fillFarmGoodsBuyList(void);
 void loadFarmGoods(void);
