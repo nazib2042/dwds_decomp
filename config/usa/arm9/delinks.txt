@@ -25,6 +25,7 @@ src/engine/sprite/sprite.c:
     .text       start:0x0203f8b0 end:0x020400f8
 
 src/engine/sprite/sprite_create.c:
+    complete
     .text       start:0x02040c38 end:0x02041504
 
 src/engine/bg/bg_screen.c:

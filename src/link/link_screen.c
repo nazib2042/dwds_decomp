@@ -68,7 +68,7 @@ void freeLinkScreenFonts(void) {
 }
 
 /* Shows the link level icon on the sub screen, at the top right corner. */
-void showSubLinkIcon(s32 palette, s32 unk12) {
+void showSubLinkIcon(s32 palette, u16 unk12) {
     if (SUB_LINK_ICON == -1) {
         SUB_LINK_ICON = createMainSprite(0x3F2, 0xF0, 0, palette, unk12);
         setMainSpriteBgPriority(SUB_LINK_ICON, 0);
@@ -83,7 +83,7 @@ void showSubLinkIcon(s32 palette, s32 unk12) {
 
 /* Shows the link level icon on the main screen, at the top right corner,
  * freeing the other one first. */
-void showMainLinkIcon(s32 palette, s32 unk12) {
+void showMainLinkIcon(s32 palette, u16 unk12) {
     s32 sprite;
 
     if (MAIN_LINK_ICON == -1) {

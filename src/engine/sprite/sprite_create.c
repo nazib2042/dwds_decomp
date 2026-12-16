@@ -6,7 +6,116 @@
 #include "engine/sprite/sprite_resources.h"
 #include "engine/system/display.h"
 #include "link/link_screen.h"
+#include "nitro/gx.h"
 #include "nitro/mmap.h"
+
+/* Creates a sprite on the main screen with the given kind, position, palette
+ * and arguments, and returns its index, or -1 if none is free. */
+u32 createMainSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg) {
+    s32 i;
+    struct Sprite *sprite;
+
+    for (i = 0x7F; i >= 0; i--) {
+        if (!(MAIN_SPRITES[i].flags & SPRITE_IN_USE)) {
+            break;
+        }
+    }
+    if (i >= 0x80) {
+        return -1;
+    }
+    sprite       = &MAIN_SPRITES[i];
+    sprite->x    = x;
+    sprite->y    = y;
+    sprite->kind = kind;
+    sprite->flags |= SPRITE_IN_USE;
+    sprite->unk1C         = 0;
+    sprite->unk1D         = 0x7F;
+    sprite->unk2C         = 0;
+    sprite->anim          = 0;
+    sprite->unk2E         = 0;
+    sprite->animLoops     = -1;
+    sprite->animLoopsDone = 0;
+    sprite->unk36         = 0;
+    sprite->unk38         = 0x10000;
+    sprite->unk3C         = 0x10000;
+    func_02040928(sprite, kind, arg);
+    func_020405d8(sprite, kind);
+    sprite->unk2A = 1;
+    if (((struct CharacterData *) sprite->unk40)->format == GX_TEXFMT_PLTT256) {
+        func_02040468(sprite, kind, palette, arg);
+    } else {
+        func_02040224(sprite, kind, palette, arg);
+    }
+    switch (*(s32 *) ((struct CharacterData *) sprite->unk40)->unk8) {
+        case 0x10:
+            sprite->unk31 = 0x20;
+            break;
+        case 0x100010:
+            sprite->unk31 = 0x40;
+            break;
+        case 0x200010:
+            sprite->unk31 = 0x80;
+            break;
+        case 0x300010:
+            sprite->unk31 = 0;
+            break;
+    }
+    return i;
+}
+
+/* Creates a sprite on the sub screen with the given kind, position, palette
+ * and arguments, and returns its index, or -1 if none is free. */
+s32 createSubSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg) {
+    s32 i;
+    struct Sprite *sprite;
+
+    for (i = 0x7F; i >= 0; i--) {
+        if (!(SUB_SPRITES[i].flags & SPRITE_IN_USE)) {
+            break;
+        }
+    }
+    if (i >= 0x80) {
+        return -1;
+    }
+    sprite       = &SUB_SPRITES[i];
+    sprite->x    = x;
+    sprite->y    = y;
+    sprite->kind = kind;
+    sprite->flags |= SPRITE_IN_USE;
+    sprite->unk1C         = 0;
+    sprite->unk1D         = 0x7F;
+    sprite->unk2C         = 0;
+    sprite->anim          = 0;
+    sprite->unk2E         = 0;
+    sprite->animLoops     = -1;
+    sprite->animLoopsDone = 0;
+    sprite->unk36         = 0;
+    sprite->unk38         = 0x10000;
+    sprite->unk3C         = 0x10000;
+    func_02040774(sprite, kind, arg);
+    func_020405d8(sprite, kind);
+    sprite->unk2A = 1;
+    if (((struct CharacterData *) sprite->unk40)->format == GX_TEXFMT_PLTT256) {
+        func_02040350(sprite, kind, palette, arg);
+    } else {
+        func_020400f8(sprite, kind, palette, arg);
+    }
+    switch (*(s32 *) ((struct CharacterData *) sprite->unk40)->unk8) {
+        case 0x10:
+            sprite->unk31 = 0x20;
+            break;
+        case 0x100010:
+            sprite->unk31 = 0x40;
+            break;
+        case 0x200010:
+            sprite->unk31 = 0x80;
+            break;
+        case 0x300010:
+            sprite->unk31 = 0;
+            break;
+    }
+    return i;
+}
 
 /* Frees all the main screen's sprites. */
 void freeMainSprites(void) {

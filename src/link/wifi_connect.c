@@ -156,7 +156,7 @@ void startWifiConnect(void) {
 
 /* Shows the signal icon at the top right corner, freeing the other one
  * first. */
-void showWifiLinkIcon(s32 palette, s32 unk12) {
+void showWifiLinkIcon(s32 palette, u16 unk12) {
     s32 sprite;
 
     if (MAIN_LINK_ICON == -1) {

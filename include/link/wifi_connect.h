@@ -19,7 +19,7 @@ struct WifiConnect {
 
 u8 isFriendRosterMenuEnded(void);
 void resetWifiMenuGlobals(void);
-void showWifiLinkIcon(s32 palette, s32 unk12);
+void showWifiLinkIcon(s32 palette, u16 unk12);
 void startWifiConnect(void);
 void runWifiConnect(void);
 void showWifiError(struct WifiConnect *connect);

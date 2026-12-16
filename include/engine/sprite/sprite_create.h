@@ -14,8 +14,8 @@ void freeSubSprite(); /* (u32 index): freeMainLinkIcon calls it without */
 void freeMainSprite(); /* (u32 index): freeSubLinkIcon calls it without */
 void freeSubSprites(void);
 void freeMainSprites(void);
-s32 createSubSprite();
-u32 createMainSprite();
+s32 createSubSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg);
+u32 createMainSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg);
 struct SpritePalette *getSpritePalette(s32 index);
 struct SpriteCells *getSpriteCells(s16 index);
 struct SpriteChars *getSpriteChars(s16 index);
