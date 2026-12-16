@@ -230,9 +230,11 @@ src/engine/script/cmd_wait.c:
     .text       start:0x0208d8b8 end:0x0208e0c8
 
 src/engine/script/cmd_fade.c:
+    complete
     .text       start:0x0208ee58 end:0x0208f720
 
 src/engine/script/cmd_thread.c:
+    complete
     .text       start:0x0208f720 end:0x0208ff7c
 
 src/engine/script/cmd_var.c:
@@ -260,6 +262,7 @@ src/engine/script/cmd_map.c:
     .text       start:0x020940e8 end:0x020948f4
 
 src/engine/script/cmd_core.c:
+    complete
     .text       start:0x020948f4 end:0x02095110
 
 src/engine/script/interpreter.c:

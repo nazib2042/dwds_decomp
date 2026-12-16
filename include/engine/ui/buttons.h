@@ -43,6 +43,8 @@ struct ButtonGroup;
 struct Rect;
 
 s16 getGroupTappedButton(struct ButtonGroup *group);
+void func_020b17b4(struct Rect *rect, s32 index);
+void func_020b1888(struct Rect *rect, s32 index);
 void getSpriteCellRect();
 void getSubSpriteRect(struct Rect *rect, u16 sprite);
 void getMainSpriteRect(struct Rect *rect, u16 sprite);

@@ -1,11 +1,14 @@
 #include "engine/script/cmd_thread.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/script/cmd_core.h"
 #include "engine/script/interpreter.h"
 #include "engine/script/operand.h"
+#include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
+#include "engine/ui/buttons.h"
 #include "engine/window/choice_dialog.h"
 #include "engine/window/dialogue_window.h"
 #include "field/event_scripts/data.h"
@@ -113,6 +116,44 @@ void func_0208fc90(void) {
     endTask(task);
 }
 
+/* Starts a main screen sprite task for an actor and sleeps the thread until
+ * it ends. */
+s32 func_0208fbe8(struct ScriptThread *thread) {
+    s16 anim;
+    struct Rect rect;
+    struct TimedSpriteTask *task;
+
+    anim = readOperand(thread);
+    func_020b1888(&rect, readOperand(thread));
+    task         = createTask(func_0208fae8, 0xF000);
+    task->state  = 0;
+    task->thread = thread->index;
+    task->frames = 0x46;
+    task->sprite = createMainSprite(0x21c, (s16) (rect.x + rect.width), rect.y, 0xF, 0);
+    setMainSpriteAnim(task->sprite, anim, 1);
+    suspendScriptThread(thread->index);
+    return 0;
+}
+
+/* The same on the sub screen, with a sound. */
+s32 func_0208fb38(struct ScriptThread *thread) {
+    s16 anim;
+    struct Rect rect;
+    struct TimedSpriteTask *task;
+
+    anim = readOperand(thread);
+    func_020b17b4(&rect, readOperand(thread));
+    task         = createTask(func_0208fa98, 0xF000);
+    task->state  = 0;
+    task->thread = thread->index;
+    task->frames = 0x46;
+    task->sprite = createSubSprite(0x21C, (s16) (rect.x + rect.width), rect.y, 0xF, 0);
+    setSubSpriteAnim(task->sprite, anim, 1);
+    suspendScriptThread(thread->index);
+    playSound(0x15);
+    return 0;
+}
+
 /* Frees command 0x8E's main screen sprite once its frames are over, and wakes
  * the thread. */
 void func_0208fae8(void) {
@@ -186,6 +227,34 @@ s32 cmdStartChildThread(struct ScriptThread *thread) {
     }
     thread->children[i] = index;
     child->parent       = thread->index;
+    if (thread->index < index) {
+        sleepScriptThread(index, 1);
+    }
+    return 1;
+}
+
+/* Command: starts a child thread on an event script in the operand's child
+ * slot, and copies the parent's screen sprites to it. */
+s32 func_0208f908(struct ScriptThread *thread) {
+    s16 slot;
+    u8 index;
+    u16 *script;
+    struct ScriptThread *child;
+
+    script                 = (u16 *) &EVENT_SCRIPTS[readScriptWord(thread)];
+    slot                   = readOperand(thread);
+    index                  = startScriptThread(script, 0);
+    thread->children[slot] = index;
+    child                  = &SCRIPT_THREADS[index];
+    child->parent          = thread->index;
+    if (thread->mainSprite != 0xFFFF) {
+        child->mainSprite = thread->mainSprite;
+        child->flags |= SCRIPT_THREAD_KEEP_MAIN_SPRITE;
+    }
+    if (thread->subSprite != 0xFFFF) {
+        child->subSprite = thread->subSprite;
+        child->flags |= SCRIPT_THREAD_KEEP_SUB_SPRITE;
+    }
     if (thread->index < index) {
         sleepScriptThread(index, 1);
     }

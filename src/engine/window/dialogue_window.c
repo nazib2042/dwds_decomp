@@ -12,7 +12,7 @@ BOOL func_020a7538(void) {
 }
 
 /* Opens the text box of func_020a725c. */
-void func_020a74ec(s16 unk2E, s16 unk26) {
+void func_020a74ec(u16 unk2E, u16 unk26) {
     struct TextBox *box;
 
     box           = createTask(&func_020a725c, 0x104);
@@ -24,7 +24,7 @@ void func_020a74ec(s16 unk2E, s16 unk26) {
 }
 
 /* Opens the text box of func_020a6f10. */
-void func_020a74a0(s16 unk2E, s16 unk26) {
+void func_020a74a0(u16 unk2E, u16 unk26) {
     struct TextBox *box;
 
     box           = createTask(&func_020a6f10, 0x104);

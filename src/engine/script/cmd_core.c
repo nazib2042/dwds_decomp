@@ -33,6 +33,16 @@ void suspendScriptThread(u8 thread) {
     sleepScriptThread(thread, -1);
 }
 
+/* Puts a script thread asleep for frames. */
+void sleepScriptThread(u8 thread, s16 frames) {
+    struct ScriptThread *t = &SCRIPT_THREADS[thread];
+
+    if (t->flags != 0) {
+        t->flags |= SCRIPT_THREAD_ASLEEP;
+        t->sleepFrames = frames;
+    }
+}
+
 /* Starts func_02094ec4's fade from level 0 down to -16. */
 void func_02095044(void) {
     struct MapFadeTask *task;
@@ -120,6 +130,21 @@ void func_02094e74(void) {
 /* Calls isMainPaletteEffectRunning with -1 and drops its result. */
 void func_02094e64(void) {
     isMainPaletteEffectRunning(-1);
+}
+
+/* Wakes a script thread. */
+void wakeScriptThread(u8 thread) {
+    struct ScriptThread *t = &SCRIPT_THREADS[thread];
+
+    if (t->flags != 0) {
+        t->flags &= ~SCRIPT_THREAD_ASLEEP;
+        t->sleepFrames = 0;
+    }
+}
+
+/* Sets a script thread's local variable index to value. */
+void func_02094e14(s32 thread, s32 index, s16 value) {
+    getScriptThread(thread)->vars[index] = value;
 }
 
 /* Sets a script thread's sub screen sprite. */
@@ -283,6 +308,19 @@ s32 cmdJumpUnlessFlagIs(struct ScriptThread *thread) {
     return 1;
 }
 
+/* Command: tests a local flag and jumps ahead unless it has the operand's
+ * state. */
+s32 func_02094a28(struct ScriptThread *thread) {
+    s32 bit = testBit(resolveOperand(thread, (s16) thread->pc[1]), thread->localFlags);
+
+    if (bit == thread->pc[2]) {
+        thread->pc += 3;
+    } else {
+        thread->pc += *thread->pc;
+    }
+    return 1;
+}
+
 /* Command 0x0E: plays a BGM, or stops it for SCRIPT_BGM_STOP. */
 s32 cmdPlayBgm(struct ScriptThread *thread) {
     s16 bgm;
@@ -307,5 +345,45 @@ s32 cmdPlaySound(struct ScriptThread *thread) {
         playSound(sound);
     }
     thread->pc += 1;
+    return 1;
+}
+
+/* Command: increments the local variable of the operand. */
+s32 func_0209498c(struct ScriptThread *thread) {
+    s16 index;
+
+    index = readOperand(thread);
+    thread->vars[index]++;
+    return 1;
+}
+
+/* Command: adds the second operand to the local variable of the first. */
+s32 func_02094950(struct ScriptThread *thread) {
+    s16 index;
+    s16 value;
+
+    index = readOperand(thread);
+    value = readOperand(thread);
+    thread->vars[index] += value;
+    return 1;
+}
+
+/* Command: negates the local variable of the operand. */
+s32 func_0209492c(struct ScriptThread *thread) {
+    s16 index;
+
+    index               = readOperand(thread);
+    thread->vars[index] = -thread->vars[index];
+    return 1;
+}
+
+/* Command: subtracts the second operand from the local variable of the first. */
+s32 func_020948f4(struct ScriptThread *thread) {
+    s16 index;
+    s16 value;
+
+    index               = readOperand(thread);
+    value               = readOperand(thread);
+    thread->vars[index] = thread->vars[index] - value;
     return 1;
 }

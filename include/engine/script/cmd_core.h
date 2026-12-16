@@ -24,7 +24,12 @@ struct MapFadeTask {
 };
 
 s32 cmdSleep(struct ScriptThread *thread);
-s32 func_02094e14();
+s32 func_020948f4(struct ScriptThread *thread);
+s32 func_0209498c(struct ScriptThread *thread);
+s32 func_02094950(struct ScriptThread *thread);
+s32 func_0209492c(struct ScriptThread *thread);
+s32 func_02094a28(struct ScriptThread *thread);
+void func_02094e14(s32 thread, s32 index, s16 value);
 void func_02094e64(void);
 void sleepScriptThread(u8 thread, s16 frames);
 s32 cmdPlayBgm(struct ScriptThread *thread);

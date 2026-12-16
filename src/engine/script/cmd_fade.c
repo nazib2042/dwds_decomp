@@ -184,6 +184,68 @@ s32 func_0208f238(struct ScriptThread *thread) {
     return 0;
 }
 
+/* Command: the same for the second message window. */
+s32 func_0208f1ac(struct ScriptThread *thread) {
+    s16 bank;
+    s16 text;
+
+    bank = readOperand(thread);
+    text = readOperand(thread);
+    setGameFlag(0x3F3);
+    if (getGameFlag(0x3F6) != 0) {
+        thread->pc -= 3;
+        return 0;
+    }
+    if (data_021d8cb8 & 1) {
+        return 1;
+    }
+    data_021d8cb8 |= 1;
+    func_0208f068(thread, bank, text);
+    setGameFlag(0x3F4);
+    return 0;
+}
+
+/* Command: shows a message in the first window and sets event flag 0x3F4;
+ * if a message is showing, sets flag 0x3F3 and rewinds the script. */
+s32 func_0208f120(struct ScriptThread *thread) {
+    s16 bank;
+    s16 text;
+
+    bank = readOperand(thread);
+    text = readOperand(thread);
+    setGameFlag(0x3F3);
+    if (getGameFlag(0x3F6) != 0) {
+        thread->pc -= 3;
+        return 0;
+    }
+    if (data_021d8cb8 & 2) {
+        return 1;
+    }
+    data_021d8cb8 |= 2;
+    func_0208f068(thread, bank, text);
+    setGameFlag(0x3F4);
+    return 0;
+}
+
+/* Opens a message window for a text in a text bank and starts the task that
+ * sleeps the thread until the message closes. */
+void func_0208f068(struct ScriptThread *thread, s16 bank, s16 text) {
+    struct ThreadWaitTask *task;
+
+    loadTextBank(bank);
+    if (data_021d8cb8 & 1) {
+        func_020a74ec((u16) text, 0);
+        task = createTask(&func_0208f030, 0x106);
+        data_021d8cb8 |= 4;
+    } else if (data_021d8cb8 & 2) {
+        func_020a74a0((u16) text, 0);
+        task = createTask(&func_0208eff8, 0x106);
+        data_021d8cb8 |= 8;
+    }
+    task->thread = thread->index;
+    suspendScriptThread(thread->index);
+}
+
 /* Wakes its thread once bit 2 of data_021d8cb8 is clear. */
 void func_0208f030(void) {
     struct ThreadWaitTask *task;
