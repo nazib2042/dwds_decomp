@@ -21,7 +21,7 @@ u8 isFriendRosterMenuEnded(void);
 void resetWifiMenuGlobals(void);
 void showWifiLinkIcon(s32 palette, s32 unk12);
 void startWifiConnect(void);
-s32 runWifiConnect();
+void runWifiConnect(void);
 void showWifiError(struct WifiConnect *connect);
 void onFriendRosterMenuEnd(void);
 void copyRosterFriendRow(struct WifiData *wifi, s32 friendData, void *dest);

@@ -146,6 +146,7 @@ src/link/wifi_friend_roster.c:
     .text       start:0x02074130 end:0x02075098
 
 src/link/wifi_connect.c:
+    complete
     .text       start:0x02075098 end:0x020759f4
 
 src/link/wifi_matching.c:

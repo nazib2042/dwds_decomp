@@ -8,6 +8,7 @@
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/sprite/sprite_draw.h"
+#include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/text/text_args.h"
@@ -20,6 +21,8 @@
 #include "link/link_session.h"
 #include "link/wifi.h"
 #include "link/wifi_friend_roster.h"
+
+#define REG_IME_ADDR 0x04000208
 
 /* Shows the Wi-Fi connection's error, getWifiErrorKind's kind with
  * getWifiErrorCode's code, and waits for a button or a touch. */
@@ -110,6 +113,35 @@ void showWifiError(struct WifiConnect *connect) {
             connect->state = (u16) (connect->state + 1);
             func_020ac6f8();
             return;
+    }
+}
+
+/* The task that connects to Nintendo Wi-Fi: sets the Wi-Fi state and, once
+ * func_020b599c returns 10, loads the menus' overlay and resets the game. */
+void runWifiConnect(void) {
+    struct WifiConnect *connect = (struct WifiConnect *) getCurrentTask();
+
+    switch (connect->state) {
+        case 0:
+            func_020b59a8(1, 0);
+            connect->state++;
+            break;
+        case 1:
+            if (func_020b599c() != 10) {
+                break;
+            }
+            loadOverlay(6);
+            func_020b59a8(7, 0);
+            func_020b59a8(2, 0);
+            func_020e2b38(1);
+            func_020d9fb0(1);
+            (void) *(vu16 *) REG_IME_ADDR; /* reads the old REG_IME before setting it */
+            *(vu16 *) REG_IME_ADDR = 1;
+            func_020e5df0();
+            func_020878ec();
+            softReset();
+            connect->state++;
+            break;
     }
 }
 
