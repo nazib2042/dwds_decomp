@@ -7,11 +7,15 @@
 
 #include "types.h"
 
+struct DigimonGuide;
+
 void func_ov006_02298298(void);
-void func_ov006_02297d74(u16 number, s16 unk2, s16 unk4, s16 y, u8 window);
+s32 func_ov006_02297f58(s32 index);
+void func_ov006_02297d74(u16 number, s16 x, s16 y, s16 tile, u8 window);
 void func_ov006_02298314(void);
 void func_ov006_02298390(void);
 void func_ov006_02298568(void);
+void func_ov006_02298180(struct DigimonGuide *guide);
 void func_ov006_0229801c(s32 index, s16 *value, s16 end, s16 step);
 u8 func_ov006_02298054(void);
 

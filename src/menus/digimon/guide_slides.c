@@ -1,7 +1,14 @@
 #include "menus/digimon/guide_slides.h"
+#include "engine/bg/bg_load.h"
 #include "engine/bg/bg_screen.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/display.h"
+#include "engine/system/system.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_banks.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
 #include "menus/digimon/data.h"
 
 /* Frees main screen sprites 6 to 9, those of func_ov006_02298598. */
@@ -58,6 +65,17 @@ void func_ov006_02298298(void) {
     addSubSpriteFlags(9, SPRITE_HIDDEN);
     addSubSpriteFlags(0xA, SPRITE_HIDDEN);
     addSubSpriteFlags(0xB, SPRITE_HIDDEN);
+}
+
+/* Sets the sub screen sprites 8, 9 and 10 to the ones, tens and hundreds
+ * digits of the cursor species' count2 (SPECIES_RECORDS). */
+void func_ov006_02298180(struct DigimonGuide *guide) {
+    s32 count;
+
+    count = SPECIES_RECORDS[data_ov006_0229f548[guide->scroll + guide->cursor]].count2;
+    setSubSpriteAnim(8, (s8) (count % 10), -1);
+    setSubSpriteAnim(9, (s8) ((count % 100) / 10), -1);
+    setSubSpriteAnim(10, (s8) ((count % 1000) / 100), -1);
 }
 
 /* Slides main screen sprites 6 to 9 left, 16 pixels a frame, each once the
@@ -123,4 +141,62 @@ void func_ov006_0229801c(s32 index, s16 *value, s16 end, s16 step) {
     data_ov006_0229f5d0[index] = value;
     data_ov006_0229f550[index] = end;
     data_ov006_0229f560[index] = step;
+}
+
+/* Steps slide index's value toward its end by its step; whether it got
+ * there (1 when reached, 0 before). */
+s32 func_ov006_02297f58(s32 index) {
+    data_ov006_0229f5d0[index][0] += data_ov006_0229f560[index];
+    if (data_ov006_0229f560[index] > 0) {
+        if (data_ov006_0229f5d0[index][0] >= data_ov006_0229f550[index]) {
+            data_ov006_0229f5d0[index][0] = data_ov006_0229f550[index];
+            return 1;
+        }
+    } else if (data_ov006_0229f560[index] < 0) {
+        if (data_ov006_0229f5d0[index][0] <= data_ov006_0229f550[index]) {
+            data_ov006_0229f5d0[index][0] = data_ov006_0229f550[index];
+            return 1;
+        }
+    } else {
+        data_ov006_0229f5d0[index][0] = data_ov006_0229f550[index];
+        return 1;
+    }
+    return 0;
+}
+
+/* Draws a row's three-digit number (or the placeholder for 0xFFFE and
+ * 0xFFFF) as a text window at x, y in the window, using tile as its tile
+ * base, and frees the text window. */
+void func_ov006_02297d74(u16 number, s16 x, s16 y, s16 tile, u8 window) {
+    struct TextWindow text;
+    u16 *buffer;
+
+    buffer    = (u16 *) allocVramTransferData(0xA);
+    buffer[0] = 0xD;
+    if (number == 0xFFFE || number == 0xFFFF) {
+        buffer[1] = buffer[2] = buffer[3] = 0;
+        buffer[4]                         = 0xFFFF;
+    } else {
+        formatNumber(number, 3, &buffer[1], 1);
+    }
+    func_020a5848();
+    text.unk4   = 2;
+    text.unkA   = tile + 1;
+    text.font   = 3;
+    text.width  = 4;
+    text.height = 2;
+    text.unk1C  = heapAlloc(0x100, -8);
+    text.unk20  = heapAlloc(0x10, -8);
+    freeLater(text.unk1C);
+    freeLater(text.unk20);
+    text.flags = 0;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 0x270F);
+    func_020a5bbc(&text, x, y, window);
+    func_020a5830();
+    if (text.width == 0 || text.height == 0) {
+        return;
+    }
+    freeWindowImage(&text);
+    CLEAR(&text, sizeof(text));
 }

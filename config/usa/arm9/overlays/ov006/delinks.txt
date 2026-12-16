@@ -59,6 +59,7 @@ src/menus/digimon/digivolve_screen_open.c:
     .text       start:0x02296c3c end:0x02297d74
 
 src/menus/digimon/guide_slides.c:
+    complete
     .text       start:0x02297d74 end:0x02298598
 
 src/menus/digimon/guide_data.c:
