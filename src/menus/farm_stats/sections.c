@@ -1,7 +1,10 @@
 #include "menus/farm_stats/sections.h"
+#include "engine/bg/bg_screen.h"
 #include "engine/digimon/game_data.h"
 #include "engine/libs.h"
+#include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/sprite/sprite_draw.h"
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "menus/farm_stats/stats_screen.h"
@@ -215,6 +218,53 @@ void func_020cb074(void) {
     closeMoveListDisplay(0);
     freeMoveDisplaySprite(0);
     closeMoveDisplay(0);
+}
+
+/* Sets up the section menu: five sprites, its button group with four
+ * rectangle buttons and their work, and the sprites' BG priorities, flags and
+ * animations. */
+void func_020cadbc(struct StatsScreen *screen) {
+    struct ButtonGroup *group;
+    s32 i;
+
+    createMainSpriteAt(0x3BF, 0xA4, 0x32, 0, 0, 5);
+    createMainSpriteAt(0x3BF, 0xB0, 0x54, 0, 0, 4);
+    createMainSpriteAt(0x3BF, 0xD8, 0x54, 0, 0, 3);
+    createMainSpriteAt(0x3BF, 0xE4, 0x32, 0, 0, 2);
+    createMainSpriteAt(0x3BF, 0xC4, 0x1C, 0, 0, 1);
+    addMainSpriteFlags(1, 0x10);
+    addMainSpriteFlags(2, 0x10);
+    addMainSpriteFlags(3, 0x10);
+    addMainSpriteFlags(4, 0x10);
+    addMainSpriteFlags(5, 0x10);
+    setMainSpriteBgPriority(1, 0);
+    setMainSpriteBgPriority(2, 0);
+    setMainSpriteBgPriority(3, 0);
+    setMainSpriteBgPriority(4, 0);
+    setMainSpriteBgPriority(5, 0);
+    setMainSpriteAnim(1, 0, -1);
+    setMainSpriteAnim(2, 6, -1);
+    setMainSpriteAnim(3, 0xC, -1);
+    setMainSpriteAnim(4, 9, -1);
+    setMainSpriteAnim(5, 5, -1);
+    screen->buttons = createButtonGroup(0x38, screen->unk4C, func_020ca1a8);
+    for (i = 0; i < 4; i++) {
+        addRectButton(data_021283fc[i * 4], data_021283fc[i * 4 + 1], data_021283fc[i * 4 + 2], data_021283fc[i * 4 + 3], 0,
+                      screen->buttons);
+    }
+    group          = findTask(screen->buttons);
+    group->work[0] = 0;
+    group->work[1] = 1;
+    group->work[2] = 2;
+    group->work[3] = 3;
+    group->work[4] = 4;
+    func_0203e878(1, (u16) (group->work[0] + 0x40));
+    func_0203e878(2, (u16) (group->work[1] + 0x40));
+    func_0203e878(3, (u16) (group->work[2] + 0x40));
+    func_0203e878(4, (u16) (group->work[3] + 0x40));
+    func_0203e878(5, (u16) (group->work[4] + 0x40));
+    group->work[5] = 0;
+    group->work[6] = 0;
 }
 
 /* Moves the section menu's button group (func_020ca1a8) to its state 20, kept

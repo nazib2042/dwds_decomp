@@ -2314,6 +2314,7 @@ extern u8 data_021168c0[];
 extern u16 data_021271f4[][4];
 extern u16 data_0212720c[][4];
 extern s16 data_021283d4[]; /* the skill pages' tabs, 4 each: x, y, width and height */
+extern s16 data_021283fc[]; /* the section menu's four buttons, 4 each: x, y, width and height */
 extern char data_02137658[];
 extern char data_0213765c[];
 extern char data_02137668[];

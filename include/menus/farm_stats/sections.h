@@ -8,6 +8,8 @@
 
 struct StatsScreen;
 
+void func_020ca1a8();
+void func_020cadbc(struct StatsScreen *screen);
 u8 func_020cad30(struct StatsScreen *screen);
 void func_020cad9c(struct StatsScreen *screen);
 void func_020cb074(void);
