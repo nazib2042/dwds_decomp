@@ -342,6 +342,7 @@ src/title/title_menu.c:
     .text       start:0x020aa2e4 end:0x020ac01c
 
 src/engine/window/message_box.c:
+    complete
     .text       start:0x020ac01c end:0x020ac884
 
 src/engine/ui/digimon_list.c:

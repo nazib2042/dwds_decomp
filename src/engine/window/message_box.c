@@ -2,13 +2,18 @@
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_buffers.h"
+#include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "engine/text/font.h"
 #include "engine/text/window_text.h"
+#include "engine/ui/buttons.h"
 #include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
 #include "engine/window/window.h"
+#include "engine/window/window_draw.h"
 #include "farm/farm_groups.h"
 #include "title/title_menu.h"
 
@@ -29,6 +34,63 @@
 #define UI_FLAG_TITLE_MENU 3
 #define FLAG_UNK400 0x400 /* clear while the title menu runs */
 #define RESULT_NONE 9999
+
+/* The button group's callback: records the touch and moves the cursor's
+ * highlight; the callback of the message window's buttons. */
+void func_020ac790(s16 touched, s16 cursor, struct ButtonGroup *group) {
+    struct Menu *menu;
+    struct Rect rect;
+    s32 choice;
+
+    menu = findTask(MENU_TASK_ID);
+    if (menu == NULL) {
+        return;
+    }
+    getWindow(menu->window);
+    choice = getChosenButton(group->task.id);
+    if (choice >= 0) {
+        menu->result = choice;
+        playSound(1);
+    }
+    if (menu->cursor == cursor) {
+        return;
+    }
+    menu->cursor = cursor;
+    rect.x       = 1;
+    rect.y       = menu->cursor * 5 + 0xB;
+    rect.width   = 0x1A;
+    rect.height  = 5;
+    func_020a8974(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
+    redrawWindow(menu->window);
+}
+
+/* Closes the message window's task (func_020ac6f8), ending its palette
+ * effects, button group, window and font slot. */
+void func_020ac6f8(void) {
+    struct Menu *menu;
+
+    if (getUiFlag(UI_FLAG_MESSAGE) == 0) {
+        return;
+    }
+    menu = findTask(MENU_TASK_ID);
+    if (menu == NULL) {
+        return;
+    }
+    if (menu->unk3E != -1) {
+        if (menu->flags & 4) {
+            stopMainPaletteEffects(menu->unk3E);
+        } else {
+            stopSubPaletteEffects(menu->unk3E);
+        }
+    }
+    if (menu->buttons != 0xFFFF) {
+        closeButtonGroup(menu->buttons);
+    }
+    closeWindowAndClear(&menu->window);
+    func_020a9610((s8) menu->gfxSlot);
+    endTask(menu);
+    clearUiFlag(UI_FLAG_MESSAGE);
+}
 
 /* Returns the result of the message window (struct Menu), or 9999 when none
  * is open. */
@@ -55,8 +117,68 @@ s32 func_020ac678(void) {
 }
 
 /* Shows one of getFarmText's texts in the message window (func_020ac2ec). */
-s32 func_020ac650(s32 index, s32 value, s32 value2) {
-    return func_020ac2ec(getFarmText(index), value, value2);
+void func_020ac650(s32 index, s32 value, s32 value2) {
+    func_020ac2ec(getFarmText(index), value, value2);
+}
+
+/* Shows text in the message window if it is open, or puts it in the window
+ * with the cursor, palette, second color and flags. */
+void func_020ac2ec(void *text, s32 cursor, s32 flags) {
+    struct Menu *menu;
+    struct Window *window;
+    struct Rect rect;
+
+    if (getUiFlag(UI_FLAG_MESSAGE) == 0) {
+        return;
+    }
+    menu   = findTask(MENU_TASK_ID);
+    window = getWindow(menu->window);
+    menu->flags &= ~0xC2;
+    menu->flags |= flags;
+    menu->text   = text;
+    menu->result = -1;
+    if (cursor > -1) {
+        menu->cursor = cursor;
+    }
+    if (menu->buttons != 0xFFFF) {
+        if (menu->flags & 4) {
+            stopMainPaletteEffects(menu->unk3E);
+            restoreMainPalette((s16) ((menu->palette << 4) + 0xF), 1);
+        } else {
+            stopSubPaletteEffects(menu->unk3E);
+            restoreSubPalette((s16) ((menu->palette << 4) + 0xF), 1);
+        }
+        closeButtonGroup(menu->buttons);
+        menu->buttons = 0xFFFF;
+        menu->unk3E   = -1;
+        func_020a8a98(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3], window->unk4);
+    }
+    func_020a68cc(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, menu->text, 0, (u8) menu->palette,
+                  3, 2, 0);
+    func_020a869c(menu->window, 0, 0x3E7, 0x3E7);
+    if ((flags & 2) == 0) {
+        menu->count    = 2;
+        menu->buttons  = createButtonGroup(7, menu->cursor, func_020ac790);
+        menu->unk40[0] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8), (s16) ((window->y + menu->unk50[1]) * 8),
+                                       0x60, 0x20, 0, menu->buttons);
+        menu->unk40[1] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8 + 0x70),
+                                       (s16) ((window->y + menu->unk50[1]) * 8), 0x60, 0x20, 0, menu->buttons);
+        rect.x         = 1;
+        rect.y         = menu->cursor * 5 + 0xB;
+        rect.width     = 0x1A;
+        rect.height    = 5;
+        func_020a8974(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
+        redrawWindow(menu->window);
+        func_020a869c(menu->window, 0, (s16) ((window->x + 0x17) * 8 + 0x100), (s16) ((window->y + 7) * 8));
+        menu->state = 0x1F4;
+    } else {
+        if (menu->flags & 0x40) {
+            menu->state = 0x2BC;
+            return;
+        }
+        func_020a869c(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8), (s16) ((window->y + menu->unk58[1]) * 8));
+        menu->state = 0x258;
+    }
 }
 
 /* Prints two texts into the message window: the first in its text rect, the
