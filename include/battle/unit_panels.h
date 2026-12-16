@@ -30,7 +30,7 @@ s32 func_0207e694(void);
 u8 func_0207e6ac(void);
 void func_0207e6bc(s8 value);
 s32 isTouchInRect(u32 left, u32 top, u32 right, u32 bottom);
-s32 func_0207e6cc();
+void func_0207e6cc(void);
 void markUnitChanged(s32 unit);
 s32 isUnitChanged(s32 unit);
 void func_0207e574(u16 *src);

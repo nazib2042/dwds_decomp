@@ -5,10 +5,14 @@
 #include "engine/input/touch.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/script/interpreter.h"
+#include "engine/system/display.h"
 #include "engine/text/font.h"
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/message_box.h"
+#include "menus/shop/shop.h"
 
 /* Whether the touch is inside the rectangle, edges included. */
 s32 isTouchInRect(u32 left, u32 top, u32 right, u32 bottom) {
@@ -21,6 +25,51 @@ s32 isTouchInRect(u32 left, u32 top, u32 right, u32 bottom) {
         return 1;
     }
     return 0;
+}
+
+/* The shop's opening task: fades the main palettes out, sets the shop's mode,
+ * opens the shop and, once its byte is set, hides the main layers until the
+ * shop closes and shows them again, tells the script (global 0xFFFF8012) and
+ * ends. */
+void func_0207e6cc(void) {
+    struct StateTask *task = (struct StateTask *) getCurrentTask();
+
+    if (task->wait > 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0:
+            fadeOutMainPalette(0, 0x100, 0, 0, 4);
+            fadeOutMainPalette(0x900, 0x100, 0, 0, 4);
+            fadeOutMainPalette(0xA00, 0x800, 0, 0, 4);
+            func_0207e6bc(0);
+            task->wait = 0x20;
+            task->state++;
+            break;
+        case 1:
+            func_020ac1f8();
+            func_020a3454(1);
+            task->state++;
+            break;
+        case 2:
+            openShop();
+            task->state++;
+            break;
+        case 3:
+            if (data_021bb7dc == 0) {
+                return;
+            }
+            hideMainLayers(0x1F);
+            func_020ac1f8();
+            task->state++;
+            break;
+        case 4:
+            showMainLayers(0x1F);
+            setScriptGlobal(0xFFFF8012, 1);
+            endTask(task);
+            break;
+    }
 }
 
 /* Sets the byte the shop screens of menus/shop/farm_shops.c and menus/shop/item_equipment_shop.c set to 1

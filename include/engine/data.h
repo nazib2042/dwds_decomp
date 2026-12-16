@@ -1780,7 +1780,7 @@ extern struct UnitStatus UNIT_STATUS[UNIT_COUNT];
 extern struct UnitPanel UNIT_PANELS[UNIT_PANEL_COUNT];
 extern s8 data_021bb7d4;
 extern u8 data_021bb7d8;
-extern s8 data_021bb7dc;
+extern u8 data_021bb7dc;
 extern u16 data_021bb7e0[16];
 extern u16 data_021bb800[2][19];
 extern u16 data_021bb84c[2][23];
