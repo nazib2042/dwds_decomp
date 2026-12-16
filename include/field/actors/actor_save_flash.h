@@ -19,19 +19,19 @@ struct ActorFlash {
     /* 0x4A */ s16 delta;       /* 1 growing, -1 shrinking */
 };
 
-s32 func_020c2bec();
-s32 func_020c2d0c();
+void func_020c2bec();
+void func_020c2d0c(s32 index, u16 step);
 void stopSubActorRoute(u16 id);
 void stopMainActorRoute(u16 id);
-s32 func_020c28a4();
+void func_020c28a4();
 void func_020c2e50();
 void func_020c3088();
 void addSubRoutePauseAnimation(void);
 void addSubRouteResumeAnimation(void);
 void updateSubActorFlash(s32 param, struct ActorFlash *flash);
 void updateMainActorFlash(s32 param, struct ActorFlash *flash);
-s32 func_020c2b64();
-s32 func_020c2c74();
+void func_020c2b64();
+void func_020c2c74(s32 index, u16 step);
 void func_020c2dec();
 void addMainRoutePauseAnimation(void);
 void addMainRouteResumeAnimation(void);

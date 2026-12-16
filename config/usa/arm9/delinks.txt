@@ -379,6 +379,7 @@ src/field/actors/actor_commands.c:
     .text       start:0x020c2070 end:0x020c28a4
 
 src/field/actors/actor_save_flash.c:
+    complete
     .text       start:0x020c28a4 end:0x020c30ec
 
 src/field/actors/route_commands.c:
