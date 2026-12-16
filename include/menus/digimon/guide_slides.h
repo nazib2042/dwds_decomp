@@ -8,6 +8,7 @@
 #include "types.h"
 
 void func_ov006_02298298(void);
+void func_ov006_02297d74(u16 number, s16 unk2, s16 unk4, s16 y, u8 window);
 void func_ov006_02298314(void);
 void func_ov006_02298390(void);
 void func_ov006_02298568(void);

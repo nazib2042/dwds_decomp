@@ -49,5 +49,6 @@ struct ScrollBarTask *findScrollBar(s32 id);
 void closeScrollBar(s32 id);
 void startFieldMenuTask(void);
 void *func_0204bef8();
+void *func_0204be5c(void *arg);
 
 #endif /* MENUS_WIDGETS_SCROLL_BAR_H */

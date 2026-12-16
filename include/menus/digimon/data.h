@@ -436,6 +436,8 @@ extern struct TextWindow data_ov006_0229f770[4];
 extern u16 data_ov006_0229f36c[]; /* sprite kinds of the guide's cursor Digimon */
 extern s16 data_ov006_0229f524; /* the guide's BG3 scroll, read by func_ov006_0229ccdc and func_ov006_0229801c */
 extern s16 data_ov006_0229f52c; /* the guide's BG3 scroll x */
+extern s16 data_ov006_0229f32c[]; /* the guide list's text positions */
+extern struct WindowImage data_ov006_0229f810[8]; /* the guide list's rows' images */
 extern s16 data_ov006_0229f528; /* positions the guide places sprites by, slid by func_ov006_0229801c */
 extern s16 data_ov006_0229f530;
 extern s16 data_ov006_0229f534;

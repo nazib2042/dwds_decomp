@@ -10,6 +10,7 @@ struct ButtonGroup;
 struct DigimonGuide;
 
 void func_ov006_0229ac6c(struct DigimonGuide *guide);
+void func_ov006_0229b2ec(struct DigimonGuide *guide);
 void func_ov006_0229ae8c(struct DigimonGuide *guide);
 void func_ov006_0229b1c8(struct DigimonGuide *guide);
 void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group);
