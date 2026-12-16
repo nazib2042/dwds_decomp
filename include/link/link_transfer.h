@@ -14,11 +14,12 @@ struct LinkTransfer {
     /* 0x04 */ u32 size;
     /* 0x08 */ s32 chunkSize; /* of the next packet */
     /* 0x0C */ s32 offset;    /* of the next packet in the data */
-    /* 0x10 */ s32 chunkCount;
-    /* 0x14 */ s32 chunk; /* the packets sent */
+    /* 0x10 */ u32 chunkCount;
+    /* 0x14 */ u32 chunk; /* the packets sent */
     /* 0x18 */ s32 data;  /* the address of the next packet's data */
 };
 
+void tickLinkTransfer(void);
 BOOL isLinkTransferBusy(void);
 s32 resetLinkTransfer(void);
 BOOL startLinkTransfer(s32 data, u32 size, s32 type);

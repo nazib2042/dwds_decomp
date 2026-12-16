@@ -1,5 +1,8 @@
 #include "link/link_transfer.h"
 #include "engine/data.h"
+#include "engine/libs.h"
+#include "link/exchange.h"
+#include "link/wifi.h"
 
 /* Ends any transfer: called once at boot. */
 s32 resetLinkTransfer(void) {
@@ -42,4 +45,43 @@ BOOL isLinkTransferBusy(void) {
         return TRUE;
     }
     return FALSE;
+}
+
+/* Sends the transfer's next packet, once the link is ready, and clears the
+ * transfer after its last packet. With no transfer going, clears the packet
+ * to send. */
+void tickLinkTransfer(void) {
+    struct LinkTransfer *transfer;
+    struct LinkPacket *packet;
+
+    if (func_020b599c() == 0) {
+        return;
+    }
+    transfer = &LINK_TRANSFER;
+    if (func_020b640c() == 0) {
+        return;
+    }
+    packet = (struct LinkPacket *) getSendPacket();
+    if (transfer->type != 0) {
+        transfer->chunk++;
+        packet->type   = (u8) transfer->type;
+        packet->offset = (u16) transfer->offset;
+        packet->size   = (u8) transfer->chunkSize;
+        func_02030f78(packet->data, (void *) transfer->data, transfer->chunkSize);
+        transfer->data += transfer->chunkSize;
+        transfer->offset += transfer->chunkSize;
+        if (transfer->chunk + 1 == transfer->chunkCount) {
+            transfer->chunkSize = (transfer->size & 0x3F) != 0 ? (transfer->size & 0x3F) : LINK_CHUNK_SIZE;
+        } else if (transfer->chunk + 1 < transfer->chunkCount) {
+            transfer->chunkSize = LINK_CHUNK_SIZE;
+        } else if (transfer->chunk + 1 > transfer->chunkCount) {
+            CLEAR(transfer, sizeof(struct LinkTransfer));
+            transfer->type = 0;
+        }
+        return;
+    }
+    packet->type   = 0;
+    packet->offset = 0;
+    packet->size   = 0;
+    func_02030f18(packet->data, 0, LINK_CHUNK_SIZE);
 }
