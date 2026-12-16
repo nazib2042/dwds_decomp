@@ -380,6 +380,7 @@ src/field/actors/actor_save_flash.c:
     .text       start:0x020c28a4 end:0x020c30ec
 
 src/field/actors/route_commands.c:
+    complete
     .text       start:0x020c30ec end:0x020c390c
 
 src/field/actors/route_run.c:

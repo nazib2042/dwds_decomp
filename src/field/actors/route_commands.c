@@ -66,6 +66,94 @@ void endSubRoute(void) {
     data_021e9c98 = 0xFFFF;
 }
 
+/* Adds to the main screen's actor's route: walk to (x, y) with the mode and
+ * facing, then wait for arrival. */
+void func_020c3704(u8 mode, s32 x, s32 y, s8 direction) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getMainActor(data_021e9c9c);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_WALK;
+    codes[route->length + 1] = mode;
+    codes[route->length + 2] = x;
+    codes[route->length + 3] = y;
+    codes[route->length + 4] = direction;
+    codes[route->length + 5] = ROUTE_WAIT_ARRIVAL;
+    route->length += 6;
+}
+
+/* Adds to the sub screen's actor's route: walk to (x, y) with the mode and
+ * facing, then wait for arrival. */
+void func_020c3644(u8 mode, s32 x, s32 y, s8 direction) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getSubActor(data_021e9c98);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_WALK;
+    codes[route->length + 1] = mode;
+    codes[route->length + 2] = x;
+    codes[route->length + 3] = y;
+    codes[route->length + 4] = direction;
+    codes[route->length + 5] = ROUTE_WAIT_ARRIVAL;
+    route->length += 6;
+}
+
+/* Adds to the main screen's actor's route: walk by (dx, dy) with the mode
+ * and facing, then wait for arrival. */
+void func_020c3574(u8 mode, s32 dx, s32 dy, s8 direction) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getMainActor(data_021e9c9c);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_WALK_1;
+    codes[route->length + 1] = mode;
+    codes[route->length + 2] = actor->x + dx;
+    codes[route->length + 3] = actor->y + dy;
+    codes[route->length + 4] = direction;
+    codes[route->length + 5] = ROUTE_WAIT_ARRIVAL;
+    route->length += 6;
+}
+
+/* Adds to the sub screen's actor's route: walk by (dx, dy) with the mode
+ * and facing, then wait for arrival. */
+void func_020c34a4(u8 mode, s32 dx, s32 dy, s8 direction) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getSubActor(data_021e9c98);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_WALK_1;
+    codes[route->length + 1] = mode;
+    codes[route->length + 2] = actor->x + dx;
+    codes[route->length + 3] = actor->y + dy;
+    codes[route->length + 4] = direction;
+    codes[route->length + 5] = ROUTE_WAIT_ARRIVAL;
+    route->length += 6;
+}
+
 /* Adds to the main screen's actor's route: wait for the walk to end. */
 void addMainRouteWaitArrival(void) {
     struct Actor *actor;
@@ -92,6 +180,74 @@ void addSubRouteWaitArrival(void) {
     route                                     = &actor->work.route;
     ACTOR_ROUTES[route->route][route->length] = ROUTE_WAIT_ARRIVAL;
     route->length++;
+}
+
+/* Adds to the main screen's actor's route: wait the given frames. */
+void func_020c3388(s16 frames) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getMainActor(data_021e9c9c);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_WAIT;
+    codes[route->length + 1] = frames;
+    route->length += 2;
+}
+
+/* Adds to the sub screen's actor's route: wait the given frames. */
+void func_020c3324(s16 frames) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getSubActor(data_021e9c98);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_WAIT;
+    codes[route->length + 1] = frames;
+    route->length += 2;
+}
+
+/* Adds to the main screen's actor's route: face the given direction. */
+void func_020c32c0(u8 direction) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getMainActor(data_021e9c9c);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_FACE;
+    codes[route->length + 1] = direction;
+    route->length += 2;
+}
+
+/* Adds to the sub screen's actor's route: face the given direction. */
+void func_020c325c(u8 direction) {
+    struct Actor *actor;
+    struct ActorRoute *route;
+    s16 *codes;
+
+    actor = getSubActor(data_021e9c98);
+    if (actor == NULL) {
+        return;
+    }
+    route                    = &actor->work.route;
+    codes                    = ACTOR_ROUTES[route->route];
+    codes[route->length]     = ROUTE_FACE;
+    codes[route->length + 1] = direction;
+    route->length += 2;
 }
 
 /* Adds to the main screen's actor's route: turn to where it moves again. */

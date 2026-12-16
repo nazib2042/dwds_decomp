@@ -28,21 +28,21 @@ enum RouteCode {
 
 u8 isSubActorRouteDone(u16 id);
 u8 isMainActorRouteDone(u16 id);
-void func_020c325c();
-void func_020c3324();
-void func_020c32c0();
-void func_020c3388();
+void func_020c325c(u8 direction);
+void func_020c3324(s16 frames);
+void func_020c32c0(u8 direction);
+void func_020c3388(s16 frames);
 void addSubRouteFixFacing(void);
 void addSubRouteFreeFacing(void);
 void addSubRouteWaitArrival(void);
 void addMainRouteFixFacing(void);
 void addMainRouteFreeFacing(void);
 void addMainRouteWaitArrival(void);
-void func_020c3574();
-void func_020c3704();
+void func_020c3574(u8 mode, s32 dx, s32 dy, s8 direction);
+void func_020c3704(u8 mode, s32 x, s32 y, s8 direction);
 void endSubRoute(void);
 void endMainRoute(void);
-void func_020c34a4();
-void func_020c3644();
+void func_020c34a4(u8 mode, s32 dx, s32 dy, s8 direction);
+void func_020c3644(u8 mode, s32 x, s32 y, s8 direction);
 
 #endif /* FIELD_ACTORS_ROUTE_COMMANDS_H */
