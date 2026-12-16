@@ -433,6 +433,9 @@ extern s32 GUIDE_MAIN_PALETTE_EFFECT; /* the guide's main screen palette effect 
 extern s32 GUIDE_SUB_PALETTE_EFFECT; /* and its sub screen one */
 extern u32 data_ov006_0229f610[8]; /* the sprites of the guide's rows */
 extern struct TextWindow data_ov006_0229f770[4];
+extern u16 data_ov006_0229f36c[]; /* sprite kinds of the guide's cursor Digimon */
+extern s16 data_ov006_0229f524; /* the guide's BG3 scroll, read by func_ov006_0229ccdc and func_ov006_0229801c */
+extern s16 data_ov006_0229f52c; /* the guide's BG3 scroll x */
 extern s16 data_ov006_0229f528; /* positions the guide places sprites by, slid by func_ov006_0229801c */
 extern s16 data_ov006_0229f530;
 extern s16 data_ov006_0229f534;

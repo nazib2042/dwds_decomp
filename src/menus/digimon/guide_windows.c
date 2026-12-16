@@ -1,20 +1,69 @@
 #include "menus/digimon/guide_windows.h"
 #include "engine/bg/bg_affine.h"
 #include "engine/data.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_fade.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/text/font.h"
 #include "engine/ui/dial.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/guide_data.h"
 #include "menus/widgets/scroll_bar.h"
 #include "nitro/g2.h"
+#include "nitro/g2d.h"
 #include "title/title_menu.h"
 
-/* Does nothing; the callbacks of the tab buttons and of sprites 12 and 13
- * call it. */
-void func_ov006_0229be64(void) {}
+/* Loads the main screen background data_ov006_0229f588 into graphics slot 2,
+ * sets up its BG3, and scrolls it to (-0x60, 0x2e) with a 100 degree center. */
+void func_ov006_0229bf20(void) {
+    struct VramCopy copy     = {0};
+    struct ScreenCopy screen = {0};
+    struct CharacterData *chars;
+    struct NNSG2dPaletteData *palette;
+    s32 size;
+
+    chars     = data_ov006_0229f588.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db3f8();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f588.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f588.paletteFile, palette);
+    loadMainPalette(0x100, (u16) (size >> 1), (s32) palette->pRawData);
+    screen.bg        = 3;
+    screen.unk2      = 0;
+    screen.unk4      = 0;
+    screen.x         = 0;
+    screen.y         = 0;
+    screen.srcX      = 0;
+    screen.srcY      = 0;
+    screen.width     = 0x20;
+    screen.height    = 0x20;
+    screen.src       = data_ov006_0229f588.screen->data;
+    screen.srcWidth  = 0x20;
+    screen.srcHeight = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+    data_ov006_0229f52c = -0x60;
+    data_ov006_0229f524 = 0x2e;
+    scrollMainBg3(-0x60, 0x2e);
+    setMainBg3Center(0x64, 0x64);
+    rotateMainBg3(0);
+}
+
+/* Frees the cursor Digimon's sub screen sprite, then makes a new one from
+ * the species' entry in data_ov006_0229f36c at offset 0x39 of its record. */
+void func_ov006_0229be94(struct DigimonGuide *guide) {
+    struct SpeciesData *species;
+
+    func_ov006_0229be68();
+    freeSubSprite(data_ov006_0229f540);
+    data_ov006_0229f540 = -1;
+    species             = func_ov006_02299818(data_ov006_0229f548[guide->scroll + guide->cursor]);
+    data_ov006_0229f540 = createSubSprite(data_ov006_0229f36c[species->unk35[4]], 0x18, 0x38, 7, 0);
+}
 
 /* Frees the sub screen sprite func_ov006_0229be94 makes for the cursor's
  * Digimon. */
@@ -22,6 +71,10 @@ void func_ov006_0229be68(void) {
     freeSubSprite(data_ov006_0229f540);
     data_ov006_0229f540 = -1;
 }
+
+/* Does nothing; the callbacks of the tab buttons and of sprites 12 and 13
+ * call it. */
+void func_ov006_0229be64(void) {}
 
 /* The same as func_ov006_0229be68. */
 void func_ov006_0229be38(void) {

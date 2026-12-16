@@ -13,6 +13,8 @@ void func_ov006_0229baf0(struct DigimonGuide *guide);
 void func_ov006_0229bbec(struct DigimonGuide *guide);
 void func_ov006_0229bd40(struct DigimonGuide *guide);
 void func_ov006_0229be38(void);
+void func_ov006_0229be94(struct DigimonGuide *guide);
+void func_ov006_0229bf20(void);
 void func_ov006_0229be64(void);
 void func_ov006_0229be68(void);
 void func_ov006_0229b814(struct DigimonGuide *guide);
