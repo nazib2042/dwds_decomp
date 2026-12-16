@@ -81,6 +81,7 @@ src/menus/digimon/guide_close.c:
     .text       start:0x0229ed00 end:0x0229ef60
 
 src/menus/digimon/guide_orders.c:
+    complete
     .text       start:0x022999f8 end:0x0229a228
 
 src/menus/digimon/item_second_list.c:
