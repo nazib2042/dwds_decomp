@@ -29,10 +29,24 @@ struct NameEntry {
     /* 0x22 */ u8 unk22;
     /* 0x23 */ u8 unk23[2];
     /* 0x25 */ u8 unk25;
+    /* 0x26 */ u8 unk26;
+    /* 0x27 */ s8 unk27;
+    /* 0x28 */ s8 unk28;
+    /* 0x29 */ u8 unk29;
+    /* 0x2A */ u8 unk2A;
+    /* 0x2B */ u8 unk2B;
+    /* 0x2C */ u8 maxLength;
+    /* 0x2D */ u8 unk2D;
+    /* 0x2E */ u8 unk2E;
+    /* 0x30 */ u16 unk30[20];
+    /* 0x58 */ u16 *name;
+    /* 0x5C */ u16 nameBuf[14];
+    /* 0x78 */ void *unk78;
 };
 
 void func_02081bd0(struct NameEntry *entry);
 void func_02081bf4(struct NameEntry *entry);
 void func_02083318(struct NameEntry *entry);
+void func_0208337c(void);
 
 #endif /* MENUS_NAME_ENTRY_NAME_ENTRY_H */

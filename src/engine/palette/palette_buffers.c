@@ -1,7 +1,115 @@
 #include "engine/palette/palette_buffers.h"
+#include "battle/sprite_slots.h"
 #include "engine/data.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/script/interpreter.h"
 #include "engine/system/system.h"
+#include "menus/name_entry/name_entry.h"
+
+/* Starts a main screen palette flash (func_02083d9c) and returns its effect
+ * index. */
+s32 func_02083ea8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+    return func_02083d9c(arg0, arg1, (s8) arg2, arg3, arg4, MAIN_PALETTE_EFFECTS);
+}
+
+/* The same for the sub screen. */
+s32 func_02083e78(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+    return func_02083d9c(arg0, arg1, (s8) arg2, arg3, arg4, SUB_PALETTE_EFFECTS);
+}
+
+/* Starts effect kind 2, 3, 4 or 5 of fit times on the palettes' first free
+ * effect and returns its index. */
+s32 func_02083d9c(s32 start, s32 count, s32 interval, s32 step, s32 times, struct PaletteEffect *effects) {
+    s32 index;
+
+    index = countPaletteEffects(effects);
+    if (times > 0) {
+        effects[index].kind = PALETTE_EFFECT_2;
+    } else {
+        effects[index].kind = PALETTE_EFFECT_4;
+    }
+    if (times == PALETTE_FOREVER) {
+        effects[index].kind = PALETTE_EFFECT_3;
+    } else if (times == -PALETTE_FOREVER) {
+        effects[index].kind = PALETTE_EFFECT_5;
+    }
+    effects[index].interval = interval;
+    effects[index].wait     = 0;
+    effects[index].stepR    = step;
+    effects[index].stepG    = 0;
+    effects[index].stepB    = 0;
+    effects[index].start    = start;
+    effects[index].count    = count;
+    if (times < 0) {
+        times = -times;
+    }
+    if (step == 0) {
+        step = 1;
+    }
+    effects[index].times = func_0202de00(times * count, step);
+    return index;
+}
+
+/* Rotates the effect's colors within its range by the effect's stepR, toward
+ * lower indexes. */
+void func_02083c0c(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+    u16 colors[PALETTE_EFFECT_COUNT];
+    u16 target[PALETTE_EFFECT_COUNT];
+    u16 base[PALETTE_EFFECT_COUNT];
+    u16 *srcColors = &palettes->colors[effect->start];
+    u16 *srcTarget = &palettes->target[effect->start];
+    u16 *srcBase   = &palettes->base[effect->start];
+    s32 i;
+
+    for (i = effect->count - 1; i >= 0; i--) {
+        s32 dest = i - effect->stepR;
+        if (dest < 0) {
+            dest += effect->count;
+        }
+        colors[dest] = srcColors[i];
+        target[dest] = srcTarget[i];
+        base[dest]   = srcBase[i];
+    }
+    func_020e22f4(colors, srcColors, effect->count * 2);
+    func_020e22f4(target, srcTarget, effect->count * 2);
+    func_020e22f4(base, srcBase, effect->count * 2);
+    markPaletteDirty(effect->start, palettes);
+}
+
+/* The same toward higher indexes. */
+void func_02083cd0(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+    u16 colors[PALETTE_EFFECT_COUNT];
+    u16 target[PALETTE_EFFECT_COUNT];
+    u16 base[PALETTE_EFFECT_COUNT];
+    u16 *srcColors = &palettes->colors[effect->start];
+    u16 *srcTarget = &palettes->target[effect->start];
+    u16 *srcBase   = &palettes->base[effect->start];
+    s32 i;
+
+    for (i = 0; i < effect->count; i++) {
+        s32 dest = i + effect->stepR;
+        if (dest >= effect->count) {
+            dest -= effect->count;
+        }
+        colors[dest] = srcColors[i];
+        target[dest] = srcTarget[i];
+        base[dest]   = srcBase[i];
+    }
+    func_020e22f4(colors, srcColors, effect->count * 2);
+    func_020e22f4(target, srcTarget, effect->count * 2);
+    func_020e22f4(base, srcBase, effect->count * 2);
+    markPaletteDirty(effect->start, palettes);
+}
+
+/* Stops one of the main screen's effects, or with -1 all but its fades. */
+void stopMainPaletteEffectsButFades(s32 index) {
+    stopPaletteEffectsButFades(index, MAIN_PALETTE_EFFECTS);
+}
+
+/* Stops one of the sub screen's effects, or with -1 all but its fades. */
+void stopSubPaletteEffectsButFades(s32 index) {
+    stopPaletteEffectsButFades(index, SUB_PALETTE_EFFECTS);
+}
 
 /* Stops one of a screen's palette effects, or with -1 all but its fades. */
 void stopPaletteEffectsButFades(s32 index, struct PaletteEffect *effects) {
@@ -18,10 +126,70 @@ void stopPaletteEffectsButFades(s32 index, struct PaletteEffect *effects) {
     effects[index].kind = PALETTE_EFFECT_NONE;
 }
 
+/* Starts a main screen palette flash-like effect (func_02083a50) and returns
+ * its effect index. */
+s32 func_02083b6c(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+    return func_02083a50(arg0, arg1, (s8) arg2, arg3, arg4, MAIN_PALETTE_EFFECTS);
+}
+
+/* The same for the sub screen. */
+s32 func_02083b3c(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
+    return func_02083a50(arg0, arg1, (s8) arg2, arg3, arg4, SUB_PALETTE_EFFECTS);
+}
+
+/* Starts effect kind 8, 9, 10 or 11 of fit times on the palettes' first free
+ * effect and returns its index. */
+s32 func_02083a50(s32 start, s32 count, s32 interval, s32 step, s32 times, struct PaletteEffect *effects) {
+    s32 index;
+    s32 duration;
+
+    index = countPaletteEffects(effects);
+    if (step < 1) {
+        step = 1;
+    }
+    duration = times < 0 ? -times : times;
+    if (times > 0) {
+        effects[index].kind = PALETTE_EFFECT_8;
+    } else {
+        effects[index].kind = PALETTE_EFFECT_10;
+    }
+    if (times == PALETTE_FOREVER) {
+        effects[index].kind = PALETTE_EFFECT_9;
+    } else if (times == -PALETTE_FOREVER) {
+        effects[index].kind = PALETTE_EFFECT_11;
+    }
+    effects[index].interval = interval;
+    effects[index].wait     = 0;
+    effects[index].stepR    = step;
+    effects[index].stepG    = 0;
+    effects[index].stepB    = func_0202de00(count, step) - 1;
+    effects[index].start    = start;
+    effects[index].count    = count;
+    effects[index].times    = duration << 1;
+    return index;
+}
+
 /* Makes count of the main screen's colors from start blink amount percent of
  * the way to color, times times (PALETTE_FOREVER for no end). */
 void startMainPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 times, s16 step) {
     startPaletteBlink(start, count, color, amount, interval, times, step, MAIN_PALETTES, MAIN_PALETTE_EFFECTS);
+}
+
+/* Starts a sub screen palette blink and returns its effect index. */
+s32 func_020839c8(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 times, s16 step) {
+    return startPaletteBlink(start, count, color, amount, interval, times, step, SUB_PALETTES, SUB_PALETTE_EFFECTS);
+}
+
+/* Switches a blink's colors between the palettes' target and loaded colors. */
+void reversePaletteBlink(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+    u16 *target = &palettes->target[effect->start];
+    u16 *base   = &palettes->base[effect->start];
+
+    if (effect->colors == target) {
+        effect->colors = base;
+    } else {
+        effect->colors = target;
+    }
 }
 
 /* Returns how many of the effects come before the first free one. */
@@ -36,9 +204,26 @@ s32 countPaletteEffects(struct PaletteEffect *effects) {
     return i;
 }
 
+/* The first free effect's index, counting down from the last, or -1. */
+s32 findFreePaletteEffect(struct PaletteEffect *effects) {
+    s32 i;
+
+    for (i = PALETTE_EFFECT_COUNT - 1; i >= 0; i--) {
+        if (effects[i].kind == PALETTE_EFFECT_NONE) {
+            return i;
+        }
+    }
+    return i;
+}
+
 /* Puts count of the main screen's colors from index back to their loaded colors. */
 void restoreMainPalette(s32 index, s32 count) {
     loadMainPalette((u16) index, (u16) count, (s32) getMainPaletteBase(index));
+}
+
+/* Puts count of the sub screen's colors from index back to their loaded colors. */
+void restoreSubPalette(s32 index, s32 count) {
+    loadSubPalette((u16) index, (u16) count, (s32) getSubPaletteBase(index));
 }
 
 /* The main screen's color index, as it shows. */
@@ -86,6 +271,43 @@ s32 func_02083738(void) {
         return 1;
     }
     return 0;
+}
+
+/* The name entry script task: waits out each step's delay, then advances
+ * through the name entry task's setup, wait for input, result and close. */
+void func_0208365c(void) {
+    struct StateTask *task = (struct StateTask *) getCurrentTask();
+
+    if (task->wait > 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0:
+            func_0208364c(0);
+            task->wait = 0x20;
+            task->state++;
+            return;
+        case 1:
+            task->state++;
+            return;
+        case 2:
+            func_020833ec();
+            task->state++;
+            return;
+        case 3:
+            if ((u8) data_021bc69c != 0) {
+                task->state++;
+            }
+            return;
+        case 4:
+            if ((u8) data_021bc6a0 == 0) {
+                setScriptGlobal(SCRIPT_GLOBAL(9), 1);
+            }
+            data_021bc6a0 = 2;
+            endTask(task);
+            return;
+    }
 }
 
 /* Keeps a value from the name entry's script task (func_0208365c). */
@@ -152,4 +374,51 @@ s32 getNameEntryDigimon(void) {
 /* Sets the own Digimon whose name the name entry changes in mode 1. */
 void setNameEntryDigimon(s32 id) {
     NAME_ENTRY_DIGIMON = id;
+}
+
+/* Starts the name entry's task, copying the name it edits or setting up its
+ * own buffer, and clears its state. */
+void func_020833ec(void) {
+    struct NameEntry *entry = createTask(func_0208337c, 0x117);
+    s32 i;
+
+    entry->unk2A = 0;
+    entry->unk21 = getNameEntryMode();
+    if (func_0208363c() == 0) {
+        entry->unk1C = 0;
+    } else {
+        entry->unk1C = 1;
+    }
+    entry->unk22     = func_020835a8();
+    entry->unk23[0]  = func_02083598();
+    entry->maxLength = getNameEntryMaxLength();
+    entry->name      = getNameEntryName();
+    if (entry->name == NULL) {
+        entry->name       = entry->nameBuf;
+        entry->nameBuf[0] = 0xFFFF;
+    } else if (entry->unk21 == 1) {
+        for (i = 0; i < entry->maxLength; i++) {
+            entry->nameBuf[i] = entry->name[i];
+            if (entry->name[i] == 0xFFFF) {
+                break;
+            }
+        }
+        entry->unk2A = i;
+    }
+    i = 0;
+    while (entry->name[i] != 0xFFFF) {
+        i++;
+    }
+    while (i < entry->maxLength) {
+        entry->name[i++] = 0xFFFF;
+    }
+    entry->state = 0;
+    entry->unk29 = 2;
+    entry->unk2B = 0;
+    entry->unk2E = 0;
+    entry->unk2D = entry->unk2E;
+    for (i = 0; i < 20; i++) {
+        entry->unk30[i] = 0xFF;
+    }
+    initSpriteSlots();
 }
