@@ -1170,7 +1170,8 @@ struct EnemyData {
     /* 0x0C */ s16 defense;
     /* 0x0E */ s16 spirit;
     /* 0x10 */ s16 speed;
-    /* 0x12 */ u8 unk12[0x12];
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 skillResists[8]; /* read by func_02080008 */
     /* 0x24 */ s16 abilities[4]; /* ids of struct Ability, -1 for none (copyAbilities) */
     /* 0x2C */ u16 skills[5]; /* ids of data_02113698; the fifth, 0xFFFF for none, for recovery */
     /* 0x36 */ u8 unk36[0x2E];
