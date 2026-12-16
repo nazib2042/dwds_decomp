@@ -108,6 +108,7 @@ s32 func_020e7668();
 s32 func_020e7708();
 s32 func_020e7850();
 s32 func_020e78fc();
+void *loadFile();
 void func_020e22f4();
 void func_020e2324();
 s32 func_020fec48();

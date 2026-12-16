@@ -7,6 +7,24 @@
 #include "engine/data.h"
 #include "types.h"
 
+/* The window picture task func_0209d7cc frees: its window, image and sprite
+ * and its two other owned things. */
+struct TextPictureTask {
+    struct Task task;
+    u8 unk1C[0x10];
+    /* 0x2C */ u16 flags;
+    u8 unk2E[4];
+    /* 0x32 */ s16 x;
+    /* 0x34 */ s16 y;
+    /* 0x36 */ u8 window;
+    u8 unk37;
+    /* 0x38 */ struct WindowImage image;
+    /* 0x60 */ u16 sprite; /* 0xFFFF for none */
+    u8 unk62[6];
+    /* 0x68 */ s32 buttons; /* a button group's task id */
+    /* 0x6C */ void *unk6C; /* a heap block */
+};
+
 /* A text drawn as sprites, a task of its own. */
 struct SpriteText {
     struct Task task;
@@ -39,6 +57,7 @@ BOOL func_0209d8c8(s32 id);
 s16 func_0209d8e8(s32 id);
 void func_0209d900(s32 id);
 void func_0209d954(s32 id);
+void func_0209d9a8(s32 id, s32 unk30, ...);
 void *func_0209d41c(s16 id);
 void *getCharacterName(s16 index);
 void *func_0209d47c(s32 index, void *text0, void *text1, void *text2);

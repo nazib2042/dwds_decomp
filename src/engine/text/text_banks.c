@@ -3,9 +3,14 @@
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 #include "engine/libs.h"
+#include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
 #include "engine/text/expand_text.h"
 #include "engine/text/text_args.h"
+#include "engine/text/text_object.h"
+#include "engine/ui/buttons.h"
+#include "engine/window/window.h"
+#include "engine/window/window_draw.h"
 #include "farm/farm_groups.h"
 
 #define TEXT_BANK_FARM_GOODS_HELP 0x10 /* fghelp.sdb */
@@ -25,6 +30,16 @@
 #define ITEMS_ACCESSORIES 355
 #define ITEMS_DIJ 429
 #define ITEMS_END 499
+
+/* Sets sprite text id's unk30 and unk34 from unk30 and the next variadic
+ * argument. */
+void func_0209d9a8(s32 id, s32 unk30, ...) {
+    struct SpriteText *text = findTask(id);
+    s32 *args               = &unk30;
+
+    text->unk30 = args[0];
+    text->unk34 = args[1];
+}
 
 /* Ends a sprite text, giving its tiles back with func_0208558c. */
 void func_0209d954(s32 id) {
@@ -65,6 +80,50 @@ BOOL func_0209d8c8(s32 id) {
     return FALSE;
 }
 
+/* Takes down the window picture task id after updating its picture. */
+void func_0209d7cc(s32 id) {
+    struct TextPictureTask *task = findTask(id);
+    struct WindowImage *image;
+
+    if (task == NULL) {
+        return;
+    }
+    getWindow(task->window);
+    image = &task->image;
+    if (task->flags & 2) {
+        func_020a8ce0(task->window, task->x, task->y, image->width, image->height, task->unk6C);
+    } else {
+        func_020a8c40(task->window, task->x, task->y, image->width, image->height, task->unk6C);
+    }
+    redrawWindow(task->window);
+    if (task->sprite != 0xFFFF) {
+        if (task->flags & 1) {
+            freeSubSprite(task->sprite);
+        } else {
+            freeMainSprite(task->sprite);
+        }
+    }
+    if (task->buttons != 0) {
+        closeButtonGroup(task->buttons);
+    }
+    freeWindowImage(&task->image);
+    heapFree(task->unk6C);
+    endTask(task);
+}
+
+/* Loads the text bank into memory unless it is already loaded, and returns
+ * it. */
+s32 loadTextBank(s32 bank) {
+    if (data_021da418 != bank) {
+        if (data_021da41c != NULL) {
+            freeTextBank();
+        }
+        data_021da418 = bank;
+        data_021da41c = loadFile(data_021374e8[bank]);
+    }
+    return (s32) data_021da41c;
+}
+
 /* Frees the loaded text bank (loadTextBank). */
 void freeTextBank(void) {
     void *buffer;
@@ -76,6 +135,31 @@ void freeTextBank(void) {
     heapFree(buffer);
     data_021da41c = 0;
     data_021da418 = 0xFFFF;
+}
+
+/* Returns text index of the loaded text bank. */
+void *func_0209d6f8(s32 index) {
+    return (u8 *) data_021da41c + ((s32 *) data_021da41c)[index];
+}
+
+/* Returns the name of an item, from the table of its kind, or NULL. */
+void *func_0209d5f4(s32 item) {
+    if (item >= 0 && item < ITEMS_WEAPONS) {
+        return func_0209d470(data_0210b388, item);
+    }
+    if (item >= ITEMS_WEAPONS && item < ITEMS_ARMOR) {
+        return func_0209d470(data_0210dbd8, item - ITEMS_WEAPONS);
+    }
+    if (item >= ITEMS_ARMOR && item < ITEMS_ACCESSORIES) {
+        return func_0209d470(data_0210f82c, item - ITEMS_ARMOR);
+    }
+    if (item >= ITEMS_ACCESSORIES && item < ITEMS_DIJ) {
+        return func_0209d470(data_0210d3cc, item - ITEMS_ACCESSORIES);
+    }
+    if (item >= ITEMS_DIJ && item < ITEMS_END) {
+        return func_0209d470(data_0210cce0, item - ITEMS_DIJ);
+    }
+    return NULL;
 }
 
 /* Returns the help text of an item, from the bank of its kind, or NULL. */
@@ -129,6 +213,11 @@ void *func_0209d47c(s32 index, void *text0, void *text1, void *text2) {
     return func_0209e344(func_0209d6f8(index));
 }
 
+/* Returns the string at table[index]'s offset from the table. */
+void *func_0209d470(s32 *table, s32 index) {
+    return (u8 *) table + table[index];
+}
+
 /* Returns the short name of a species (data_0211a688: "Armadillomn"). */
 void *getSpeciesShortName(s16 index) {
     return (u8 *) data_0211a688 + data_0211a688[index];
@@ -142,6 +231,11 @@ void *getSpeciesName(s32 index) {
 /* Returns the name of a character (data_02117c40: "PC-MALE", "Yuji"). */
 void *getCharacterName(s16 index) {
     return (u8 *) data_02117c40 + data_02117c40[index];
+}
+
+/* Returns a Digimon's name field. */
+void *func_0209d41c(s16 id) {
+    return (u8 *) getDigimonAt(id) + 8;
 }
 
 /* Returns the name of a Digimon kept. */
@@ -199,6 +293,15 @@ void *func_0209d320(s32 index) {
 void *func_0209d304(s32 index) {
     loadTextBank(TEXT_BANK_FP_INFO);
     return func_0209d6f8(index);
+}
+
+/* Copies a terminated UTF-16 text, ending at 0xFFFE or 0xFFFF, and returns a
+ * pointer to its terminator. */
+u16 *func_0209d2d0(const u16 *src, u16 *dst) {
+    do {
+        *dst++ = *src++;
+    } while (dst[-1] != 0xFFFF && dst[-1] != 0xFFFE);
+    return dst - 1;
 }
 
 /* Writes a number as text (func_0209d168). */
