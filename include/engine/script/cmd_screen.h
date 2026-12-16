@@ -21,6 +21,8 @@ void func_020892a0(void);
 void func_02087b74(void);
 s32 func_02087ca0(struct ScriptThread *thread);
 s32 cmdWakeParent(struct ScriptThread *thread);
+s32 func_02088fd4(struct ScriptThread *thread);
+s32 func_02088f0c(struct ScriptThread *thread);
 s32 func_0208909c(struct ScriptThread *thread);
 s32 func_020890d0(struct ScriptThread *thread);
 s32 cmdEnterPlayerName(struct ScriptThread *thread);

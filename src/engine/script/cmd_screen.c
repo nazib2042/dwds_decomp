@@ -4,6 +4,7 @@
 #include "engine/digimon/digimon_records.h"
 #include "engine/digimon/game_data.h"
 #include "engine/digimon/species_flags.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
@@ -174,6 +175,68 @@ s32 func_0208909c(struct ScriptThread *thread) {
 
     task->state = 0;
     task->wait  = 0;
+    return 1;
+}
+
+/* Loads the graphics of background entry index as a layer of the main screen,
+ * locks the main palettes and records the layer in the thread's slot bg: its
+ * char base (-1), its palette row and its palette row count. */
+s32 func_02088fd4(struct ScriptThread *thread) {
+    s16 index = readOperand(thread);
+    s16 bg    = readOperand(thread);
+    s16 arg   = readOperand(thread);
+    struct BgLayer layer;
+    struct BgGraphics gfx;
+
+    lockMainPalettes();
+    func_02086df4(index, (s32 *) &gfx);
+    layer.charBase     = -1;
+    layer.bg           = bg;
+    layer.unk4         = arg;
+    layer.paletteCount = (s8) (getPaletteSize((s32) gfx.paletteFile, gfx.palette) >> 4);
+    layer.x            = 0;
+    layer.y            = 0;
+    layer.width        = 0x20;
+    layer.height       = 0x20;
+    layer.srcX         = 0;
+    layer.srcY         = 0;
+    layer.palette      = gfx.palette;
+    layer.chars        = gfx.chars;
+    layer.screen       = gfx.screen;
+    loadMainBgAndFlush(&layer);
+    thread->unk70[bg]           = layer.charBase;
+    thread->paletteRow[bg]      = arg;
+    thread->paletteRowCount[bg] = layer.paletteCount;
+    return 1;
+}
+
+/* The same for the sub screen, locking the sub palettes. */
+s32 func_02088f0c(struct ScriptThread *thread) {
+    s16 index = readOperand(thread);
+    s16 bg    = readOperand(thread);
+    s16 arg   = readOperand(thread);
+    struct BgLayer layer;
+    struct BgGraphics gfx;
+
+    lockSubPalettes();
+    func_02086df4(index, (s32 *) &gfx);
+    layer.charBase     = -1;
+    layer.bg           = bg;
+    layer.unk4         = arg;
+    layer.paletteCount = (s8) (getPaletteSize((s32) gfx.paletteFile, gfx.palette) >> 4);
+    layer.x            = 0;
+    layer.y            = 0;
+    layer.width        = 0x20;
+    layer.height       = 0x20;
+    layer.srcX         = 0;
+    layer.srcY         = 0;
+    layer.palette      = gfx.palette;
+    layer.chars        = gfx.chars;
+    layer.screen       = gfx.screen;
+    loadSubBgAndFlush(&layer);
+    thread->unk70[bg]           = layer.charBase;
+    thread->paletteRow[bg]      = arg;
+    thread->paletteRowCount[bg] = layer.paletteCount;
     return 1;
 }
 
@@ -539,7 +602,7 @@ s32 cmdFadeSubScreenIn(struct ScriptThread *thread) {
 
     if (var != -1) {
         thread->vars[var] = fade;
-        sleepScriptThread(thread->index, interval * 32 / step + 1);
+        sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
     }
     return 0;
 }
@@ -559,7 +622,7 @@ s32 cmdFadeMainScreenIn(struct ScriptThread *thread) {
         return 1;
     }
     thread->vars[var] = fade;
-    sleepScriptThread(thread->index, interval * 32 / step + 1);
+    sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
     return 0;
 }
 
@@ -575,7 +638,7 @@ s32 cmdFadeSubScreenOut(struct ScriptThread *thread) {
 
     if (var != -1) {
         thread->vars[var] = fade;
-        sleepScriptThread(thread->index, interval * 32 / step + 1);
+        sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
     }
     return 0;
 }
@@ -592,7 +655,7 @@ s32 cmdFadeMainScreenOut(struct ScriptThread *thread) {
 
     if (var != -1) {
         thread->vars[var] = fade;
-        sleepScriptThread(thread->index, interval * 32 / step + 1);
+        sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
     }
     return 0;
 }

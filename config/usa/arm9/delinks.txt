@@ -196,6 +196,7 @@ src/engine/system/display.c:
     .text       start:0x02086df4 end:0x02087adc
 
 src/engine/script/cmd_screen.c:
+    complete
     .text       start:0x02087adc end:0x02089604
 
 src/engine/script/cmd_window.c:

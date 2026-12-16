@@ -49,6 +49,26 @@ struct BgData {
     /* 0x4 */ u8 data[];
 };
 
+/* What loadSubBg and loadMainBg load: a background layer's characters, map
+ * and palette. */
+struct BgLayer {
+    /* 0x00 */ u8 bg;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ s16 charBase;
+    /* 0x04 */ s8 unk4;
+    /* 0x05 */ s8 paletteCount;
+    /* 0x06 */ s16 x;
+    /* 0x08 */ s16 y;
+    /* 0x0A */ s16 width;
+    /* 0x0C */ s16 height;
+    /* 0x0E */ s16 srcX;
+    /* 0x10 */ s16 srcY;
+    /* 0x12 */ u8 unk12[2];
+    /* 0x14 */ struct NNSG2dPaletteData *palette;
+    /* 0x18 */ struct CharacterData *chars;
+    /* 0x1C */ struct ScreenData *screen;
+};
+
 void unloadSoundGroup(void);
 void loadSoundGroup(s16 group);
 /* Takes nothing, but cmdPlaySound passes it an argument. */
