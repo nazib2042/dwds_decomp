@@ -3,14 +3,18 @@
 
 #include "types.h"
 
-s32 func_020a0e44();
+void func_020a0b90(u32 index, s32 id);
+void func_020a0bc8(u32 index, s32 id);
+s32 func_020a0e00(s16 event);
+void func_020a0e44(void);
 u8 func_020a0eb0(void);
 s32 func_020a0ec0(s32 species);
 s32 func_020a0f0c(s32 species);
 void func_020a0f1c(s32 species);
-s32 func_020a0f58();
+s32 func_020a0f58(void);
 void func_020a0fd8(s32 species);
 s32 func_020a10ac(s32 id);
+void func_020a1160(s32 *party);
 void func_020a0ee0(s32 species);
 s32 func_020a0f98(s32 species);
 s16 func_020a09c0(s32 id, s32 amount);

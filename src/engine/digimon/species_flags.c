@@ -6,6 +6,7 @@
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display_modes.h"
 #include "engine/ui/gauge.h"
+#include "farm/data.h"
 
 /* Returns the id of the index-th (0 to 2) Digimon of party slots 5 to 7, or
  * 0. */
@@ -27,6 +28,15 @@ s32 func_020a1188(s16 index) {
         }
     }
     return 0;
+}
+
+/* Copies ten party slots into the save's party (data_021db804). */
+void func_020a1160(s32 *party) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        SAVE->party[i] = party[i];
+    }
 }
 
 /* Returns a free party slot, or -1: one of 0 to 4 while fewer than 3 of them
@@ -107,6 +117,31 @@ void func_020a0fd8(s32 species) {
     func_020a0f1c(species);
 }
 
+/* Whether the 0x640 flag of a species is set, by func_020a31e8's species of
+ * its func_020a3224 key; 0 for the DigiEggs (378 to 425). */
+s32 func_020a0f98(s32 species) {
+    s32 kind;
+
+    kind = func_020a31e8(func_020a3224(species));
+    if (species >= 378 && species <= 425) {
+        return 0;
+    }
+    return getGameFlag(kind + 0x640);
+}
+
+/* Counts the set flags of the 0x7D0 range of the 426 species. */
+s32 func_020a0f58(void) {
+    s32 flag;
+    s16 count;
+
+    for (flag = 0x7D0, count = 0; flag < 0x97A; flag++) {
+        if (getGameFlag(flag) != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
 /* Sets the flag of the 0x7D0 range of the first species with a species'
  * func_020a3224 key; never for the DigiEggs. */
 void func_020a0f1c(s32 species) {
@@ -142,6 +177,42 @@ s32 func_020a0ec0(s32 species) {
 /* Returns the save's unk3E34. */
 u8 func_020a0eb0(void) {
     return SAVE->unk3E34;
+}
+
+/* Advances the save's unk3E34 (0 to 5) by one up to 5. */
+void func_020a0e44(void) {
+    switch (SAVE->unk3E34) {
+        case 0:
+            SAVE->unk3E34 = 1;
+            break;
+        case 1:
+            SAVE->unk3E34 = 2;
+            break;
+        case 2:
+            SAVE->unk3E34 = 3;
+            break;
+        case 3:
+            SAVE->unk3E34 = 4;
+            break;
+        case 4:
+            SAVE->unk3E34 = 5;
+            break;
+        case 5:
+            break;
+    }
+}
+
+/* Returns a farm event's unk0 in steps of 3, adding a step for any
+ * remainder. */
+s32 func_020a0e00(s16 event) {
+    s8 value = FARM_EVENTS[event].unk0;
+    s32 q;
+
+    q = value / 3;
+    if (value % 3 != 0) {
+        q++;
+    }
+    return q;
 }
 
 /* Shows icon index (0 to 7) of data_02126ff8 as a sub-screen sprite through
@@ -210,6 +281,24 @@ s32 func_020a0c00(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     }
     setSubSpriteAnim(handle, data_02127008[index], -1);
     return handle;
+}
+
+/* Sets the animation of sprite id to the animation index of
+ * data_02127008, on the main screen. */
+void func_020a0bc8(u32 index, s32 id) {
+    if (index >= 9) {
+        return;
+    }
+    setMainSpriteAnim(id, data_02127008[index], -1);
+}
+
+/* Sets the animation of sprite id to the animation index of
+ * data_02127008, on the sub screen. */
+void func_020a0b90(u32 index, s32 id) {
+    if (index >= 9) {
+        return;
+    }
+    setSubSpriteAnim(id, data_02127008[index], -1);
 }
 
 /* Shows icon index (0 to 9) of data_0212701c through createMainSprite. */
