@@ -10,6 +10,7 @@
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
+#include "engine/ui/gauge.h"
 #include "farm/open_results.h"
 #include "farm/results.h"
 #include "field/actors/actor_save_flash.h"
@@ -176,6 +177,75 @@ s32 func_0208a278(struct ScriptThread *thread) {
     task->unk30    = window->unk2E;
     task->unk64    = window->unk26;
     task->thread   = thread->index;
+    suspendScriptThread(thread->index);
+    return 0;
+}
+
+/* Creates the message task func_0208ed28 (the sub message window) and fills
+ * in the text, name, window and thread, like func_0208a278: when game flag
+ * 0x68 is set, the name is the second operand and text ids shift by 0x373;
+ * otherwise the text is the first operand and they shift by 0x36F. */
+s32 func_0208a184(struct ScriptThread *thread) {
+    struct MessageWindowTask *window;
+    s16 text;
+    s16 nameText;
+    s16 unk2A;
+    struct MessageTask *task;
+
+    window      = findTask(data_021e33d8);
+    text        = readOperand(thread);
+    nameText    = readOperand(thread);
+    unk2A       = readOperand(thread);
+    task        = createTask(func_0208ed28, 0x107);
+    task->state = 0;
+    task->wait  = 0;
+    task->flags = 0;
+    if (getGameFlag(0x68) != 0) {
+        task->nameText = 0x5DC;
+        task->text     = nameText;
+        task->unk2A    = unk2A + 0x373;
+    } else {
+        task->nameText = 0x5DC;
+        task->text     = text;
+        task->unk2A    = unk2A + 0x36F;
+    }
+    task->window = window->window;
+    task->unk30  = window->unk2E;
+    task->unk64  = window->unk26;
+    task->thread = thread->index;
+    suspendScriptThread(thread->index);
+    return 0;
+}
+
+/* The same for the main message window, func_0208ebb4 and data_021e33dc. */
+s32 func_0208a090(struct ScriptThread *thread) {
+    struct MessageWindowTask *window;
+    s16 text;
+    s16 nameText;
+    s16 unk2A;
+    struct MessageTask *task;
+
+    window      = findTask(data_021e33dc);
+    text        = readOperand(thread);
+    nameText    = readOperand(thread);
+    unk2A       = readOperand(thread);
+    task        = createTask(func_0208ebb4, 0x107);
+    task->state = 0;
+    task->wait  = 0;
+    task->flags = 0;
+    if (getGameFlag(0x68) != 0) {
+        task->nameText = 0x5DC;
+        task->text     = nameText;
+        task->unk2A    = unk2A + 0x373;
+    } else {
+        task->nameText = 0x5DC;
+        task->text     = text;
+        task->unk2A    = unk2A + 0x36F;
+    }
+    task->window = window->window;
+    task->unk30  = window->unk2E;
+    task->unk64  = window->unk26;
+    task->thread = thread->index;
     suspendScriptThread(thread->index);
     return 0;
 }

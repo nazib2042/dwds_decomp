@@ -203,6 +203,7 @@ src/engine/script/cmd_window.c:
     .text       start:0x02089604 end:0x02089f48
 
 src/engine/script/cmd_message.c:
+    complete
     .text       start:0x02089f48 end:0x0208a75c
 
 src/engine/script/cmd_menu.c:

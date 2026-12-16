@@ -22,6 +22,8 @@ struct FarmResultsTask {
 s32 func_0208a72c(struct ScriptThread *thread);
 s32 func_0208a744(struct ScriptThread *thread);
 s32 func_0208a278(struct ScriptThread *thread);
+s32 func_0208a184(struct ScriptThread *thread);
+s32 func_0208a090(struct ScriptThread *thread);
 s32 func_0208a31c(struct ScriptThread *thread);
 s32 func_0208a6ec(struct ScriptThread *thread);
 void func_0208a3c0(void);
