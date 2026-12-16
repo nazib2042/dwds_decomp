@@ -36,7 +36,7 @@ void chooseEnemyAction(struct Battle *battle, s32 unit) {
 
 /* Rolls a number from 1 to range1, and if it reaches min1 one from 1 to
  * range2: 1 if that one reaches min2 too. */
-s32 func_ov002_02250de4(s32 min1, s32 range1, s32 min2, s32 range2) {
+s32 func_ov002_02250de4(s32 min1, u16 range1, s32 min2, u16 range2) {
     if ((s32) (getRandom(range1) + 1) < min1) {
         return 0;
     }

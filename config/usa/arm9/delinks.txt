@@ -227,6 +227,7 @@ src/engine/script/cmd_battle.c:
     .text       start:0x0208c7f8 end:0x0208d084
 
 src/engine/script/cmd_farm.c:
+    complete
     .text       start:0x0208d084 end:0x0208d8b8
 
 src/engine/script/cmd_wait.c:

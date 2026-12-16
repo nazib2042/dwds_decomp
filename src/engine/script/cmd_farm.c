@@ -14,7 +14,10 @@
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "farm/data.h"
+#include "farm/farm_groups.h"
+#include "farm/farm_queries.h"
 #include "farm/farm_screen.h"
+#include "farm/farm_task.h"
 #include "farm/farms.h"
 #include "field/actors/actor_save_flash.h"
 
@@ -186,6 +189,53 @@ void func_0208d3e0(void) {
             endTask(task);
             return;
     }
+}
+
+/* Command 0xD6: opens the farm screen of the first operand's group, or with
+ * -1 picks one of the farms: the only one, a random farm holding Digimon
+ * (drawn again if it is data_ov005_022a1d2c), or a random one of all farms
+ * (likewise); then sleeps the thread for 4 frames. */
+s32 func_0208d2a8(struct ScriptThread *thread) {
+    s32 farmId;
+    s32 ids[4];
+    s32 count;
+    s32 i;
+    s32 found;
+
+    farmId = readOperand(thread);
+    if (farmId == -1) {
+        count = countFarms();
+        if (count == 0) {
+            farmId = 0;
+        } else if (count < 2) {
+            farmId = getFarmIdAt(0);
+        } else {
+            found = 0;
+            for (i = 0; i < count; i++) {
+                farmId = getFarmIdAt((s8) i);
+                if (func_020b4c34(farmId) > 0) {
+                    ids[found] = farmId;
+                    found++;
+                }
+            }
+            if (found > 0) {
+                farmId = ids[getRandom(found)];
+                if (farmId == data_ov005_022a1d2c) {
+                    farmId = ids[getRandom(found)];
+                }
+            } else {
+                farmId = getFarmIdAt((s8) getRandom(count));
+                if (farmId == data_ov005_022a1d2c) {
+                    farmId = getFarmIdAt((s8) getRandom(count));
+                }
+            }
+        }
+    } else {
+        farmId = getGroupId((s8) farmId);
+    }
+    openFarmScreen(farmId);
+    sleepScriptThread(thread->index, 4);
+    return 0;
 }
 
 /* Command 0xD7: while event flag 0x66 is set, sets flag 0x61 and waits; then

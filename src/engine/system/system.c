@@ -309,7 +309,7 @@ u16 getPadDoubleTap(void) {
 
 /* A random number below range (below 1 for 0), from a linear congruential
  * generator. */
-u16 getRandom(u32 range) {
+u16 getRandom(u16 range) {
     if (range == 0) {
         range = 1;
     }
@@ -318,7 +318,7 @@ u16 getRandom(u32 range) {
 }
 
 /* A random number from -(range - 1) to range - 1. */
-s32 getRandomSigned(u32 range) {
+s32 getRandomSigned(u16 range) {
     s32 value = getRandom(range);
 
     if (getRandom(2) == 0) {

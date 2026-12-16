@@ -532,6 +532,7 @@ extern s32 TEMP_FARM;
 extern s32 data_ov005_022a1d18;
 extern s32 data_ov005_022a1d1c;
 extern s32 FARM_SCREEN_TASK_ID;
+extern s32 data_ov005_022a1d2c;
 extern s32 data_ov005_022a1d30;
 extern s32 FARM_DAY_LENGTH;
 extern s32 data_ov005_022a1d14;
