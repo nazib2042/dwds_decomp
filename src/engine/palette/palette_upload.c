@@ -195,6 +195,72 @@ void stepPaletteEffects(struct PaletteSet *palettes, struct PaletteEffect *effec
     }
 }
 
+/* Steps a fade's colors toward their targets, each component (R, G and B) no
+ * further than its step and no past the target. Returns how many colors
+ * changed. */
+s32 stepPaletteFade(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+    s32 i;
+    s32 index;
+    s32 changed;
+    u16 target;
+    u16 color;
+    s32 r, g, b;
+    s32 tr, tg, tb;
+
+    changed = 0;
+    i       = 0;
+    index   = effect->start;
+    for (; i < effect->count; i++, index++) {
+        target = effect->colors[i];
+        color  = palettes->colors[index];
+        if ((color & PALETTE_COLOR_MASK) == (target & PALETTE_COLOR_MASK)) {
+            continue;
+        }
+        r  = color & PALETTE_R_MASK;
+        tr = target & PALETTE_R_MASK;
+        g  = color & PALETTE_G_MASK;
+        b  = color & PALETTE_B_MASK;
+        tg = target & PALETTE_G_MASK;
+        tb = target & PALETTE_B_MASK;
+        if (r < tr) {
+            r += effect->stepR;
+            if (r > tr) {
+                r = tr;
+            }
+        } else if (r > tr) {
+            r -= effect->stepR;
+            if (r < tr) {
+                r = tr;
+            }
+        }
+        if (g < tg) {
+            g += effect->stepG;
+            if (g > tg) {
+                g = tg;
+            }
+        } else if (g > tg) {
+            g -= effect->stepG;
+            if (g < tg) {
+                g = tg;
+            }
+        }
+        if (b < tb) {
+            b += effect->stepB;
+            if (b > tb) {
+                b = tb;
+            }
+        } else if (b > tb) {
+            b -= effect->stepB;
+            if (b < tb) {
+                b = tb;
+            }
+        }
+        palettes->colors[index] = (u16) ((b | g) | r);
+        changed++;
+    }
+    return changed;
+}
+
 /* Sends the palettes that changed to VRAM, at VBlank. The extended BG
  * palettes go to all four slots. */
 void uploadPalettes(void) {

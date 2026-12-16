@@ -184,6 +184,7 @@ src/engine/palette/palette_fade.c:
     .text       start:0x02083ed8 end:0x02084794
 
 src/engine/palette/palette_upload.c:
+    complete
     .text       start:0x02084794 end:0x02084ff4
 
 src/engine/bg/bg_layers.c:

@@ -895,6 +895,10 @@ struct VramStack {
 #define PALETTE_OBJ 0x900
 #define PALETTE_OBJ_EXT 0xA00
 #define PALETTE_COLOR_COUNT 0x1200
+#define PALETTE_COLOR_MASK 0x7FFF
+#define PALETTE_R_MASK 0x1F
+#define PALETTE_G_MASK 0x3E0
+#define PALETTE_B_MASK 0x7C00
 
 /* A screen's three palette buffers and the flags that say which part of them
  * the VBlank upload uploadPalettes sends. The game keeps them as separate
