@@ -32,13 +32,13 @@ void freeSubActorFacing(s32 index);
 void freeMainActorFacing(s32 index);
 void func_020c23c8(s32 index);
 void func_020c2404(s32 index);
-s32 func_020c2088();
-s32 func_020c2158();
-s32 func_020c257c();
+void func_020c2088(u16 index, u16 value);
+void func_020c2158(s32 index, u16 priority);
+void func_020c257c(s32 index, s32 value);
 void func_020c2070(u16 index, u16 value);
 void setSubActorPriority(s32 index, u16 priority);
 void func_020c26b8();
 void func_020c26f8();
-void func_020c2440();
+void func_020c2440(s32 index, s32 value);
 
 #endif /* FIELD_ACTORS_ACTOR_COMMANDS_H */

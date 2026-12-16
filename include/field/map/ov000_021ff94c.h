@@ -10,5 +10,6 @@ void clearSubScreenAndBlending(void);
 void clearMainScreenAndBlending(void);
 void func_ov000_021ffa10();
 void func_ov000_021ffca4();
+void func_ov000_021fff38(s32 index);
 
 #endif /* FIELD_MAP_OV000_021FF94C_H */

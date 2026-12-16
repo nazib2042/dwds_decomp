@@ -1309,6 +1309,12 @@ union ActorWork {
     u8 raw[0x40];
 };
 
+/* An actor's state and work, copied together to and from its snapshot. */
+struct ActorStateBlock {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ union ActorWork work;
+};
+
 /* The second sprite of an actor, drawn at its position unless its kind is
  * 0xFFFF: the character 0x26F plus a number of the actor's animation file. */
 struct ActorExtra {
@@ -1393,6 +1399,23 @@ struct Actor {
     /* 0xA0 */ struct ActorExtra extra;
     /* 0xE8 */ s32 state; /* ACTOR_STATE_* */
     /* 0xEC */ union ActorWork work;
+};
+
+/* One of the 48 records of data_021e0ccc: the sub screen's actor as kept over
+ * a battle, restored by func_020c26f8. kind 0xFFFF marks an empty record. */
+struct SavedActor {
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ u16 kind;
+    /* 0x08 */ u32 index;
+    /* 0x0C */ s32 flags;
+    /* 0x10 */ s16 animation;
+    /* 0x12 */ u16 unk80;
+    /* 0x14 */ u16 unk82;
+    /* 0x16 */ u16 palette;
+    /* 0x18 */ u8 unk29;
+    /* 0x1C */ s32 state;
+    /* 0x20 */ union ActorWork work;
 };
 
 /* A move along a curve through three points in initCurve's frames: the
@@ -1990,6 +2013,7 @@ extern u16 data_021da418;
 extern void *data_021da41c;
 extern struct DigimonItem data_021df9d0[8];
 extern u8 data_021e0cc8[];
+extern u8 data_021e0ccc[];
 extern s32 MENU_TASK_ID;
 extern s32 data_021e5cac;
 extern s32 data_021e5cb0;

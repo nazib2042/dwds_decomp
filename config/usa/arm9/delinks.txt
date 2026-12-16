@@ -375,6 +375,7 @@ src/link/link_transfer.c:
     .text       start:0x020b8a80 end:0x020b8c40
 
 src/field/actors/actor_commands.c:
+    complete
     .text       start:0x020c2070 end:0x020c28a4
 
 src/field/actors/actor_save_flash.c:
