@@ -31,15 +31,18 @@ struct LinkBlock {
 
 /* The link session's work block, 0x188 bytes. */
 struct LinkSessionWork {
-    /* 0x000 */ u8 unk0[0x148];
+    /* 0x000 */ u8 unk0[0x100];
+    /* 0x100 */ struct BgGraphics bgs[3];
     /* 0x148 */ s32 cursorSprite; /* the two-button prompt's, or -1 */
-    /* 0x14C */ u8 unk14C[8];
+    /* 0x14C */ s32 unk14C[2]; /* or -1 */
     /* 0x154 */ s32 sprites[2]; /* or -1 */
-    /* 0x15C */ u8 unk15C[8];
+    /* 0x15C */ s32 unk15C[2]; /* or -1 */
     /* 0x164 */ s32 unk164; /* a sprite (0x3F8) beside the list, or -1 */
-    /* 0x168 */ u8 unk168[0x10];
+    /* 0x168 */ s64 unk168; /* func_020b50f0's */
+    /* 0x170 */ u8 unk170[8];
     /* 0x178 */ u16 unk178; /* shown with system text 0x3D */
-    /* 0x17A */ u8 unk17A[0xE];
+    /* 0x17A */ u16 unk17A[6]; /* allocMainVram's */
+    /* 0x186 */ u16 unk186;
 };
 
 /* The link session, a task made by func_02071f18. */
@@ -61,8 +64,16 @@ struct LinkSession {
     /* 0x48 */ s16 unk48;
     /* 0x4A */ u16 unk4A;
     /* 0x4C */ u8 unk4C;
-    /* 0x4D */ u8 unk4D[0x13];
+    /* 0x4D */ u8 unk4D[3];
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
     /* 0x60 */ s32 unk60[3]; /* set together by func_02071acc */
+    /* 0x6C */ s32 unk6C;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
 };
 
 /* The two-button prompt's buttons: x, y, width and height each, read as a
@@ -91,5 +102,7 @@ void onLinkSessionEnd(void);
 s32 getTradeBlockReason(s32 digimon);
 void endLinkSession(void);
 s32 func_02071c20(void);
+void func_02071d34(void);
+void func_02071f18(s32 mode);
 
 #endif /* LINK_LINK_SESSION_H */

@@ -476,13 +476,14 @@ s32 *func_020b51c4(void *userData) {
     return &data_021e5d00;
 }
 
-/* Hands the user data to func_020fee60, making it first if it isn't valid. */
-void func_020b50f0(void *userData) {
+/* Hands the user data to func_020fee60, making it first if it isn't valid,
+ * and returns its result. */
+s64 func_020b50f0(void *userData) {
     if (func_020ff0e4(userData) == 0) {
         func_020ff12c(userData, GAME_CODE);
         func_020fefac(userData);
     }
-    func_020fee60(userData);
+    return func_020fee60(userData);
 }
 
 /* 3 when func_020ff4ec fails; else fills data_021e5d00 with func_020fee20 and

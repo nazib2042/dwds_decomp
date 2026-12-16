@@ -1,10 +1,19 @@
 #include "link/link_session.h"
+#include "engine/bg/bg_screen_task.h"
 #include "engine/data.h"
+#include "engine/debug/debug_print.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_buffers.h"
 #include "engine/save/progress.h"
+#include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "field/actors/actor_create.h"
+#include "field/actors/actor_tasks.h"
+#include "link/link_screen.h"
 #include "link/link_start.h"
+#include "link/wifi.h"
 
 /* The link session's onEnd: frees its four blocks. */
 void onLinkSessionEnd(void) {
@@ -41,6 +50,76 @@ void endLinkSession(void) {
         func_0207270c(2, 0);
     }
     session->state = LINK_STATE_END;
+}
+
+/* Frees what the link session owns, if there is one. */
+void func_02071d34(void) {
+    struct LinkSession *session;
+
+    if (LINK_SESSION == NULL) {
+        return;
+    }
+    session = (struct LinkSession *) findTask(LINK_SESSION_TASK_ID);
+    if (session->buttons != -1) {
+        closeButtonGroup(session->buttons);
+        session->buttons = -1;
+    }
+    freeMainLinkIcon();
+    freeMainSprites();
+    freeSubSprites();
+    deleteMainActors();
+    deleteSubActors();
+    endMainActorTask();
+    endSubActorTask();
+    freeBgGraphics(&session->work->bgs[1]);
+    freeBgGraphics(&session->work->bgs[0]);
+    freeBgGraphics(&session->work->bgs[2]);
+    stopSubPaletteEffectsButFades(session->unk50);
+    stopSubPaletteEffectsButFades(session->unk54);
+    stopMainPaletteEffectsButFades(session->unk58);
+    stopMainPaletteEffectsButFades(session->unk5C);
+    freeLinkScreenFonts();
+    clearLinkScreens();
+}
+
+/* A code for what the link session has come to, or 0. */
+s32 func_02071c20(void) {
+    struct LinkSession *session;
+
+    session = (struct LinkSession *) findTask(LINK_SESSION_TASK_ID);
+    if (LINK_SESSION != NULL) {
+        switch (session->kind) {
+            case LINK_KIND(LINK_TRADE):
+                if (session->state == 0x1FE && func_020b599c() == 9) {
+                    return 1;
+                }
+                break;
+            case LINK_KIND(LINK_TRAINING):
+                if (session->state == 0x1FE && func_020b599c() == 9) {
+                    if (session->unk4C == 0) {
+                        return 2;
+                    }
+                    return 3;
+                }
+                break;
+            case LINK_KIND(LINK_MATCHING):
+                if (session->state == 0x212) {
+                    return 4;
+                }
+                break;
+            case LINK_KIND(LINK_BATTLE):
+                if (session->state == 0x1FE && func_020b599c() == 9) {
+                    return 5;
+                }
+                break;
+            case LINK_KIND(LINK_WIFI):
+                if (session->state == 0x226) {
+                    return 6;
+                }
+                break;
+        }
+    }
+    return 0;
 }
 
 /* Whether a matching session is in its state 0x1FE or 0x212. */

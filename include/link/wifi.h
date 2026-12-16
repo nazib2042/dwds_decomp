@@ -64,7 +64,7 @@ struct WifiWork {
 };
 
 s32 func_020b50ac(s32 unk0, s32 unk1, s32 unk2);
-void func_020b50f0(void *userData);
+s64 func_020b50f0(void *userData);
 s32 func_020b5128();
 s32 *func_020b51c4(void *userData);
 void func_020b5208(s32 unk1, s32 unk2);

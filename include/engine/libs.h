@@ -82,7 +82,7 @@ s32 func_020f9424();
 s32 func_020f9b1c();
 s32 func_020fedb8();
 s32 func_020fee20();
-s32 func_020fee60();
+s64 func_020fee60();
 s32 func_020fefac();
 s32 func_020fefd0();
 s32 func_020ff038();
