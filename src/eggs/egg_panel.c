@@ -163,7 +163,7 @@ void func_0209661c(u8 window, s8 egg, s32 *actor) {
         func_020a6990(window, 0xD, 4, 0x10, 0xA, text, 0x30, 2, 0x84);
         freeTextBank();
     } else {
-        func_020a8a98(window, 0, 0x18);
+        func_020a8e3c(window, 0, 0x18);
     }
 }
 
