@@ -2303,6 +2303,8 @@ extern s16 UNIT_PANEL_OFFSETS[UNIT_PANEL_SLOT_COUNT * 2]; /* each unit panel slo
 extern u16 data_02126ff8[];
 extern s16 data_02127008[];
 extern u16 data_0212701c[];
+extern s16 data_021270dc[][2];
+extern s16 data_021270de[][2];
 extern u16 data_02117bb0[];
 extern u8 data_021270f4[][8];
 extern u8 data_0212711c[][8];

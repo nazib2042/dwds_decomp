@@ -14,7 +14,7 @@ struct TextBox {
     /* 0x24 */ s8 gfxSlot;
     /* 0x25 */ u8 window;
     /* 0x26 */ u16 unk26;
-    /* 0x28 */ s16 unk28;
+    /* 0x28 */ u16 unk28;
     /* 0x2A */ s16 unk2A;
     /* 0x2C */ s16 unk2C;
     /* 0x2E */ s16 unk2E;
