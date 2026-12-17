@@ -81,6 +81,115 @@ void func_ov006_0229d254(struct DigimonGuide *guide) {
     }
 }
 
+/* Lays out the four order sprites around the dial: each at its angle's place
+ * on the circle, scaled down away from its angle's centre with its BG
+ * priority 1. */
+void func_ov006_0229ccdc(struct DigimonGuide *guide) {
+    s16 angle;
+    s16 scaleAngle;
+    s16 x;
+    s16 y;
+    union Fixed16 scaleX;
+    union Fixed16 scaleY;
+
+    setMainSpriteBgPriority(guide->orderSprites[0], 1);
+    angle = 0xe0 - guide->dialAngle;
+    if (angle < 0) {
+        angle += 0x100;
+    }
+    angle %= 0x100;
+    x = (s16) ((COSINE_TABLE[angle] * 0x58) / 256);
+    y = (s16) ((SINE_TABLE[angle] * 0x58) / 256);
+    x += data_ov006_0229f52c + 0x64;
+    y += data_ov006_0229f524 + 0x64;
+    setMainSpritePos(guide->orderSprites[0], x, y);
+    scaleAngle = 0x100 - guide->dialAngle;
+    if (scaleAngle < 0) {
+        scaleAngle += 0x100;
+    }
+    scaleAngle %= 0x100;
+    if (scaleAngle > 0xc0) {
+        scaleX.value = scaleY.value = 0x8000 + (scaleAngle - 0xc0) * 0x400 / 2;
+    } else if (scaleAngle < 0x40) {
+        scaleX.value = scaleY.value = 0x8000 + (0x40 - scaleAngle) * 0x400 / 2;
+    } else {
+        scaleX.value = scaleY.value = 0x8000;
+    }
+    func_0203f7d8(guide->orderSprites[0], scaleX, scaleY);
+    setMainSpriteBgPriority(guide->orderSprites[1], 1);
+    angle -= 0x40;
+    if (angle < 0) {
+        angle += 0x100;
+    }
+    angle %= 0x100;
+    x = (s16) ((COSINE_TABLE[angle] * 0x58) / 256);
+    y = (s16) ((SINE_TABLE[angle] * 0x58) / 256);
+    x += data_ov006_0229f52c + 0x64;
+    y += data_ov006_0229f524 + 0x64;
+    setMainSpritePos(guide->orderSprites[1], x, y);
+    scaleAngle -= 0x40;
+    if (scaleAngle < 0) {
+        scaleAngle += 0x100;
+    }
+    scaleAngle %= 0x100;
+    if (scaleAngle > 0xc0) {
+        scaleX.value = scaleY.value = 0x8000 + (scaleAngle - 0xc0) * 0x400 / 2;
+    } else if (scaleAngle < 0x40) {
+        scaleX.value = scaleY.value = 0x8000 + (0x40 - scaleAngle) * 0x400 / 2;
+    } else {
+        scaleX.value = scaleY.value = 0x8000;
+    }
+    func_0203f7d8(guide->orderSprites[1], scaleX, scaleY);
+    setMainSpriteBgPriority(guide->orderSprites[2], 1);
+    angle -= 0x40;
+    if (angle < 0) {
+        angle += 0x100;
+    }
+    angle %= 0x100;
+    x = (s16) ((COSINE_TABLE[angle] * 0x58) / 256);
+    y = (s16) ((SINE_TABLE[angle] * 0x58) / 256);
+    x += data_ov006_0229f52c + 0x64;
+    y += data_ov006_0229f524 + 0x64;
+    setMainSpritePos(guide->orderSprites[2], x, y);
+    scaleAngle -= 0x40;
+    if (scaleAngle < 0) {
+        scaleAngle += 0x100;
+    }
+    scaleAngle %= 0x100;
+    if (scaleAngle > 0xc0) {
+        scaleX.value = scaleY.value = 0x8000 + (scaleAngle - 0xc0) * 0x400 / 2;
+    } else if (scaleAngle < 0x40) {
+        scaleX.value = scaleY.value = 0x8000 + (0x40 - scaleAngle) * 0x400 / 2;
+    } else {
+        scaleX.value = scaleY.value = 0x8000;
+    }
+    func_0203f7d8(guide->orderSprites[2], scaleX, scaleY);
+    setMainSpriteBgPriority(guide->orderSprites[3], 1);
+    angle -= 0x40;
+    if (angle < 0) {
+        angle += 0x100;
+    }
+    angle %= 0x100;
+    x = (s16) ((COSINE_TABLE[angle] * 0x58) / 256);
+    y = (s16) ((SINE_TABLE[angle] * 0x58) / 256);
+    x += data_ov006_0229f52c + 0x64;
+    y += data_ov006_0229f524 + 0x64;
+    setMainSpritePos(guide->orderSprites[3], x, y);
+    scaleAngle -= 0x40;
+    if (scaleAngle < 0) {
+        scaleAngle += 0x100;
+    }
+    scaleAngle %= 0x100;
+    if (scaleAngle > 0xc0) {
+        scaleX.value = scaleY.value = 0x8000 + (scaleAngle - 0xc0) * 0x400 / 2;
+    } else if (scaleAngle < 0x40) {
+        scaleX.value = scaleY.value = 0x8000 + (0x40 - scaleAngle) * 0x400 / 2;
+    } else {
+        scaleX.value = scaleY.value = 0x8000;
+    }
+    func_0203f7d8(guide->orderSprites[3], scaleX, scaleY);
+}
+
 /* Has func_ov006_0229cb68 show the Digimon of the cursor's row. */
 void func_ov006_0229ccc0(void) {
     if (DIGIMON_GUIDE != NULL) {

@@ -7,7 +7,9 @@
  * screen's, SUB_SPRITES the sub screen's. */
 
 struct Sprite;
+union Fixed16;
 
+struct Sprite *func_0203f7d8(u32 index, union Fixed16 x, union Fixed16 y);
 struct Sprite *setSubSpritePos(u32 index, u16 x, u16 y);
 void releaseSubSpriteKind(u16 kind, u16 set);
 void releaseMainSpriteKind(u16 kind, u16 set);
