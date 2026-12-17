@@ -5,6 +5,8 @@
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_object.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/digimon_list.h"
 #include "engine/window/message_box.h"
@@ -91,6 +93,33 @@ void onLinkPromptButton(s32 touched, s32 cursor, struct ButtonGroup *group) {
     }
 }
 
+/* Opens the training choice's prompt: draws its message, makes its two choice
+ * sprites and their buttons, and shows the sprite of the choice picked. */
+void func_0206e7e0(struct LinkSession *session) {
+    struct LinkSession *s;
+    s32 i;
+
+    if (session->buttons != -1) {
+        return;
+    }
+    func_02042be8(0, 0x10, func_0209cd08(0x3C), 0, session->work->unk178, 4, 0x20);
+    func_02042ee0(4, 7, 0x18, 8);
+    for (i = 0; i < 2; i++) {
+        if (session->work->sprites[i] == -1) {
+            session->work->sprites[i] = createMainSprite(0x410, data_02135788[i * 4], data_02135788[i * 4 + 1], 2, 0);
+            setMainSpriteAnim(session->work->sprites[i], (s16) (i * 2), -1);
+        }
+    }
+    session->choice[1] = 0;
+    session->choice[0] = session->choice[1];
+    session->buttons   = createButtonGroup(0, session->choice[0], func_0206e514);
+    for (i = 0; i < 2; i++) {
+        func_020b139c(session->work->sprites[i], 0, session->buttons);
+    }
+    findTask(session->buttons);
+    setMainSpriteAnim(session->work->sprites[session->choice[0]], session->choice[0] * 2 + 1, -1);
+}
+
 /* Frees the link session's buttons and its two sprites. */
 void freeLinkSessionButtons(struct LinkSession *session) {
     s32 i;
@@ -107,6 +136,110 @@ void freeLinkSessionButtons(struct LinkSession *session) {
             session->work->sprites[i] = -1;
         }
     }
+}
+
+/* The training choice's buttons' callback: moves the cursor, draws the
+ * choice's message and sprites, and on a pick goes on to the next session
+ * state with its answer, or on B leaves the prompt by nine states. */
+void func_0206e514(s32 touched, s32 cursor, struct ButtonGroup *group) {
+    s32 id;
+    struct LinkSession *session;
+    s32 changed;
+
+    session = findTask(LINK_SESSION_TASK_ID);
+    id      = getTaskId(group);
+    changed = 0;
+    getTouchX();
+    getTouchY();
+    if (touched != -1 && session->choice[0] != touched) {
+        if (touched < 2) {
+            session->choice[1] = session->choice[0];
+            session->choice[0] = touched;
+        } else {
+            if (touched >= 2) {
+                session->choice[1] = session->choice[0];
+                session->choice[0] = 0;
+            }
+            setButtonGroupCursor(session->choice[0], id);
+        }
+        changed = 1;
+    }
+    if (changed != 0) {
+        func_02042ee0(5, 0x10, 0x18, 2);
+        if (session->choice[0] == 0) {
+            func_02042be8(0, 0x10, func_0209cd08(0x3C), 0, session->work->unk178, 4, 0x20);
+        } else if (session->choice[0] == 1) {
+            func_02042be8(0, 0x10, func_0209cd08(0x3E), 0, session->work->unk178, 4, 0x20);
+        }
+        setMainSpriteAnim(session->work->sprites[0], 0, -1);
+        setMainSpriteAnim(session->work->sprites[1], 2, -1);
+        setMainSpriteAnim(session->work->sprites[session->choice[0]], session->choice[0] * 2 + 1, -1);
+    }
+    if ((getPadPressed() & 1) != 0 || takeButtonGroupTap(id) != 0) {
+        switch (session->choice[0]) {
+            case 0:
+                freeLinkSessionButtons(session);
+                session->unk4C = 0;
+                session->state += 1;
+                return;
+            case 1:
+                freeLinkSessionButtons(session);
+                session->unk4C = 1;
+                session->state += 1;
+                return;
+        }
+        return;
+    }
+    if ((getPadPressed() & 2) == 0 && isSpriteTapped((u16) session->work->unk15C[1]) == 0) {
+        return;
+    }
+    freeLinkSessionButtons(session);
+    session->state += 9;
+}
+
+/* Whether the first 32 characters of a text have its end 0xFFFF before any
+ * character from 0x200 up. */
+s32 func_0206e4d4(u16 *text) {
+    s32 i;
+    u16 c;
+
+    for (i = 0; i < 0x20; i++) {
+        c = text[i];
+        if (c == 0xFFFF) {
+            return 1;
+        }
+        if (c >= 0x200) {
+            return 0;
+        }
+    }
+    return 0;
+}
+
+/* Returns the width of the first of up to 32 characters of a text, in tiles
+ * of 8 pixels and rounded up, 0 for a null text. */
+s32 func_0206e434(s32 font, u16 *text) {
+    s32 i;
+    u16 total;
+    u16 c;
+    u16 rem;
+
+    if (text == NULL) {
+        return 0;
+    }
+    total = 0;
+    for (i = 0; i < 0x20; i++) {
+        c = text[i];
+        if (c == 0xFFFF || c == 0xFFFD) {
+            break;
+        }
+        total += func_020a5e34(font, c);
+    }
+    rem = total % 8;
+    total /= 8;
+    if (rem) {
+        total++;
+    }
+    return total;
 }
 
 /* Shows message 0x98 with a choice and goes on by the answer. */

@@ -2285,6 +2285,7 @@ extern u8 data_02127164[];
 extern s16 SINE_TABLE[256]; /* the sine of 256ths of a turn, 8.8 fixed point as the OAM's affine parameters */
 extern s16 COSINE_TABLE[256]; /* the cosine */
 extern s32 data_02135834[][5];
+extern s16 data_02135788[]; /* x and y of the two link training choice sprites, four s16 each */
 extern char data_021382c8[];
 extern char data_021382cc[];
 extern s32 data_021ab808[];

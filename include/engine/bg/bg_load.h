@@ -12,6 +12,7 @@ struct FreeLaterTask {
 
 s32 func_02042d58();
 void func_02042e78();
+s32 func_02042be8();
 s32 func_02042ee0();
 void func_02042f44();
 s8 func_02042f48(void);

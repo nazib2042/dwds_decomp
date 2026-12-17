@@ -72,6 +72,7 @@ void tickButtonGroup(void);
 u64 getFriendCode(void);
 void clearButtons(void);
 s32 addObjectButton(s16 sprite, u16 flags, s32 id);
+s32 func_020b139c(s16 sprite, u16 flags, s32 id);
 void func_020b1168();
 
 #endif /* ENGINE_UI_BUTTONS_H */
