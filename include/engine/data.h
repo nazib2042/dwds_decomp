@@ -101,8 +101,8 @@ struct Window {
     s16 unk18;
     s16 unk1A;
     s16 unk1C;
-    void *unk20;
-    void *unk24;
+    u16 *unk20;
+    u16 *unk24;
     u8 index;
     s8 gfxSlot;
     s16 unk2A;

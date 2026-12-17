@@ -104,7 +104,7 @@ void func_020a5d1c(s32 x, s32 y, void *picture) {
 
 /* Puts a window picture into a window at (x, y), on the window's unk3
  * background, and redraws the window. */
-void func_020a5c6c(void *picture, s32 x, s32 y, u32 index) {
+void func_020a5c6c(void *picture, s16 x, s16 y, u32 index) {
     struct WindowImage *image = picture;
     struct Window *window;
 
@@ -119,7 +119,7 @@ void func_020a5c6c(void *picture, s32 x, s32 y, u32 index) {
 }
 
 /* The same, on the window's unk2 background (func_020a8c40). */
-void func_020a5bbc(void *picture, s32 x, s32 y, u32 index) {
+void func_020a5bbc(void *picture, s16 x, s16 y, u32 index) {
     struct WindowImage *image = picture;
     struct Window *window;
 
