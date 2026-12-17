@@ -462,6 +462,7 @@ src/items/equipment.c:
     .text       start:0x0205b8ac end:0x0205c0e8
 
 src/items/inventory_queries.c:
+    complete
     .text       start:0x0205c0e8 end:0x0205c8ec
 
 src/menus/quests/quest_list.c:
