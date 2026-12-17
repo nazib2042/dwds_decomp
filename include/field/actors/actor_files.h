@@ -72,6 +72,8 @@ struct Actor *findMainActor(s32 flags);
 void *getSubActor(u32 index);
 void *getMainActor(u32 index);
 void func_020c6b3c(s32 character);
+s32 func_020c6bc0(s32 character, s32 arg1);
 void func_020c6d50(s32 character);
+s32 func_020c6de0(s32 character, s32 arg1);
 
 #endif /* FIELD_ACTORS_ACTOR_FILES_H */

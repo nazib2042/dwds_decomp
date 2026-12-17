@@ -2355,6 +2355,8 @@ extern u8 data_021e31f8[];
 extern s8 data_021ea308[];
 extern void *data_021eab20[];
 extern u16 data_02107f36[][4];
+extern u16 data_02107f38[][4];
+extern u8 data_021ed7f4[]; /* 8-byte entries of the actors' second sprites */
 extern u8 data_021168a0[];
 extern u8 data_021168c0[];
 extern u16 data_021271f4[][4];
