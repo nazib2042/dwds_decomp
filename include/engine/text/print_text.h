@@ -11,11 +11,11 @@ void func_020a57f0(s16 flags);
 void func_020a5800(void);
 void func_020a5818(void);
 void func_020a5830(void);
-u16 func_020a522c(void *canvas, s32 text);
+u16 func_020a522c(void *canvas, void *text);
 u16 func_020a5268(void *canvas, void *text, s32 value);
 u16 func_020a52c0(void *canvas, void *text);
 u16 func_020a5304(void *canvas, void *text);
-s32 func_020a5338();
+s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit);
 void func_020a503c(void *number); /* a struct NumberSprite */
 void func_020a5134(void *number); /* a struct NumberSprite */
 

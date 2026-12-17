@@ -342,6 +342,7 @@ src/engine/ui/gauge.c:
     .text       start:0x020a45c0 end:0x020a503c
 
 src/engine/text/print_text.c:
+    complete
     .text       start:0x020a503c end:0x020a5848
 
 src/engine/text/text_object.c:
