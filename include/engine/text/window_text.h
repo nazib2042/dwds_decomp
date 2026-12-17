@@ -23,7 +23,7 @@ struct TextBox {
     /* 0x3C */ s32 unk3C;
 };
 
-s32 func_020a6990();
+s32 func_020a6990(u8 window, s16 x, s16 y, s32 width, s32 height, void *text, u16 color, s32 style, s32 flags);
 void func_020a6ae8(void *tiles, s32 color, s32 count);
 s32 func_020a68cc();
 s32 func_020a6f10();

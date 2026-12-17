@@ -5,6 +5,7 @@
     .bss        start:0x022a1d00 end:0x022a1e40 kind:bss align:32
 
 src/farm/goods_list.c:
+    complete
     .text       start:0x0227b480 end:0x0227bcec
 
 src/farm/item_info.c:

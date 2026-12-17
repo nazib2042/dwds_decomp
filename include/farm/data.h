@@ -542,6 +542,7 @@ extern s32 data_ov005_022a1d9c[];
 extern u16 FARM_DIGIMON_ACTORS[];
 extern u16 data_ov005_022a1d4c[];
 extern s16 FOOD_PER_STAGE[];
+extern s8 data_ov005_022a1ba0[]; /* sprite animations for the item kinds */
 extern s16 data_ov005_022950c0[]; /* item ids given kind 2, -1 ended */
 extern s32 data_ov005_022950f8[];
 
