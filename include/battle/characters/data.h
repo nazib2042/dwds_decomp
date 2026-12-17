@@ -33,8 +33,9 @@
 #define BATTLE_CHR_TASK_PRIORITY 0x11F
 #define EFFECT_TASK_PRIORITY 0x120
 
-/* The effects drawn from /dat/bgeff/, sixteen a screen. */
+/* The effects drawn from /dat/bgeff/, sixteen a screen; 217 effects in all. */
 #define BG_EFFECT_COUNT 16
+#define BG_EFFECT_FILE_COUNT 217
 
 /* struct BgEffect's and struct ListSprite's flags. */
 #define EFFECT_IN_USE 1
@@ -146,6 +147,16 @@ struct BgEffect {
     /* 0xEC */ void *unkEC;
 };
 
+/* The head of an effect's "<n>d" file, as the effect loaders read it: unk2
+ * picks which files there are several of (0 the screens, 1 the character
+ * files) and unk6 is how many when it does. */
+struct BgEffectFile {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ u16 unk4;
+    /* 0x6 */ u16 unk6;
+};
+
 /* A sprite of one of the 16-slot lists, drawn at x, y plus the tile offset
  * EFFECT_TILE_OFFSET_X, EFFECT_TILE_OFFSET_Y unless EFFECT_TILE_OFFSET_OFF is set. */
 struct ListSprite {
@@ -211,15 +222,31 @@ extern s16 MAIN_BG_EFFECT_VRAM[][8];
 extern u8 SUB_BATTLE_CHR_RELOAD[];
 extern u8 MAIN_BATTLE_CHR_RELOAD[];
 /* The effects' names in /dat/bgeff/ are a table at data_ov001_02200564, four
- * an effect: two lists, then its "<n>p" and "<n>d" files. This symbol starts at
- * the table's fourth column, the "d" files. */
+ * an effect: two lists of names, then its "<n>p" and "<n>d" files. The symbols
+ * after the first start at the table's later columns: the "p" and "d" files. */
+extern char **data_ov001_02200564[][4];
+extern char *data_ov001_0220056c[][4];
 extern char *data_ov001_02200570[][4];
+extern char data_ov001_02201378[];
+extern char data_ov001_02201384[];
 extern char data_ov001_02201390[];
-extern s16 BG_EFFECT_PALETTE_USERS[];
-extern s16 BG_EFFECT_CHAR_USERS[];
-extern s16 data_ov001_022123c0[];
-extern s16 data_ov001_02212574[];
-extern void *data_ov001_02212df0[];
+extern char data_ov001_0220139c[];
+extern char data_ov001_022013a8[];
+extern char data_ov001_022013b4[];
+extern char data_ov001_022013c0[];
+extern s16 BG_EFFECT_PALETTE_USERS[BG_EFFECT_FILE_COUNT];
+extern s16 BG_EFFECT_CHAR_USERS[BG_EFFECT_FILE_COUNT];
+extern s16 data_ov001_022123c0[BG_EFFECT_FILE_COUNT];
+extern s16 data_ov001_02212574[BG_EFFECT_FILE_COUNT];
+extern s8 data_ov001_02211b38[BG_EFFECT_FILE_COUNT];
+extern s8 data_ov001_02211c14[BG_EFFECT_FILE_COUNT];
+extern struct BgEffectFile *data_ov001_02212df0[BG_EFFECT_FILE_COUNT];
+extern struct NNSG2dPaletteData *data_ov001_02212728[BG_EFFECT_FILE_COUNT];
+extern void *data_ov001_02212a8c[BG_EFFECT_FILE_COUNT];
+extern void *data_ov001_0221a0b4[BG_EFFECT_FILE_COUNT][16];
+extern struct CharacterData *data_ov001_02216a74[BG_EFFECT_FILE_COUNT][16];
+extern void *data_ov001_0221d6f4[BG_EFFECT_FILE_COUNT][32];
+extern struct ScreenData *data_ov001_02224374[BG_EFFECT_FILE_COUNT][32];
 extern struct BtchrFiles BATTLE_CHR_FILES[];
 extern char data_ov001_02201300[];
 extern char data_ov001_02201308[];
