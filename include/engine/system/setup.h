@@ -4,6 +4,8 @@
 #include "types.h"
 
 struct NNSG2dPaletteData;
+struct BgGraphics;
+union OamAttr;
 
 /* A cell's scale and rotation, as the sprite drawing passes them: probably
  * NitroSystem's NNSG2dSRTControl. */
@@ -42,7 +44,8 @@ void sortSubOam(void);
 void sortMainOam(void);
 void flushSubOam(void);
 void flushMainOam(void);
-void addSubOamEntry();
-void addMainOamEntry();
+void addSubOamEntry(union OamAttr *attr, u16 key);
+void addMainOamEntry(union OamAttr *attr, u16 key);
+void func_0204448c(s32 index, struct BgGraphics *gfx, s32 offset, u16 size);
 
 #endif /* ENGINE_SYSTEM_SETUP_H */

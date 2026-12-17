@@ -5,6 +5,7 @@
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 #include "engine/gfx/gfx_files.h"
+#include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/save/save_data.h"
 #include "engine/system/display.h"
@@ -20,6 +21,160 @@
 #include "menus/widgets/text_list.h"
 #include "nitro/g2d.h"
 #include "nitro/mmap.h"
+
+/* Adds an OAM entry with its sort key if it is on screen and there are
+ * affine sets left. */
+void addMainOamEntry(union OamAttr *attr, u16 key) {
+    s32 width;
+    s32 height;
+    s32 index;
+    u32 x;
+    u16 y;
+
+    index = data_021b3d74;
+    if (index < 0) {
+        return;
+    }
+    switch (attr->words[0] & 0xC000C000) {
+        case 0x00000000:
+            width  = 8;
+            height = 8;
+            break;
+        case 0x40000000:
+            width  = 16;
+            height = 16;
+            break;
+        case 0x80000000:
+            width  = 32;
+            height = 32;
+            break;
+        case 0xC0000000:
+            width  = 64;
+            height = 64;
+            break;
+        case 0x00004000:
+            width  = 16;
+            height = 8;
+            break;
+        case 0x40004000:
+            width  = 32;
+            height = 8;
+            break;
+        case 0x80004000:
+            width  = 32;
+            height = 16;
+            break;
+        case 0xC0004000:
+            width  = 64;
+            height = 32;
+            break;
+        case 0x00008000:
+            width  = 8;
+            height = 16;
+            break;
+        case 0x40008000:
+            width  = 8;
+            height = 32;
+            break;
+        case 0x80008000:
+            width  = 16;
+            height = 32;
+            break;
+        case 0xC0008000:
+            width  = 32;
+            height = 64;
+            break;
+    }
+    x = ((*(u32 *) attr) << 7) >> 23;
+    if (x >= 256 && x + width <= 512) {
+        return;
+    }
+    y = ((u8 *) attr)[0];
+    if (y >= 192 && y + height <= 256) {
+        return;
+    }
+    MAIN_OAM_KEYS[index] = key;
+    MAIN_OAM[index]      = *attr;
+    data_021b3d74--;
+    sortMainOam();
+}
+
+/* Adds an OAM entry with its sort key if it is on screen and there are
+ * affine sets left. */
+void addSubOamEntry(union OamAttr *attr, u16 key) {
+    s32 width;
+    s32 height;
+    s32 index;
+    u32 x;
+    u16 y;
+
+    index = data_021b3d6c;
+    if (index < 0) {
+        return;
+    }
+    switch (attr->words[0] & 0xC000C000) {
+        case 0x00000000:
+            width  = 8;
+            height = 8;
+            break;
+        case 0x40000000:
+            width  = 16;
+            height = 16;
+            break;
+        case 0x80000000:
+            width  = 32;
+            height = 32;
+            break;
+        case 0xC0000000:
+            width  = 64;
+            height = 64;
+            break;
+        case 0x00004000:
+            width  = 16;
+            height = 8;
+            break;
+        case 0x40004000:
+            width  = 32;
+            height = 8;
+            break;
+        case 0x80004000:
+            width  = 32;
+            height = 16;
+            break;
+        case 0xC0004000:
+            width  = 64;
+            height = 32;
+            break;
+        case 0x00008000:
+            width  = 8;
+            height = 16;
+            break;
+        case 0x40008000:
+            width  = 8;
+            height = 32;
+            break;
+        case 0x80008000:
+            width  = 16;
+            height = 32;
+            break;
+        case 0xC0008000:
+            width  = 32;
+            height = 64;
+            break;
+    }
+    x = ((*(u32 *) attr) << 7) >> 23;
+    if (x >= 256 && x + width <= 512) {
+        return;
+    }
+    y = ((u8 *) attr)[0];
+    if (y >= 192 && y + height <= 256) {
+        return;
+    }
+    SUB_OAM_KEYS[index] = key;
+    SUB_OAM[index]      = *attr;
+    data_021b3d6c--;
+    sortSubOam();
+}
 
 /* Copies the main screen's shadow OAM, with its affine parameters, to the
  * OAM by the copy queue. */
@@ -116,6 +271,32 @@ void setSubOamRotation(s32 index, s32 angle) {
     SUB_OAM_AFFINE[index][0] = SUB_OAM_AFFINE[index][3];
     SUB_OAM_AFFINE[index][2] = SINE_TABLE[angle];
     SUB_OAM_AFFINE[index][1] = -SINE_TABLE[angle];
+}
+
+/* Sets an index's affine parameters from its scale and rotation angle. */
+void setMainOamAffine(u8 index, s16 scaleX, s16 scaleY, u8 angle) {
+    s32 cos;
+    s32 sin;
+
+    cos                       = COSINE_TABLE[angle] << 8;
+    sin                       = SINE_TABLE[angle] << 8;
+    MAIN_OAM_AFFINE[index][0] = (s16) _s32_div_f(cos, scaleX);
+    MAIN_OAM_AFFINE[index][2] = (s16) _s32_div_f(-sin, scaleY);
+    MAIN_OAM_AFFINE[index][1] = (s16) _s32_div_f(sin, scaleX);
+    MAIN_OAM_AFFINE[index][3] = (s16) _s32_div_f(cos, scaleY);
+}
+
+/* Sets an index's affine parameters from its scale and rotation angle. */
+void setSubOamAffine(u8 index, s16 scaleX, s16 scaleY, u8 angle) {
+    s32 cos;
+    s32 sin;
+
+    cos                      = COSINE_TABLE[angle] << 8;
+    sin                      = SINE_TABLE[angle] << 8;
+    SUB_OAM_AFFINE[index][0] = (s16) _s32_div_f(cos, scaleX);
+    SUB_OAM_AFFINE[index][2] = (s16) _s32_div_f(-sin, scaleY);
+    SUB_OAM_AFFINE[index][1] = (s16) _s32_div_f(sin, scaleX);
+    SUB_OAM_AFFINE[index][3] = (s16) _s32_div_f(cos, scaleY);
 }
 
 /* Takes the main screen's next affine parameters for a cell's scale and
@@ -237,4 +418,17 @@ void loadBgPalette(s32 bg, struct NNSG2dPaletteData *palette) {
         return;
     }
     loadSubPalette(0x100, (u32) (palette->szByte << 0xF) >> 0x10, (s32) palette->pRawData);
+}
+
+/* Copies a background screen's data (gfx->screen) to the screen set up by
+ * data_0210ad60[index], at offset. */
+void func_0204448c(s32 index, struct BgGraphics *gfx, s32 offset, u16 size) {
+    struct VramCopy copy = {0};
+    s32 dest;
+
+    copy.src  = gfx->screen;
+    dest      = data_0210ad60[index]();
+    copy.dest = (void *) (dest + offset);
+    copy.size = size;
+    queueVramTransfer(&copy);
 }
