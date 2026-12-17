@@ -1,13 +1,13 @@
 #include "engine/system/system.h"
 #include "engine/data.h"
+#include "engine/debug/debug_print.h"
 #include "engine/libs.h"
+#include "engine/system/display.h"
+#include "nitro/fs.h"
 #include "nitro/gx.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
 #include "nitro/pad.h"
-
-/* The task of the list's first and last tasks: does nothing. */
-void tickEmptyTask(void) {}
 
 /* Makes the game's two heaps of the main arena: 64 KB and the rest. */
 void initHeaps(void) {
@@ -47,6 +47,44 @@ s32 getHeapUsedSize(void) {
     return HEAP_INITIAL_FREE - func_020b8fb0(MAIN_HEAP);
 }
 
+/* Starts up the game: the systems, heaps, displays, tasks, pads, debug
+ * print and sound. */
+void initGame(void) {
+    s32 size;
+    void *block;
+
+    func_020e4fb0();
+    func_020e5858();
+    func_020e5c8c();
+    func_020e6d90();
+    func_020d9e5c();
+    func_020d9fe0();
+    func_020d9f68();
+    REG_DB_DISPCNT &= ~0x10000;
+    func_020e2cc8(1, func_0202ed30);
+    func_020e2b38(1);
+    (void) *(vu16 *) 0x04000208;
+    *(vu16 *) 0x04000208 = 1;
+    func_020d9fb0(1);
+    endMainFade();
+    endSubFade();
+    clearVram();
+    initHeaps();
+    func_020e2b38(0x40000);
+    func_020d93ec(-1);
+    size  = func_020d9428(0, 0);
+    block = heapAlloc(size, 4);
+    func_020d9428(block, size);
+    initTasks();
+    clearPads();
+    initTouchPanel();
+    initDebugPrintBg();
+    initSound();
+    func_020e5e74();
+    func_020d9f1c();
+    REG_DB_DISPCNT |= 0x10000;
+}
+
 /* Clears all of VRAM through the LCDC mapping, then the sprites and their
  * palettes of both screens. */
 void clearVram(void) {
@@ -78,6 +116,137 @@ void disableVramBanks(void) {
     func_020da454();
     func_020da4f4();
     func_020da4e0();
+}
+
+/* Loads a file whole into a block of the main heap; NULL if it cannot. */
+void *loadFile(const char *path) {
+    struct FSFile file;
+    void *block;
+    s32 length;
+
+    block = NULL;
+    func_020d93bc(&file);
+    if (func_020d906c(&file, path) != 0) {
+        length = FS_GetLength(&file);
+        block  = heapAlloc(length, 4);
+        if (func_020d8ee8(&file, block, length) != length) {
+            heapFree(block);
+            block = NULL;
+        }
+        func_020d9024(&file);
+    }
+    return block;
+}
+
+/* Loads a file whole into a block of the heap of the transfer data; NULL if
+ * it cannot. */
+void *loadTempFile(const char *path) {
+    struct FSFile file;
+    void *block;
+    s32 length;
+
+    block = NULL;
+    func_020d93bc(&file);
+    if (func_020d906c(&file, path) != 0) {
+        length = FS_GetLength(&file);
+        block  = (void *) allocVramTransferData(length);
+        if (func_020d8ee8(&file, block, length) != length) {
+            heapFree(block);
+            block = NULL;
+        }
+        func_020d9024(&file);
+    }
+    return block;
+}
+
+/* Loads a character file with loadFile and unpacks it into *chars, or frees it
+ * and returns NULL when it cannot. */
+void *loadCharFile(void **chars, const char *path) {
+    void *file;
+
+    file = loadFile(path);
+    if (file != NULL) {
+        if (func_020b9cc0(file, chars) != 0) {
+            return file;
+        }
+        heapFree(file);
+    }
+    return NULL;
+}
+
+/* Loads a character file with loadTempFile and unpacks it into *chars, or frees
+ * it and returns NULL when it cannot. */
+s32 loadTempCharFile(void **chars, const char *path) {
+    void *file;
+
+    file = loadTempFile(path);
+    if (file != NULL) {
+        if (func_020b9cc0(file, chars) != 0) {
+            return (s32) file;
+        }
+        heapFree(file);
+    }
+    return 0;
+}
+
+/* Loads a palette file with loadFile and unpacks it into *palette, or frees it
+ * and returns NULL when it cannot. */
+void *loadPaletteFile(struct NNSG2dPaletteData **palette, const char *path) {
+    void *file;
+
+    file = loadFile(path);
+    if (file != NULL) {
+        if (func_020b9d80(file, palette) != 0) {
+            return file;
+        }
+        heapFree(file);
+    }
+    return NULL;
+}
+
+/* Loads a palette file with loadTempFile and unpacks it into *palette, or frees
+ * it and returns NULL when it cannot. */
+s32 loadTempPaletteFile(struct NNSG2dPaletteData **palette, const char *path) {
+    void *file;
+
+    file = loadTempFile(path);
+    if (file != NULL) {
+        if (func_020b9d80(file, palette) != 0) {
+            return (s32) file;
+        }
+        heapFree(file);
+    }
+    return 0;
+}
+
+/* Loads a screen file with loadFile and unpacks it into *screen, or frees it
+ * and returns NULL when it cannot. */
+void *loadScreenFile(struct ScreenData **screen, const char *path) {
+    void *file;
+
+    file = loadFile(path);
+    if (file != NULL) {
+        if (func_020b9dd0(file, screen) != 0) {
+            return file;
+        }
+        heapFree(file);
+    }
+    return NULL;
+}
+
+/* Loads a screen file with loadTempFile and unpacks it into *screen, or frees
+ * it and returns NULL when it cannot. */
+s32 loadTempScreenFile(struct ScreenData **screen, const char *path) {
+    void *file;
+
+    file = loadTempFile(path);
+    if (file != NULL) {
+        if (func_020b9dd0(file, screen) != 0) {
+            return (s32) file;
+        }
+        heapFree(file);
+    }
+    return 0;
 }
 
 /* Ends the main screen's fade, at full brightness. */
@@ -402,6 +571,9 @@ void countTasks(void) {
         TASK_COUNT++;
     }
 }
+
+/* The task of the list's first and last tasks: does nothing. */
+void tickEmptyTask(void) {}
 
 /* Starts a task: takes a free slot and links it in before the first task of a
  * higher priority. The game stops if no slot is free. Ids go on from 2 once

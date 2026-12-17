@@ -15,6 +15,7 @@ src/engine/debug/debug_print.c:
     .text       start:0x0203bf20 end:0x0203cb24
 
 src/engine/system/system.c:
+    complete
     .text       start:0x0203cb24 end:0x0203dcf4
 
 src/engine/movie/movie_player.c:

@@ -18,6 +18,7 @@ void func_020b8fd8();
 u32 func_020b8fb0(struct NNSiFndHeapHead *heap);
 
 s32 func_0202ec98();
+void func_0202ed30(void);
 s32 func_020b9cc0();
 s32 func_020b9d30();
 s32 func_020b9d80();
@@ -34,6 +35,10 @@ s32 func_020c0020();
 s32 func_020d8ef8();
 s32 func_020d906c();
 s32 func_020d93bc();
+s32 func_020b9dd0();
+void func_020d9024();
+s32 func_020d8ee8();
+u32 func_020d9428(void *dst, u32 size);
 s32 func_020d9fb0(s32 enable);
 s32 func_020da29c();
 s32 func_020da454();

@@ -40,6 +40,7 @@ void tickSound(void);
 void initSound(void);
 BOOL isMainFading(void);
 s32 loadTempScreenFile();
+void *loadTempFile(const char *path);
 void *loadScreenFile(struct ScreenData **screen, const char *path);
 s32 loadTempPaletteFile();
 void *loadPaletteFile(struct NNSG2dPaletteData **palette, const char *path);
