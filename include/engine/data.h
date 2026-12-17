@@ -2079,9 +2079,10 @@ extern s16 data_021b4978;
 extern s32 CAPTION_TASK_IDS[4]; /* the captions' task ids, -1 for none */
 extern s32 SCROLL_BAR_IDS[8]; /* the scroll bars' task ids, -1 for none */
 extern s32 TEXT_LIST_IDS[];
-extern s16 data_021b53dc[];
-extern s16 data_021b53ec[];
-extern s32 data_021b53fc[];
+extern s16 data_021b53dc[8];
+extern s16 data_021b53ec[8];
+extern s16 *data_021b53fc[8];
+extern u16 data_021167d4[];
 #define PANEL_CHANGED 0x2 /* in a display's flags: to be drawn again */
 
 /* The item and equipment displays of menus/widgets/item_displays.c: one of each. Their draw

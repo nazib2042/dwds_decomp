@@ -179,24 +179,7 @@ void freeDigiconvertScrollBar(struct Digiconvert *digiconvert) {
 /* Makes the list of names in the order picked and the list of their scan
  * data beside it. */
 void createDigiconvertLists(struct Digiconvert *digiconvert) {
-    struct {
-        void *unk0;
-        void *unk4;
-        u8 unk8;
-        u8 unk9;
-        s16 unkA;
-        s16 unkC;
-        s16 unkE;
-        s16 unk10;
-        s16 unk12;
-        void *unk14;
-        s16 unk18;
-        s16 unk1A;
-        s16 unk1C;
-        void *unk20;
-        u8 unk24;
-        u8 unk25[8];
-    } params;
+    struct TextListParams params;
     struct DigiconvertWork *work;
     struct DigiconvertScroll *scroll;
     s32 i;

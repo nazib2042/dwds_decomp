@@ -76,6 +76,7 @@ src/menus/widgets/scroll_bar.c:
     .text       start:0x0204b754 end:0x0204bf80
 
 src/menus/widgets/text_list.c:
+    complete
     .text       start:0x0204bf80 end:0x0204c7b8
 
 src/menus/widgets/compare_colors.c:

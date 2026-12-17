@@ -14,6 +14,26 @@
 #define TEXT_LIST_ACTIVE 0
 #define TEXT_LIST_PAUSED 1
 
+/* What createTextList makes a text list of. */
+struct TextListParams {
+    void *unk0;
+    void *unk4;
+    u8 unk8;
+    u8 unk9;
+    s16 unkA;
+    u16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    void *unk14;
+    u16 unk18;
+    u16 unk1A;
+    s16 unk1C;
+    void *unk20;
+    u8 unk24;
+    u8 unk25[TEXT_LIST_ROWS];
+};
+
 /* A text list's task (tickTextList), created by createTextList. */
 struct TextListTask {
     /* 0x00 */ struct Task task;
@@ -36,14 +56,15 @@ struct TextListTask {
     /* 0x44 */ struct WindowImage *images;
     /* 0x48 */ u8 unk48;
     /* 0x49 */ u8 redraw;
-    /* 0x4A */ s8 unk4A[TEXT_LIST_ROWS];
+    /* 0x4A */ u8 unk4A[TEXT_LIST_ROWS];
 };
 
 struct TextListTask *findTextList(s32 id);
 void redrawTextList(s32 id);
-s32 closeTextList();
+void closeTextList(s32 id);
 void func_0204c58c(s32 kind);
 void func_0204c5e0(s32 kind);
+s32 func_0204c634(s32 index);
 void func_0204bfd8(s32 id, s32 value);
 void setTextListPos(s32 id, s16 position);
 void func_0204bff8(s32 id, s32 row, s8 value);
@@ -51,8 +72,8 @@ void drawTextList(struct TextListTask *task);
 void freeTextListImages(struct TextListTask *task);
 void tickTextList(void);
 void initTextLists(void);
-void setTextListPreset(s32 index, s32 value, s16 x, s16 y);
-s32 createTextList();
+void setTextListPreset(s32 index, s16 *value, s16 x, s16 y);
+s32 createTextList(struct TextListParams *params);
 s8 func_0204c730(u16 *text);
 s8 func_0204c77c(u16 *text);
 

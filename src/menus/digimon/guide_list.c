@@ -23,24 +23,7 @@
  * names and lists if needed, fills the text list parameters and the eight
  * window images with their sprites, then creates the text list. */
 void func_ov006_0229b2ec(struct DigimonGuide *guide) {
-    struct {
-        void *unk0;
-        void *unk4;
-        u8 unk8;
-        u8 unk9;
-        s16 unkA;
-        s16 unkC;
-        s16 unkE;
-        s16 unk10;
-        s16 unk12;
-        void *unk14;
-        s16 unk18;
-        s16 unk1A;
-        s16 unk1C;
-        void *unk20;
-        u8 unk24;
-        u8 unk25[8];
-    } params;
+    struct TextListParams params;
     struct Window *window;
     s32 i;
     s32 number;
