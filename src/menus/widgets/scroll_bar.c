@@ -2,13 +2,44 @@
 #include "engine/data.h"
 #include "engine/input/touch.h"
 #include "engine/libs.h"
+#include "engine/sprite/sprite.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "engine/text/text_banks.h"
 #include "engine/ui/buttons.h"
 #include "menus/field_menu/field_menu.h"
 #include "menus/field_menu/party_panel.h"
 #include "menus/widgets/menu_displays.h"
 #include "title/title_menu.h"
+
+/* The short name of each species, 426 entries. */
+void **func_0204bef8(void) {
+    void **names;
+    s32 i;
+
+    names = heapAlloc(SPECIES_COUNT * 4, -16);
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        names[i] = getSpeciesShortName((s16) i);
+    }
+    return names;
+}
+
+/* Maps each species with a short name to its place among them, 426 entries;
+ * the entries of species without a name are left unset. */
+s16 *func_0204be5c(void **names) {
+    s16 *places;
+    s32 i;
+    s32 count;
+
+    places = heapAlloc(SPECIES_COUNT * 2, -16);
+    for (i = 0, count = 0; i < SPECIES_COUNT; i++) {
+        if (*(u16 *) names[i] != 0) {
+            places[i] = count;
+            count++;
+        }
+    }
+    return places;
+}
 
 /* Empties the scroll bars' slots. */
 void initScrollBars(void) {
@@ -17,6 +48,71 @@ void initScrollBars(void) {
     for (i = 0; i < SCROLL_BAR_COUNT; i++) {
         SCROLL_BAR_IDS[i] = -1;
     }
+}
+
+/* Creates a scroll bar's task and places its sprite; returns the task's id,
+ * -1 if no slot is free. */
+s32 createScrollBar(void (*callback)(struct ScrollBarTask *), void *paramsArg) {
+    struct ScrollBarTask *task;
+    struct ScrollBarParams *params;
+    s16 range;
+    s16 value;
+    s32 *slot;
+    s32 i;
+
+    params = paramsArg;
+    slot   = NULL;
+    for (i = 0; i < SCROLL_BAR_COUNT; i++) {
+        if (SCROLL_BAR_IDS[i] == -1) {
+            slot = &SCROLL_BAR_IDS[i];
+            break;
+        }
+    }
+    if (slot == NULL) {
+        return -1;
+    }
+    task             = createTask(tickScrollBar, SCROLL_BAR_TASK_PRIORITY);
+    task->task.onEnd = NULL;
+    task->id         = getTaskId(task);
+    *slot            = task->id;
+    task->state      = 0;
+    task->unk22      = 0;
+    task->unk24      = 0;
+    range            = params->count - params->rows;
+    if (range < 0) {
+        range = 0;
+    }
+    task->unk28[0] = range;
+    value          = params->value;
+    if (value > range) {
+        value = range;
+    } else if (value < 0) {
+        value = 0;
+    }
+    task->position = value;
+    task->unk28[1] = params->x;
+    task->unk28[2] = params->y;
+    task->unk28[3] = params->x + params->width;
+    task->unk28[4] = params->y + params->height;
+    task->unk28[5] = params->width;
+    task->unk28[6] = params->height;
+    task->unk36    = 0;
+    task->unk37    = 0;
+    if (task->position > task->unk28[0]) {
+        task->unk36 = 1;
+    }
+    if (task->position < task->unk28[0]) {
+        task->unk37 = 1;
+    }
+    task->sprite    = getMainSprite(params->sprite);
+    task->sprite->x = task->unk28[1] + params->spriteX;
+    task->sprite->y =
+        task->unk28[2] + task->unk28[6] * _s32_div_f(task->position * 100, task->unk28[0]) / 100 + params->spriteY;
+    task->unk3C    = params->spriteX;
+    task->unk3E    = params->spriteY;
+    task->callback = callback;
+    task->unk44    = 0;
+    return *slot;
 }
 
 /* Ends a scroll bar's task and frees its slot. */
@@ -63,6 +159,55 @@ void tickScrollBar(void) {
             updateScrollBar(task, x, y);
             return;
     }
+}
+
+/* Moves a scroll bar's handle to its position and, while it is dragged, the
+ * handle to the touch and the position to what the touch is over. */
+void updateScrollBar(struct ScrollBarTask *task, s16 touchX, s16 touchY) {
+    s32 hit;
+    s16 pos;
+    s32 i;
+    s32 thousand;
+    s32 count;
+
+    hit             = 0;
+    task->sprite->y = (s16) (task->unk28[2] + _s32_div_f(task->position * task->unk28[6], task->unk28[0]) + task->unk3E);
+    if (getTouchReleased() != 0) {
+        task->unk45 = 0;
+    }
+    if (task->unk28[1] <= touchX && task->unk28[3] >= touchX && task->unk28[2] <= touchY && task->unk28[4] >= touchY) {
+        hit = 1;
+    }
+    if (hit == 0) {
+        if (getTouchPressed() != 0) {
+            task->unk45 = 1;
+        }
+        return;
+    }
+    if (task->unk45 == 1) {
+        return;
+    }
+    pos             = (s16) (touchY - task->unk28[2]);
+    pos             = (s16) (pos * 1000 / task->unk28[6]);
+    task->sprite->y = (s16) (touchY + task->unk3E);
+    if (pos == 1000) {
+        task->position = task->unk28[0];
+        return;
+    }
+    i     = 0;
+    count = task->unk28[0] + 1;
+    if (count <= 0) {
+        return;
+    }
+    thousand = 0;
+    do {
+        if (pos <= _s32_div_f(thousand, count)) {
+            task->position = (s16) i;
+            return;
+        }
+        i++;
+        thousand += 1000;
+    } while (i < count);
 }
 
 /* Pauses a scroll bar and hides its sprite. */

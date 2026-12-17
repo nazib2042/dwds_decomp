@@ -70,6 +70,7 @@ src/menus/field_menu/field_menu.c:
     .text       start:0x0204a4d4 end:0x0204b754
 
 src/menus/widgets/scroll_bar.c:
+    complete
     .text       start:0x0204b754 end:0x0204bf80
 
 src/menus/widgets/text_list.c:

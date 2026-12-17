@@ -10,6 +10,7 @@
 #define FIELD_MENU_UNK20_SIZE 0xE
 
 #define SCROLL_BAR_COUNT 8
+#define SCROLL_BAR_TASK_PRIORITY 0x11C
 
 /* A scroll bar's states. */
 #define SCROLL_BAR_ACTIVE 0
@@ -32,6 +33,24 @@ struct ScrollBarTask {
     /* 0x3E */ s16 unk3E;
     /* 0x40 */ void (*callback)(struct ScrollBarTask *task);
     /* 0x44 */ u8 unk44;
+    /* 0x45 */ u8 unk45;
+};
+
+/* The parameters of a scroll bar: its position and range (the count less the
+ * rows shown), the rectangle it responds to, its sprite and the sprite's
+ * offset from the rectangle's position. */
+struct ScrollBarParams {
+    /* 0x00 */ s16 value;
+    /* 0x02 */ s16 rows;
+    /* 0x04 */ s16 count;
+    /* 0x06 */ s16 x;
+    /* 0x08 */ s16 y;
+    /* 0x0A */ s16 width;
+    /* 0x0C */ s16 height;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ u32 sprite;
+    /* 0x14 */ s16 spriteX;
+    /* 0x16 */ s16 spriteY;
 };
 
 s32 isFieldMenuOpen(void);
@@ -41,14 +60,14 @@ void resumeScrollBar(s32 id);
 void pauseScrollBar(s32 id);
 void reopenFieldMenu(void);
 void setScrollBarPos(s32 id, s16 position);
-void updateScrollBar();
+void updateScrollBar(struct ScrollBarTask *task, s16 touchX, s16 touchY);
 void tickScrollBar(void);
-s32 createScrollBar();
+s32 createScrollBar(void (*callback)(struct ScrollBarTask *), void *params);
 void initScrollBars(void);
 struct ScrollBarTask *findScrollBar(s32 id);
 void closeScrollBar(s32 id);
 void startFieldMenuTask(void);
-void *func_0204bef8();
-void *func_0204be5c(void *arg);
+void **func_0204bef8(void);
+s16 *func_0204be5c(void **names);
 
 #endif /* MENUS_WIDGETS_SCROLL_BAR_H */
