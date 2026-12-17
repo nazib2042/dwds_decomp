@@ -17,6 +17,7 @@ void closeEquipSlotPopup(struct DigimonMenu *menu);
 void func_ov006_02284744(s16 button, s16 cursor, struct ButtonGroup *group);
 void openDigimonMenuTabs(struct DigimonMenu *menu);
 void func_ov006_0228498c(s16 button, s16 cursor, struct ButtonGroup *group);
+void func_ov006_02284d28(s16 button, s16 cursor, struct ButtonGroup *group);
 void openEquipSlotPopup(struct DigimonMenu *menu);
 
 #endif /* MENUS_DIGIMON_DIGIMON_MENU_TABS_H */

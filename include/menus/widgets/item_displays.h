@@ -22,7 +22,7 @@ void func_02050ffc();
 void func_02051dd8(s16 index, s32 value);
 void closeEquippedDisplay(s16 index);
 void func_02051edc();
-void func_02052a98(s16 index, s16 value);
+void func_02052a98(s16 index, u16 value);
 s32 func_02052c00();
 void refreshKeyItemDisplay(s16 index, s32 mode, s16 value);
 void freeKeyItemDisplaySprites(s16 index);

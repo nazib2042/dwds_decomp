@@ -48,7 +48,7 @@ void freeEquipmentDisplaySprites(s16 index) {
 }
 
 /* Sets the equipment display's unk6 and has it drawn again. */
-void func_02052a98(s16 index, s16 value) {
+void func_02052a98(s16 index, u16 value) {
     struct EquipmentDisplay *display = &EQUIPMENT_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {

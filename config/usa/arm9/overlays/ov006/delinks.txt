@@ -106,6 +106,7 @@ src/menus/digimon/digimon_menu_open.c:
 
 src/menus/digimon/digimon_menu_tabs.c:
     .text       start:0x02284744 end:0x02284f74
+    complete
 
 src/menus/digimon/ov006_02281f70.c:
     .text       start:0x02281f70 end:0x02282850
