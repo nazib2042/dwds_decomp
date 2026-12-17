@@ -5,9 +5,12 @@
 
 #include "types.h"
 
+struct Digimon;
+
 void func_02097d2c(void);
 void func_02097d8c(void);
 BOOL func_02097ef0(void);
+void func_02097f0c(u8 window, struct Digimon *digimon, u16 *sprites, s8 unk2D);
 void openEggList(s8 palette, s8 unk28, s16 unk2A);
 void closeFamilyTree(void);
 

@@ -289,6 +289,7 @@ src/engine/script/interpreter.c:
     .text       start:0x02095110 end:0x020964ec
 
 src/eggs/family_tree_sprites.c:
+    complete
     .text       start:0x02097cc4 end:0x020985d0
 
 src/eggs/egg_breeding.c:
@@ -315,6 +316,7 @@ src/menus/experience/experience_screen.c:
     .text       start:0x0209ec68 end:0x0209f980
 
 src/engine/save/progress.c:
+    complete
     .text       start:0x0209f980 end:0x020a0198
 
 src/engine/save/game_state.c:
@@ -326,6 +328,7 @@ src/engine/digimon/species_flags.c:
     .text       start:0x020a09c0 end:0x020a11e0
 
 src/engine/digimon/game_data.c:
+    complete
     .text       start:0x020a11e0 end:0x020a1c1c
 
 src/engine/digimon/digimon_records.c:
@@ -456,6 +459,7 @@ src/engine/script/message.c:
     .text       start:0x0208e0c8 end:0x0208ee58
 
 src/eggs/family_tree.c:
+    complete
     .text       start:0x020985d0 end:0x02098e08
 
 src/engine/window/choice_dialog.c:

@@ -281,8 +281,7 @@ struct Digimon {
     /* 0x072 */ s16 unk72;
     /* 0x074 */ s16 level;
     /* 0x076 */ u8 unk76[2];
-    /* 0x078 */ s32 exp[8]; /* each up to 99999 */
-    /* 0x098 */ s32 unk98;
+    /* 0x078 */ s32 exp[9]; /* each up to 99999 */
     /* 0x09C */ s32 expToNext;
     /* 0x0A0 */ struct DigimonHistory history;
     /* 0x100 */ u16 unk100; /* 0xFFFF for none */
@@ -2385,6 +2384,8 @@ extern char data_02137678[];
 extern char data_0213767c[];
 extern char data_02137688[];
 extern char data_0213768c[];
+extern char data_02137698[];
+extern char data_0213769c[];
 extern s8 data_021382f8[];
 extern s8 data_021382fc[];
 extern u16 data_021384c0[];
@@ -2423,6 +2424,7 @@ extern s32 PLAY_TIME;
 extern u8 data_021da998[];
 extern u8 data_021dac48[];
 extern u8 data_021daf28[];
+extern u8 data_021da798[];
 extern u8 data_021db278[];
 extern s8 data_021e5c80;
 extern u8 data_021e5c88;

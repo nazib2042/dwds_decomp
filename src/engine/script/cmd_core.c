@@ -127,9 +127,9 @@ void func_02094e74(void) {
     task->thread      = 0xFF;
 }
 
-/* Calls isMainPaletteEffectRunning with -1 and drops its result. */
-void func_02094e64(void) {
-    isMainPaletteEffectRunning(-1);
+/* Returns whether any of the main screen's palette fades is still going. */
+s32 func_02094e64(void) {
+    return isMainPaletteEffectRunning(-1);
 }
 
 /* Wakes a script thread. */
