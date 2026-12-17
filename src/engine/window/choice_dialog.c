@@ -158,10 +158,10 @@ void func_020a7f04(s32 index, void *text0, void *text1) {
 
     getWindow(index);
     text  = func_0209e344(text0);
-    lines = func_0209d02c();
+    lines = func_0209d02c(text);
     func_020a68cc((u8) data_021e33dc, 3, (s16) (3 - lines), 0x16, (s16) (4 - (2 - lines)), text, 0, 0xE, 3, 2, 4);
     text  = func_0209e344(text1);
-    lines = func_0209d02c();
+    lines = func_0209d02c(text);
     func_020a68cc((u8) data_021e33dc, 3, (s16) (8 - lines), 0x16, (s16) (4 - (2 - lines)), text, 0x58, 0xE, 3, 2, 4);
 }
 

@@ -31,6 +31,7 @@ void freeWindowImage(void *picture);
 void func_020a58c0(void *picture, s16 x, s16 y);
 u16 *func_020a5e88(s32 file, s32 index);
 u16 *func_020a5ecc(s32 file, s32 index);
+s32 func_020a5de0(s32 file, s32 c);
 s32 func_020a5e34(s32 font, s32 c);
 void func_020a5bbc(void *picture, s16 x, s16 y, u32 index);
 void func_020a5c6c(void *picture, s16 x, s16 y, u32 index);

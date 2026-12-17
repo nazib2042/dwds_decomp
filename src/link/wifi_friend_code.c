@@ -81,7 +81,7 @@ void runFriendCodeMenu(void) {
                 openFarmMessage(0xC9, 1, 4, 0xC, 0xF, 0x806);
             } else {
                 buffer = (u16 *) allocVramTransferData(0x1A);
-                func_0209d168((s32) key, (s32) (key >> 32), 0xC, buffer, 1);
+                func_0209d168(key, 0xC, buffer, 1);
                 setTextArg(0, buffer);
                 openFarmMessage(0xC8, 1, 4, 0xC, 0xF, 6);
             }

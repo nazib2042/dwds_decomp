@@ -307,6 +307,7 @@ src/link/exchange_data.c:
     complete
 
 src/engine/text/text_args.c:
+    complete
     .text       start:0x0209ca70 end:0x0209d2a8
 
 src/engine/text/text_banks.c:

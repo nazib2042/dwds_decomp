@@ -339,5 +339,5 @@ u16 *func_0209d2d0(const u16 *src, u16 *dst) {
 
 /* Writes a number as text (func_0209d168). */
 u16 *formatNumber(s32 value, s32 digits, u16 *buffer, s32 flags) {
-    return func_0209d168(value, 0, digits, buffer, flags);
+    return func_0209d168((u64) (u32) value, digits, buffer, flags);
 }
