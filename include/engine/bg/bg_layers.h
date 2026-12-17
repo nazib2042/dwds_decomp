@@ -98,6 +98,7 @@ struct BgData *loadMainBgAndFlush(void *params);
 s32 func_0208644c();
 void func_020865b4(s32 layer, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s32 arg5);
 void func_02086608(s32 layer, s32 arg1, s32 arg2, s32 arg3, s16 arg4, s32 arg5);
+void func_02086318(s16, s16, s16, s16, s16, void *, void *, s16, u16);
 s32 func_02086758();
 s32 func_020867fc();
 struct BgData *func_020868a0(u8 *params, s32 screen, s32 size);

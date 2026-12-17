@@ -355,6 +355,7 @@ src/engine/window/window_draw.c:
 
 src/engine/window/window.c:
     .text       start:0x020a8dcc end:0x020a9610
+    complete
 
 src/engine/text/font.c:
     .text       start:0x020a9610 end:0x020aa2e4

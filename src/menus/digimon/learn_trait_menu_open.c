@@ -145,23 +145,23 @@ void closeLearnTraitMenu(struct LearnTraitMenu *menu) {
     freeMainSprites();
     freeSubSprites();
     if (menu->windows[0] != 0xFF) {
-        closeWindow();
+        closeWindow(menu->windows[0]);
         menu->windows[0] = 0xFF;
     }
     if (menu->windows[1] != 0xFF) {
-        closeWindow();
+        closeWindow(menu->windows[1]);
         menu->windows[1] = 0xFF;
     }
     if (menu->windows[3] != 0xFF) {
-        closeWindow();
+        closeWindow(menu->windows[3]);
         menu->windows[3] = 0xFF;
     }
     if (menu->windows[4] != 0xFF) {
-        closeWindow();
+        closeWindow(menu->windows[4]);
         menu->windows[4] = 0xFF;
     }
     if (menu->windows[5] != 0xFF) {
-        closeWindow();
+        closeWindow(menu->windows[5]);
         menu->windows[5] = 0xFF;
     }
     freeLearnTraitMenuBgs(menu);

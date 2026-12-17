@@ -132,6 +132,14 @@ struct WindowParams {
     void (*callback)(u16 flags, struct Window *window);
 };
 
+/* The frame data a graphics slot's unk28 points to. */
+struct GfxSlotFrame {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u8 unk4[8];
+    /* 0x0C */ u8 data[];
+};
+
 /* One of the 24 graphics slots of getGfxSlot, 0x2C bytes. */
 struct GfxSlot {
     u16 flags; /* bit 0: in use */
@@ -148,7 +156,7 @@ struct GfxSlot {
                  * height of a frame in pixels at [2] and [3], then the frames,
                  * each a u16 and its tiles (func_020a5ecc) */
     u8 unk1C[0xC];
-    void *unk28;
+    struct GfxSlotFrame *unk28;
 };
 
 /* A picture of engine/text/text_object.c's that a window shows, freed by freeWindowImage:
