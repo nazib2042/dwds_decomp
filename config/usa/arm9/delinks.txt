@@ -377,6 +377,7 @@ src/link/wifi.c:
 
 src/link/sjis.c:
     .text       start:0x020b66ac end:0x020b6bd8
+    complete
 
 src/link/link_transfer.c:
     complete
