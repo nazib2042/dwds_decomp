@@ -466,6 +466,7 @@ src/eggs/family_tree.c:
     .text       start:0x020985d0 end:0x02098e08
 
 src/engine/window/choice_dialog.c:
+    complete
     .text       start:0x020a7bac end:0x020a85a0
 
 src/farm/farm_commands.c:
