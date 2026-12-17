@@ -9,6 +9,7 @@
 
 struct DigivolveScreen;
 
+void func_ov006_0229393c(struct DigivolveScreen *screen);
 s32 func_ov006_022933fc(struct DigivolveScreen *screen, s16 index);
 s32 func_ov006_02293418(struct DigivolveScreen *screen);
 u8 func_ov006_02293484(struct DigivolveScreen *screen);

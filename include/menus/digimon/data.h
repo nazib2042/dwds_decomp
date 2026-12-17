@@ -464,6 +464,12 @@ extern u32 data_ov006_0229f31c[4]; /* the sprites of the guide's tabs */
 extern s16 data_ov006_0229f34c[4 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f3ac[8 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f0d8[8 * 2]; /* x and y of each icon, in tiles */
+/* The x and y offsets of the five sprites of the digivolution screen's tree
+ * (func_ov006_0229393c), a pair for each. */
+struct DigivolveOffsets {
+    /* 0x0 */ s16 values[10];
+};
+extern struct DigivolveOffsets data_ov006_0229f260;
 extern s16 data_ov006_0229f1a8[8 * 4]; /* x, y, width and height of each button */
 extern u16 data_ov006_0229f5f0[4];
 extern u16 data_ov006_0229f5f8[4];

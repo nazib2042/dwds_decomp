@@ -2,6 +2,7 @@
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 #include "engine/sprite/sprite.h"
+#include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/text/text_banks.h"
@@ -9,6 +10,101 @@
 #include "engine/ui/gauge.h"
 #include "field/actors/actor_files.h"
 #include "menus/digimon/data.h"
+
+/* Lays out the tree's actors and sprites: the forms the digimon has had along
+ * the left, the three next forms of each along the right, the cursor on the
+ * form selected and the five icons of the first status window. */
+void func_ov006_0229393c(struct DigivolveScreen *screen) {
+    struct DigivolveWork *work;
+    struct Sprite *sprite;
+    struct Actor *actor;
+    struct DigivolveOffsets offsets = data_ov006_0229f260;
+    union Fixed16 x;
+    union Fixed16 y;
+    s32 i;
+    s32 j;
+    s32 index;
+
+    x.value = 0;
+    y.value = 0;
+
+    for (i = 0; i < 5; i++) {
+        if (screen->work->historyActors[i] != -1) {
+            actor = getMainActor(screen->work->historyActors[i]);
+            if (actor != NULL) {
+                sprite = getMainSprite(screen->work->historyLinks[i]);
+                if (sprite != NULL) {
+                    sprite->x = screen->work->scrollX + screen->work->historyX[i] - 0x38;
+                    sprite->y = screen->work->scrollY + screen->work->historyY[i];
+                    setMainSpriteBgPriority(screen->work->historyLinks[i], 2);
+                    func_0203e878(screen->work->historyLinks[i], 0x43);
+                }
+                sprite = getMainSprite(screen->work->stageSprites[i]);
+                if (sprite != NULL) {
+                    sprite->x = screen->work->scrollX + screen->work->historyX[i] - 0x10;
+                    sprite->y = screen->work->scrollY + screen->work->historyY[i] - 8;
+                    setMainSpriteBgPriority(screen->work->stageSprites[i], 2);
+                    func_0203e878(screen->work->stageSprites[i], 0x43);
+                }
+                actor->x     = screen->work->scrollX + screen->work->historyX[i];
+                actor->y     = screen->work->scrollY + screen->work->historyY[i];
+                actor->unk80 = 2;
+                actor->unk82 = 0x40;
+            }
+        }
+        for (j = 0; j < 3; j++) {
+            index = i * 3 + j;
+            if (screen->work->nextActors[index] != -1) {
+                actor = getMainActor(screen->work->nextActors[index]);
+                if (actor != NULL) {
+                    sprite = getMainSprite(screen->work->unk74[index]);
+                    if (sprite != NULL) {
+                        sprite->x = screen->work->scrollX + screen->work->nextX[index] - 0x10;
+                        sprite->y = screen->work->scrollY + screen->work->nextY[index] + 8;
+                        setMainSpriteBgPriority(screen->work->unk74[index], 2);
+                        func_0203e878(screen->work->unk74[index], 0x43);
+                    }
+                    sprite = getMainSprite(screen->work->unkC4[index]);
+                    if (sprite != NULL) {
+                        sprite->x = screen->work->scrollX + screen->work->nextX[index] - 0x10;
+                        sprite->y = screen->work->scrollY + screen->work->nextY[index] - 8;
+                        setMainSpriteBgPriority(screen->work->unkC4[index], 2);
+                        func_0203e878(screen->work->unkC4[index], 0x43);
+                    }
+                    actor->x     = screen->work->scrollX + screen->work->nextX[index];
+                    actor->y     = screen->work->scrollY + screen->work->nextY[index];
+                    actor->unk80 = 2;
+                    actor->unk82 = 0x40;
+                }
+            }
+        }
+    }
+
+    sprite = getMainSprite(screen->work->cursorSprite);
+    if (sprite != NULL) {
+        actor = getMainActor(screen->selected);
+        if (actor != NULL) {
+            sprite->x = actor->x + 0x10;
+            sprite->y = actor->y - 0x20;
+            clearMainSpriteFlags(screen->work->cursorSprite, 0x10);
+            func_ov006_022937ec(screen);
+            if (screen->work->nameLabel != -1) {
+                x.part.whole = sprite->x + 8;
+                y.part.whole = sprite->y;
+                func_0209d9a8(screen->work->nameLabel, x, y);
+            }
+        }
+    }
+
+    for (i = 0; i < 5; i++) {
+        sprite = getMainSprite(screen->work->unk108[i]);
+        if (sprite != NULL) {
+            sprite->x = screen->work->bgX + offsets.values[i * 2];
+            sprite->y = screen->work->bgY + offsets.values[i * 2 + 1];
+            clearMainSpriteFlags(screen->work->unk108[i], 0x10);
+        }
+    }
+}
 
 /* Has the name of the form selected drawn again, unless it is being drawn. */
 void func_ov006_02293920(struct DigivolveScreen *screen) {
