@@ -1311,7 +1311,7 @@ struct ActorWander {
     /* 0x0A */ s16 top;
     /* 0x0C */ s16 right;
     /* 0x0E */ s16 bottom;
-    /* 0x10 */ s16 paused;
+    /* 0x10 */ u16 paused;
 };
 
 /* The work of an actor's state: what the state's handler of ACTOR_STATE_HANDLERS

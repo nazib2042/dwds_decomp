@@ -408,6 +408,7 @@ src/field/actors/route_run.c:
 
 src/field/actors/actor_walk.c:
     .text       start:0x020c4450 end:0x020c4c70
+    complete
 
 src/field/actors/actor_facing.c:
     complete

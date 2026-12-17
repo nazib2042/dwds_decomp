@@ -24,8 +24,8 @@ s32 func_02092f9c(struct ScriptThread *thread) {
 
 /* Command 0x44: moves a sub actor to a point (func_020c45f0). */
 s32 func_02092ef8(struct ScriptThread *thread) {
-    s32 y;
-    s32 x;
+    s16 y;
+    s16 x;
     u16 id;
     u8 unk1;
 
@@ -61,8 +61,8 @@ s32 func_02092e3c(struct ScriptThread *thread) {
 
 /* Command 0x80: func_020c44e4 on a sub actor with a point. */
 s32 func_02092d98(struct ScriptThread *thread) {
-    s32 y;
-    s32 x;
+    s16 y;
+    s16 x;
     u16 id;
     u8 unk1;
 
