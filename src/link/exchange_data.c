@@ -3,6 +3,171 @@
 #include "engine/libs.h"
 #include "engine/system/system.h"
 #include "link/farm_visit.h"
+#include "link/link_session.h"
+#include "link/link_start.h"
+#include "link/wifi_matching.h"
+
+/* The link exchange task's update: connects to the other DS, sends the save
+ * and waits for the link session to end. */
+void func_0209c738(void) {
+    struct ExchangeTask *task;
+    s32 result;
+
+    task   = (struct ExchangeTask *) getCurrentTask();
+    result = func_02071b5c();
+    if (task->wait != 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0:
+            data_021da40c = (struct ExchangeData *) heapAlloc(sizeof(struct ExchangeData), 4);
+            data_021da410 = heapAlloc(sizeof(struct ExchangeData), 4);
+            packExchangeData(data_021da410);
+            task->state = 0x1F4;
+            break;
+        case 0x1F4:
+            func_020722f0(2);
+            func_02071acc((s32) data_021da410, (s32) data_021da40c, 0x41AC);
+            task->state++;
+            break;
+        case 0x1F5:
+            if (result == 3) {
+                func_02071b4c();
+                task->wait  = 4;
+                task->state = 0x1FE;
+                return;
+            }
+            if (result == 2) {
+                func_02071b4c();
+                task->wait  = 4;
+                task->state = 0x208;
+                return;
+            }
+            if (func_02071ba8() != 0) {
+                task->wait = 0x10;
+                task->state++;
+            }
+            break;
+        case 0x1F6:
+            endLinkSession();
+            task->state++;
+            break;
+        case 0x1F7:
+            if (isLinkSessionEnded() != 0) {
+                task->state = 0x258;
+            }
+            break;
+        case 0x1FE:
+            endLinkSession();
+            task->state++;
+            break;
+        case 0x1FF:
+            if (isLinkSessionEnded() != 0) {
+                task->state = 0x2710;
+            }
+            break;
+        case 0x208:
+            endLinkSession();
+            task->state++;
+            break;
+        case 0x209:
+            if (isLinkSessionEnded() != 0) {
+                task->state = 0x2710;
+            }
+            break;
+        case 0x258:
+            func_0209c224();
+            task->state++;
+            break;
+        case 0x259:
+            if (isFarmVisitRunning() == 0) {
+                task->state = 0x2710;
+            }
+            break;
+        case 0x2710:
+            func_0209c38c();
+            break;
+    }
+}
+/* The exchange task's update: packs and sends the save, waits for the
+ * matching to end, then visits the other farm. */
+void func_0209c438(void) {
+    struct ExchangeTask *task;
+    s32 result;
+
+    task   = (struct ExchangeTask *) getCurrentTask();
+    result = func_02079364();
+    if (task->wait != 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0:
+            data_021da40c = (struct ExchangeData *) heapAlloc(sizeof(struct ExchangeData), 4);
+            data_021da410 = heapAlloc(sizeof(struct ExchangeData), 4);
+            packExchangeData(data_021da410);
+            task->state = 0x1F4;
+            break;
+        case 0x1F4:
+            startWifiMatching(data_021da410, data_021da40c, 0x41AC);
+            task->state++;
+            break;
+        case 0x1F5:
+            if (result == 3) {
+                func_02079354();
+                task->wait  = 4;
+                task->state = 0x1FE;
+                return;
+            }
+            if (result == 2) {
+                func_02079354();
+                task->wait  = 4;
+                task->state = 0x208;
+                return;
+            }
+            if (func_020793c0() != 0) {
+                task->state++;
+            }
+            break;
+        case 0x1F6:
+            if (isWifiMatchingEnded() != 0) {
+                task->state++;
+            }
+            break;
+        case 0x1F7:
+            task->state = 0x258;
+            break;
+        case 0x1FE:
+            task->state++;
+            break;
+        case 0x1FF:
+            if (isWifiMatchingEnded() != 0) {
+                task->state = 0x2710;
+            }
+            break;
+        case 0x208:
+            task->state++;
+            break;
+        case 0x209:
+            if (isWifiMatchingEnded() != 0) {
+                task->state = 0x2710;
+            }
+            break;
+        case 0x258:
+            func_0209c224();
+            task->state++;
+            break;
+        case 0x259:
+            if (isFarmVisitRunning() == 0) {
+                task->state = 0x2710;
+            }
+            break;
+        case 0x2710:
+            func_0209c38c();
+            break;
+    }
+}
 
 /* Returns whether no exchange task runs. */
 u8 func_0209c418(void) {

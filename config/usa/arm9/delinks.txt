@@ -300,6 +300,7 @@ src/link/farm_visit.c:
 
 src/link/exchange_data.c:
     .text       start:0x0209c224 end:0x0209ca70
+    complete
 
 src/engine/text/text_args.c:
     .text       start:0x0209ca70 end:0x0209d2a8

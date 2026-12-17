@@ -29,6 +29,7 @@ extern s32 QUEST_WINDOW_TASK_ID; /* the quest window's task id, 0 for none */
 void clearWifiMatchingScreens(void);
 void freeWifiMatchingFonts(void);
 void loadWifiMatchingFonts(void);
+void startWifiMatching();
 void func_02079330(s32 value);
 void func_02079354(void);
 s32 func_02079364(void);
