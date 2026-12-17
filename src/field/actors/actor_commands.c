@@ -406,7 +406,7 @@ void setSubActorPriority(s32 index, u16 priority) {
 
 /* Sets unk82 of the main screen's actor, the second argument of its sprite's
  * addMainOamEntry. */
-void func_020c2088(u16 index, u16 value) {
+void func_020c2088(s32 index, u16 value) {
     struct Actor *actor;
 
     actor = getMainActor(index);
@@ -417,7 +417,7 @@ void func_020c2088(u16 index, u16 value) {
 
 /* Sets unk82 of the sub screen's actor, the second argument of its sprite's
  * addSubOamEntry. */
-void func_020c2070(u16 index, u16 value) {
+void func_020c2070(s32 index, u16 value) {
     struct Actor *actor;
 
     actor = getSubActor(index);

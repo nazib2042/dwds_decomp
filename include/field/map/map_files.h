@@ -5,6 +5,10 @@
 
 #include "types.h"
 
+void func_ov000_021fe598(u16 map);
+void func_ov000_021feb6c(u16 map);
+void func_ov000_0220130c(u16 map);
+void func_ov000_0220140c(u16 map);
 void func_ov000_0220168c(void);
 void func_ov000_022016ac(void);
 void func_ov000_022016c0(void);

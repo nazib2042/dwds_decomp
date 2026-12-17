@@ -11,8 +11,8 @@ void startSubMapTask(void);
 void startMainMapTask(void);
 void stopSubMapTask(void);
 void stopMainMapTask(void);
-s32 func_ov000_021ff4f4();
-void loadSubMap();
+void func_ov000_021ff4f4(u16 map, s16 x, s16 y);
+void loadSubMap(u16 map, s16 x, s16 y);
 void clearSubMapState(void);
 void clearMainMapState(void);
 

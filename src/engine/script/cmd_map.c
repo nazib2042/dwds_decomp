@@ -177,7 +177,7 @@ s32 func_0209459c(struct ScriptThread *thread) {
 
 /* Command 0x1C: func_ov000_021ff4f4 with three operands, then lockMainPalettes. */
 s32 func_02094534(struct ScriptThread *thread) {
-    s32 b;
+    s16 b;
     u16 a;
 
     a = resolveOperand(thread, thread->pc[0]);
@@ -191,7 +191,7 @@ s32 func_02094534(struct ScriptThread *thread) {
 /* Command 0x1D: loadSubMap with three operands, then lockSubPalettes, unless event flag 0x3E9 is set. */
 s32 func_020944b4(struct ScriptThread *thread) {
     u16 a;
-    s32 b;
+    s16 b;
 
     if (getGameFlag(0x3E9) == 0) {
         a = resolveOperand(thread, thread->pc[0]);

@@ -5,6 +5,8 @@
 
 #include "types.h"
 
+void func_ov000_021fdee0(void);
+void func_ov000_021fe23c(void);
 void freeSubMap(void);
 void freeMainMap(void);
 

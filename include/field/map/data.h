@@ -87,10 +87,37 @@ struct MapRect {
     /* 0x8 */ u16 unk8;
 };
 
+/* A map layer's size in tiles. */
+struct MapLayerSize {
+    /* 0x0 */ u16 width;
+    /* 0x2 */ u16 height;
+};
+
+/* A map actor to make when a map loads: its character, place, animation,
+ * unk8, priority and palette. */
+struct MapActorSpawn {
+    /* 0x0 */ u16 character;
+    /* 0x2 */ s16 x;
+    /* 0x4 */ s16 y;
+    /* 0x6 */ s16 animation;
+    /* 0x8 */ u16 unk8;
+    /* 0xA */ u16 unkA;
+    /* 0xC */ u8 unkC;
+    /* 0xD */ u8 unkD;
+};
+
 extern s16 SUB_MAP_SPRITE_VRAM_SIZE;
 extern s16 SUB_MAP_SPRITE_VRAM_USED;
 extern s16 MAIN_MAP_SPRITE_VRAM_USED;
 extern s16 MAIN_MAP_SPRITE_VRAM_SIZE;
+extern struct MapLayerSize *data_ov000_0220d870;
+extern struct MapLayerSize *data_ov000_0220d878;
+extern struct MapLayerSize *data_ov000_0220d884;
+extern struct MapLayerSize *data_ov000_0220d89c;
+extern struct MapLayerSize *data_ov000_0220d8a8;
+extern struct MapLayerSize *data_ov000_0220d8b4;
+extern u16 data_ov000_02204de8[];
+extern struct MapActorSpawn *data_0212d2c0[];
 extern struct MapLayerFiles data_ov000_0220d8b8;
 extern struct MapLayerFiles data_ov000_0220d8c4;
 extern struct MapLayerFiles data_ov000_0220d8d0;
