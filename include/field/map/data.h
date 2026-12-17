@@ -26,6 +26,14 @@ struct MapAnimFrame {
     /* 0xC */ u16 duration; /* in frames */
 };
 
+/* A map character's graphics file, /dat/mchr/%xc: its width and height in
+ * pixels and a byte of each. */
+struct MapGraphics {
+    /* 0x0 */ u32 width;
+    /* 0x4 */ u32 height;
+    /* 0x8 */ u8 pixels[];
+};
+
 /* A map character's animation file, /dat/mchr/%xa. */
 struct MapAnimFile {
     /* 0x0 */ u16 shape; /* the OAM shape and size of its cells, 0-11 */

@@ -16,7 +16,7 @@ s32 func_02043cdc();
 s32 func_02043da0();
 void expandPixels(u8 *src, u8 *dst, s32 base, u32 count);
 void joinPath();
-void func_02043fc4();
+s32 func_02043fc4(void *file, void *path);
 s32 func_020440ec();
 void *func_0204414c(const char *path);
 void func_02044220();

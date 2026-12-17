@@ -64,6 +64,14 @@ enum ActorAnimation {
 
 #define ACTOR_COUNT 48
 
+/* The actor VRAM managers of main: reserve blocks from a screen's actor pool
+ * and drop what was in use past a point. */
+s32 func_020c1fe0(s32 blocks);
+s32 func_020c2034(s32 blocks);
+void func_020c1fc8(s32 used);
+void func_020c201c(s32 used);
+
+void func_020c6958(s32 character);
 void func_020c6fb8(u32 index);
 void func_020c7060(u32 index);
 struct Actor *findSubActor(s32 flags);
@@ -72,8 +80,10 @@ struct Actor *findMainActor(s32 flags);
 void *getSubActor(u32 index);
 void *getMainActor(u32 index);
 void func_020c6b3c(s32 character);
-s32 func_020c6bc0(s32 character, s32 arg1);
+void func_020c6bc0(s32 character, s32 palette);
+void func_020c6c88(s32 character, s32 palette);
 void func_020c6d50(s32 character);
-s32 func_020c6de0(s32 character, s32 arg1);
+s16 func_020c6de0(s32 character, s32 palette);
+s16 func_020c6ecc(s32 character, s32 palette);
 
 #endif /* FIELD_ACTORS_ACTOR_FILES_H */

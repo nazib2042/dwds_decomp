@@ -532,6 +532,7 @@ src/link/wifi_matching_screen.c:
     .text       start:0x020759f4 end:0x02077664
 
 src/field/actors/actor_files.c:
+    complete
     .text       start:0x020c6858 end:0x020c7108
 
 src/engine/sprite/sprite_resources.c:

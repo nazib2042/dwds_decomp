@@ -40,7 +40,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->halfWidth  = actor->animFrame->width >> 1;
     actor->halfHeight = actor->animFrame->height >> 1;
     func_020c6bc0(kind, palette);
-    actor->unk98 = data_021ed7f4 + (u32) data_02107f38[actor->kind][0] * 8;
+    actor->unk98 = &data_021ed7f4[data_02107f38[actor->kind][0]];
     func_020c6b3c(kind);
     switch (actor->animFile->shape) {
         case 0:
@@ -113,7 +113,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->extra.graphics  = data_021ebe58[data_02107f34[actor->extra.kind].graphics];
     actor->extra.animFile  = data_021eb4bc[data_02107f36[actor->extra.kind][0]];
     actor->extra.animFrame = actor->extra.animFile->frames;
-    actor->extra.unk40     = data_021ed7f4 + (u32) data_02107f38[actor->extra.kind][0] * 8;
+    actor->extra.unk40     = &data_021ed7f4[data_02107f38[actor->extra.kind][0]];
     switch (actor->extra.animFile->shape) {
         case 0:
             actor->extra.shapeSize = 0;

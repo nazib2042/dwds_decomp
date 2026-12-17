@@ -1585,6 +1585,14 @@ struct MapScroll {
     s32 taskId; /* of the task that scrolls it */
 };
 
+/* A map character's palette file, in the entries at data_021ed7f4: its size
+ * and its loaded block. */
+struct MapPaletteFile {
+    /* 0x0 */ u16 size;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ void *file;
+};
+
 /* A map character of the field: the numbers of its files in /dat/mchr/, each
  * loaded once for all its users and counted by them. */
 struct MapCharacter {
@@ -2389,10 +2397,12 @@ extern u16 data_021da784;
 extern u16 data_021da788;
 extern u8 data_021e31f8[];
 extern s8 data_021ea308[];
+extern u8 data_021ea0a0[];
+extern s8 data_021ea570[];
 extern void *data_021eab20[];
 extern u16 data_02107f36[][4];
 extern u16 data_02107f38[][4];
-extern u8 data_021ed7f4[]; /* 8-byte entries of the actors' second sprites */
+extern struct MapPaletteFile data_021ed7f4[]; /* the map characters' palette files */
 extern u8 data_021168a0[];
 extern u8 data_021168c0[];
 extern u16 data_021271f4[][4];
@@ -2412,6 +2422,14 @@ extern char data_02137698[];
 extern char data_0213769c[];
 extern s8 data_021382f8[];
 extern s8 data_021382fc[];
+extern char data_021382d8[];
+extern char data_021382dc[];
+extern char data_021382e8[];
+extern char data_021382ec[];
+extern char data_02138308[];
+extern char data_0213830c[];
+extern char data_02138318[];
+extern char data_0213831c[];
 extern u16 data_021384c0[];
 extern u16 data_0213857c[];
 extern s8 data_021b3d6c;
