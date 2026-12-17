@@ -14,10 +14,11 @@ struct Task020903f4 {
     /* 0x24 */ u8 unk24[0x40];
     /* 0x64 */ s16 value;
     /* 0x66 */ s8 thread; /* woken when done */
+    /* 0x68 */ s16 sprite;
 };
 
 s32 cmdSetGlobal(struct ScriptThread *thread);
-s32 func_020903f4();
+void func_020903f4(void);
 s32 func_02090760(struct ScriptThread *thread);
 s32 func_020902d0(struct ScriptThread *thread);
 s32 func_0209036c(struct ScriptThread *thread);

@@ -1,13 +1,30 @@
 #include "engine/script/cmd_var.h"
 #include "engine/data.h"
+#include "engine/palette/palette_fade.h"
+#include "engine/palette/palette_upload.h"
+#include "engine/save/save_data.h"
 #include "engine/script/cmd_core.h"
 #include "engine/script/interpreter.h"
 #include "engine/script/operand.h"
+#include "engine/sprite/sprite.h"
+#include "engine/sprite/sprite_create.h"
+#include "engine/system/display.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "engine/text/font.h"
 #include "engine/text/text_args.h"
 #include "engine/text/text_banks.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/message_box.h"
+#include "field/actors/actor_create.h"
+#include "field/actors/actor_save_flash.h"
+#include "field/actors/actor_tasks.h"
+#include "field/map/map.h"
+#include "field/map/ov000_021fbb2c.h"
 #include "items/inventory.h"
+#include "menus/experience/experience_screen.h"
+#include "title/title_menu.h"
 
 /* Command 0x169: starts func_020903f4's task with the operand, sleeps until it
  * wakes the thread and sets event flag 0x409. */
@@ -24,6 +41,100 @@ s32 func_02090760(struct ScriptThread *thread) {
     suspendScriptThread(thread->index);
     setGameFlag(0x409);
     return 0;
+}
+
+/* The task of command 0x169: fades the sub screen and saves the game. */
+void func_020903f4(void) {
+    struct Task020903f4 *task;
+    s32 result;
+
+    task = (struct Task020903f4 *) getCurrentTask();
+    if (task->wait > 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0:
+            func_ov000_021fbdf8();
+            func_020c28a4();
+            freeSubSprites();
+            deleteSubActors();
+            endSubActorTask();
+            stopSubMapTask();
+            task->state++;
+            return;
+        case 1:
+            func_020ac1cc();
+            clearSubPalettes();
+            func_020a3454(2);
+            func_020aa308(0, 1);
+            func_020a9ae0(2, -1, 0xF);
+            task->sprite = (s16) createLoopingMainSprite(0x3F1, 0x3E7, 0x3E7, 0, 0, 0, 0, 1);
+            openMessage(func_0209ec68(0), 0, 0xD, 1, 0x4000);
+            fadeInSubPalette(0, 0x100, 0, 0, 8);
+            fadeInSubPalette(0x900, 0x100, 0, 0, 8);
+            task->state = 0x1F4;
+            return;
+        case 0x1F4:
+            result = func_020ac6b8();
+            if (result == -1) {
+                return;
+            }
+            if (result != 0) {
+                if (result == 1) {
+                    task->state = 0x2710;
+                }
+            } else {
+                func_020ac2ec(func_0209ec68(1), 0, 0x42);
+                func_0206267c();
+                task->state = 0x258;
+            }
+            return;
+        case 0x258:
+            setSubSpritePos(task->sprite, 0x3E7, 0x3E7);
+            result = runSaveWriter();
+            switch (result) {
+                case 0:
+                    func_020ac2ec(func_0209ec68(3), 0, 2);
+                    task->state++;
+                    break;
+                case 1:
+                    if (isSaveWriterIdle() != 0) {
+                        func_020ac2ec(func_0209ec68(2), 0, 0x42);
+                        task->wait  = 0x100;
+                        task->state = 0x2710;
+                    } else {
+                        setSubSpritePos(task->sprite, 0xD0, 0x60);
+                    }
+                    break;
+                case -1:
+                    func_020878d4();
+                    task->state = 0x2BC;
+                    break;
+            }
+            return;
+        case 0x259:
+            if (func_020ac6b8() != -1) {
+                task->state = 0x2710;
+            }
+            return;
+        case 0x2BC:
+            func_020ac2ec(func_0209ec68(4), 0, 0x42);
+            task->state++;
+            return;
+        case 0x2BD:
+            return;
+        case 0x2710:
+            func_020ac6f8();
+            freeSubSprite(task->sprite);
+            func_020a9844(2);
+            wakeScriptThread((u8) task->thread);
+            if ((u16) task->value & 1) {
+                clearGameFlag(0x5F);
+            }
+            endTask(task);
+            return;
+    }
 }
 
 /* Command 0x109: takes one of an item away (addItem) and puts its name
@@ -71,6 +182,17 @@ s32 func_020902d0(struct ScriptThread *thread) {
         pc         = thread->pc;
         thread->pc = pc + pc[0];
     }
+    return 1;
+}
+
+/* Command: copies a local variable into a global one. The operand holds the
+ * local's index in its top 4 bits and the global's in the rest. */
+s32 func_02090274(struct ScriptThread *thread) {
+    u16 operand;
+
+    operand                                                           = *thread->pc;
+    SCRIPT_GLOBALS[(s16) (operand & 0xFFF) - SCRIPT_GLOBAL_VAR_FIRST] = thread->vars[(s16) (operand >> 12)];
+    thread->pc++;
     return 1;
 }
 
@@ -135,5 +257,55 @@ s32 cmdSubtractFromGlobal(struct ScriptThread *thread) {
     var      = operands[0];
     SCRIPT_GLOBALS[var - SCRIPT_GLOBAL_VAR_FIRST] -= resolveOperand(thread, operands[1]);
     thread->pc += 2;
+    return 1;
+}
+
+/* Command: jumps unless a global variable compares as the operand's command
+ * says with the next operand's value. */
+s32 func_0208ff7c(struct ScriptThread *thread) {
+    s32 result;
+    s32 value;
+    s16 var;
+
+    var    = (s16) (thread->pc[1] & 0xFFF);
+    result = 0;
+    value  = resolveOperand(thread, (s16) thread->pc[2]);
+    switch (thread->pc[1] & 0xF000) {
+        case 0x0000:
+            if (value == SCRIPT_GLOBALS[var]) {
+                result = 1;
+            }
+            break;
+        case 0x1000:
+            if (SCRIPT_GLOBALS[var] < value) {
+                result = 1;
+            }
+            break;
+        case 0x2000:
+            if (SCRIPT_GLOBALS[var] > value) {
+                result = 1;
+            }
+            break;
+        case 0x3000:
+            if (SCRIPT_GLOBALS[var] <= value) {
+                result = 1;
+            }
+            break;
+        case 0x4000:
+            if (SCRIPT_GLOBALS[var] >= value) {
+                result = 1;
+            }
+            break;
+        case 0x5000:
+            if (value != SCRIPT_GLOBALS[var]) {
+                result = 1;
+            }
+            break;
+    }
+    if (result == 1) {
+        thread->pc += 3;
+    } else {
+        thread->pc += thread->pc[0];
+    }
     return 1;
 }
