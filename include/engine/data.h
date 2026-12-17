@@ -1373,7 +1373,7 @@ struct Actor {
     /* 0x1E */ u16 kind;
     /* 0x20 */ s32 index;
     /* 0x24 */ s32 flags; /* ACTOR_* */
-    /* 0x28 */ s8 unk28;
+    /* 0x28 */ u8 unk28;
     /* 0x29 */ u8 unk29;
     /* 0x2A */ s16 halfWidth; /* of the frame showing */
     /* 0x2C */ s16 halfHeight;

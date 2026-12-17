@@ -8,7 +8,11 @@
 
 void func_ov000_02200450();
 void func_ov000_02200528();
+void func_ov000_02200600();
+void func_ov000_022006d4();
 void func_ov000_022007a8(void);
 void func_ov000_02200838(void);
+void func_ov000_022011cc();
+void func_ov000_0220126c();
 
 #endif /* FIELD_MAP_OV000_022001C4_H */

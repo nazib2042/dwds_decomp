@@ -403,6 +403,7 @@ src/field/actors/actor_walk.c:
     .text       start:0x020c4450 end:0x020c4c70
 
 src/field/actors/actor_facing.c:
+    complete
     .text       start:0x020c5fe4 end:0x020c6858
 
 src/field/actors/actor_create.c:
