@@ -1737,6 +1737,8 @@ struct SpriteOffset {
     s16 y;
 };
 
+extern s32 data_0210af2c[];
+extern s32 data_0210afa4[];
 extern s32 data_0210b014[];
 extern u8 data_0210bc6c[50][0x18];
 extern s32 data_0210c6a4;

@@ -423,6 +423,9 @@ extern struct BgGraphics data_ov006_0229f5b8;
 extern struct Rect data_ov006_0229f2c8;
 extern s16 data_ov006_0229ef98[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */
+extern u16 data_ov006_0229f2d0[4];
+extern u16 data_ov006_0229f2d8[4];
+extern u16 data_ov006_0229f2e0[5];
 extern s16 data_ov006_0229f2ec[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f2fc[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f550[8]; /* the slides of func_ov006_0229801c: where each ends */
@@ -458,8 +461,17 @@ extern s16 data_ov006_0229f34c[4 * 4]; /* x, y, width and height of each button 
 extern s16 data_ov006_0229f3ac[8 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f0d8[8 * 2]; /* x and y of each icon, in tiles */
 extern s16 data_ov006_0229f1a8[8 * 4]; /* x, y, width and height of each button */
+extern u16 data_ov006_0229f5f0[4];
+extern u16 data_ov006_0229f5f8[4];
+extern u16 data_ov006_0229f600[4];
+extern u16 data_ov006_0229f608[4];
 extern struct TextWindow data_ov006_0229f630;
 extern struct TextWindow data_ov006_0229f658;
 extern struct TextWindow data_ov006_0229f680;
+extern struct TextWindow data_ov006_0229f6a8;
+extern struct TextWindow data_ov006_0229f6d0;
+extern struct TextWindow data_ov006_0229f6f8;
+extern struct TextWindow data_ov006_0229f720;
+extern struct TextWindow data_ov006_0229f748;
 
 #endif /* MENUS_DIGIMON_DATA_H */

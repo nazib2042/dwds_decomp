@@ -72,6 +72,7 @@ src/menus/digimon/guide_windows.c:
     .text       start:0x0229b75c end:0x0229c04c
 
 src/menus/digimon/guide_graphics.c:
+    complete
     .text       start:0x0229c04c end:0x0229c9fc
 
 src/menus/digimon/guide.c:
@@ -130,6 +131,7 @@ src/menus/digimon/digivolve_preview.c:
     .text       start:0x022928f0 end:0x0229336c
 
 src/menus/digimon/guide_window_texts.c:
+    complete
     .text       start:0x02298598 end:0x0229914c
 
 src/menus/digimon/item_menu_icons.c:

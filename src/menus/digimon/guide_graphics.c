@@ -1,8 +1,12 @@
 #include "menus/digimon/guide_graphics.h"
 #include "engine/bg/bg_affine.h"
 #include "engine/data.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_buffers.h"
+#include "engine/palette/palette_fade.h"
 #include "engine/sprite/sprite.h"
+#include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/window/window.h"
@@ -15,6 +19,7 @@
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide_windows.h"
 #include "nitro/g2.h"
+#include "nitro/g2d.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
 
@@ -159,6 +164,87 @@ void func_ov006_0229c4d4(void) {
         heapFree(file);
         data_ov006_0229f5b8.screenFile = NULL;
     }
+}
+
+/* Loads the guide's two background graphics, their palettes and effects,
+ * copies their backgrounds and sets the background offsets. */
+void func_ov006_0229c214(void) {
+    struct VramCopy copy     = {0};
+    struct ScreenCopy screen = {0};
+    struct CharacterData *chars;
+    struct NNSG2dPaletteData *palette;
+    struct ScreenData *screenData;
+    s32 size;
+
+    chars     = data_ov006_0229f5a0.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db56c();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f5a0.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f5a0.paletteFile, palette);
+    loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
+    GUIDE_MAIN_PALETTE_EFFECT = func_02083ea8(2, 0xE, 6, 1, 10000);
+    screenData                = data_ov006_0229f5a0.screen;
+    *(u8 *) &screen.bg        = 0;
+    screen.src                = screenData->data;
+    screen.width              = 0x20;
+    screen.height             = 0x20;
+    screen.srcWidth           = 0x20;
+    screen.srcHeight          = 0x20;
+    screen.unk2               = 0;
+    screen.unk4               = 0;
+    screen.x                  = 0;
+    screen.y                  = 0;
+    screen.srcX               = 0;
+    screen.srcY               = 0;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+    chars     = data_ov006_0229f5b8.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f5b8.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f5b8.paletteFile, palette);
+    loadMainPalette(0xD0, (u16) (size >> 1), (s32) palette->pRawData);
+    screen.bg        = 2;
+    screen.unk2      = 0x380;
+    screen.unk4      = 0xD;
+    screen.x         = 0;
+    screen.y         = 0;
+    screen.srcX      = 0;
+    screen.srcY      = 0;
+    screen.width     = 0x20;
+    screen.height    = 0x20;
+    screen.src       = data_ov006_0229f5b8.screen->data;
+    screen.srcWidth  = 0x20;
+    screen.srcHeight = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+    chars     = data_ov006_0229f5a0.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db54c();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f5a0.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f5a0.paletteFile, palette);
+    loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
+    GUIDE_SUB_PALETTE_EFFECT = func_02083e78(2, 0xE, 6, 1, 10000);
+    screen.bg                = 0;
+    screen.unk2              = 0;
+    screen.unk4              = 0;
+    screen.x                 = 0;
+    screen.y                 = 0;
+    screen.srcX              = 0;
+    screen.srcY              = 0;
+    screen.width             = 0x20;
+    screen.height            = 0x20;
+    screen.src               = data_ov006_0229f5a0.screen->data;
+    screen.srcWidth          = 0x20;
+    screen.srcHeight         = 0x20;
+    copySubBgScreenAndFlush((u8 *) &screen);
+    setMainBgOffset(0, 0, 0);
+    setMainBgOffset(1, 0, 0);
+    setMainBgOffset(2, 0, 0);
 }
 
 /* Clears both screens' backgrounds and sprites and switches their blending
