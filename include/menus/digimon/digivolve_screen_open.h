@@ -6,6 +6,7 @@
 
 #include "types.h"
 
+struct Digimon;
 struct DigivolveScreen;
 
 void func_ov006_02296c3c(struct DigivolveScreen *screen);
@@ -20,5 +21,7 @@ void func_ov006_02296fbc(struct DigivolveScreen *screen);
 void freeDigivolveScreenBgs(struct DigivolveScreen *screen);
 void func_ov006_022974fc(struct DigivolveScreen *screen);
 void closeDigivolveScreen(struct DigivolveScreen *screen);
+void func_ov006_02297714(void);
+void openDigivolveScreen(struct Digimon *digimon);
 
 #endif /* MENUS_DIGIMON_DIGIVOLVE_SCREEN_OPEN_H */

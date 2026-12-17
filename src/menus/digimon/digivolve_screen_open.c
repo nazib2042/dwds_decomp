@@ -3,9 +3,11 @@
 #include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_screen_task.h"
 #include "engine/data.h"
+#include "engine/debug/debug_print.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
 #include "engine/text/text_banks.h"
@@ -14,6 +16,7 @@
 #include "field/actors/actor_create.h"
 #include "field/actors/actor_tasks.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digivolve_screen.h"
 #include "menus/digimon/digivolve_texts.h"
 #include "menus/digimon/digivolve_tree.h"
 #include "menus/digimon/learn_trait_menu_open.h"
@@ -24,8 +27,108 @@
 #include "nitro/mmap.h"
 #include "title/title_menu.h"
 
-/* The digivolution screen's onEnd: closeDigivolveScreen frees it instead. */
-void onDigivolveScreenEnd(void) {}
+/* Opens the digivolution screen for digimon. */
+void openDigivolveScreen(struct Digimon *digimon) {
+    struct DigivolveScreen *screen;
+    s32 i;
+
+    loadOverlay(3);
+    closeDebugPrint();
+    stopDebugPrint();
+    func_ov006_022905bc();
+    func_020a3454(7);
+    startMainActorTaskWithVram(0x180);
+    startSubActorTaskWithVram(0x180);
+    screen                    = (struct DigivolveScreen *) createTask(tickDigivolveScreen, 0x11B);
+    DIGIVOLVE_SCREEN          = screen;
+    screen->task.onEnd        = onDigivolveScreenEnd;
+    screen->digimon           = digimon;
+    screen->state             = 0;
+    screen->species           = digimon->unk4;
+    screen->selected          = 0xFFFF;
+    screen->chosen            = 0xFFFF;
+    screen->subPaletteEffect  = -1;
+    screen->mainPaletteEffect = -1;
+
+    screen->work = heapAlloc(sizeof(struct DigivolveWork), 4);
+    func_02030f18(screen->work, 0, sizeof(struct DigivolveWork));
+    for (i = 0; i < 5; i++) {
+        screen->work->historyActors[i] = 0xFFFF;
+    }
+    for (i = 0; i < 15; i++) {
+        screen->work->nextActors[i] = 0xFFFF;
+    }
+    for (i = 0; i < 5; i++) {
+        screen->work->nextFrom[i] = 0xFFFF;
+    }
+    screen->work->nameLabel      = -1;
+    screen->work->nameLabelState = 0;
+    screen->scroll               = heapAlloc(sizeof(struct TreeScroll), 4);
+    CLEAR(screen->scroll, sizeof(struct TreeScroll));
+    screen->scroll->actor = -1;
+    screen->tree          = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(screen->tree, sizeof(struct ScrollList));
+    screen->menu = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(screen->menu, sizeof(struct ScrollList));
+    screen->treeButtons   = -1;
+    screen->menuButtons   = -1;
+    screen->statusWindow  = 0xFF;
+    screen->previewWindow = 0xFF;
+    screen->unk56         = 0xFF;
+    screen->menuWindow    = 0xFF;
+    screen->unk58         = 0xFF;
+    loadDigivolveScreenBgs(screen);
+    loadDigivolveScreenFonts();
+}
+
+/* Sets up the digivolution screen again after a screen opened over it has
+ * closed. */
+void func_ov006_02297714(void) {
+    struct DigivolveScreen *screen;
+    s32 i;
+
+    func_ov006_022905bc();
+    closeDebugPrint();
+    stopDebugPrint();
+    func_020a3454(7);
+    startMainActorTaskWithVram(0x180);
+    startSubActorTaskWithVram(0x180);
+    screen             = DIGIVOLVE_SCREEN;
+    screen->task.onEnd = onDigivolveScreenEnd;
+    screen->state      = 0;
+    screen->species    = screen->digimon->unk4;
+    screen->selected   = 0xFFFF;
+    screen->chosen     = 0xFFFF;
+    screen->work       = heapAlloc(sizeof(struct DigivolveWork), 4);
+    func_02030f18(screen->work, 0, sizeof(struct DigivolveWork));
+    for (i = 0; i < 5; i++) {
+        screen->work->historyActors[i] = 0xFFFF;
+    }
+    for (i = 0; i < 15; i++) {
+        screen->work->nextActors[i] = 0xFFFF;
+    }
+    for (i = 0; i < 5; i++) {
+        screen->work->nextFrom[i] = 0xFFFF;
+    }
+    screen->work->nameLabel      = -1;
+    screen->work->nameLabelState = 0;
+    screen->scroll               = heapAlloc(sizeof(struct TreeScroll), 4);
+    CLEAR(screen->scroll, sizeof(struct TreeScroll));
+    screen->scroll->actor = -1;
+    screen->tree          = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(screen->tree, sizeof(struct ScrollList));
+    screen->menu = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(screen->menu, sizeof(struct ScrollList));
+    screen->treeButtons   = -1;
+    screen->menuButtons   = -1;
+    screen->statusWindow  = 0xFF;
+    screen->previewWindow = 0xFF;
+    screen->unk56         = 0xFF;
+    screen->menuWindow    = 0xFF;
+    screen->unk58         = 0xFF;
+    loadDigivolveScreenBgs(screen);
+    loadDigivolveScreenFonts();
+}
 
 /* Tears the digivolution screen down. Its four blocks are freed without
  * clearing the fields: the task ends with them. */
@@ -113,6 +216,9 @@ void func_ov006_022974fc(struct DigivolveScreen *screen) {
 u8 isDigivolveScreenClosed(void) {
     return DIGIVOLVE_SCREEN == NULL;
 }
+
+/* The digivolution screen's onEnd: closeDigivolveScreen frees it instead. */
+void onDigivolveScreenEnd(void) {}
 
 /* Loads the graphics of the screen's three backgrounds, entries 3, 3 and 4 of
  * data_0213537c (/dat/bg/m_bg01 twice and md_flame00), and the m_win00 window
