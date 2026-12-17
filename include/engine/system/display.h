@@ -44,7 +44,7 @@ void showSubLayers(s32 layers);
 void showMainLayers(s32 layers);
 void setSubLayersShown(s8 layers);
 void setMainLayersShown(s8 layers);
-s32 addVBlankCallback();
+void addVBlankCallback();
 s32 func_020879c4();
 void initDisplay(void);
 void func_02086df4(s32 index, s32 *gfx);
@@ -54,6 +54,6 @@ void runVramTransfers(void);
 struct BgData *copySubBgScreenAndFlush(u8 *params);
 struct BgData *copyMainBgScreenAndFlush(u8 *params);
 s32 *allocVramTransferData(s32 size);
-s32 queueVramTransfer();
+void queueVramTransfer();
 
 #endif /* ENGINE_SYSTEM_DISPLAY_H */

@@ -8,6 +8,20 @@
 #include "engine/system/system.h"
 #include "nitro/gx.h"
 
+/* A BG layer's control register: its bits, as the SDK's bitfield union. */
+union BgControl16 {
+    /* 0x0 */ u16 raw;
+    struct {
+        u16 priority : 2;
+        u16 charBase : 4;
+        u16 mosaic : 1;
+        u16 colorMode : 1;
+        u16 screenBase : 5;
+        u16 screenSize : 2;
+        u16 bgExtPltt : 1;
+    } bits;
+};
+
 /* Sets the display up: the VBlank task, the VRAM transfer queue, the BG
  * layers, the palettes and the layers' priorities. */
 void initDisplay(void) {
@@ -25,6 +39,24 @@ void initDisplay(void) {
     setSubBgPriorities(0, 1, 2, 3);
     VBLANK_CALLBACK_COUNT = 0;
     setDisplayReady();
+}
+
+/* The VBlank task: while its state is 0, uploads the palettes, runs the
+ * queued VRAM transfers and applies the BG offsets, then calls and clears the
+ * VBlank callbacks. Returns a random number. */
+s32 func_020879c4(void) {
+    struct StateTask *task = (struct StateTask *) getCurrentTask();
+
+    if (task->state == 0) {
+        uploadPalettes();
+        runVramTransfers();
+        applyBgOffsets();
+        while (VBLANK_CALLBACK_COUNT > 0) {
+            VBLANK_CALLBACK_COUNT--;
+            data_021bc718[VBLANK_CALLBACK_COUNT]();
+        }
+    }
+    return getRandom(0xFFFF);
 }
 
 /* Gives both screens' BG layers the priority of their number. */
@@ -80,6 +112,22 @@ void setDisplayReady(void) {
 /* Whether the display is set up. */
 u8 isDisplayReady(void) {
     return DISPLAY_READY;
+}
+
+/* Adds a callback to the VBlank task's list, unless it is already there;
+ * if the list is full (16), waits for a frame first. */
+void addVBlankCallback(void (*callback)()) {
+    s32 i;
+
+    if (VBLANK_CALLBACK_COUNT >= 16) {
+        func_020e6250();
+    }
+    for (i = 0; i < VBLANK_CALLBACK_COUNT; i++) {
+        if (data_021bc718[i] == callback) {
+            return;
+        }
+    }
+    data_021bc718[VBLANK_CALLBACK_COUNT++] = callback;
 }
 
 /* Sets which of the main screen's layers show, from the next VBlank. */
@@ -239,10 +287,210 @@ void runVramTransfers(void) {
     VRAM_TRANSFER_DATA = &data_021d8c90;
 }
 
+/* Adds a copy to the queue of VRAM transfers, as rows when flags bit 0 is
+ * set (over unkC tiles in the destination per row of unk10 characters) or as
+ * one transfer otherwise, and flushes the source unless flags bit 1 is set. */
+void queueVramTransfer(struct VramCopy *copy) {
+    struct VramTransfer *transfer = VRAM_TRANSFER_END;
+    s32 count;
+
+    if (copy->flags & 1) {
+        s32 src  = (s32) copy->src;
+        s32 dest = (s32) copy->dest;
+        u16 i;
+
+        count = copy->unk10 * copy->unk12;
+        for (i = 0; i < copy->unk12; i++) {
+            transfer->src  = src + i * 0x40;
+            transfer->dst  = dest + (copy->unkC + i * 0x20) * 2;
+            transfer->size = copy->unk10;
+            if ((transfer->src | transfer->dst | transfer->size) & 3) {
+                transfer->unitBits = 16;
+            } else {
+                transfer->unitBits = 32;
+            }
+            transfer++;
+        }
+        VRAM_TRANSFER_END = transfer;
+    } else {
+        count          = copy->size;
+        transfer->src  = (s32) copy->src;
+        transfer->dst  = (s32) copy->dest;
+        transfer->size = count;
+        if ((transfer->src | transfer->dst | transfer->size) & 3) {
+            transfer->unitBits = 16;
+        } else {
+            transfer->unitBits = 32;
+        }
+        VRAM_TRANSFER_END = transfer + 1;
+    }
+    if (!(copy->flags & 2)) {
+        func_020e4f58(copy->src, count);
+    }
+}
+
 /* Takes size bytes for data to transfer from the top of the queue's buffer. */
 s32 *allocVramTransferData(s32 size) {
     VRAM_TRANSFER_DATA -= size / 4 + 1;
     return VRAM_TRANSFER_DATA;
+}
+
+/* Loads characters into the main screen's BG layer bg (main screen; its
+ * control register picks 32- or 64-byte tiles; bg 4 is main OBJ VRAM) at
+ * slot (-1 for the first free one) and returns where they went. */
+s16 putMainBgChars(u8 bg, s16 slot, s16 count, s32 data) {
+    struct VramCopy copy;
+    s32 base;
+    s32 tileSize;
+    s32 stride;
+    union BgControl16 control0;
+    union BgControl16 control2;
+    vu16 raw0;
+    vu16 raw1;
+    vu16 raw2;
+    vu16 raw3;
+    union BgControl16 control1;
+    union BgControl16 control3;
+
+    if (slot == -1) {
+        slot = allocMainVram(bg, count);
+    }
+    switch (bg) {
+        case 0:
+            base         = func_020db56c();
+            raw0         = REG_BG0CNT;
+            control0.raw = raw0;
+            if (control0.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 1:
+            base         = func_020db518();
+            raw1         = REG_BG1CNT;
+            control1.raw = raw1;
+            if (control1.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 2:
+            base         = func_020db4a0();
+            raw2         = REG_BG2CNT;
+            control2.raw = raw2;
+            if (control2.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 3:
+            base         = func_020db3f8();
+            raw3         = REG_BG3CNT;
+            control3.raw = raw3;
+            if (control3.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 4:
+            base     = 0x6400000;
+            tileSize = 0x20;
+            stride   = 0x80;
+            break;
+    }
+    copy.flags = 0;
+    copy.src   = (void *) data;
+    copy.dest  = (void *) (base + slot * stride);
+    copy.size  = count * tileSize;
+    queueVramTransfer(&copy);
+    return slot;
+}
+
+/* Loads characters into the sub screen's BG layer bg (sub screen; its
+ * control register picks 32- or 64-byte tiles; bg 4 is sub OBJ VRAM) at slot
+ * (-1 for the first free one) and returns where they went. */
+s16 putSubBgChars(u8 bg, s16 slot, s16 count, s32 data) {
+    struct VramCopy copy;
+    s32 base;
+    s32 tileSize;
+    s32 stride;
+    union BgControl16 control0;
+    union BgControl16 control2;
+    vu16 raw0;
+    vu16 raw1;
+    vu16 raw2;
+    vu16 raw3;
+    union BgControl16 control1;
+    union BgControl16 control3;
+
+    if (slot == -1) {
+        slot = allocSubVram(bg, count);
+    }
+    switch (bg) {
+        case 0:
+            base         = func_020db54c();
+            raw0         = REG_DB_BG0CNT;
+            control0.raw = raw0;
+            if (control0.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 1:
+            base         = func_020db4f8();
+            raw1         = REG_DB_BG1CNT;
+            control1.raw = raw1;
+            if (control1.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 2:
+            base         = func_020db458();
+            raw2         = REG_DB_BG2CNT;
+            control2.raw = raw2;
+            if (control2.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 3:
+            base         = func_020db3a8();
+            raw3         = REG_DB_BG3CNT;
+            control3.raw = raw3;
+            if (control3.bits.colorMode) {
+                tileSize = 0x40;
+            } else {
+                tileSize = 0x20;
+            }
+            stride = tileSize;
+            break;
+        case 4:
+            base     = 0x6600000;
+            tileSize = 0x20;
+            stride   = 0x80;
+            break;
+    }
+    copy.flags = 0;
+    copy.src   = (void *) data;
+    copy.dest  = (void *) (base + slot * stride);
+    copy.size  = count * tileSize;
+    queueVramTransfer(&copy);
+    return slot;
 }
 
 /* Loads characters into the main screen's BG layer bg at slot (-1 for the

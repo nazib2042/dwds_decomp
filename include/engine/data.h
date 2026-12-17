@@ -1925,6 +1925,7 @@ extern struct BgGraphics data_021f5cbc;
 extern u32 HEAP_PEAK_USE;
 extern u8 ITEM_CACHE_REGISTERED;
 extern s32 VBLANK_CALLBACK_COUNT;
+extern void (*data_021bc718[16])();
 extern u16 data_021d8cb8;
 extern s32 data_021e33dc;
 extern struct NNSiFndHeapHead *SMALL_HEAP;
