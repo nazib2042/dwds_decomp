@@ -148,6 +148,7 @@ src/link/link_start.c:
 
 src/link/wifi_friend_code.c:
     .text       start:0x02072e34 end:0x020736a4
+    complete
 
 src/link/wifi_friend_roster_data.c:
     .text       start:0x020736a4 end:0x02074130
@@ -492,6 +493,7 @@ src/menus/widgets/unit_panel_slots.c:
 
 src/eggs/egg_panel.c:
     .text       start:0x020964ec end:0x02096d38
+    complete
 
 src/field/actors/actor_update.c:
     .text       start:0x020c4c70 end:0x020c5fe4

@@ -27,7 +27,7 @@ struct EggPanel {
     /* 0x1C */ s16 state;
     /* 0x1E */ s16 wait;
     /* 0x20 */ s8 palette;   /* of its graphics (func_020aa220) */
-    /* 0x21 */ s8 unk21;     /* passed to createLoopingSubSprite for its sprites */
+    /* 0x21 */ u8 unk21;     /* passed to createLoopingSubSprite for its sprites */
     /* 0x22 */ s8 egg;       /* the DigiEgg shown */
     /* 0x23 */ s8 nextEgg;   /* the one showEggOnPanel asked for */
     /* 0x24 */ s16 unk24;
@@ -39,7 +39,8 @@ struct EggPanel {
 void closeEggPanel(void);
 void showEggOnPanel(s8 egg);
 void func_020964ec(s8 unk20, s8 palette, s8 unk22, s8 unk23, u16 egg);
-void func_02096a9c();
+void func_02096a9c(void);
+void func_0209661c(u8 window, s8 egg, s32 *actor);
 void openEggPanel(s8 egg, s8 palette, s8 unk21, s16 unk24);
 
 #endif /* EGGS_EGG_PANEL_H */

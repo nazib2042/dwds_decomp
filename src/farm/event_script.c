@@ -31,6 +31,8 @@ void func_ov005_0228f82c(s16 x, s16 y) {
 /* Shows value as script 0x1B3's number at x and y: a script for each digit
  * and one for its sign at the left. */
 void func_ov005_0228f5d4(s16 value, s16 x, s16 y) {
+    /* match depends on the declaration order: it gives the original's
+     * register allocation. */
     s16 shown;
     s32 digits;
     s32 count;
@@ -149,6 +151,8 @@ void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group) {
  * data_021e5ca8 (9999 cancels), recreating the rows' sprites and the arrows
  * and drawing the cursor's row and event's info when either changes. */
 void func_ov005_0228f0d0(s16 touched, s16 selected, struct ButtonGroup *group) {
+    /* match depends on the declaration order and the order of the sum in the
+     * down check: they give the original's registers and add. */
     s16 oldCursor;
     s16 oldScroll;
     s16 changed;

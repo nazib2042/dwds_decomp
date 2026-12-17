@@ -2430,6 +2430,7 @@ extern struct Task **FREE_TASK_SLOTS_TOP; /* the free slots' top, = FREE_TASK_SL
 extern u32 RANDOM_SEED;          /* the random seed */
 extern u32 NEXT_TASK_ID;           /* the next task's id */
 extern struct Task *FREE_TASK_SLOTS[80]; /* the free slots, NULL once taken */
+extern s32 data_0211738c[];
 extern u16 data_021abd68[];
 extern u16 data_021acd68[];
 extern u16 data_021add68[];

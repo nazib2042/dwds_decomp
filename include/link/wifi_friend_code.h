@@ -12,4 +12,15 @@ void func_02072f68();
 void runFriendCodeMenu();
 void startFriendCodeMenu(void);
 
+/* The graphics library's functions that func_02072f68 calls. */
+void func_020d9ea8(s32 arg0, s32 arg1, s32 arg2);
+void func_020da5b0(s32 arg0);
+void func_020da63c(s32 arg0);
+void func_020da6c8(s32 arg0);
+void func_020da744(s32 arg0);
+void func_020dad00(s32 arg0);
+void func_020dadb8(s32 arg0);
+void func_020daecc(s32 arg0);
+void func_020db038(s32 arg0);
+
 #endif /* LINK_WIFI_FRIEND_CODE_H */
