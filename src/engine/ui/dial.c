@@ -16,9 +16,9 @@ void tickDial(void) {
     updateDial(dial);
 }
 
-/* Looks a dial up, and does nothing with it. */
-void func_02043558(s32 id) {
-    findDial(id);
+/* Looks a dial up. */
+struct DialTask *func_02043558(s32 id) {
+    return findDial(id);
 }
 
 /* The angle a dial shows. */

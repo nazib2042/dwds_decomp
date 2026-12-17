@@ -46,7 +46,7 @@ s32 func_02083d9c(s32 start, s32 count, s32 interval, s32 step, s32 times, struc
     if (step == 0) {
         step = 1;
     }
-    effects[index].times = func_0202de00(times * count, step);
+    effects[index].times = _s32_div_f(times * count, step);
     return index;
 }
 
@@ -162,7 +162,7 @@ s32 func_02083a50(s32 start, s32 count, s32 interval, s32 step, s32 times, struc
     effects[index].wait     = 0;
     effects[index].stepR    = step;
     effects[index].stepG    = 0;
-    effects[index].stepB    = func_0202de00(count, step) - 1;
+    effects[index].stepB    = _s32_div_f(count, step) - 1;
     effects[index].start    = start;
     effects[index].count    = count;
     effects[index].times    = duration << 1;

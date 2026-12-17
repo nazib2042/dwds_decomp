@@ -24,7 +24,7 @@ struct TamerScreen {
     /* 0x30 */ s32 buttons;
     /* 0x34 */ s16 choice;
     /* 0x36 */ u8 unk36[2];
-    /* 0x38 */ s32 unk38; /* func_0202de00(func_020a101c() * 1000, func_020a000c()) */
+    /* 0x38 */ s32 unk38; /* _s32_div_f(func_020a101c() * 1000, func_020a000c()) */
     /* 0x3C */ s32 unk3C; /* func_020a02b0() * 1000 / 60 */
     /* 0x40 */ s32 unk40; /* func_020a0570() */
     /* 0x44 */ s16 unk44; /* getHighestLevel() */

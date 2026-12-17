@@ -40,8 +40,8 @@ void func_ov000_021fb95c(s16 x, s16 y, s16 value) {
         if (length == 0) {
             length = 1;
         }
-        SUB_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
-        SUB_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        SUB_MAP_STATE.stepX      = value * _s32_div_f(dx.value, length);
+        SUB_MAP_STATE.stepY      = value * _s32_div_f(dy.value, length);
         SUB_MAP_STATE.distanceX  = dx.value;
         SUB_MAP_STATE.distanceY  = dy.value;
         SUB_MAP_STATE.directionX = 0;
@@ -84,8 +84,8 @@ void func_ov000_021fb830(s16 x, s16 y, s16 value) {
         if (length == 0) {
             length = 1;
         }
-        MAIN_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
-        MAIN_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        MAIN_MAP_STATE.stepX      = value * _s32_div_f(dx.value, length);
+        MAIN_MAP_STATE.stepY      = value * _s32_div_f(dy.value, length);
         MAIN_MAP_STATE.distanceX  = dx.value;
         MAIN_MAP_STATE.distanceY  = dy.value;
         MAIN_MAP_STATE.directionX = 0;
@@ -128,8 +128,8 @@ void scrollSubMap(s16 x, s16 y, s16 value) {
         if (length == 0) {
             length = 1;
         }
-        SUB_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
-        SUB_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        SUB_MAP_STATE.stepX      = value * _s32_div_f(dx.value, length);
+        SUB_MAP_STATE.stepY      = value * _s32_div_f(dy.value, length);
         SUB_MAP_STATE.distanceX  = dx.value;
         SUB_MAP_STATE.distanceY  = dy.value;
         SUB_MAP_STATE.directionX = 0;

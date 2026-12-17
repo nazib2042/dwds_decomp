@@ -134,7 +134,7 @@ s32 countDigits(s32 value) {
         return 1;
     }
     for (divisor = 1, digits = 1; digits < 8; digits++, divisor *= 10) {
-        if (func_0202de00(value, divisor) == 0) {
+        if (_s32_div_f(value, divisor) == 0) {
             return digits - 1;
         }
     }

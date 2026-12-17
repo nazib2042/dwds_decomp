@@ -104,8 +104,8 @@ void func_020c257c(s32 index, s32 value) {
         if (length == 0) {
             length = 1;
         }
-        MAIN_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
-        MAIN_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        MAIN_MAP_STATE.stepX      = value * _s32_div_f(dx.value, length);
+        MAIN_MAP_STATE.stepY      = value * _s32_div_f(dy.value, length);
         MAIN_MAP_STATE.distanceX  = dx.value;
         MAIN_MAP_STATE.distanceY  = dy.value;
         MAIN_MAP_STATE.directionX = 0;
@@ -150,8 +150,8 @@ void func_020c2440(s32 index, s32 value) {
         if (length == 0) {
             length = 1;
         }
-        SUB_MAP_STATE.stepX      = value * func_0202de00(dx.value, length);
-        SUB_MAP_STATE.stepY      = value * func_0202de00(dy.value, length);
+        SUB_MAP_STATE.stepX      = value * _s32_div_f(dx.value, length);
+        SUB_MAP_STATE.stepY      = value * _s32_div_f(dy.value, length);
         SUB_MAP_STATE.distanceX  = dx.value;
         SUB_MAP_STATE.distanceY  = dy.value;
         SUB_MAP_STATE.directionX = 0;

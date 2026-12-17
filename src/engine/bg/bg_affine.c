@@ -253,9 +253,9 @@ void rotateMainBg3(s32 angle) {
  * 0x100 for none). */
 void rotateSubBg3(s32 divisor, s32 angle) {
     SUB_BG_AFFINE_CHANGED[1]   = TRUE;
-    SUB_BG_AFFINE[1].matrix[3] = func_0202de00(COSINE_TABLE[angle] << 8, divisor);
+    SUB_BG_AFFINE[1].matrix[3] = _s32_div_f(COSINE_TABLE[angle] << 8, divisor);
     SUB_BG_AFFINE[1].matrix[0] = SUB_BG_AFFINE[1].matrix[3];
-    SUB_BG_AFFINE[1].matrix[1] = func_0202de00(SINE_TABLE[angle] << 8, divisor);
+    SUB_BG_AFFINE[1].matrix[1] = _s32_div_f(SINE_TABLE[angle] << 8, divisor);
     SUB_BG_AFFINE[1].matrix[2] = -SUB_BG_AFFINE[1].matrix[1];
 }
 

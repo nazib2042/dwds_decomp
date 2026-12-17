@@ -602,7 +602,7 @@ s32 cmdFadeSubScreenIn(struct ScriptThread *thread) {
 
     if (var != -1) {
         thread->vars[var] = fade;
-        sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
+        sleepScriptThread(thread->index, _s32_div_f(interval * 32, step) + 1);
     }
     return 0;
 }
@@ -622,7 +622,7 @@ s32 cmdFadeMainScreenIn(struct ScriptThread *thread) {
         return 1;
     }
     thread->vars[var] = fade;
-    sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
+    sleepScriptThread(thread->index, _s32_div_f(interval * 32, step) + 1);
     return 0;
 }
 
@@ -638,7 +638,7 @@ s32 cmdFadeSubScreenOut(struct ScriptThread *thread) {
 
     if (var != -1) {
         thread->vars[var] = fade;
-        sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
+        sleepScriptThread(thread->index, _s32_div_f(interval * 32, step) + 1);
     }
     return 0;
 }
@@ -655,7 +655,7 @@ s32 cmdFadeMainScreenOut(struct ScriptThread *thread) {
 
     if (var != -1) {
         thread->vars[var] = fade;
-        sleepScriptThread(thread->index, func_0202de00(interval * 32, step) + 1);
+        sleepScriptThread(thread->index, _s32_div_f(interval * 32, step) + 1);
     }
     return 0;
 }
