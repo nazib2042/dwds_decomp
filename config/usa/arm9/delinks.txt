@@ -478,6 +478,7 @@ src/farm/farm_commands.c:
     .text       start:0x020b3584 end:0x020b48a4
 
 src/field/actors/actor_tasks.c:
+    complete
     .text       start:0x020c8410 end:0x020c8de4
 
 src/engine/script/actor/move.c:
