@@ -2,12 +2,91 @@
 #include "battle/characters/chr.h"
 #include "battle/characters/chr_draw.h"
 #include "battle/characters/data.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_screen.h"
 #include "engine/data.h"
+#include "engine/digimon/species_flags.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_draw.h"
 #include "engine/system/display_modes.h"
+#include "engine/ui/dial.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/guide_slides.h"
+#include "menus/widgets/text_list.h"
+
+/* Follows the order dial: when its order changes, points the guide at the new
+ * order's list, redraws and flags the rows' numbers, and plays a sound. */
+void func_ov006_0229d254(struct DigimonGuide *guide) {
+    s32 order;
+    s32 i;
+    s32 number;
+
+    order = getDialValue(guide->orderDial);
+    if (order == guide->order) {
+        return;
+    }
+    guide->order = order;
+    switch (guide->order + 1) {
+        case 1:
+            data_ov006_0229f548 = guide->work->lists[0];
+            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
+            func_ov006_0229ccc0();
+            break;
+        case 4:
+            data_ov006_0229f548 = guide->work->lists[1];
+            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
+            func_ov006_0229ccc0();
+            break;
+        case 3:
+            data_ov006_0229f548 = guide->work->lists[2];
+            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
+            func_ov006_0229ccc0();
+            break;
+        case 2:
+            data_ov006_0229f548 = guide->work->lists[3];
+            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
+            func_ov006_0229ccc0();
+            break;
+        case 0:
+            data_ov006_0229f548 = guide->work->lists[4];
+            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
+            func_ov006_0229ccc0();
+            break;
+    }
+    for (i = 0; i < 8; i++) {
+        if (data_ov006_0229f548[guide->scroll + i] == 0xFFFE || data_ov006_0229f548[guide->scroll + i] == 0xFFFF ||
+            func_020a0f98(data_ov006_0229f548[guide->scroll + i]) == 0) {
+            addMainSpriteFlags(data_ov006_0229f610[i], 0x10);
+        } else {
+            clearMainSpriteFlags(data_ov006_0229f610[i], 0x10);
+        }
+        if (data_ov006_0229f548[guide->scroll + i] != 0xFFFE && data_ov006_0229f548[guide->scroll + i] != 0xFFFF) {
+            if (guide->order == 0) {
+                number = guide->scroll + i;
+            } else if ((u16) (s16) (guide->order - 1) <= 2) {
+                for (number = 0; number < SPECIES_COUNT; number++) {
+                    if (guide->work->lists[0][number] == data_ov006_0229f548[guide->scroll + i]) {
+                        break;
+                    }
+                }
+            }
+            number++;
+        } else {
+            number = data_ov006_0229f548[guide->scroll + i];
+        }
+        func_ov006_02297d74((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
+    }
+    if (guide->order != -1) {
+        playSound(0xE);
+    }
+}
+
+/* Has func_ov006_0229cb68 show the Digimon of the cursor's row. */
+void func_ov006_0229ccc0(void) {
+    if (DIGIMON_GUIDE != NULL) {
+        DIGIMON_GUIDE->chrChanged = 1;
+    }
+}
 
 /* Once the cursor's Digimon changed, makes it battle character 0 of each
  * screen, above sub screen sprite 1 and main screen sprite 5 (see
@@ -33,13 +112,6 @@ void func_ov006_0229cb68(struct DigimonGuide *guide) {
     startSubBattleChrPlaceTask(chr, sprite->x + offset->x, sprite->y + offset->y, 0, 0, 0, 0, 0, 4, guide->task.priority, 1);
     sprite = getMainSprite(5);
     startMainBattleChrPlaceTask(chr, sprite->x + offset->x, sprite->y + offset->y, 0, 0, 0, 0, 0, 8, guide->task.priority);
-}
-
-/* Has func_ov006_0229cb68 show the Digimon of the cursor's row. */
-void func_ov006_0229ccc0(void) {
-    if (DIGIMON_GUIDE != NULL) {
-        DIGIMON_GUIDE->chrChanged = 1;
-    }
 }
 
 /* Places the Digimon's battle character on each screen above its sprite, sub
