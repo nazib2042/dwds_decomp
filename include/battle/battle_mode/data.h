@@ -307,6 +307,15 @@ struct LinkSetupTask {
     /* 0x88 */ s32 wait;
 };
 
+/* The ability of the units next to a battle slot, in the party or the enemy
+ * side: the previous slot's (effect, value) and the next slot's. */
+struct BattleAdjacentAbility {
+    /* 0x0 */ u8 effect;
+    /* 0x1 */ u8 value;
+    /* 0x2 */ u8 nextEffect;
+    /* 0x3 */ u8 nextValue;
+};
+
 /* The battle's state, in data_ov002_0225b488 and reached through
  * BATTLE. */
 struct Battle {
@@ -324,7 +333,9 @@ struct Battle {
     /* 0x196C */ struct BattleBg unk196C; /* the same marks */
     /* 0x1B88 */ u8 unk1B88[0x10E8];
     /* 0x2C70 */ struct BattleUnit units[BATTLE_UNIT_COUNT];
-    /* 0x3600 */ u8 unk3600[0x1B0];
+    /* 0x3600 */ struct BattleAdjacentAbility adjacentAbilities[5];
+    /* 0x3614 */ u8 unk3614[0x190];
+    /* 0x37A4 */ s8 unitOrder[2][6]; /* each side's non-empty units, in order */
     /* 0x37B0 */ struct Turn turns[TURN_COUNT];
     /* 0x3DF0 */ u8 unk3DF0[0xC];
     /* 0x3DFC */ s8 actor;
@@ -339,7 +350,7 @@ struct Battle {
     /* 0x4100 */ u8 unk4100[0x42C];
     /* 0x452C */ enum GXDispSelect dispSelect;
     /* 0x4530 */ u8 unk4530[2];
-    /* 0x4532 */ s8 subBg3Setup; /* 0 to 2, set by func_ov002_0224bca8 at the vblank */
+    /* 0x4532 */ u8 subBg3Setup; /* 0 to 2, set by func_ov002_0224bca8 at the vblank */
     /* 0x4533 */ s8 unk4533;
     /* 0x4534 */ struct BlendAlpha mainBlend;
     /* 0x4544 */ struct BlendAlpha subBlend;

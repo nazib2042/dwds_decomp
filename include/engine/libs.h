@@ -105,6 +105,7 @@ s32 func_020e5000();
 s32 func_020e52cc();
 s32 func_020e52e0();
 void func_020d9e60(vu16 *reg, s32 brightness);
+void func_020d9e8c(s32 mode);
 s16 func_020e9340();
 s32 _s32_div_f();
 float func_0202d600(float x);

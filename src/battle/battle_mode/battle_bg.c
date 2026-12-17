@@ -1,4 +1,5 @@
 #include "battle/battle_mode/battle_bg.h"
+#include "battle/ability_bonus.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_map.h"
 #include "battle/battle_mode/data.h"
@@ -14,6 +15,7 @@
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/debug/debug_print.h"
+#include "engine/digimon/game_data.h"
 #include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
@@ -24,6 +26,20 @@
 #include "nitro/g2d.h"
 #include "nitro/gx.h"
 #include "title/title_menu.h"
+
+/* Sets the sub screen's BG3 control and mode for subBg3Setup's three setups. */
+void func_ov002_0224bca8(void) {
+    if (BATTLE->subBg3Setup == 0) {
+        func_020d9e8c(0);
+        REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x4);
+    } else if (BATTLE->subBg3Setup == 1) {
+        func_020d9e8c(3);
+        REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x4004);
+    } else if (BATTLE->subBg3Setup == 2) {
+        func_020d9e8c(0);
+        REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x84);
+    }
+}
 
 /* Sets the main screen's blending from mainBlend, at the vblank. */
 void applyBattleMainBlend(void) {
@@ -48,6 +64,109 @@ void applyBattleMainBlendOff(void) {
 /* Turns the sub screen's blending off, at the vblank. */
 void applyBattleSubBlendOff(void) {
     G2S_BlendNone();
+}
+
+/* Fills each of the five slots' adjacent abilities from the units before and
+ * after it in units, when they are present and alive. */
+void func_ov002_0224ba58(s8 *units) {
+    struct BattleStats *stats;
+    struct SpeciesData *species;
+    s8 *slot;
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        slot                                    = &units[i];
+        BATTLE->adjacentAbilities[i].effect     = 0;
+        BATTLE->adjacentAbilities[i].value      = 0;
+        BATTLE->adjacentAbilities[i].nextEffect = 0;
+        BATTLE->adjacentAbilities[i].nextValue  = 0;
+        if (units[i] == -1) {
+            continue;
+        }
+        if (i > 0 && slot[-1] != -1) {
+            stats = &BATTLE->units[slot[-1]].stats;
+            if (stats->hp > 0) {
+                species                             = loadSpeciesData(stats->id);
+                BATTLE->adjacentAbilities[i].effect = getAbilityEffect(species->unk28);
+                BATTLE->adjacentAbilities[i].value  = getAbilityValue(species->unk28, 0);
+            }
+        }
+        if (i < 4 && slot[1] != -1) {
+            stats = &BATTLE->units[slot[1]].stats;
+            if (stats->hp > 0) {
+                species                                 = loadSpeciesData(stats->id);
+                BATTLE->adjacentAbilities[i].nextEffect = getAbilityEffect(species->unk28);
+                BATTLE->adjacentAbilities[i].nextValue  = getAbilityValue(species->unk28, 0);
+            }
+        }
+    }
+}
+
+/* Clears the third part of each stat of the side's units, then adds the
+ * adjacent slots' ability values to the matching stat of each unit. */
+void func_ov002_0224b8e8(s32 side) {
+    struct BattleUnit *unit;
+    struct BattleStats *stats;
+    s32 unitIndex;
+    s32 first;
+    s32 i;
+    long j;
+
+    first = side == 0 ? 0 : FIRST_ENEMY_UNIT;
+    for (i = 0, unitIndex = first; i < UNITS_PER_SIDE; i++, unitIndex++) {
+        if ((&BATTLE->units[first])[i].unk00 != -1) {
+            stats = &BATTLE->units[(u32) unitIndex].stats;
+            for (j = 0; j <= 3; j++) {
+                stats->statParts[j][2] = 0;
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        unitIndex = BATTLE->unitOrder[side][i];
+        if (unitIndex == -1) {
+            continue;
+        }
+        unit  = &BATTLE->units[unitIndex];
+        stats = &unit->stats;
+        for (j = 0; j < 5; j++) {
+            if (unit->unk01 & (0x10 >> j)) {
+                if (BATTLE->adjacentAbilities[j].effect != 0) {
+                    stats->statParts[BATTLE->adjacentAbilities[j].effect - 1][2] += BATTLE->adjacentAbilities[j].value;
+                }
+                if (BATTLE->adjacentAbilities[j].nextEffect != 0) {
+                    stats->statParts[BATTLE->adjacentAbilities[j].nextEffect - 1][2] += BATTLE->adjacentAbilities[j].nextValue;
+                }
+                break;
+            }
+        }
+    }
+}
+
+/* Finds the units of one side in the first three slots of its order and
+ * places each in the result slot of its mode bit in unk01, -1 for none. */
+void func_ov002_0224b83c(s32 side, s8 *units) {
+    struct BattleUnit *unit;
+    s32 unitIndex;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 5; i++) {
+        units[i] = -1;
+    }
+    for (i = 0; i < 3; i++) {
+        unitIndex = BATTLE->unitOrder[side][i];
+        if (unitIndex != -1) {
+            unit = &BATTLE->units[unitIndex];
+            if (unit->stats.hp > 0) {
+                for (j = 0; j < 5; j++) {
+                    if (unit->unk01 & (0x10 >> j)) {
+                        units[j] = unitIndex;
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
 
 /* Updates the sprite slots. */

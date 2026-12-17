@@ -14,6 +14,7 @@ src/battle/battle_mode/turn_order.c:
     .text       start:0x02247240 end:0x0224b4d4
 
 src/battle/battle_mode/battle_bg.c:
+    complete
     .text       start:0x0224b4d4 end:0x0224bd58
 
 src/battle/battle_mode/battle.c:

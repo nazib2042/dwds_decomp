@@ -25,7 +25,10 @@ void applyBattleMainBlendOff(void);
 void applyBattleSubBlendWeights(void);
 void applyBattleSubBlend(void);
 void applyBattleMainBlend(void);
-s32 func_ov002_0224bca8();
+void func_ov002_0224b83c(s32 side, s8 *units);
+void func_ov002_0224b8e8(s32 side);
+void func_ov002_0224ba58(s8 *units);
+void func_ov002_0224bca8(void);
 void loadBattleBgs(void);
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_BG_H */
