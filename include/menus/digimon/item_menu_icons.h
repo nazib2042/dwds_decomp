@@ -5,7 +5,10 @@
 
 #include "types.h"
 
+struct ButtonGroup;
+
 void func_ov006_0227d780(void);
 void func_ov006_0227d600(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode);
+void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group);
 
 #endif /* MENUS_DIGIMON_ITEM_MENU_ICONS_H */

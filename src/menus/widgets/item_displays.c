@@ -136,7 +136,7 @@ void freeItemRecordDisplaySprites(s16 index) {
 }
 
 /* Sets the item record display's unkA and has it drawn again. */
-void func_02050edc(s16 index, s16 value) {
+void func_02050edc(s16 index, u16 value) {
     struct ItemRecordDisplay *display = &ITEM_RECORD_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -221,7 +221,7 @@ void freeItemNameDisplaySprite(s16 index) {
 }
 
 /* Sets the item name display's unk6 and has it drawn again. */
-void func_0204f8c8(s16 index, s16 value) {
+void func_0204f8c8(s16 index, u16 value) {
     struct ItemNameDisplay *display = &ITEM_NAME_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {

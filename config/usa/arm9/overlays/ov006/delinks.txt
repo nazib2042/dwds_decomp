@@ -88,12 +88,15 @@ src/menus/digimon/guide_orders.c:
     .text       start:0x022999f8 end:0x0229a228
 
 src/menus/digimon/item_second_list.c:
+    complete
     .text       start:0x0227cbd0 end:0x0227d600
 
 src/menus/digimon/item_menu_popups.c:
+    complete
     .text       start:0x0227e520 end:0x0227ed84
 
 src/menus/digimon/item_first_list.c:
+    complete
     .text       start:0x0227ed84 end:0x0227f7e4
 
 src/menus/digimon/digimon_menu_open.c:

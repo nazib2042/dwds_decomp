@@ -451,6 +451,9 @@ extern s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button 
 extern s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */
 extern s16 data_ov006_0229efd0[8 * 2]; /* x and y of each icon, in tiles */
+extern s16 data_ov006_0229eff0[6 * 4]; /* x, y, width and height of each button */
+extern s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button */
+extern s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f090[3 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f0c0[];
 extern s16 data_ov006_0229f120[5 * 4]; /* x, y, width and height of each button */

@@ -12,6 +12,7 @@ struct ItemMenu;
 void func_ov006_0227e9a8(struct ItemMenu *menu);
 void func_ov006_0227ec34(struct ItemMenu *menu);
 void func_ov006_0227e520(struct ItemMenu *menu);
+void func_ov006_0227e5c4(struct ItemMenu *menu);
 void func_ov006_0227e804(s16 button, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0227e9dc(struct ItemMenu *menu);
 void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group);

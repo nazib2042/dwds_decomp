@@ -23,6 +23,7 @@ s32 findFreeKeyItemSlot(void);
 struct ItemSlot *getItemSlot(u16 item);
 s16 func_0205c164();
 s16 countKeyItems(void);
+s16 countItems(void);
 s16 countAccessories(void);
 s16 countArmor(void);
 s16 countWeapons(void);
