@@ -1,7 +1,14 @@
 #include "menus/widgets/menu_displays.h"
 #include "engine/data.h"
+#include "engine/libs.h"
+#include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
+#include "menus/widgets/window_anim.h"
 
 /* Frees the back button's group. Written out three times: twice inside
  * another test of the same id, so the original had an inline function. */
@@ -11,6 +18,114 @@ static inline void freeBackButtonGroup(void) {
     }
     closeButtonGroup(BACK_BUTTON_GROUP);
     BACK_BUTTON_GROUP = -1;
+}
+
+/* Clears a text window and makes it a 20 by 4 tile window on bg. */
+void func_0205b76c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags) {
+    struct ScreenCopy copy;
+    void *message;
+
+    if (window->width != 0 && window->height != 0) {
+        freeWindowImage(window);
+        func_02030f18(window, 0, sizeof(struct TextWindow));
+    }
+    copy.bg        = bg;
+    copy.unk2      = 0;
+    copy.unk4      = 0;
+    copy.x         = 9;
+    copy.y         = 2;
+    copy.srcX      = 0;
+    copy.srcY      = 0;
+    copy.width     = 0x14;
+    copy.height    = 4;
+    copy.src       = NULL;
+    copy.srcWidth  = 0x20;
+    copy.srcHeight = 0x20;
+    if (flags & 1) {
+        copySubBgScreenAndFlush((u8 *) &copy);
+    } else {
+        copyMainBgScreenAndFlush((u8 *) &copy);
+    }
+    func_020a5848();
+    message        = func_0209cd08(text);
+    window->unk4   = bg;
+    window->unkA   = unkA + 1;
+    window->font   = font;
+    window->width  = 0x14;
+    window->height = 4;
+    window->unk1C  = allocVramTransferData(0xA00);
+    window->unk20  = allocVramTransferData(0xA0);
+    window->flags  = flags;
+    func_020a6b10(window);
+    func_020a5338(window, message, 0, 0x270F);
+    func_020a5d1c(9, 2, window);
+    func_020a5830();
+}
+
+/* Clears a text window and makes it a 12 by 4 tile window on bg. */
+void func_0205b62c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags) {
+    struct ScreenCopy copy;
+    void *message;
+
+    if (window->width != 0 && window->height != 0) {
+        freeWindowImage(window);
+        func_02030f18(window, 0, sizeof(struct TextWindow));
+    }
+    copy.bg        = bg;
+    copy.unk2      = 0;
+    copy.unk4      = 0;
+    copy.x         = 0x12;
+    copy.y         = 0xF;
+    copy.srcX      = 0;
+    copy.srcY      = 0;
+    copy.width     = 0xC;
+    copy.height    = 4;
+    copy.src       = NULL;
+    copy.srcWidth  = 0x20;
+    copy.srcHeight = 0x20;
+    if (flags & 1) {
+        copySubBgScreenAndFlush((u8 *) &copy);
+    } else {
+        copyMainBgScreenAndFlush((u8 *) &copy);
+    }
+    func_020a5848();
+    message        = func_0209cd08(text);
+    window->unk4   = bg;
+    window->unkA   = unkA + 1;
+    window->font   = font;
+    window->width  = 0xC;
+    window->height = 4;
+    window->unk1C  = allocVramTransferData(0x600);
+    window->unk20  = allocVramTransferData(0x60);
+    window->flags  = flags;
+    func_020a6b10(window);
+    func_020a5338(window, message, 0, 0x270F);
+    func_020a5d1c(0x12, 0xF, window);
+    func_020a5830();
+}
+
+/* Copies a background strip to the main screen, or to the sub screen when
+ * flags bit 0 is set. */
+void func_0205b5b4(u8 bg, s32 flags) {
+    struct ScreenCopy copy;
+
+    copy.bg        = bg;
+    copy.unk2      = 0;
+    copy.unk4      = 0;
+    copy.x         = 0x12;
+    copy.y         = 0xF;
+    copy.srcX      = 0;
+    copy.srcY      = 0;
+    copy.width     = 0xC;
+    copy.height    = 4;
+    copy.src       = NULL;
+    copy.srcWidth  = 0x20;
+    copy.srcHeight = 0x20;
+    if (flags & 1) {
+        copySubBgScreenAndFlush((u8 *) &copy);
+    } else {
+        copyMainBgScreenAndFlush((u8 *) &copy);
+    }
 }
 
 /* Makes a back button: touching the rect or pressing one of the keys sets
@@ -52,6 +167,52 @@ void closeBackButton(void) {
 void resetMenuDisplays(void) {
     MENU_DISPLAYS_TASK  = NULL;
     MENU_DISPLAYS_USERS = 0;
+}
+
+/* Starts the menu displays' task, or adds a user when it is already running. */
+void startMenuDisplaysTask(void) {
+    s32 i;
+
+    MENU_DISPLAYS_USERS += 1;
+    if (MENU_DISPLAYS_TASK != NULL) {
+        return;
+    }
+    func_02030f18(WINDOW_SLIDES, -1, sizeof(WINDOW_SLIDES));
+    for (i = 0; i < 8; i++) {
+        WINDOW_SLIDES[i].flags = 0;
+    }
+    func_02030f18(WINDOW_CLOSES, -1, sizeof(WINDOW_CLOSES));
+    for (i = 0; i < 8; i++) {
+        WINDOW_CLOSES[i].flags = 0;
+    }
+    CLEAR(DIGIMON_DETAILS, sizeof(DIGIMON_DETAILS));
+    CLEAR(STATUS_WINDOWS, sizeof(STATUS_WINDOWS));
+    CLEAR(NUMBER_DISPLAYS, sizeof(NUMBER_DISPLAYS));
+    CLEAR(ABILITY_DISPLAY, sizeof(ABILITY_DISPLAY));
+    CLEAR(ABILITY_LIST_DISPLAY, sizeof(ABILITY_LIST_DISPLAY));
+    CLEAR(MOVE_DISPLAY, sizeof(MOVE_DISPLAY));
+    CLEAR(MOVE_LIST_DISPLAY, sizeof(MOVE_LIST_DISPLAY));
+    CLEAR(EQUIPMENT_DISPLAY, sizeof(EQUIPMENT_DISPLAY));
+    CLEAR(EQUIPPED_DISPLAY, sizeof(EQUIPPED_DISPLAY));
+    CLEAR(ITEM_RECORD_DISPLAY, sizeof(ITEM_RECORD_DISPLAY));
+    CLEAR(BAG_DISPLAY, sizeof(BAG_DISPLAY));
+    CLEAR(ITEM_NAME_DISPLAY, sizeof(ITEM_NAME_DISPLAY));
+    CLEAR(KEY_ITEM_DISPLAY, sizeof(KEY_ITEM_DISPLAY));
+    CLEAR(ITEM_MENU_PANELS, sizeof(ITEM_MENU_PANELS[0]));
+    CLEAR(&ICON_DISPLAY, sizeof(ICON_DISPLAY));
+    CLEAR(&UNIT_PANEL_SLOTS, sizeof(UNIT_PANEL_SLOTS));
+    UNIT_PANEL_SLOTS.sprite = -1;
+    for (i = 0; i < UNIT_PANEL_SPRITES; i++) {
+        UNIT_PANEL_SLOTS.sprites[i] = -1;
+    }
+    for (i = 0; i < UNIT_PANEL_SLOT_COUNT; i++) {
+        UNIT_PANEL_SLOTS.ids[i] = 0xFFFF;
+    }
+    MAIN_WINDOW_FRAME_SLOT    = -1;
+    SUB_WINDOW_FRAME_SLOT     = -1;
+    BACK_BUTTON_GROUP         = -1;
+    MENU_DISPLAYS_TASK        = createTask(&tickMenuDisplays, 0x11B);
+    MENU_DISPLAYS_TASK->onEnd = NULL;
 }
 
 /* Releases the menu displays: the last screen using them ends their task,

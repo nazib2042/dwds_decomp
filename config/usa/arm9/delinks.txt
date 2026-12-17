@@ -93,6 +93,7 @@ src/menus/widgets/window_anim.c:
 
 src/menus/widgets/menu_displays.c:
     .text       start:0x0205afa4 end:0x0205b8ac
+    complete
 
 src/items/inventory.c:
     .text       start:0x0205c8ec end:0x0205d750
