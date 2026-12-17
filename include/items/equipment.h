@@ -8,5 +8,10 @@
 
 BOOL canEquip(s32 digimonId, s32 id);
 void placeDigitSprites(s16 x, s16 y, s32 left, s32 middle, s32 right, u8 subScreen);
+void func_0205c064(s32 id, u16 item);
+void func_0205bfdc(s32 id);
+void func_0205bf38(s32 id, u16 item);
+s32 func_0205bc40(u32 id, u32 equipId);
+void func_0205b8ac(s32 sprite0, s32 sprite1, s32 sprite2, s32 value, s32 subScreen);
 
 #endif /* ITEMS_EQUIPMENT_H */

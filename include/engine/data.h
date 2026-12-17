@@ -268,7 +268,7 @@ struct Digimon {
     /* 0x054 */ u16 unk54[7]; /* its skills, ids of data_02113698 (func_020a1268);
                                * 0xFFFF, or any id from 0x1B3, ends them; the
                                * species' four first */
-    /* 0x062 */ u8 unk62[0xE];
+    /* 0x062 */ u16 unk62[7]; /* the equipment that taught each skill, or NO_ITEM */
     /* 0x070 */ s16 unk70;
     /* 0x072 */ s16 unk72;
     /* 0x074 */ s16 level;
@@ -804,7 +804,9 @@ struct ItemData {
     /* 0x00 */ u8 unk0[2];
     /* 0x02 */ u8 minLevel; /* the level a Digimon needs to equip it */
     /* 0x03 */ u8 unk3;     /* 10, or the unk1A of the Digimon that can equip it */
-    /* 0x04 */ u8 unk4[0x12];
+    /* 0x04 */ u8 unk4[8];
+    /* 0x0C */ u16 skill; /* the technique it teaches, NO_ITEM for none */
+    /* 0x0E */ u8 unkE[8];
     /* 0x16 */ s16 attack;
     /* 0x18 */ s16 defense;
     /* 0x1A */ s16 spirit;
@@ -1972,6 +1974,7 @@ extern u8 data_021db718[][12];
 extern struct EquipSlot WEAPON_STOCK[EQUIP_STOCK_SIZE];
 extern struct EquipSlot ARMOR_STOCK[EQUIP_STOCK_SIZE];
 extern struct EquipSlot ACCESSORY_STOCK[EQUIP_STOCK_SIZE];
+extern void (*data_021167d8[])(u32 index, s16 anim, s16 loops);
 extern s32 data_0210e960[];
 extern s32 data_02111c00[][4];
 extern u16 data_02111c04[];
