@@ -103,6 +103,7 @@ src/menus/digimon/item_first_list.c:
     .text       start:0x0227ed84 end:0x0227f7e4
 
 src/menus/digimon/digimon_menu_open.c:
+    complete
     .text       start:0x0228a6d8 end:0x0228b1f8
 
 src/menus/digimon/digimon_menu_tabs.c:

@@ -9,5 +9,6 @@
 struct DigimonMenu;
 
 void loadDigimonMenuBgs(struct DigimonMenu *menu);
+void tickDigimonMenu(void);
 
 #endif /* MENUS_DIGIMON_DIGIMON_MENU_H */

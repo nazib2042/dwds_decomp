@@ -8,5 +8,6 @@
 
 void onDigimonMenuEnd(void);
 void restoreDigimonMenu(void);
+void openDigimonMenu(void);
 
 #endif /* MENUS_DIGIMON_DIGIMON_MENU_OPEN_H */
