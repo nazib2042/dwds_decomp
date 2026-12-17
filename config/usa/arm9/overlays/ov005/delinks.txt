@@ -21,6 +21,7 @@ src/farm/results.c:
 
 src/farm/open_results.c:
     .text       start:0x0227eddc end:0x0227f688
+    complete
 
 src/farm/panel_pick_farm.c:
     .text       start:0x022829d0 end:0x02284380
