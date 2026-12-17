@@ -464,7 +464,15 @@ struct PlayerName {
 /* A kind of DigiEgg, one of the 48 of DIGI_EGGS: what it can hatch into
  * and what it needs to hatch. */
 struct DigiEgg {
-    /* 0x00 */ u8 unk0[0x10];
+    /* 0x00 */ s8 rank; /* the kind picked among the eligible ones is the lowest */
+    /* 0x01 */ s8 conditionA; /* a condition of the first parent, with no value */
+    /* 0x02 */ s8 conditionA2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ s32 valueA2;
+    /* 0x08 */ s8 conditionB; /* a condition of the second parent, with no value */
+    /* 0x09 */ s8 conditionB2;
+    /* 0x0A */ u8 unkB[2];
+    /* 0x0C */ s32 valueB2;
     /* 0x10 */ s16 species[3]; /* -1 for none */
     /* 0x16 */ s8 chance[3];   /* in percent, summed up: species[i] hatches
                               * below chance[i] */
@@ -1925,6 +1933,7 @@ extern u16 data_021e5c9c;
 extern s16 data_021e5ca4;
 extern s32 data_021e5cb4;
 extern s32 data_021e5cb8;
+extern s8 data_021e5cd0[8];
 extern s32 FARM_TASK_ID;
 extern struct BgGraphics data_021e5cd8;
 extern s32 LINK_OVER_WIFI;

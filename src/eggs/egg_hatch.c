@@ -1,12 +1,48 @@
 #include "eggs/egg_hatch.h"
+#include "battle/exp_level_up.h"
 #include "eggs/egg_breeding.h"
 #include "engine/data.h"
+#include "engine/digimon/digimon_records.h"
+#include "engine/digimon/species_flags.h"
 #include "engine/system/system.h"
 #include "farm/data.h"
 #include "farm/farm_queries.h"
 #include "farm/goods_panel.h"
+#include "field/map/map.h"
+#include "field/map/map_character.h"
+#include "field/map/ov000_021fbb2c.h"
 #include "link/exchange_data.h"
 #include "link/farm_visit.h"
+
+/* Puts a farm of the other DS on the sub screen at (x, y), loads its map and
+ * shuffles the places of its digimon. */
+void func_0209a420(s32 id, s16 x, s16 y) {
+    struct FarmKind *kind;
+    struct Farm *farm;
+    s32 i;
+    u16 indexA;
+    u16 indexB;
+    s8 temp;
+
+    data_ov005_022a1d00 = 1;
+    data_ov005_022a1d0c = id;
+    loadSubMap((u16) func_0209a408(id), x, y);
+    func_ov000_021fb95c(x, y, -1);
+    func_ov000_021fbef8();
+    farm = func_0209a628(id);
+    kind = getFarmKind(farm->kind);
+    for (i = 0; i < 8; i++) {
+        data_021e5cd0[i] = i;
+    }
+    for (i = 0; i < 16; i++) {
+        /* match depends on the casts: they zero-extend getRandom's u16 result. */
+        indexA                = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
+        indexB                = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
+        temp                  = data_021e5cd0[indexB];
+        data_021e5cd0[indexB] = data_021e5cd0[indexA];
+        data_021e5cd0[indexA] = temp;
+    }
+}
 
 /* Returns the index of the layout of a farm of the other DS. */
 s16 func_0209a408(s32 id) {
@@ -65,6 +101,42 @@ s32 func_0209a2d8(void) {
     return count;
 }
 
+/* Returns the id of the farm of the other DS that holds a Digimon, or 0. */
+s32 func_0209a270(s32 id) {
+    struct Farm *farm;
+    s32 place;
+    s32 i;
+
+    for (place = 0; place < 4; place++) {
+        farm = func_0209a220(place);
+        if (farm == NULL) {
+            return 0;
+        }
+        for (i = 0; i < 8 && farm->digimon[i] != 0; i++) {
+            if (farm->digimon[i] == id) {
+                return farm->id;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Returns the farm of the other DS at a place of its order, or NULL. */
+struct Farm *func_0209a220(s32 place) {
+    struct ExchangeData *data;
+    s8 slot;
+
+    data = data_021da40c;
+    slot = data->groupOrder.slots[place];
+    if (slot == -1) {
+        return NULL;
+    }
+    if (data->groups[slot].id == 0) {
+        return NULL;
+    }
+    return &data->groups[slot];
+}
+
 /* Shows the goods of a farm of the other DS through drawFarmStatus, as
  * the farm of id -2. */
 void func_0209a1f8(s32 id) {
@@ -79,6 +151,113 @@ void func_0209a1b8(s32 id, s32 gfxSlot) {
     /* declared an s32 in farm/data.h */
     TEMP_FARM = (s32) func_0209a628(id);
     openFarmStatus(0, -2, gfxSlot, 0, 3);
+}
+
+/* Picks the kind of egg two parents get: the lowest-ranked kind whose
+ * conditions either pair meets, or a random one of the lowest. */
+s32 func_02099fa4(struct Digimon *parentA, struct Digimon *parentB) {
+    /* match depends on the declaration order of i and kind: the loop counter
+     * takes r8 and the egg kind r7. */
+    s16 ranks[48];
+    s16 matches[48];
+    s16 result;
+    u32 i;
+    struct DigiEgg *kind;
+    s32 count;
+    s32 minRank;
+
+    for (i = 0; i < 48; i++) {
+        ranks[i] = 9999;
+        kind     = getDigiEgg(i);
+        if (func_020995a4(kind->conditionA, 0, parentA, parentB) == 1 &&
+            func_020995a4(kind->conditionA2, kind->valueA2, parentA, parentB) == 1 &&
+            func_020995a4(kind->conditionB, 0, parentB, parentA) == 1 &&
+            func_020995a4(kind->conditionB2, kind->valueB2, parentB, parentA) == 1) {
+            ranks[i] = kind->rank;
+        }
+        if (func_020995a4(kind->conditionA, 0, parentB, parentA) == 1 &&
+            func_020995a4(kind->conditionA2, kind->valueA2, parentB, parentA) == 1 &&
+            func_020995a4(kind->conditionB, 0, parentA, parentB) == 1 &&
+            func_020995a4(kind->conditionB2, kind->valueB2, parentA, parentB) == 1) {
+            ranks[i] = kind->rank;
+        }
+    }
+    minRank = 9999;
+    for (i = 0; i < 48; i++) {
+        if (ranks[i] < minRank) {
+            minRank = ranks[i];
+        }
+    }
+    count = 0;
+    for (i = 0; i < 48; i++) {
+        if (ranks[i] == minRank) {
+            matches[count] = i;
+            count++;
+        }
+        if (ranks[i] == 100) {
+            result = i;
+        }
+    }
+    /* match depends on the s32 cast: it makes getRandom's u16 result compare
+     * signed. */
+    if (minRank != 99 || (s32) getRandom(10000) >= 40) {
+        result = matches[getRandom((u16) (count * 100)) / 100];
+    }
+    return result;
+}
+
+/* Hatches an egg: records the species in the gallery, builds its record,
+ * grows its stats and clears its egg flag. */
+void func_02099eec(struct Digimon *egg) {
+    struct DigiEgg *kind;
+    s32 species;
+    struct EggRecord *record;
+
+    kind    = getDigiEgg(egg->eggKind);
+    record  = &EGG_GALLERY[egg->eggKind];
+    species = rollEggSpecies(egg->eggKind);
+    if (kind->species[0] == species) {
+        record->hatched |= 1;
+    } else if (kind->species[1] == species) {
+        record->hatched |= 2;
+    } else if (kind->species[2] == species) {
+        record->hatched |= 4;
+    }
+    func_020a29c4(species, egg);
+    func_02099d70(egg, egg->eggSize);
+    egg->expToNext = getLevelUpExpById(egg->id, egg->level);
+    func_020a2cc0(egg, 0x10);
+    func_020a0fd8(species);
+}
+
+/* Grows a hatched egg's stats by its size, up to their limits. */
+void func_02099d70(struct Digimon *digimon, s32 rate) {
+    digimon->maxHp += digimon->maxHp * rate * 4 / 100000;
+    if (digimon->maxHp > 9999) {
+        digimon->maxHp = 9999;
+    }
+    digimon->hp = digimon->maxHp;
+    digimon->maxMp += digimon->maxMp * rate * 4 / 100000;
+    if (digimon->maxMp > 9999) {
+        digimon->maxMp = 9999;
+    }
+    digimon->mp = digimon->maxMp;
+    digimon->unk48 += digimon->unk48 * rate * 4 / 100000;
+    if (digimon->unk48 > 999) {
+        digimon->unk48 = 999;
+    }
+    digimon->unk4A += digimon->unk4A * rate * 4 / 100000;
+    if (digimon->unk4A > 999) {
+        digimon->unk4A = 999;
+    }
+    digimon->unk4C += digimon->unk4C * rate * 4 / 100000;
+    if (digimon->unk4C > 999) {
+        digimon->unk4C = 999;
+    }
+    digimon->maxLevel += digimon->maxLevel * rate * 4 / 100000;
+    if (digimon->maxLevel > 99) {
+        digimon->maxLevel = 99;
+    }
 }
 
 /* Returns whether an egg meets the three conditions of its kind to hatch. */

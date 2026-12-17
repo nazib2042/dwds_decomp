@@ -296,6 +296,7 @@ src/eggs/egg_breeding.c:
     .text       start:0x02098e08 end:0x02099ca8
 
 src/eggs/egg_hatch.c:
+    complete
     .text       start:0x02099ca8 end:0x0209a524
 
 src/link/farm_visit.c:

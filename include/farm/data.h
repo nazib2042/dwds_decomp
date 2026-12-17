@@ -528,6 +528,7 @@ extern struct FarmLayout FARM_LAYOUTS[35];
 extern struct FarmGoodsData FARM_GOODS_DATA[];
 extern s32 RESULTS_TASK_ID;
 extern s32 data_ov005_022a1d0c;
+extern s16 data_ov005_022a1d00;
 extern s32 TEMP_FARM;
 extern s32 data_ov005_022a1d18;
 extern s32 data_ov005_022a1d1c;

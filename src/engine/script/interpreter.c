@@ -51,7 +51,7 @@ s32 func_02095728(s32 id) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        group = (struct Farm *) func_0209a220(i); /* declared u8 * by its header */
+        group = func_0209a220(i);
         if (group == NULL) {
             return -1;
         }
