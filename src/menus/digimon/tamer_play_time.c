@@ -1,4 +1,5 @@
 #include "menus/digimon/tamer_play_time.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_load.h"
 #include "engine/bg/bg_screen_task.h"
 #include "engine/data.h"
@@ -12,6 +13,137 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "menus/digimon/data.h"
+
+/* Draws the Tamer screen's statistics: its numbers, level, friend count and
+ * the labels beside them. */
+void func_ov006_0227b6f0(struct TamerScreen *screen) {
+    struct TextWindow text;
+    u16 *buffer;
+
+    freeBgGraphics(&data_ov006_0229f458);
+    freeBgGraphics(&data_ov006_0229f488);
+    func_02042aa8(&data_ov006_0229f458, 0x40, 1, 5);
+    func_0208577c(2, screen->unk4A);
+    screen->unk4A = allocMainVram(2, 1);
+    func_020a5848();
+
+    buffer = (u16 *) allocVramTransferData(0xE);
+    formatNumber(screen->unk38 / 10, 3, buffer, 1);
+    buffer[3] = 0x12;
+    formatNumber(screen->unk38 % 10, 1, buffer + 4, 3);
+    text.unk4   = 2;
+    text.unkA   = allocMainVram(2, 0xC);
+    text.font   = 2;
+    text.height = 2;
+    text.width  = 6;
+    text.unk1C  = allocVramTransferData(0x180);
+    text.unk20  = allocVramTransferData(0x18);
+    text.flags  = 8;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 9999);
+    func_020a5d1c(0x18, 2, &text);
+    if (text.width != 0 && text.height != 0) {
+        freeWindowImage(&text);
+        CLEAR(&text, sizeof(text));
+    }
+
+    buffer = (u16 *) allocVramTransferData(0xE);
+    formatNumber(screen->unk3C / 10, 3, buffer, 1);
+    buffer[3] = 0x12;
+    formatNumber(screen->unk3C % 10, 1, buffer + 4, 3);
+    text.unk4   = 2;
+    text.unkA   = allocMainVram(2, 0xC);
+    text.font   = 2;
+    text.height = 2;
+    text.width  = 6;
+    text.unk1C  = allocVramTransferData(0x180);
+    text.unk20  = allocVramTransferData(0x18);
+    text.flags  = 8;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 9999);
+    func_020a5d1c(0x18, 5, &text);
+    if (text.width != 0 && text.height != 0) {
+        freeWindowImage(&text);
+        CLEAR(&text, sizeof(text));
+    }
+
+    buffer = (u16 *) allocVramTransferData(0xE);
+    formatNumber(screen->unk40, 5, buffer, 0);
+    buffer[5]   = 0xFFFF;
+    text.unk4   = 2;
+    text.unkA   = allocMainVram(2, 0xC);
+    text.font   = 2;
+    text.height = 2;
+    text.width  = 6;
+    text.unk1C  = allocVramTransferData(0x180);
+    text.unk20  = allocVramTransferData(0x18);
+    text.flags  = 8;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 9999);
+    func_020a5d1c(0x18, 8, &text);
+    if (text.width != 0 && text.height != 0) {
+        freeWindowImage(&text);
+        CLEAR(&text, sizeof(text));
+    }
+
+    buffer = (u16 *) allocVramTransferData(0xA);
+    formatNumber(screen->unk46, 4, buffer, 0);
+    text.unk4   = 2;
+    text.unkA   = allocMainVram(2, 8);
+    text.font   = 2;
+    text.height = 2;
+    text.width  = 4;
+    text.unk1C  = allocVramTransferData(0x100);
+    text.unk20  = allocVramTransferData(0x10);
+    text.flags  = 8;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 9999);
+    func_020a5d1c(0x1A, 0xB, &text);
+    if (text.width != 0 && text.height != 0) {
+        freeWindowImage(&text);
+        CLEAR(&text, sizeof(text));
+    }
+
+    buffer    = (u16 *) allocVramTransferData(0xA);
+    buffer[0] = 0x5B;
+    buffer[1] = 0x65;
+    formatNumber(screen->unk44, 2, buffer + 2, 0);
+    text.unk4   = 2;
+    text.unkA   = allocMainVram(2, 8);
+    text.font   = 2;
+    text.height = 2;
+    text.width  = 4;
+    text.unk1C  = allocVramTransferData(0x100);
+    text.unk20  = allocVramTransferData(0x10);
+    text.flags  = 8;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 9999);
+    func_020a5d1c(0x1A, 0xE, &text);
+    if (text.width != 0 && text.height != 0) {
+        freeWindowImage(&text);
+        CLEAR(&text, sizeof(text));
+    }
+
+    buffer = (u16 *) allocVramTransferData(0x8);
+    formatNumber(screen->friendCount, 2, buffer, 0);
+    buffer[2]   = 0xFFFF;
+    text.unk4   = 2;
+    text.unkA   = allocMainVram(2, 6);
+    text.width  = 3;
+    text.font   = 2;
+    text.height = 2;
+    text.unk1C  = allocVramTransferData(0xC0);
+    text.unk20  = allocVramTransferData(0xC);
+    text.flags  = 8;
+    func_020a6b10(&text);
+    func_020a5338(&text, buffer, 0, 9999);
+    func_020a5d1c(0x1B, 0x11, &text);
+    if (text.width != 0 && text.height != 0) {
+        freeWindowImage(&text);
+        CLEAR(&text, sizeof(text));
+    }
+    func_020a5830();
+}
 
 /* Loads the backgrounds of /dat/bg/mtm_top again: entries 0x3E and 0x3F of
  * data_0213537c, for the main and the sub screen. */
