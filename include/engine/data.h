@@ -499,6 +499,35 @@ struct SpeciesRecord {
     u32 unk : 2;
 };
 
+/* The item ids come in ranges of one kind each, as long as item_wep_hlp.sdb
+ * (137 texts), item_arm_hlp.sdb (168), item_acc_hlp.sdb (74) and
+ * item_dij_hlp.sdb (70) are; func_020a1318 tells them apart. */
+enum ItemId {
+    ITEM_ID_WEAPONS     = 0x32,
+    ITEM_ID_ARMOR       = 0xBB,
+    ITEM_ID_ACCESSORIES = 0x163,
+    ITEM_ID_KEY_ITEMS   = 0x1AD, /* probably: dij is daiji, "important" */
+    ITEM_ID_END         = 0x1F3
+};
+
+/* An equipment item in stock, and who equips it: the stock has 50 slots for
+ * each kind of equipment. */
+#define EQUIP_STOCK_SIZE 50
+
+struct EquipSlot {
+    /* 0x0 */ s32 id; /* the piece's own (takeNextId), 0 or -1 for an empty slot */
+    /* 0x4 */ u16 item;
+    /* 0x8 */ s32 owner;
+};
+
+/* An item with an id below the weapons' in stock, with how many there are
+ * (up to 99): one slot for each such item. */
+struct ItemSlot {
+    /* 0x0 */ s32 id;   /* the slot's own (takeNextId) */
+    /* 0x4 */ u16 item; /* 0xFFFF for an empty slot */
+    /* 0x6 */ s16 count;
+};
+
 /* The save block at data_021db5f8, as far as it is mapped. The code that
  * still reaches the block by its offsets has data_021db5f8 declared an s32, so
  * the code that uses the fields reaches it through SAVE. */
@@ -539,6 +568,11 @@ struct SaveData {
     /* 0x4440 */ s16 highestLevel; /* of the Digimon kept (recordHighestLevel) */
     /* 0x4442 */ s16 unk4442; /* the largest count of Digimon records in use (func_020a02f4) */
     /* 0x4444 */ s16 unk4444; /* up to 9999, only ever raised (func_020a0428) */
+    /* 0x4448 */ struct EquipSlot weaponStock[EQUIP_STOCK_SIZE]; /* WEAPON_STOCK */
+    /* 0x46A0 */ struct EquipSlot armorStock[EQUIP_STOCK_SIZE]; /* ARMOR_STOCK */
+    /* 0x48F8 */ struct EquipSlot accessoryStock[EQUIP_STOCK_SIZE]; /* ACCESSORY_STOCK */
+    /* 0x4B50 */ struct ItemSlot itemStock[EQUIP_STOCK_SIZE]; /* ITEM_STOCK */
+    /* 0x4CE0 */ u16 keyItems[ITEM_ID_END - ITEM_ID_KEY_ITEMS]; /* KEY_ITEMS */
 };
 
 #define SAVE ((struct SaveData *) &data_021db5f8)
@@ -972,35 +1006,6 @@ enum PaletteEffectKind {
 struct LinkPartyItem {
     /* 0x0 */ s32 id; /* 0 for a free entry */
     /* 0x4 */ u16 item;
-};
-
-/* An equipment item in stock, and who equips it: the stock has 50 slots for
- * each kind of equipment. */
-#define EQUIP_STOCK_SIZE 50
-
-struct EquipSlot {
-    /* 0x0 */ s32 id; /* the piece's own (takeNextId), 0 or -1 for an empty slot */
-    /* 0x4 */ u16 item;
-    /* 0x8 */ s32 owner;
-};
-
-/* An item with an id below the weapons' in stock, with how many there are
- * (up to 99): one slot for each such item. */
-struct ItemSlot {
-    /* 0x0 */ s32 id;   /* the slot's own (takeNextId) */
-    /* 0x4 */ u16 item; /* 0xFFFF for an empty slot */
-    /* 0x6 */ s16 count;
-};
-
-/* The item ids come in ranges of one kind each, as long as item_wep_hlp.sdb
- * (137 texts), item_arm_hlp.sdb (168), item_acc_hlp.sdb (74) and
- * item_dij_hlp.sdb (70) are; func_020a1318 tells them apart. */
-enum ItemId {
-    ITEM_ID_WEAPONS     = 0x32,
-    ITEM_ID_ARMOR       = 0xBB,
-    ITEM_ID_ACCESSORIES = 0x163,
-    ITEM_ID_KEY_ITEMS   = 0x1AD, /* probably: dij is daiji, "important" */
-    ITEM_ID_END         = 0x1F3
 };
 
 /* The Wi-Fi block of the save at data_021db618: strongly inferred to be

@@ -6,9 +6,64 @@
 #include "engine/libs.h"
 #include "engine/save/game_state.h"
 #include "engine/save/progress.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "engine/text/text_banks.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
+#include "farm/farms.h"
 #include "items/inventory.h"
+
+/* The first 0x10 bytes of a name; func_020a29c4 copies them from the short
+ * name table before ending the name with 0xFFFF. */
+struct ShortName {
+    u8 bytes[0x10];
+};
+
+/* The fields of a species' digivolution record (func_020a137c) that
+ * func_020a2894 reads. */
+struct DigivolutionRecord {
+    u8 unk0[0x54];
+    /* 0x54 */ s32 prevSpecies;
+};
+
+/* Initializes the 40 Digimon records' species fields to -1. */
+void func_020a3074(struct SaveData *save) {
+    struct Digimon *digimon = save->digimon;
+    s32 i;
+
+    for (i = 0; i < 40; i++) {
+        digimon[i].unk4 = -1;
+    }
+}
+
+/* Empties the equipment and item stocks and the key items. */
+void func_020a2fa0(struct SaveData *save) {
+    /* match depends on the declaration order: it gives the original's
+     * registers for the loops. */
+    s32 i;
+    struct EquipSlot *weapon    = save->weaponStock;
+    struct EquipSlot *armor     = save->armorStock;
+    struct EquipSlot *accessory = save->accessoryStock;
+    struct ItemSlot *items      = save->itemStock;
+    u16 *keyItems               = save->keyItems;
+
+    for (i = 0; i < EQUIP_STOCK_SIZE; i++) {
+        weapon[i].item = 0xFFFF;
+    }
+    for (i = 0; i < EQUIP_STOCK_SIZE; i++) {
+        armor[i].item = 0xFFFF;
+    }
+    for (i = 0; i < EQUIP_STOCK_SIZE; i++) {
+        accessory[i].item = 0xFFFF;
+    }
+    for (i = 0; i < EQUIP_STOCK_SIZE; i++) {
+        items[i].item = 0xFFFF;
+    }
+    for (i = 0; i < ITEM_ID_END - ITEM_ID_KEY_ITEMS; i++) {
+        keyItems[i] = 0xFFFF;
+    }
+}
 
 /* Picks one of the bits set in mask at random and returns its number. */
 u8 func_020a2f3c(s32 mask) {
@@ -38,6 +93,54 @@ void func_020a2f14(void) {
 /* Puts a Digimon in a party slot. */
 void func_020a2f04(s32 slot, s32 id) {
     data_021db804[slot] = id;
+}
+
+/* Takes a Digimon out of the party, frees what it has equipped and, if it
+ * was in the first 5 slots, moves a reserve Digimon up when fewer than 3
+ * remain there. Returns its slot, or -1. */
+s32 func_020a2e18(s32 id) {
+    /* match depends on the declaration order: it gives the original's
+     * registers for the loops. */
+    s32 *party = data_021db804;
+    s32 i;
+    s32 count;
+    s32 j;
+    s32 empty;
+
+    for (i = 0; i < 10; i++) {
+        if (id == party[i]) {
+            party[i] = 0;
+            break;
+        }
+    }
+    if (i == 10) {
+        return -1;
+    }
+    unequipWeapon(id);
+    unequipArmor(id);
+    unequipAccessory(id);
+    if (i < 5) {
+        count = 0;
+        for (j = 0; j < 5; j++) {
+            if (party[j] != 0) {
+                count++;
+            }
+        }
+        if (count < 3) {
+            for (j = 0; j < 5; j++) {
+                if (party[j + 5] != 0) {
+                    empty = 0;
+                    while (party[empty] != 0) {
+                        empty++;
+                    }
+                    party[empty] = party[j + 5];
+                    party[j + 5] = 0;
+                    break;
+                }
+            }
+        }
+    }
+    return i == 10 ? -1 : i;
 }
 
 /* Takes a Digimon out of the party and frees what it has equipped
@@ -100,6 +203,23 @@ void func_020a2d1c(s32 id, u16 bits) {
     func_020a2cc0(getDigimon(id), bits);
 }
 
+/* Clears status bits (unk108) of a Digimon, or of every Digimon kept when
+ * record is NULL. */
+void func_020a2cc0(void *record, u16 bits) {
+    struct Digimon *digimon = record;
+    s32 i;
+
+    if (digimon == NULL) {
+        for (i = 0; i < 40; i++) {
+            if (SAVE->digimon[i].id != 0) {
+                SAVE->digimon[i].unk108 &= ~bits;
+            }
+        }
+        return;
+    }
+    digimon->unk108 &= ~bits;
+}
+
 /* Returns the status bits (unk108) of a Digimon by its id. */
 u16 func_020a2ca8(s32 id) {
     return func_020a2c9c(getDigimon(id));
@@ -148,4 +268,139 @@ s32 addDigimon(s32 species) {
         }
     }
     return -1;
+}
+
+/* Frees a Digimon's record by its id, taking it out of the party and the farm
+ * first. */
+void func_020a2b94(s32 id) {
+    struct Digimon *digimon = getDigimon(id);
+
+    if (digimon == NULL) {
+        return;
+    }
+    func_020a2e18(id);
+    removeFarmDigimon(id);
+    digimon->id = 0;
+}
+
+/* Builds a new Digimon's record from its species' record. */
+void func_020a29c4(s32 species, struct Digimon *digimon) {
+    struct SpeciesData *speciesData;
+    u8 *name;
+    s32 i;
+
+    speciesData   = loadSpeciesData(species);
+    name          = getSpeciesShortName(species);
+    digimon->unk4 = species;
+    /* match depends on copying the name as a 16-byte struct: it gives the
+     * original's two-byte copy loop. */
+    *(struct ShortName *) digimon->name = *(struct ShortName *) name;
+    ((s16 *) digimon->name)[8]          = -1;
+    digimon->unk1A                      = speciesData->unk3;
+    digimon->expCurve                   = speciesData->expCurve;
+    digimon->growth                     = speciesData->growth;
+    digimon->unk1D                      = func_020a2f3c(speciesData->unk26);
+    digimon->unk1E                      = getSpeciesStage(species);
+    digimon->unk22[0]                   = speciesData->ability;
+    digimon->unk22[1]                   = -1;
+    digimon->unk22[2]                   = -1;
+    digimon->unk22[3]                   = -1;
+    digimon->unk2C[0]                   = species;
+    digimon->unk2C[1]                   = -1;
+    digimon->unk2C[2]                   = -1;
+    digimon->unk2C[3]                   = -1;
+    digimon->unk54[0]                   = speciesData->skills[0];
+    digimon->unk54[1]                   = speciesData->skills[1];
+    digimon->unk54[2]                   = speciesData->skills[2];
+    digimon->unk54[3]                   = speciesData->skills[3];
+    digimon->unk54[4]                   = 0xFFFF;
+    digimon->unk54[5]                   = 0xFFFF;
+    digimon->unk54[6]                   = 0xFFFF;
+    digimon->unk62[0]                   = 0xFFFF;
+    digimon->unk62[1]                   = 0xFFFF;
+    digimon->unk62[2]                   = 0xFFFF;
+    digimon->unk62[3]                   = 0xFFFF;
+    digimon->unk62[4]                   = 0xFFFF;
+    digimon->unk62[5]                   = 0xFFFF;
+    digimon->unk62[6]                   = 0xFFFF;
+    digimon->history.unk50              = speciesData->unk16;
+    digimon->history.resistances[3]     = speciesData->resistances[3];
+    digimon->history.resistances[4]     = speciesData->resistances[4];
+    digimon->history.resistances[6]     = speciesData->resistances[6];
+    digimon->history.resistances[5]     = speciesData->resistances[5];
+    digimon->history.resistances[2]     = speciesData->resistances[2];
+    digimon->history.resistances[1]     = speciesData->resistances[1];
+    digimon->history.resistances[0]     = speciesData->resistances[0];
+    digimon->hp                         = speciesData->hp;
+    digimon->maxHp                      = speciesData->hp;
+    digimon->mp                         = speciesData->mp;
+    digimon->maxMp                      = speciesData->mp;
+    digimon->unk48                      = speciesData->attack;
+    digimon->unk4A                      = speciesData->defense;
+    digimon->unk4C                      = speciesData->spirit;
+    digimon->unk4E                      = speciesData->speed;
+    digimon->unk50                      = speciesData->unk12;
+    digimon->maxLevel                   = speciesData->aptitude;
+    digimon->unk70                      = 0x21;
+    digimon->unk72                      = 0;
+    digimon->level                      = speciesData->level;
+    digimon->unk10C                     = 0;
+    digimon->unk108                     = 0;
+    for (i = 0; i < 9; i++) {
+        ((s32 *) digimon->exp)[i] = 0;
+    }
+    func_020a2894(&digimon->history, species);
+}
+
+/* Fills a new Digimon's history: its stage's bits, the species' forms up to
+ * its stage and the species' fight record's set of seen forms. */
+void func_020a2894(struct DigimonHistory *history, s32 species) {
+    /* match depends on the declaration order: it gives the original's
+     * registers for count and the record. */
+    s32 count;
+    s32 i;
+    s32 stage;
+    struct DigivolutionRecord *record;
+
+    stage         = getSpeciesStage(species);
+    history->unk0 = 0;
+    switch (stage) {
+        case 0:
+            history->unk0 |= 0x1C;
+            history->unk4E = 0;
+            count          = 1;
+            break;
+        case 1:
+            history->unk0 |= 0x18;
+            history->unk4E = 1;
+            count          = 2;
+            break;
+        case 2:
+            history->unk0 |= 0x10;
+            history->unk4E = 2;
+            count          = 3;
+            break;
+        case 3:
+        case 5:
+            history->unk4E = 3;
+            count          = 4;
+            break;
+        case 4:
+            history->unk4E = 4;
+            count          = 5;
+            break;
+    }
+    setBit(species, (u16 *) history->unk18);
+    func_02030f18(history->forms, -1, sizeof(history->forms));
+    record            = (struct DigivolutionRecord *) func_020a137c(species);
+    i                 = count - 1;
+    history->forms[i] = species;
+    for (; i >= 1; i--) {
+        if (record->prevSpecies == -1) {
+            return;
+        }
+        setBit(record->prevSpecies, (u16 *) history->unk18);
+        history->forms[i - 1] = record->prevSpecies;
+        record                = (struct DigivolutionRecord *) func_020a137c(record->prevSpecies);
+    }
 }

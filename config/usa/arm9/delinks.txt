@@ -329,6 +329,7 @@ src/engine/digimon/game_data.c:
 
 src/engine/digimon/digimon_records.c:
     .text       start:0x020a2894 end:0x020a3098
+    complete
 
 src/engine/system/display_modes.c:
     .text       start:0x020a3098 end:0x020a45c0
