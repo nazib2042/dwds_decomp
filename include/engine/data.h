@@ -15,6 +15,8 @@ struct ExchangeData;
 union OamAttr {
     u32 words[2];
     s16 attr[4];
+    u8 bytes[8];
+    u16 halfwords[4];
 };
 
 /* The OAM's entries, and its sets of affine parameters (in the fourth
@@ -786,7 +788,7 @@ struct NumberSprite {
     s32 value;
     s32 unk0C;
     s32 unk10;
-    s16 unk14;
+    u16 unk14;
     s16 unk16;
     s16 x;
     s16 y;
@@ -2292,6 +2294,9 @@ extern s16 UNIT_PANEL_OFFSETS[UNIT_PANEL_SLOT_COUNT * 2]; /* each unit panel slo
 extern u16 data_02126ff8[];
 extern s16 data_02127008[];
 extern u16 data_0212701c[];
+extern u16 data_02117bb0[];
+extern u8 data_021270f4[][8];
+extern u8 data_0212711c[][8];
 extern u8 data_02127144[];
 extern u8 data_02127164[];
 extern s16 SINE_TABLE[256]; /* the sine of 256ths of a turn, 8.8 fixed point as the OAM's affine parameters */

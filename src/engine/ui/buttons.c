@@ -13,7 +13,7 @@
  * no buttons, the UI (func_020aa6a0), the play-time task and func_02080fe4's
  * state. */
 void initGameData(void) {
-    func_020a4694(&data_021db5f8);
+    func_020a4694(SAVE);
     clearButtons();
     func_020aa6a0(0, 1);
     startPlayTimeClock();
