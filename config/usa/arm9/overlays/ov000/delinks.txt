@@ -9,6 +9,7 @@ src/field/map/map_sprite_draw.c:
     .text       start:0x021f9be0 end:0x021fa40c
 
 src/field/map/map_sprite.c:
+    complete
     .text       start:0x021fa40c end:0x021fb290
 
 src/field/map/map_character.c:
