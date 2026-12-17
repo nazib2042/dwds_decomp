@@ -1,7 +1,14 @@
 #include "menus/widgets/number_display.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/system/display.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_banks.h"
 #include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
+#include "engine/window/window_draw.h"
+#include "menus/widgets/text_list.h"
+#include "menus/widgets/unit_panel_slots.h"
 
 /* Opens a number display, unless it is open, from its parameters. */
 void openNumberDisplay(s16 index, struct NumberDisplayParams *params) {
@@ -67,4 +74,184 @@ void setNumberDisplayValues(s16 index, s16 value0, s16 value1, s16 value2, s16 v
     display->values[1] = value1;
     display->values[2] = value2;
     display->values[3] = value3;
+}
+
+/* Draws the number displays that have changed: their window backgrounds, then
+ * their four numbers, each in an image of its own. */
+void drawNumberDisplays(void) {
+    struct NumberDisplay *display;
+    struct WindowImage *image;
+    u16 *buffer;
+    s32 i;
+    s32 negative;
+    s16 value;
+
+    for (i = 0; i < NUMBER_DISPLAY_COUNT; i++) {
+        display = &NUMBER_DISPLAYS[i];
+        if (!(display->flags & PANEL_IN_USE) || !(display->flags & PANEL_CHANGED)) {
+            continue;
+        }
+        display->flags &= ~PANEL_CHANGED;
+        func_020a8a98(display->window, display->x, display->y, 6, 10, 0);
+
+        if (display->images[0].width != 0 && display->images[0].height != 0) {
+            freeWindowImage(&display->images[0]);
+            func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        }
+        value = display->values[0];
+        if (value != 0) {
+            negative = 0;
+            if (value < 0) {
+                value *= -1;
+                negative = 1;
+            }
+            buffer = (u16 *) allocVramTransferData(8);
+            formatNumber(value, countDigits(value), buffer + 1, 0);
+            if (negative) {
+                func_020a5818();
+                buffer[0] = 0x18;
+            } else {
+                func_020a58a8();
+                buffer[0] = 0x17;
+            }
+            func_0204c77c(buffer);
+            image         = &display->images[0];
+            image->bg     = display->unkE;
+            image->tiles  = (s16) (display->unk10 + 0x11);
+            image->file   = display->unk12;
+            image->width  = 4;
+            image->height = 2;
+            image->pixels = allocVramTransferData(0x100);
+            image->map    = allocVramTransferData(0x10);
+            image->flags  = display->unk14 | 8;
+            func_020a6b10(image);
+            func_020a5338(image, buffer, 0, 9999);
+            func_020a5bbc(image, display->x, display->y, display->window);
+            if (negative) {
+                func_020a5800();
+            } else {
+                func_020a5890();
+            }
+        }
+
+        if (display->images[1].width != 0 && display->images[1].height != 0) {
+            freeWindowImage(&display->images[1]);
+            func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        }
+        value = display->values[1];
+        if (value != 0) {
+            negative = 0;
+            if (value < 0) {
+                value *= -1;
+                negative = 1;
+            }
+            buffer = (u16 *) allocVramTransferData(8);
+            formatNumber(value, countDigits(value), buffer + 1, 0);
+            if (negative) {
+                func_020a5818();
+                buffer[0] = 0x18;
+            } else {
+                func_020a58a8();
+                buffer[0] = 0x17;
+            }
+            func_0204c730(buffer);
+            image         = &display->images[1];
+            image->bg     = display->unkE;
+            image->tiles  = (s16) (display->unk10 + 0x19);
+            image->file   = display->unk12;
+            image->width  = 4;
+            image->height = 2;
+            image->pixels = allocVramTransferData(0x100);
+            image->map    = allocVramTransferData(0x10);
+            image->flags  = display->unk14 | 8;
+            func_020a6b10(image);
+            func_020a5338(image, buffer, 0, 9999);
+            func_020a5bbc(image, display->x, (s16) (display->y + 2), display->window);
+            if (negative) {
+                func_020a5800();
+            } else {
+                func_020a5890();
+            }
+        }
+
+        if (display->images[2].width != 0 && display->images[2].height != 0) {
+            freeWindowImage(&display->images[2]);
+            func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+        }
+        value = display->values[2];
+        if (value != 0) {
+            negative = 0;
+            if (value < 0) {
+                value *= -1;
+                negative = 1;
+            }
+            buffer = (u16 *) allocVramTransferData(8);
+            formatNumber(value, countDigits(value), buffer + 1, 0);
+            if (negative) {
+                func_020a5818();
+                buffer[0] = 0x18;
+            } else {
+                func_020a58a8();
+                buffer[0] = 0x17;
+            }
+            func_0204c730(buffer);
+            image         = &display->images[2];
+            image->bg     = display->unkE;
+            image->tiles  = (s16) (display->unk10 + 0x21);
+            image->file   = display->unk12;
+            image->width  = 4;
+            image->height = 2;
+            image->pixels = allocVramTransferData(0x100);
+            image->map    = allocVramTransferData(0x10);
+            image->flags  = display->unk14 | 8;
+            func_020a6b10(image);
+            func_020a5338(image, buffer, 0, 9999);
+            func_020a5bbc(image, display->x, (s16) (display->y + 4), display->window);
+            if (negative) {
+                func_020a5800();
+            } else {
+                func_020a5890();
+            }
+        }
+
+        if (display->images[3].width != 0 && display->images[3].height != 0) {
+            freeWindowImage(&display->images[3]);
+            func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
+        }
+        value = display->values[3];
+        if (value != 0) {
+            negative = 0;
+            if (value < 0) {
+                value *= -1;
+                negative = 1;
+            }
+            buffer = (u16 *) allocVramTransferData(8);
+            formatNumber(value, countDigits(value), buffer + 1, 0);
+            if (negative) {
+                func_020a5818();
+                buffer[0] = 0x18;
+            } else {
+                func_020a58a8();
+                buffer[0] = 0x17;
+            }
+            func_0204c730(buffer);
+            image         = &display->images[3];
+            image->bg     = display->unkE;
+            image->tiles  = (s16) (display->unk10 + 0x29);
+            image->file   = display->unk12;
+            image->width  = 4;
+            image->height = 2;
+            image->pixels = allocVramTransferData(0x100);
+            image->map    = allocVramTransferData(0x10);
+            image->flags  = display->unk14 | 8;
+            func_020a6b10(image);
+            func_020a5338(image, buffer, 0, 9999);
+            func_020a5bbc(image, display->x, (s16) (display->y + 6), display->window);
+            if (negative) {
+                func_020a5800();
+            } else {
+                func_020a5890();
+            }
+        }
+    }
 }

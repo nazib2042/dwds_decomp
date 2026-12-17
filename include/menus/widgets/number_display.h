@@ -17,7 +17,7 @@ struct NumberDisplayParams {
     /* 0x14 */ u16 unk14;
 };
 
-s32 drawNumberDisplays();
+void drawNumberDisplays(void);
 void setNumberDisplayValues(s16 index, s16 value0, s16 value1, s16 value2, s16 value3);
 void closeNumberDisplay(s16 index);
 void openNumberDisplay(s16 index, struct NumberDisplayParams *params);

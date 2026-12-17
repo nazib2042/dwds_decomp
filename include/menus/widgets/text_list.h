@@ -53,5 +53,7 @@ void tickTextList(void);
 void initTextLists(void);
 void setTextListPreset(s32 index, s32 value, s16 x, s16 y);
 s32 createTextList();
+s8 func_0204c730(u16 *text);
+s8 func_0204c77c(u16 *text);
 
 #endif /* MENUS_WIDGETS_TEXT_LIST_H */
