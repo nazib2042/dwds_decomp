@@ -66,7 +66,7 @@ s16 func_0209d8e8(s32 id);
 void func_0209d900(s32 id);
 void func_0209d954(s32 id);
 void func_0209d9d8(void);
-void func_0209d9a8(s32 id, s32 unk30, ...);
+void func_0209d9a8(s32 id, union Fixed16 x, union Fixed16 y);
 void *func_0209d41c(s16 id);
 void *getCharacterName(s16 index);
 void *func_0209d47c(s32 index, void *text0, void *text1, void *text2);

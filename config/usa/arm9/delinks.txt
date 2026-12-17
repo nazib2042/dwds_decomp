@@ -50,6 +50,7 @@ src/engine/system/setup.c:
 
 src/engine/ui/captions.c:
     .text       start:0x02045084 end:0x020459ec
+    complete
 
 src/menus/digiconvert/convert_captions.c:
     .text       start:0x020459ec end:0x020469f0

@@ -64,6 +64,7 @@ s32 func_020dc438();
 s32 func_020dc4a0();
 s32 func_020dc820();
 s32 func_020e22dc();
+void func_020e2310(s32 value, void *dst, u32 size);
 s32 func_020e2b38(s32 mask);
 s32 func_020e233c();
 s32 func_020e23c0();

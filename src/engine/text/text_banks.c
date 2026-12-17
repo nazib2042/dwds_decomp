@@ -66,14 +66,12 @@ void func_0209d9d8(void) {
     }
 }
 
-/* Sets sprite text id's unk30 and unk34 from unk30 and the next variadic
- * argument. */
-void func_0209d9a8(s32 id, s32 unk30, ...) {
+/* Sets sprite text id's x and y positions. */
+void func_0209d9a8(s32 id, union Fixed16 x, union Fixed16 y) {
     struct SpriteText *text = findTask(id);
-    s32 *args               = &unk30;
 
-    text->x.value = args[0];
-    text->y.value = args[1];
+    text->x = x;
+    text->y = y;
 }
 
 /* Ends a sprite text, giving its tiles back with func_0208558c. */

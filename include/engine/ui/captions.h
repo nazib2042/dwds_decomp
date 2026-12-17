@@ -22,13 +22,28 @@ struct Resource {
 #define RESOURCE_FREE -1
 #define RESOURCE_END 0
 
-/* A caption's task, as far as its closing reads it. */
+/* A caption's task, run by func_0204551c. */
 struct CaptionTask {
     /* 0x00 */ struct Task task;
-    /* 0x1C */ u8 unk1C[4];
+    /* 0x1C */ u16 state;
+    u8 unk1E[2];
     /* 0x20 */ s32 text; /* func_0209d954 frees it */
+    /* 0x24 */ s16 y;
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ union Fixed16 x;
+    /* 0x30 */ s32 frame;
+    /* 0x34 */ u8 direction;
+    /* 0x35 */ u8 waitInput;
+    /* 0x36 */ s16 timer;
 };
 
+void func_02045084(void);
+void func_0204514c(void);
+s32 func_02045304(struct Resource *resource);
+void func_0204551c(void);
+s32 func_02045808(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11);
 void freeResource(struct Resource *resource);
 s32 findCaption(s32 id);
 u8 isCaptionClosed(s32 id);
@@ -36,6 +51,5 @@ s32 freeResources(struct Resource *resource);
 void initResources(struct Resource *resource, u32 count);
 s32 addResource(struct Resource *resource, s32 id, struct Resource **added, void **data, s32 size, ResourceCallback onFree);
 void closeCaption(s32 handle);
-s32 func_0204514c();
 
 #endif /* ENGINE_UI_CAPTIONS_H */
