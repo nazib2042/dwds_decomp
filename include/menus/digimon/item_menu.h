@@ -10,5 +10,6 @@ struct ItemMenu;
 
 void freeItemMenuBgs(struct ItemMenu *menu);
 void loadItemMenuBgs(struct ItemMenu *menu);
+void tickItemMenu(void);
 
 #endif /* MENUS_DIGIMON_ITEM_MENU_H */

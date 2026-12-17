@@ -6,9 +6,12 @@
 
 #include "types.h"
 
+struct DigimonMenu;
 struct ItemMenu;
 
+void openItemMenu(void);
 u8 isItemMenuClosed(void);
+void func_ov006_02281cd8(struct DigimonMenu *menu);
 void func_ov006_02281c18(void);
 void func_ov006_02281c58(void);
 void func_ov006_02281c98(void);

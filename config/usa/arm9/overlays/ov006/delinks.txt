@@ -18,6 +18,7 @@ src/menus/digimon/item_menu.c:
     .text       start:0x0228011c end:0x02281618
 
 src/menus/digimon/item_menu_open.c:
+    complete
     .text       start:0x02281618 end:0x02281f70
 
 src/menus/digimon/ov006_0228666c.c:

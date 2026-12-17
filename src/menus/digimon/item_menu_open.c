@@ -1,17 +1,23 @@
 #include "menus/digimon/item_menu_open.h"
 #include "battle/battle_mode/battle_bg.h"
+#include "battle/characters/chr.h"
+#include "battle/characters/chr_draw.h"
 #include "battle/characters/fade_sprite_slot.h"
+#include "engine/bg/bg_screen.h"
 #include "engine/data.h"
 #include "engine/libs.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/text/text_object.h"
+#include "engine/ui/buttons.h"
 #include "engine/window/window.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/item_menu.h"
 #include "menus/digimon/item_menu_choices.h"
 #include "menus/widgets/window_anim.h"
+#include "title/title_menu.h"
 
 /* Draws, on background 3, the icons of 6 by 8 tiles whose flag is set and
  * clears the others: five of them in mode 0, else only flag1 to flag3 at the
@@ -60,6 +66,33 @@ void func_ov006_02281dd8(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mo
             copy.src = NULL;
         }
         copyMainBgScreenAndFlush((u8 *) &copy);
+    }
+}
+
+/* Draws or hides the cursor Digimon's battle character on the sub screen,
+ * and places it afresh when the Digimon menu is redrawn. */
+void func_ov006_02281cd8(struct DigimonMenu *menu) {
+    struct SpriteOffset *offset;
+    s32 chr;
+
+    if (menu->hidden != 0) {
+        setSubBattleChrFlags(0, 0x10);
+        return;
+    }
+    if (menu->redraw == 1) {
+        menu->redraw = 0;
+        if (menu->work->digimon != NULL) {
+            chr    = func_020a31d8(menu->work->digimon->unk4);
+            offset = getSpriteOffset(chr);
+            placeSubBattleChr(chr, offset->x + 0xB8, offset->y + offset->y / 2 + 0xA8, 0, 0, 0, 0, 0);
+            clearSubBattleChrFlags(0, 0x10);
+            setSubBattleChrPriority(0, 3);
+        }
+    }
+    if (menu->work->digimon != NULL) {
+        clearSubBattleChrFlags(0, 0x10);
+    } else {
+        setSubBattleChrFlags(0, 0x10);
     }
 }
 
@@ -139,6 +172,66 @@ void func_ov006_02281b38(struct ItemMenu *menu) {
  * ends (onItemMenuEnd). */
 u8 isItemMenuClosed(void) {
     return ITEM_MENU == NULL;
+}
+
+/* Opens the item menu: loads its overlays, makes its task and its blocks, its
+ * backgrounds, fonts, window frame, sprites and fade-ins. */
+void openItemMenu(void) {
+    struct ItemMenu *menu;
+
+    loadOverlay(0);
+    loadOverlay(3);
+    func_020a3454(0xA);
+    menu             = (struct ItemMenu *) createTask(tickItemMenu, 0x11A);
+    ITEM_MENU        = menu;
+    menu->task.onEnd = onItemMenuEnd;
+    menu->unk24      = &data_021db5f8;
+
+    menu->list0 = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(menu->list0, sizeof(struct ScrollList));
+    menu->list1 = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(menu->list1, sizeof(struct ScrollList));
+    menu->popup = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(menu->popup, sizeof(struct ScrollList));
+    menu->unk38 = heapAlloc(sizeof(struct ScrollList), 4);
+    CLEAR(menu->unk38, sizeof(struct ScrollList));
+    menu->graphics = heapAlloc(sizeof(struct ItemMenuGraphics), 4);
+    func_02030f18(menu->graphics, 0, sizeof(struct ItemMenuGraphics));
+
+    menu->state         = 0;
+    menu->unk20         = 0;
+    menu->choice        = 0;
+    menu->prevChoice    = 0;
+    menu->scrollBar     = -1;
+    menu->choiceButtons = -1;
+    menu->list0Buttons  = -1;
+    menu->arrowButtons  = -1;
+    menu->popupButtons  = -1;
+    menu->unk50         = -1;
+    menu->list1Buttons  = -1;
+    menu->windows[0]    = 0xFF;
+    menu->windows[1]    = 0xFF;
+    menu->windows[2]    = 0xFF;
+    menu->windows[3]    = 0xFF;
+    menu->windows[4]    = 0xFF;
+    menu->itemId        = 0xFFFF;
+
+    loadItemMenuBgs(menu);
+    func_ov006_0227fe1c(menu);
+    func_020aa340(2, 1);
+    func_020aa308(2, 1);
+    loadItemMenuFonts();
+    loadMainWindowFrameInSlot(1, 2);
+    loadSubWindowFrameInSlot(0, 2);
+    menu->windows[0] = createMenuWindow(10, 1, 0, 0);
+    menu->unk5C      = createSubSprite(0x424, 0, 0, 0xF, 0);
+    menu->unk58      = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
+    menu->unk60      = createMainSprite(0x225, 0xA4, 0xB0, 0xE, 0);
+    func_ov002_0224b80c();
+    func_ov002_0224b824();
+    startMainBgEffectTask();
+    startMainFadeIn(0x10);
+    startSubFadeIn(0x10);
 }
 
 /* The item menu task's destructor. */

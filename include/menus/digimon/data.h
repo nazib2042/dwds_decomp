@@ -99,7 +99,7 @@ struct ItemMenu {
     /* 0x8C */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
     /* 0x90 */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
     /* 0x94 */ struct ItemMenuGraphics *graphics;
-    /* 0x98 */ s16 itemId;
+    /* 0x98 */ u16 itemId;
     /* 0x9A */ s16 unk9A;
 };
 

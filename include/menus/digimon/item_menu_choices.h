@@ -16,6 +16,7 @@ void func_ov006_0227fbe8(void);
 void unloadItemMenuFonts(void);
 void loadItemMenuFonts(void);
 void func_ov006_0227fd6c(void);
+void func_ov006_0227fe1c(struct ItemMenu *menu);
 void func_ov006_0227f8dc(struct ItemMenu *menu);
 void func_ov006_0227f7e4(s16 button, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0227f904(struct ItemMenu *menu);
