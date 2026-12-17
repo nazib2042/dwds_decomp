@@ -45,6 +45,7 @@ struct DialTask {
     /* 0x3F */ u8 unk3F;
 };
 
+void func_0204306c();
 void getSubMapView(s32 *x, s32 *y, u16 *width, u16 *height);
 void getMainMapView(s32 *x, s32 *y, u16 *width, u16 *height);
 void endDialTask(s32 id);

@@ -87,10 +87,17 @@ struct MapRect {
     /* 0x8 */ u16 unk8;
 };
 
-/* A map layer's size in tiles. */
-struct MapLayerSize {
+/* A map layer's screen data: its size in tiles and its tiles. */
+struct MapScreen {
     /* 0x0 */ u16 width;
     /* 0x2 */ u16 height;
+    /* 0x4 */ u16 data[];
+};
+
+/* A loaded map layer file: its size in bytes and its data. */
+struct MapFileBlock {
+    /* 0x0 */ u32 size;
+    /* 0x4 */ u8 data[];
 };
 
 /* A map actor to make when a map loads: its character, place, animation,
@@ -110,14 +117,26 @@ extern s16 SUB_MAP_SPRITE_VRAM_SIZE;
 extern s16 SUB_MAP_SPRITE_VRAM_USED;
 extern s16 MAIN_MAP_SPRITE_VRAM_USED;
 extern s16 MAIN_MAP_SPRITE_VRAM_SIZE;
-extern struct MapLayerSize *data_ov000_0220d870;
-extern struct MapLayerSize *data_ov000_0220d878;
-extern struct MapLayerSize *data_ov000_0220d884;
-extern struct MapLayerSize *data_ov000_0220d89c;
-extern struct MapLayerSize *data_ov000_0220d8a8;
-extern struct MapLayerSize *data_ov000_0220d8b4;
+extern struct MapScreen *data_ov000_0220d870;
+extern struct MapScreen *data_ov000_0220d878;
+extern struct MapScreen *data_ov000_0220d884;
+extern struct MapScreen *data_ov000_0220d89c;
+extern struct MapScreen *data_ov000_0220d8a8;
+extern struct MapScreen *data_ov000_0220d8b4;
 extern u16 data_ov000_02204de8[];
 extern struct MapActorSpawn *data_0212d2c0[];
+extern struct MapFileBlock *data_ov000_0220d874;
+extern struct MapFileBlock *data_ov000_0220d87c;
+extern struct MapFileBlock *data_ov000_0220d880;
+extern struct MapFileBlock *data_ov000_0220d888;
+extern struct MapFileBlock *data_ov000_0220d88c;
+extern struct MapFileBlock *data_ov000_0220d890;
+extern struct MapFileBlock *data_ov000_0220d894;
+extern struct MapFileBlock *data_ov000_0220d898;
+extern struct MapFileBlock *data_ov000_0220d8a0;
+extern struct MapFileBlock *data_ov000_0220d8a4;
+extern struct MapFileBlock *data_ov000_0220d8ac;
+extern struct MapFileBlock *data_ov000_0220d8b0;
 extern struct MapLayerFiles data_ov000_0220d8b8;
 extern struct MapLayerFiles data_ov000_0220d8c4;
 extern struct MapLayerFiles data_ov000_0220d8d0;
