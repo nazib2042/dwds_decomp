@@ -38,6 +38,7 @@ struct QuestionTask {
 };
 
 s32 func_0208ae28(struct ScriptThread *thread);
+void func_0208a75c(s8 window, s32 index);
 void func_0208a948(void);
 s32 func_0208ade0(struct ScriptThread *thread);
 void func_0208ae40(void);

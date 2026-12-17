@@ -2039,6 +2039,7 @@ extern s32 data_0211a688[];
 extern s32 data_0211f4e0[];
 extern u8 data_02127678[];
 extern struct SpeciesRecord SPECIES_RECORDS[426];
+extern u16 data_02116b58[];
 extern u8 data_02116b7c[];
 extern s32 data_02118a78[];
 extern s16 data_02127644[][2];

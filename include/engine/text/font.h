@@ -12,6 +12,7 @@ void func_020a9838(s32 index);
 s32 func_020a9844();
 s32 func_020a98a8();
 s32 func_020a9ae0();
+s32 func_020a9da0(s32 file, s32 slot, s32 palette);
 s32 func_020a9c40();
 s8 func_020aa1a4();
 s8 func_020aa220();
