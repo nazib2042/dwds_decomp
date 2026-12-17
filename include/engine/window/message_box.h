@@ -12,7 +12,7 @@ void func_020ac1cc(void);
 void func_020ac1f8(void);
 void func_020ac6f8(void);
 void openTitleMenu(void);
-void func_020ac220(s32 text0, s32 text1);
+void func_020ac220(void *text0, void *text1);
 void func_020ac2ec(void *text, s32 cursor, s32 flags);
 void func_020ac650(s32 index, s32 value, s32 value2);
 s32 func_020ac678(void);

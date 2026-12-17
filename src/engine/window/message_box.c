@@ -183,7 +183,7 @@ void func_020ac2ec(void *text, s32 cursor, s32 flags) {
 
 /* Prints two texts into the message window: the first in its text rect, the
  * second at (4, 13), 0x78 pixels in, with the next palette. */
-void func_020ac220(s32 text0, s32 text1) {
+void func_020ac220(void *text0, void *text1) {
     struct Menu *menu;
 
     if (getUiFlag(UI_FLAG_MESSAGE) == 0) {

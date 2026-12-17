@@ -243,7 +243,7 @@ u16 func_020a5268(void *canvas, void *text, s32 value) {
 
 /* Prints a text as it is into a text canvas, after func_020a6a40. */
 u16 func_020a522c(void *canvas, void *text) {
-    func_020a6a40();
+    func_020a6a40(canvas);
     return func_020a5338(canvas, text, 0, NO_LIMIT);
 }
 

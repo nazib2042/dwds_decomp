@@ -6,7 +6,10 @@
 
 #include "types.h"
 
-/* WindowImage flags: what it owns. */
+/* WindowImage flags: what it owns or has been given. */
+#define WINDOW_IMAGE_PALETTE 0x1000 /* unk6 is the caller's, not the slot's */
+#define WINDOW_IMAGE_COLOR 0x2000   /* unk8 is the caller's, not 0 */
+#define WINDOW_IMAGE_VRAM_MAP 0x10000000 /* the map came from allocVramTransferData */
 #define WINDOW_IMAGE_TILES 0x20000000
 #define WINDOW_IMAGE_MAP 0x40000000
 #define WINDOW_IMAGE_PIXELS 0x80000000

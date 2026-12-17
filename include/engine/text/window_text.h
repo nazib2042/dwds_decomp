@@ -21,15 +21,18 @@ struct TextBox {
     /* 0x30 */ u16 sprites[3]; /* 0xFFFF for none */
     /* 0x38 */ s32 spriteText; /* a struct SpriteText's task id, or 0 */
     /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
 };
 
-s32 func_020a6990(u8 window, s16 x, s16 y, s32 width, s32 height, void *text, u16 color, s32 style, s32 flags);
+void func_020a6990(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u16 font, u16 flags);
 void func_020a6ae8(void *tiles, s32 color, s32 count);
-s32 func_020a68cc();
-s32 func_020a6f10();
-s32 func_020a6808();
-void func_020a6a40();
-void func_020a6b10();
+void func_020a68cc(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
+                   u16 flags);
+void func_020a6f10(void);
+void func_020a6808(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
+                   u16 flags);
+void func_020a6a40(void *picture);
+void func_020a6b10(void *picture);
 void func_020a6e54(void);
 
 #endif /* ENGINE_TEXT_WINDOW_TEXT_H */

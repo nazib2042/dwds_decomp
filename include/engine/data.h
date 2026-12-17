@@ -166,16 +166,16 @@ struct GfxSlot {
 struct WindowImage {
     /* 0x00 */ u32 flags;   /* 0 for none; see WINDOW_IMAGE_* in engine/text/text_object.h */
     /* 0x04 */ u16 bg;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
+    /* 0x06 */ u16 unk6;
+    /* 0x08 */ u16 unk8;
     /* 0x0A */ u16 tiles;   /* taken when WINDOW_IMAGE_TILES is set */
-    /* 0x0C */ s16 file;    /* the graphics file of its slot (func_020a60bc) */
+    /* 0x0C */ u16 file;    /* the graphics file of its slot (func_020a60bc) */
     /* 0x0E */ s16 unkE;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ s16 width;   /* in tiles */
     /* 0x14 */ s16 height;  /* in tiles */
     /* 0x16 */ s16 unk16;
-    /* 0x18 */ s32 unk18;
+    /* 0x18 */ s16 unk18;
     /* 0x1C */ void *pixels; /* its tiles' data */
     /* 0x20 */ void *map;
     /* 0x24 */ s32 unk24;
