@@ -211,6 +211,7 @@ src/engine/script/cmd_screen.c:
     .text       start:0x02087adc end:0x02089604
 
 src/engine/script/cmd_window.c:
+    complete
     .text       start:0x02089604 end:0x02089f48
 
 src/engine/script/cmd_message.c:

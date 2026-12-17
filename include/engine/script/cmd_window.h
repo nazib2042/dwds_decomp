@@ -7,11 +7,14 @@
 #include "types.h"
 
 struct ScriptThread;
+struct WindowSlideTask;
 
-s32 func_020899a0();
+s32 func_020897e0(struct ScriptThread *thread);
+s32 func_020898c0(struct ScriptThread *thread);
+void func_020899a0(struct WindowSlideTask *task, u8 *windowIndex, s8 *gfxSlot);
 void func_02089b88(void);
 void func_02089bb0(void);
-s32 func_02089d10();
+void func_02089d10(struct WindowSlideTask *task, u8 *windowIndex);
 void func_02089f08(void);
 void func_02089f28(void);
 s32 func_02089604(struct ScriptThread *thread);
