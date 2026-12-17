@@ -11,7 +11,7 @@ u8 func_020a0eb0(void);
 s32 func_020a0ec0(s32 species);
 s32 func_020a0f0c(s32 species);
 void func_020a0f1c(s32 species);
-s32 func_020a0f58(void);
+s16 func_020a0f58(void);
 void func_020a0fd8(s32 species);
 s32 func_020a10ac(s32 id);
 void func_020a1160(s32 *party);

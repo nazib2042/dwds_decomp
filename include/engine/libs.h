@@ -142,7 +142,7 @@ void func_02030dec(s32 arg0, s32 arg1);
 s32 func_02030e10(s8 *arg0, s8 arg1);
 s32 func_02030e24(s16 *arg0, u8 *arg1, s32 arg2);
 s32 func_02030e80(u8 *a, u8 *b, s32 count);
-void *func_02030f18(void *dst, s32 value, u32 size);
+void func_02030f18(void *dst, s32 value, u32 size);
 void *func_02030f78(void *dst, const void *src, u32 size);
 void func_02030f98(void *dst, s32 value, u32 size);
 void func_02031044();

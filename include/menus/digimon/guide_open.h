@@ -9,5 +9,7 @@
 struct DigimonGuide;
 
 void func_ov006_0229e2d0(struct DigimonGuide *guide);
+void restoreDigimonGuide(void);
+void openDigimonGuide(void);
 
 #endif /* MENUS_DIGIMON_GUIDE_OPEN_H */

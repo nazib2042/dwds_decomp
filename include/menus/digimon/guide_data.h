@@ -15,6 +15,8 @@ struct SpeciesData *func_ov006_02299818(s32 species);
 void func_ov006_02299840(u16 *list);
 void func_ov006_0229972c(void);
 void func_ov006_022997bc(struct DigimonGuide *guide);
+void func_ov006_0229992c(u16 *list);
+void func_ov006_02299854(u16 *list);
 void loadGuideFonts(void);
 void func_ov006_0229914c(void);
 void func_ov006_02299364(void);

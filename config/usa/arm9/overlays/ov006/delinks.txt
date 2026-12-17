@@ -138,6 +138,7 @@ src/menus/digimon/item_menu_icons.c:
     .text       start:0x0227d600 end:0x0227e520
 
 src/menus/digimon/guide_open.c:
+    complete
     .text       start:0x0229e2d0 end:0x0229ed00
 
 src/menus/digimon/digivolve_texts.c:

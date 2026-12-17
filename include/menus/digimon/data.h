@@ -416,6 +416,7 @@ extern s8 MAIN_WINDOW_FRAME00_SLOT; /* and the main screen's */
 extern struct DigivolveScreen *DIGIVOLVE_SCREEN;
 extern struct LearnTraitMenu *LEARN_TRAIT_MENU;
 extern s32 data_ov006_0229f540; /* a sub screen sprite of func_ov006_0229be94, -1 for none */
+extern u32 data_ov006_0229f570[6]; /* cleared by openDigimonGuide */
 extern struct DigimonGuide *DIGIMON_GUIDE;
 extern struct BgGraphics data_ov006_0229f588;
 extern struct BgGraphics data_ov006_0229f5a0;

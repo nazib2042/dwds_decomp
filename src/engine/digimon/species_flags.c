@@ -130,7 +130,7 @@ s32 func_020a0f98(s32 species) {
 }
 
 /* Counts the set flags of the 0x7D0 range of the 426 species. */
-s32 func_020a0f58(void) {
+s16 func_020a0f58(void) {
     s32 flag;
     s16 count;
 

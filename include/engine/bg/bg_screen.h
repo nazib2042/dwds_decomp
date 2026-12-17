@@ -9,7 +9,7 @@
 struct BgScreenTask;
 
 s32 createSubSpriteAt();
-s32 createMainSpriteAt();
+void createMainSpriteAt();
 void clearScreens(void);
 u8 isBgScreenDone(void);
 void closeBgScreen(struct BgScreenTask *task);
