@@ -7,6 +7,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+struct ButtonGroup;
+
 /* The bytes of the save that are written to the card. */
 #define SAVE_SIZE 0x7DC0
 
@@ -23,7 +25,7 @@ struct SaveWriter {
 /* The task that saves the game for a script (startSaveTask makes it). */
 struct SaveTask {
     /* 0x00 */ struct Task task;
-    /* 0x1C */ s16 state;
+    /* 0x1C */ u16 state;
 };
 
 /* The save menu's work block: its backgrounds and its message. */
@@ -57,24 +59,29 @@ extern struct SaveMenu *SAVE_MENU;
 extern s32 SAVE_MENU_TASK_ID; /* the save menu's task id */
 /* The Yes/No buttons' rects: x, y, width and height, read as a flat array. */
 extern s16 SAVE_CHOICE_RECTS[];
+extern u16 data_0211692c[];
+extern u16 data_02116920[];
+extern u16 data_02116938[];
 
 void func_0206262c(void);
 void func_02062654(void);
 u8 getSaveTaskResult(void);
 void func_02062888();
 void onSaveTaskEnd(void);
+void func_02062ad4(void);
 void func_02062b28(void);
 void func_02062b48(void);
 void clearSaveMenuScreens(void);
 void func_02062ea4(void);
-s32 runSaveTask();
+void func_02062908(struct SaveMenu *menu, s32 index);
+void runSaveTask(void);
 s32 runSaveWriter(void);
 void startSaveTask(struct ScriptThread *thread);
 void freeSaveMenuBgs(struct SaveMenu *menu);
 BOOL isSaveWriterIdle(void);
 void resetSaveWriter(void);
 void func_0206267c(void);
-void func_02062c60();
+void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group);
 void createSaveChoiceButtons(struct SaveMenu *menu);
 
 #endif /* ENGINE_SAVE_SAVE_DATA_H */

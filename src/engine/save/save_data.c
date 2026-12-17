@@ -1,19 +1,26 @@
 #include "engine/save/save_data.h"
 #include "engine/bg/bg_load.h"
+#include "engine/bg/bg_screen.h"
 #include "engine/bg/bg_screen_task.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_upload.h"
 #include "engine/save/card_backup.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
+#include "m2c_macros.h"
+#include "menus/save/save_menu.h"
+#include "menus/widgets/menu_displays.h"
+#include "menus/widgets/text_list.h"
 #include "nitro/g2.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
-
-/* Does nothing. */
-void func_02062888(void) {}
 
 /* Clears the Yes/No window's tiles (func_02042ee0). */
 void func_02062ea4(void) {
@@ -29,6 +36,63 @@ void createSaveChoiceButtons(struct SaveMenu *menu) {
     for (i = 0; i < 2; i++) {
         addRectButton(SAVE_CHOICE_RECTS[i * 4], SAVE_CHOICE_RECTS[i * 4 + 1], SAVE_CHOICE_RECTS[i * 4 + 2],
                       SAVE_CHOICE_RECTS[i * 4 + 3], 0, menu->buttons);
+    }
+}
+
+/* The Yes/No prompt's callback: moves its cursor, draws the choice's frame
+ * and, on A or a tapped button, confirms the choice or cancels on B. */
+void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group) {
+    s32 id;
+    struct SaveMenu *menu;
+    s32 changed;
+
+    menu    = findTask(SAVE_MENU_TASK_ID);
+    id      = getTaskId(group);
+    changed = 0;
+    if (touched != -1 && *menu->choice != touched) {
+        *menu->choice = touched;
+        changed       = 1;
+    }
+    if (changed == 1) {
+        drawSaveChoiceFrame(menu);
+    }
+    if ((getPadPressed() & 1) != 0 && getTouchHeld() == 0) {
+        closeBackButton();
+        if (menu->buttons != -1) {
+            closeButtonGroup(menu->buttons);
+            menu->buttons = -1;
+        }
+        func_02062ea4();
+        if (*menu->choice == 0) {
+            playSound(1);
+            func_02062908(menu, 1);
+            menu->state = 0x3F2;
+            return;
+        }
+        playSound(3);
+        menu->state = 0x2332;
+        return;
+    }
+    if (takeButtonGroupTap(id) != 0) {
+        closeBackButton();
+        if (menu->buttons != -1) {
+            closeButtonGroup(menu->buttons);
+            menu->buttons = -1;
+        }
+        func_02062ea4();
+        if (*menu->choice == 0) {
+            playSound(1);
+            func_02062908(menu, 1);
+            menu->state = 0x3F2;
+            return;
+        }
+        playSound(3);
+        menu->state = 0x2332;
+        return;
+    }
+    if ((getPadPressed() & 2) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+        playSound(3);
+        menu->state = 0x2332;
     }
 }
 
@@ -72,6 +136,75 @@ void func_02062b28(void) {
     func_020a98a8(2);
 }
 
+/* Clears a 32 by 2 tile strip of background 2. */
+void func_02062ad4(void) {
+    struct ScreenCopy copy;
+
+    copy.bg        = 2;
+    copy.unk2      = 0;
+    copy.unk4      = 0;
+    copy.x         = 0;
+    copy.y         = 2;
+    copy.srcX      = 0;
+    copy.srcY      = 0;
+    copy.width     = 0x20;
+    copy.height    = 2;
+    copy.src       = NULL;
+    copy.srcWidth  = 0x20;
+    copy.srcHeight = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &copy);
+}
+
+/* Draws the save slot index's text and coordinates in the save menu's
+ * message window. */
+void func_02062908(struct SaveMenu *menu, s32 index) {
+    u16 texts[6];
+    s16 xs[6];
+    s16 ys[6];
+    struct TextWindow *text;
+    void *message;
+    u16 id;
+
+    texts[0] = data_0211692c[0];
+    texts[1] = data_0211692c[1];
+    texts[2] = data_0211692c[2];
+    texts[3] = data_0211692c[3];
+    texts[4] = data_0211692c[4];
+    texts[5] = data_0211692c[5];
+    xs[0]    = data_02116920[0];
+    xs[1]    = data_02116920[1];
+    xs[2]    = data_02116920[2];
+    xs[3]    = data_02116920[3];
+    xs[4]    = data_02116920[4];
+    xs[5]    = data_02116920[5];
+    ys[0]    = data_02116938[0];
+    ys[1]    = data_02116938[1];
+    ys[2]    = data_02116938[2];
+    ys[3]    = data_02116938[3];
+    ys[4]    = data_02116938[4];
+    ys[5]    = data_02116938[5];
+    func_02062ad4();
+    id      = texts[index];
+    message = func_0209cd08(id);
+    func_0204c77c(message);
+    if (menu->work->message.width != 0 && menu->work->message.height != 0) {
+        freeWindowImage(&menu->work->message);
+        func_02030f18(&menu->work->message, 0, sizeof(struct TextWindow));
+    }
+    text         = &menu->work->message;
+    text->unk4   = 2;
+    text->unkA   = menu->chars[4];
+    text->font   = 0;
+    text->width  = 0x1C;
+    text->height = id == 0x29 || id == 0x2A ? 4 : 2;
+    text->unk1C  = allocVramTransferData(text->width * text->height * 32);
+    text->unk20  = allocVramTransferData(text->width * text->height * 2);
+    text->flags  = 0;
+    func_020a6b10(text);
+    func_020a5338(text, message, 0, 0x270F);
+    func_020a5d1c(xs[index], ys[index], text);
+}
+
 /* Starts the task that saves the game for a script. */
 void startSaveTask(struct ScriptThread *thread) {
     struct SaveTask *task;
@@ -91,6 +224,9 @@ void onSaveTaskEnd(void) {
     func_020878ec();
 }
 
+/* Does nothing. */
+void func_02062888(void) {}
+
 /* The save task's result: 2 saved, 3 failed, else whether it has ended. */
 u8 getSaveTaskResult(void) {
     u8 ended;
@@ -107,6 +243,53 @@ u8 getSaveTaskResult(void) {
         ended = FALSE;
     }
     return ended;
+}
+
+/* The task that saves the game for a script: writes the save, then waits for
+ * the writer to finish before going on and ending. */
+void runSaveTask(void) {
+    struct SaveTask *task = (struct SaveTask *) getCurrentTask();
+    s32 result;
+
+    switch (task->state) {
+        case 0:
+            task->state = 10;
+            break;
+        case 10:
+            runSaveWriter();
+            func_02062654();
+            task->state++;
+            break;
+        case 11:
+            result = runSaveWriter();
+            if (result != 1) {
+                if (result == 0) {
+                    SAVE_TASK_RESULT = 1;
+                } else if (result == -1) {
+                    SAVE_TASK_RESULT = -1;
+                }
+                func_020e2310(0, &PLAY_TIME, 8);
+                M2C_FIELD(&PLAY_TIME, u16 *, 4) = 0xFFFF;
+                task->state                     = 0x384;
+                break;
+            }
+            if (isSaveWriterIdle() != 0) {
+                s32 playTime = SAVE->playTime;
+
+                M2C_FIELD(&PLAY_TIME, u16 *, 4) = M2C_FIELD(&data_021e0bf8, u16 *, 0xD0);
+                M2C_FIELD(&PLAY_TIME, u8 *, 6)  = M2C_FIELD(&data_021de5f8, u8 *, 0xE34);
+                M2C_FIELD(&PLAY_TIME, s32 *, 0) = playTime;
+                task->state                     = 0x384;
+            }
+            break;
+        case 0x384:
+            func_02062888();
+            task->state++;
+            break;
+        case 0x385:
+            endTask(task);
+            break;
+    }
 }
 
 /* Resets the save writer and gives a new game's save its header ("DSDIGI",
