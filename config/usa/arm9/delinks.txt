@@ -87,6 +87,7 @@ src/menus/widgets/status_window.c:
 
 src/menus/widgets/digimon_detail.c:
     .text       start:0x02059acc end:0x0205a2f0
+    complete
 
 src/menus/widgets/window_anim.c:
     .text       start:0x0205a2f0 end:0x0205afa4
