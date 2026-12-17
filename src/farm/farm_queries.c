@@ -46,7 +46,7 @@ s16 getFarmGoodsCapacity(s32 id) {
 
 /* Counts the digimon of the farm with an id by their stage (unk1E), leaving
  * out the ones with bit 4 of unk108; stages 3 and 5 count together. */
-void countFarmDigimonByStage(s32 id, s32 *counts) {
+void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk) {
     struct Farm *farm = getGroupById(id);
     struct Digimon *digimon;
     s32 i;

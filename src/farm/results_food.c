@@ -5,10 +5,109 @@
 #include "engine/text/text_args.h"
 #include "engine/text/text_banks.h"
 #include "engine/text/window_text.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/window.h"
+#include "engine/window/window_draw.h"
 #include "farm/data.h"
 #include "farm/farm_groups.h"
+#include "farm/farm_queries.h"
+#include "farm/farm_screen.h"
 #include "farm/stats_window.h"
+
+/* The task of the "Food Information" windows: sets up its graphics and
+ * windows, draws the farm's food information, and closes on state 10000. */
+void tickFarmFoodInfo(void) {
+    struct FarmFoodInfo *balance;
+    struct WindowParams params;
+    struct Rect rect;
+
+    balance = (struct FarmFoodInfo *) getCurrentTask();
+    if (balance->wait > 0) {
+        balance->wait--;
+        return;
+    }
+    switch (balance->state) {
+        case 0:
+            func_020a9c40(2, -1, 0xF);
+            balance->gfxSlot = func_020aa220(0x3A, -1, 0xB);
+            balance->state++;
+            return;
+        case 1:
+            params.flags            = 0;
+            params.x                = 4;
+            params.y                = 1;
+            params.gfxSlot          = balance->gfxSlot;
+            params.unk8             = 0;
+            params.unkA             = 0x27;
+            params.width            = 0x18;
+            params.height           = 3;
+            params.unk10            = 0;
+            params.unk12            = 0;
+            params.unk14            = 0x48;
+            params.unk16            = 0xFFFF;
+            params.unk18            = 0xFFFF;
+            params.callback         = NULL;
+            balance->window         = func_020a91c4(&params);
+            params.flags            = 0;
+            params.x                = 7;
+            params.y                = 4;
+            params.gfxSlot          = balance->gfxSlot;
+            params.unk8             = 0xE;
+            params.unkA             = 0x2A;
+            params.width            = 0x12;
+            params.height           = 0x14;
+            params.unk10            = 0;
+            params.unk12            = 0;
+            params.unk14            = 0x168;
+            params.unk16            = 0xFFFF;
+            params.unk18            = 0xFFFF;
+            params.callback         = NULL;
+            balance->consumedWindow = func_020a91c4(&params);
+            rect.x                  = 0x20;
+            rect.y                  = 0x3D;
+            rect.width              = 0x12;
+            rect.height             = 2;
+            func_020a89f4(balance->consumedWindow, balance->gfxSlot, rect, 0, 5);
+            drawFarmFoodInfo(balance->window, balance->consumedWindow, balance->owner);
+            balance->state = 0x12C;
+            return;
+        case 0x12C:
+            return;
+        case 10000:
+            closeFarmFoodInfo();
+            return;
+    }
+}
+
+/* Draws a farm's "Food Information": the farm's name, the food it gathers a
+ * day, and by stage how many digimon it has, what they eat and the food each
+ * stage takes from the farm. */
+void drawFarmFoodInfo(u8 window, u8 consumedWindow, s32 owner) {
+    s32 counts[6];
+    u16 text[0x40];
+    s32 amount;
+    s32 i;
+
+    setTextArg(0, ((struct Farm *) getGroupById(owner))->name);
+    func_020a6990(window, 3, 0, 0x13, 2, getFarmText(0xCC), 0, 2, 4);
+    func_0209d0ec(getFarmFoodProduced(owner), 6, text);
+    setTextArg(0, text);
+    func_020a6990(consumedWindow, 2, 3, 0xE, 2, getFarmText(0x2A), 0, 2, 0);
+    func_020a6990(consumedWindow, 2, 6, 0xE, 2, getFarmText(0xCE), 0x1C, 2, 0);
+    countFarmDigimonByStage(owner, counts, 0);
+    for (i = 0; i < 5; i++) {
+        amount = counts[i] * FOOD_PER_STAGE[i];
+        formatNumber(counts[i], 1, text, 0);
+        setTextArg(0, text);
+        func_0209d0ec(-amount, 6, text);
+        setTextArg(1, text);
+        func_020a6990(consumedWindow, 2, i * 2 + 8, 8, 2, getFarmText((s16) (i + 0x2C)), i * 0x20 + 0x38, 2, 0);
+        text[0] = 0xFFF1;
+        text[1] = 0xFFFF;
+        func_020a6990(consumedWindow, 0xB, i * 2 + 8, 6, 2, text, i * 0x20 + 0x48, 2, 8);
+    }
+}
 
 /* Closes the "Food Information" windows. */
 void closeFarmFoodInfo(void) {
@@ -44,6 +143,54 @@ void openFoodWindow(s8 unk24, s16 unk26, struct Results *results) {
     foodWindow->unk24   = unk24;
     foodWindow->unk26   = unk26;
     foodWindow->results = results;
+}
+
+/* The task of the window of the food of the results: sets up its graphics,
+ * window, food icon and texts, and closes on state 10000. */
+void func_ov005_0227d0c4(void) {
+    struct FoodWindow *foodWindow;
+    struct Window *window;
+    struct WindowParams params;
+
+    foodWindow = (struct FoodWindow *) getCurrentTask();
+    if (foodWindow->wait > 0) {
+        foodWindow->wait--;
+        return;
+    }
+    switch (foodWindow->state) {
+        case 0:
+            func_020a9ae0(2, -1, 0xF);
+            foodWindow->gfxSlot = func_020aa1a4(0x55, -1, 0xB);
+            foodWindow->state++;
+            return;
+        case 1:
+            params.flags       = 1;
+            params.x           = 2;
+            params.y           = 4;
+            params.gfxSlot     = foodWindow->gfxSlot;
+            params.unk8        = 0;
+            params.unkA        = 0x1B;
+            params.width       = 0x1C;
+            params.height      = 0xE;
+            params.unk10       = 0;
+            params.unk12       = 0;
+            params.unk14       = 0x1A4;
+            params.unk16       = 0xFFFF;
+            params.unk18       = 0xFFFF;
+            params.callback    = NULL;
+            foodWindow->window = func_020a91c4(&params);
+            window             = getWindow(foodWindow->window);
+            window->sprites[0] =
+                createLoopingMainSprite(0x1F1, (s16) ((window->x + 3) * 8), (s16) ((window->y + 0xB) * 8), 0, 0, 0, 0, 3);
+            drawFoodWindow(foodWindow->window, foodWindow->results);
+            foodWindow->state = 0x12C;
+            return;
+        case 0x12C:
+            return;
+        case 10000:
+            closeFarmFoodInfo();
+            return;
+    }
 }
 
 /* Writes FARM_TEXTS 0xCD in the window: the food before, what the farms

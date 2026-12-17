@@ -31,6 +31,6 @@ s32 getDigimonFarmPlace(s32 id);
 s32 func_ov005_02294d4c(s32 id);
 s32 func_ov005_02294d9c(s32 id, s32 value);
 s32 countFarms(void);
-void countFarmDigimonByStage(s32 id, s32 *counts);
+void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk);
 
 #endif /* FARM_FARM_QUERIES_H */

@@ -13,6 +13,7 @@ src/farm/item_info.c:
     .text       start:0x0227bcec end:0x0227c51c
 
 src/farm/results_food.c:
+    complete
     .text       start:0x0227cf04 end:0x0227d7dc
 
 src/farm/results.c:
