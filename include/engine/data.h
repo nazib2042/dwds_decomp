@@ -1073,7 +1073,8 @@ struct FarmTask {
     u16 unk38;
     u16 unk3A;
     u16 marks[8]; /* sprites over the group's digimon, 0xFFFF for none */
-    u8 unk4C[4];
+    s16 unk4C;
+    s16 unk4E;
     s8 gfxSlot;
     u8 unk51;
     s8 unk52;

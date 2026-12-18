@@ -1,26 +1,250 @@
 #include "farm/checks.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/digimon/digimon_records.h"
 #include "engine/digimon/game_data.h"
+#include "engine/input/touch.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/save/game_state.h"
+#include "engine/save/progress.h"
+#include "engine/script/cmd_core.h"
+#include "engine/script/interpreter.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/setup.h"
 #include "engine/system/system.h"
+#include "engine/text/text_args.h"
 #include "engine/text/text_banks.h"
 #include "engine/ui/buttons.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/window/message_box.h"
 #include "engine/window/window.h"
 #include "farm/data.h"
+#include "farm/event_script.h"
+#include "farm/farm_groups.h"
+#include "farm/farm_queries.h"
+#include "farm/farm_screen.h"
+#include "farm/farm_task.h"
 #include "farm/farms.h"
 #include "farm/goods_panel.h"
+#include "farm/panel_digimon.h"
+#include "farm/panel_pages.h"
+#include "field/actors/actor_files.h"
 #include "field/actors/actor_tasks.h"
 #include "field/actors/actor_walk.h"
 #include "field/map/map.h"
+#include "items/inventory.h"
+#include "m2c_macros.h"
 #include "menus/digiconvert/digiconvert_open.h"
+#include "nitro/pad.h"
+#include "title/title_menu.h"
 
-/* Does nothing. */
-void func_ov005_02291f08(void) {}
+/* The task tickFarmTask starts on state 0x14: it marks the farm's digimon
+ * with sprites, previews the one picked, and runs its event script. */
+void func_ov005_022920f0(void) {
+    struct FarmTask *parent;
+    struct Task022920f0 *task;
+    u16 pressed;
+    s32 value;
+
+    parent  = findTask(FARM_TASK_ID);
+    task    = (struct Task022920f0 *) getCurrentTask();
+    pressed = getPadPressed();
+    if (task->wait != 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0:
+            func_0209fa00();
+            func_ov005_02291fac(FARM_TASK_ID);
+            parent->unk4C = 0;
+            parent->unk4E = 0;
+            func_ov005_02280d24(0, 9, 0);
+            task->state = 300;
+            break;
+        case 300:
+            if ((pressed & PAD_BUTTON_B) != 0 || isSpriteTapped(parent->unk38) != 0) {
+                playSound(3);
+                func_ov005_02291f0c(FARM_TASK_ID, 0);
+                task->state = 10000;
+            } else if ((pressed & PAD_BUTTON_A) != 0 || getTouchTap() != 0) {
+                if (parent->picked != -1) {
+                    playSound(1);
+                    task->digimon = data_ov005_022a1d9c[parent->picked];
+                    task->actor   = FARM_DIGIMON_ACTORS[parent->picked];
+                    func_ov005_0227fe6c(task->digimon);
+                    func_ov005_02291f0c(FARM_TASK_ID, 1);
+                    task->state = 500;
+                    return;
+                }
+            }
+            task->unk26 = 0;
+            func_ov005_0228586c(parent, 0x100);
+            if ((pressed & 0x300) != 0) {
+                task->wait = 1;
+            }
+            if (parent->picked != -1) {
+                func_ov005_0227fe6c(data_ov005_022a1d9c[parent->picked]);
+            }
+            break;
+        case 500: {
+            struct Actor *actor = getSubActor(task->actor);
+
+            actor->frameTime = 0;
+            actor->animation = 0x10;
+            setTextArg(0, getDigimonName(task->digimon));
+            if ((func_020a2ca8(task->digimon) & 8) != 0 || M2C_FIELD(&data_021df5f8, s32 *, 0x43C) == 0) {
+                task->thread = startEventScript(0x1a9);
+                func_02094e14(task->thread, 0, findDigimonIndex(task->digimon));
+                func_02094e14(task->thread, 1, task->actor);
+                task->quest = func_020a020c();
+                task->state++;
+            } else {
+                task->state = 600;
+            }
+            break;
+        }
+        case 501:
+            if (isScriptThreadUsed(task->thread) == 1) {
+                break;
+            }
+            value = getScriptGlobal(SCRIPT_GLOBAL(24));
+            switch (value) {
+                case 0:
+                    break;
+                case 1:
+                    func_020a2d48(task->digimon, 8);
+                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = task->digimon;
+                    func_020a0278(func_020a020c());
+                    task->state = 10000;
+                    break;
+                case 2:
+                    func_020a2d1c(task->digimon, 8);
+                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
+                    task->state                             = 10000;
+                    break;
+                case 3: {
+                    void *entry;
+
+                    func_020a2d1c(task->digimon, 8);
+                    entry = func_020a0258(task->quest);
+                    func_020a0864(M2C_FIELD(entry, u16 *, 0x18));
+                    func_020a0908(task->digimon, 0x32);
+                    addItem(M2C_FIELD(entry, u16 *, 0x1a), 1);
+                    addMoney(M2C_FIELD(entry, u16 *, 0x1c));
+                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
+                    task->state                             = 10000;
+                    break;
+                }
+                case 4:
+                    func_020a2d1c(task->digimon, 8);
+                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
+                    task->state                             = 10000;
+                    break;
+                case 5:
+                    task->state = 10000;
+                    break;
+                case 99:
+                    task->state = 600;
+                    break;
+            }
+            func_0209fa00();
+            break;
+        case 600:
+            task->event = func_ov005_02285644(task->digimon, getGroupId((s8) task->slot));
+            func_ov005_02284fd4(task->actor, task->digimon, getGroupId((s8) task->slot), task->event);
+            task->state++;
+            break;
+        case 601: {
+            struct Farm *farm;
+
+            if (func_ov005_02285034() != 0) {
+                break;
+            }
+            func_ov005_02291f08(task->actor, task->digimon, task->event);
+            switch (task->event) {
+                case 0x3a:
+                case 0x3b:
+                    clearAllDigimonFlags(0x10);
+                    break;
+                case 0x3d:
+                case 0x3e:
+                case 0x3f:
+                    func_020b4a58(getGroupId((s8) task->slot), 0x20);
+                    break;
+                case 0x40:
+                case 0x41:
+                case 0x42:
+                case 0x43:
+                case 0x44:
+                case 0x45:
+                case 0x46:
+                case 0x47:
+                case 0x48:
+                case 0x49:
+                    func_020b4a58(getGroupId((s8) task->slot), 0x40);
+                    break;
+                case 0x22:
+                    setDigimonFlags(task->digimon, 0x80);
+                    break;
+                case 0x23:
+                case 0x24:
+                case 0x25:
+                case 0x26:
+                    setDigimonFlags(task->digimon, 0x100);
+                    break;
+                case 0x27:
+                    setDigimonFlags(task->digimon, 0x200);
+                    break;
+                case 0x4e:
+                    farm = findDigimonFarm(task->digimon);
+                    if (func_020b4ab8(farm->id, task->digimon, 0x20) != 0) {
+                        farm->unk64 = task->digimon;
+                    }
+                    clearDigimonFlags(task->digimon, 0xffff);
+                    setDigimonFlags(task->digimon, 2);
+                    break;
+            }
+            if (task->event != 0x4e) {
+                setDigimonFlags(task->digimon, 1);
+            }
+            resumeSubActorWander(FARM_DIGIMON_ACTORS[parent->picked]);
+            parent->picked = -1;
+            func_ov005_02291fac(FARM_TASK_ID);
+            task->wait  = 8;
+            task->state = 300;
+            break;
+        }
+        case 10000:
+            resumeSubActorWander(FARM_DIGIMON_ACTORS[parent->picked]);
+            parent->picked = -1;
+            func_020aa308(0, 1);
+            func_ov005_0227fd00();
+            endTask(task);
+            data_021e5ca4 = 0;
+            break;
+    }
+}
+
+/* Makes the sprites of tickFarmTask's task: the icon, the back and confirm
+ * sprites, and the marks over its digimon. */
+void func_ov005_02291fac(s32 id) {
+    struct FarmTask *task = findTask(id);
+    s32 i;
+
+    task->icon   = createLoopingMainSprite(0x1cf, task->iconX, task->iconY, 0, 0, 0, 0, 1);
+    task->unk3A  = createLoopingMainSprite(0x1c4, 0x3e7, 0x3e7, 0, 0, 0xc0, 3, 0);
+    task->unk38  = createLoopingMainSprite(0x1d0, 0x18, 0xa0, 8, 0, 0x81, 2, 0);
+    task->picked = -1;
+    for (i = 0; i < FARM_SLOT_COUNT; i++) {
+        task->marks[i] = 0xffff;
+        if (data_ov005_022a1d9c[i] != 0) {
+            task->marks[i] = createLoopingMainSprite(0x1f4, 0x3e7, 0x3e7, 0, 0, 0x40, 1,
+                                                     (func_020a2ca8(data_ov005_022a1d9c[i]) & 8) ? 1 : 0);
+        }
+    }
+}
 
 /* Frees the sprites of tickFarmTask's task id, and the pick of its digimon
  * unless keepPicked. */
@@ -41,6 +265,9 @@ void func_ov005_02291f0c(s32 id, s32 keepPicked) {
         }
     }
 }
+
+/* Does nothing. */
+void func_ov005_02291f08(u16 actor, s32 digimon, s16 event) {}
 
 /* Frees the actors of the farm's digimon and makes them again
  * (func_ov005_0228ad10). */

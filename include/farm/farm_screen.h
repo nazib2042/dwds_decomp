@@ -12,6 +12,7 @@ struct FarmDayTimer;
 struct FarmEffect;
 
 s32 func_ov005_02285034(void);
+s16 func_ov005_02285644(s32 digimon, s32 farm);
 void func_ov005_02286424(void);
 struct FarmScreen *getFarmScreen(void);
 s32 func_ov005_02286010(s32 id);

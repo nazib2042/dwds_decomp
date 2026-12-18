@@ -413,6 +413,25 @@ struct Task02291a34 {
     /* 0x1E */ s16 wait;
 };
 
+/* The task tickFarmTask starts to pick a digimon and run its interaction,
+ * run by func_ov005_022920f0. */
+struct Task022920f0 {
+    /* 0x00 */ struct Task task;
+    /* 0x1C */ s16 state;
+    /* 0x1E */ s16 wait;
+    /* 0x20 */ u16 slot; /* copied from the FarmTask's slot */
+    /* 0x22 */ u8 unk22[4];
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ u8 unk28[0x28];
+    /* 0x50 */ s16 event; /* from func_ov005_02285644 */
+    /* 0x52 */ u8 unk52[2];
+    /* 0x54 */ s32 digimon;
+    /* 0x58 */ u16 actor; /* its sub actor */
+    /* 0x5A */ u8 thread; /* of startEventScript */
+    /* 0x5B */ u8 unk5B;
+    /* 0x5C */ s16 quest; /* index of func_020a020c, for func_020a0258 */
+};
+
 /* The task tickFarmTask starts to ask a yes or no question, run by
  * askExitFarm. */
 struct Task02292b48 {
