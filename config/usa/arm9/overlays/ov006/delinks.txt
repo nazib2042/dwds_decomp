@@ -135,6 +135,7 @@ src/menus/digimon/tab_list1.c:
     .text       start:0x02283cf4 end:0x02284744
 
 src/menus/digimon/equip_rows.c:
+    complete
     .text       start:0x02284f74 end:0x02285858
 
 src/menus/digimon/digivolve_preview.c:

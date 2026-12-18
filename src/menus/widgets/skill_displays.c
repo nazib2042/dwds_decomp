@@ -55,7 +55,7 @@ void freeAbilityDisplaySprites(s16 index) {
 }
 
 /* Sets the ability display's unkA and has it drawn again. */
-void func_02056788(s16 index, s16 value) {
+void func_02056788(s16 index, u16 value) {
     struct AbilityDisplay *display = &ABILITY_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {

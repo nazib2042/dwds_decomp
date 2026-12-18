@@ -9,6 +9,7 @@ struct ButtonGroup;
 struct DigimonMenu;
 
 void closeEquipSlotRows(struct DigimonMenu *menu);
+void openEquipSlotRows(struct DigimonMenu *menu);
 void func_ov006_02285154(s16 button, s16 cursor, struct ButtonGroup *group);
 void closeTraitRows(struct DigimonMenu *menu);
 void openTraitRows(struct DigimonMenu *menu);

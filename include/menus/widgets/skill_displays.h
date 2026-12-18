@@ -5,6 +5,8 @@
 
 /* The skill displays: the moves and the abilities, each as a list and as one. */
 
+struct Digimon;
+
 s32 func_020534b4();
 s32 func_02053bf4();
 s32 func_02054cb8();
@@ -13,7 +15,8 @@ void func_02053868(s16 index, u16 arg1, s32 arg2);
 void closeMoveListDisplay(s16 index);
 void func_02053200();
 void func_020539ac();
-void func_02056788(s16 index, s16 value);
+void func_02054808(s32 index, struct Digimon *digimon);
+void func_02056788(s16 index, u16 value);
 void func_020530ec();
 void freeMoveListDisplaySprite(s16 index);
 void freeMoveDisplaySprite(s16 index);
