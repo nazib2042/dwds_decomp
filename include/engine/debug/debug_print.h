@@ -18,10 +18,10 @@ void setDebugPrintAttr(s16 attr);
 void tickDebugPrint(void);
 void clearDebugPrintBg(void);
 void openDebugPrint(s32 bg);
-s32 initDebugPrintBg();
+void initDebugPrintBg(void);
 void clearDebugPrintScreen(void);
 void initTouchPanel(void);
-s32 printDebug(); /* (x, y, text) */
-s32 printDebugf(s32 x, s32 y, const char *fmt, ...);
+void printDebug(s16 x, s16 y, u8 *text);
+void printDebugf(s16 x, s16 y, const char *fmt, ...);
 
 #endif /* ENGINE_DEBUG_DEBUG_PRINT_H */

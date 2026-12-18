@@ -3,9 +3,207 @@
 #include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/movie/movie_player.h"
+#include "engine/palette/palette_fade.h"
+#include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "nitro/g2.h"
+#include "nitro/gx.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
+
+/* Sets up the debug console on its screen's BG and starts the graphics. */
+void initDebugPrintBg(void) {
+    struct VramCopy copy = {0};
+
+    clearDebugPrintScreen();
+    if (VRAM_TRANSFER_END != NULL) {
+        func_020e4f58(DEBUG_PRINT_SCREEN, sizeof(DEBUG_PRINT_SCREEN));
+    }
+    if (DEBUG_PRINT_BG == 0) {
+        func_020d9ea8(1, 0, 0);
+        func_020db038(0x40);
+        REG_BG0CNT = (REG_BG0CNT & 0x43) | 0x400;
+        REG_BG0CNT &= ~0x3;
+        REG_BG0OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db56c();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db82c();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc4a0(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dc160(data_0212b29c, 0, 0x2000);
+            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x100;
+    }
+    if (DEBUG_PRINT_BG == 1) {
+        func_020d9ea8(1, 0, 0);
+        func_020db038(0x40);
+        REG_BG1CNT = (REG_BG1CNT & 0x43) | 0x400;
+        REG_BG1CNT &= ~0x3;
+        REG_BG1OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db518();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db7d8();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc3d0(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dc090(data_0212b29c, 0, 0x2000);
+            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x200;
+    }
+    if (DEBUG_PRINT_BG == 2) {
+        func_020d9ea8(1, 0, 0);
+        func_020db038(0x40);
+        REG_BG2CNT = (REG_BG2CNT & 0x43) | 0x400;
+        REG_BG2CNT &= ~0x3;
+        REG_BG2OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db4a0();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db72c();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc300(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dbfc0(data_0212b29c, 0, 0x2000);
+            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x400;
+    }
+    if (DEBUG_PRINT_BG == 3) {
+        func_020d9ea8(1, 0, 0);
+        func_020db038(0x40);
+        REG_BG3CNT = (REG_BG3CNT & 0x43) | 0x400;
+        REG_BG3CNT &= ~0x3;
+        REG_BG3OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db3f8();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db620();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc230(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dbef0(data_0212b29c, 0, 0x2000);
+            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x800;
+    }
+    if (DEBUG_PRINT_BG == 4) {
+        func_020d9e8c(0);
+        func_020da744(0x80);
+        REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x400;
+        REG_DB_BG0CNT &= ~0x3;
+        REG_DB_BG0OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db54c();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db80c();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc438(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dc0f8(data_0212b29c, 0, 0x2000);
+            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x100;
+    }
+    if (DEBUG_PRINT_BG == 5) {
+        func_020d9e8c(0);
+        func_020da744(0x80);
+        REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x400;
+        REG_DB_BG1CNT &= ~0x3;
+        REG_DB_BG1OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db4f8();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db7b8();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc368(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dc028(data_0212b29c, 0, 0x2000);
+            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x200;
+    }
+    if (DEBUG_PRINT_BG == 6) {
+        func_020d9e8c(0);
+        func_020da744(0x80);
+        REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x400;
+        REG_DB_BG2CNT &= ~0x3;
+        REG_DB_BG2OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db458();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db6ac();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc298(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dbf58(data_0212b29c, 0, 0x2000);
+            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x400;
+    }
+    if (DEBUG_PRINT_BG == 7) {
+        func_020d9e8c(0);
+        func_020da744(0x80);
+        REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x400;
+        REG_DB_BG3CNT &= ~0x3;
+        REG_DB_BG3OFS = 0;
+        if (VRAM_TRANSFER_END != NULL) {
+            copy.src  = data_0212b29c;
+            copy.dest = (void *) func_020db3a8();
+            copy.size = 0x2000;
+            queueVramTransfer(&copy);
+            copy.src  = DEBUG_PRINT_SCREEN;
+            copy.dest = (void *) func_020db5a0();
+            copy.size = 0x600;
+            queueVramTransfer(&copy);
+            loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
+        } else {
+            func_020dc1c8(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            func_020dbe88(data_0212b29c, 0, 0x2000);
+            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+        }
+        REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x800;
+    }
+}
 
 /* Clears the BG VRAM of the debug console's screen. */
 void clearDebugPrintBg(void) {
@@ -76,7 +274,7 @@ u16 getDebugPrintAttr(void) {
 
 /* Prints formatted text on the debug console at the given column and row.
  * Blinking text is left out every other half second. */
-s32 printDebugf(s32 x, s32 y, const char *fmt, ...) {
+void printDebugf(s16 x, s16 y, const char *fmt, ...) {
     char text[DEBUG_PRINT_COLUMNS + 1];
     char *args;
     s32 hidden;
@@ -84,13 +282,41 @@ s32 printDebugf(s32 x, s32 y, const char *fmt, ...) {
     if (getDebugPrintAttr() & DEBUG_PRINT_BLINK) {
         hidden = (getFrameCount() / 30) & 1;
         if (hidden != 0) {
-            return hidden;
+            return;
         }
     }
     /* MSL's va_start: the arguments after fmt. */
     args = (char *) (((u32) &fmt & ~3) + 4);
     func_020310ac(text, sizeof(text), fmt, args);
-    return printDebug(x, y, text);
+    printDebug(x, y, (u8 *) text);
+}
+
+/* Prints a string on the debug console at column x and row y. */
+void printDebug(s16 x, s16 y, u8 *text) {
+    u16 attr;
+    u16 color;
+
+    if (x < 0 || x >= DEBUG_PRINT_COLUMNS || y < 0 || y >= DEBUG_PRINT_ROWS) {
+        return;
+    }
+    if (getDebugPrintAttr() & DEBUG_PRINT_BLINK) {
+        if ((getFrameCount() / 30) & 1) {
+            return;
+        }
+    }
+    if (*text == '\0') {
+        return;
+    }
+    attr  = DEBUG_PRINT_ATTR;
+    color = (u16) ((attr & 0xFF) << 12);
+    do {
+        DEBUG_PRINT_SCREEN[y][x] = color | *text;
+        x++;
+        if (x >= DEBUG_PRINT_COLUMNS) {
+            return;
+        }
+        text++;
+    } while (*text != '\0');
 }
 
 /* Opens the debug console on a BG (0-3 the main screen's BG0-BG3, 4-7 the

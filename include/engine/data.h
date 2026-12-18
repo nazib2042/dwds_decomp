@@ -1788,6 +1788,8 @@ extern s32 data_0212acc8;
 extern s32 data_0212ad04;
 extern s32 data_0212af20;
 extern u16 DEBUG_PRINT_ATTR;
+extern u8 data_0212b0a4[];
+extern u8 data_0212b29c[];
 extern s16 DEBUG_PRINT_FIXED_ATTR;
 extern u32 DEBUG_PRINT_BG;
 extern char PATH_SOUND_DATA[]; /* "/dat/snd/sound_data.sdat" */

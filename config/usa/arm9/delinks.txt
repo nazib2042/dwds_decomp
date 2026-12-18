@@ -13,6 +13,7 @@ src/engine/input/touch.c:
 
 src/engine/debug/debug_print.c:
     .text       start:0x0203bf20 end:0x0203cb24
+    complete
 
 src/engine/system/system.c:
     complete
