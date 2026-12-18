@@ -93,7 +93,6 @@ s32 runQuestScreen();
 void openQuestScreen(void);
 void writeSaveSignature(s32 save, u8 *signature);
 s32 isQuestScreenOpen(void);
-void func_0207bec8();
 s32 isBackupFinished(void);
 s32 writeFlash(s32 offset, s32 buffer, s32 size);
 s32 readFlash(s32 offset, s32 buffer, s32 size);
@@ -101,5 +100,11 @@ s32 writeEeprom(s32 offset, s32 buffer, s32 size);
 s32 readEeprom(s32 offset, s32 buffer, s32 size);
 s32 func_0207c0f0();
 s32 func_0207c290();
+void func_0207bec8(void);
+void func_0207c22c(void);
+s32 func_0207bf40(void);
+s32 func_0207bf8c(void *src, s32 size);
+s32 func_0207bff4(void *src, s32 size);
+s32 func_0207c06c(void);
 
 #endif /* ENGINE_SAVE_CARD_BACKUP_H */

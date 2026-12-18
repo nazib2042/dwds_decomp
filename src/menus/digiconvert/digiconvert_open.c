@@ -54,6 +54,198 @@ void freeSaveBuffer(void) {
     writer->buffer = NULL;
 }
 
+/* Runs the save writer: starts the pending request, waits for it to finish,
+ * and recovers from errors. */
+s32 runSaveWriter(void) {
+    struct SaveWriter *writer = &SAVE_WRITER;
+    s32 result;
+
+    func_0207c22c();
+    /* match depends on: case 0 and the default share the request handling
+     * body, cases 8-11 are listed to give the target's 0-11 jump table, and
+     * case 7 is written before case 6 for the block layout. */
+    switch (writer->state) {
+        case 0:
+        default:
+            if (writer->requests[2] != 0) {
+                writer->tries[2]    = 1;
+                writer->requests[2] = 0;
+                result              = allocSaveBuffer();
+                if (result != 1) {
+                    return result;
+                }
+                if (isBackupDone() == 0 || func_0207bf40() == 0) {
+                    writer->state = 9999;
+                    return 1;
+                }
+                writer->state = 1;
+                break;
+            }
+            if (writer->requests[3] != 0) {
+                writer->tries[3]++;
+                writer->requests[3] = 0;
+                result              = allocSaveBuffer();
+                if (result != 1) {
+                    return result;
+                }
+                if (isBackupDone() == 0 || func_0207bf40() == 0) {
+                    writer->state = 9999;
+                    return 1;
+                }
+                writer->state = 1;
+                break;
+            }
+            if (writer->requests[1] != 0) {
+                writer->tries[1]    = 1;
+                writer->requests[1] = 0;
+                result              = allocSaveBuffer();
+                if (result != 1) {
+                    return result;
+                }
+                func_02030f78(writer->buffer, &data_021db5f8, SAVE_SIZE);
+                if (isBackupDone() == 0 || func_0207bf8c(&data_021db5f8, SAVE_SIZE) == 0) {
+                    writer->state = 9999;
+                    return 1;
+                }
+                writer->state = 1;
+                break;
+            }
+            if (writer->requests[0] != 0) {
+                writer->tries[0]++;
+                writer->requests[0] = 0;
+                result              = allocSaveBuffer();
+                if (result != 1) {
+                    return result;
+                }
+                if (isBackupDone() == 0 || func_0207bff4(&data_021db5f8, SAVE_SIZE) == 0) {
+                    writer->state = 9999;
+                    return 1;
+                }
+                writer->state = 1;
+                break;
+            }
+            break;
+        case 1:
+            if (getBackupResult() != 0) {
+                writer->state = 9999;
+                break;
+            }
+            if (isBackupFinished() == 0) {
+                break;
+            }
+            freeSaveBuffer();
+            if (writer->tries[3] == 1) {
+                writer->state       = 0;
+                writer->requests[3] = 1;
+                break;
+            }
+            writer->state = 0;
+            if (writer->requests[0] == 0) {
+                writer->tries[0] = 0;
+            }
+            if (writer->requests[1] == 0) {
+                writer->tries[1] = 0;
+            }
+            if (writer->requests[2] == 0) {
+                writer->tries[2] = 0;
+            }
+            if (writer->requests[3] == 0) {
+                writer->tries[3] = 0;
+            }
+            func_02087884();
+            func_020878ec();
+            break;
+        case 9999:
+            switch (getBackupResult()) {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                    func_0207bec8();
+                    writer->state       = 0;
+                    writer->requests[0] = 0;
+                    writer->requests[1] = 0;
+                    writer->requests[2] = 0;
+                    writer->requests[3] = 0;
+                    writer->tries[0]    = 0;
+                    writer->tries[1]    = 0;
+                    writer->tries[2]    = 0;
+                    writer->tries[3]    = 0;
+                    freeSaveBuffer();
+                    func_0207c06c();
+                    func_02087884();
+                    func_020878ec();
+                    return 0;
+                case 7:
+                    if (writer->tries[0] >= 2) {
+                        func_0207bec8();
+                        writer->state       = 0;
+                        writer->requests[0] = 0;
+                        writer->requests[1] = 0;
+                        writer->requests[2] = 0;
+                        writer->requests[3] = 0;
+                        writer->tries[0]    = 0;
+                        writer->tries[1]    = 0;
+                        writer->tries[2]    = 0;
+                        writer->tries[3]    = 0;
+                        freeSaveBuffer();
+                        func_0207c06c();
+                        func_02087884();
+                        func_020878ec();
+                        return 0;
+                    }
+                    writer->state       = 0;
+                    writer->requests[0] = 1;
+                    writer->requests[1] = 0;
+                    writer->requests[2] = 1;
+                    writer->requests[3] = 0;
+                    writer->tries[1]    = 0;
+                    writer->tries[2]    = 0;
+                    writer->tries[3]    = 0;
+                    freeSaveBuffer();
+                    func_0207c06c();
+                    break;
+                case 6:
+                    writer->state       = 0;
+                    writer->requests[0] = 0;
+                    writer->requests[1] = 0;
+                    writer->requests[2] = 0;
+                    writer->requests[3] = 0;
+                    writer->tries[0]    = 0;
+                    writer->tries[1]    = 0;
+                    writer->tries[2]    = 0;
+                    writer->tries[3]    = 0;
+                    freeSaveBuffer();
+                    func_0207c06c();
+                    func_02087884();
+                    func_020878ec();
+                    return 0;
+                case 0:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                default:
+                    writer->state       = 0;
+                    writer->requests[0] = 0;
+                    writer->requests[1] = 0;
+                    writer->requests[2] = 0;
+                    writer->requests[3] = 0;
+                    writer->tries[0]    = 0;
+                    writer->tries[1]    = 0;
+                    writer->tries[2]    = 0;
+                    writer->tries[3]    = 0;
+                    freeSaveBuffer();
+                    func_0207c06c();
+                    func_02087884();
+                    func_020878ec();
+                    return -1;
+            }
+    }
+    return 1;
+}
+
 /* Whether the Digiconvert screen is closed. */
 u8 isDigiconvertClosed(void) {
     u8 closed;
@@ -152,6 +344,55 @@ void unloadDigiconvert(struct Digiconvert *digiconvert) {
 /* The task's onEnd: forgets the screen. */
 void onDigiconvertEnd(void) {
     DIGICONVERT = NULL;
+}
+
+/* Opens the Digiconvert screen: loads the overlay, makes its task and blocks,
+ * sets up its backgrounds and shows it. */
+void openDigiconvert(void) {
+    struct Digiconvert *digiconvert;
+
+    loadOverlay(3);
+    closeDebugPrint();
+    stopDebugPrint();
+    startMenuDisplaysTask();
+    func_020a3454(8);
+    digiconvert             = (struct Digiconvert *) createTask(tickDigiconvert, 0x11A);
+    DIGICONVERT             = digiconvert;
+    digiconvert->task.onEnd = onDigiconvertEnd;
+    digiconvert->work       = heapAlloc(sizeof(struct DigiconvertWork), 4);
+    func_02030f18(digiconvert->work, 0, sizeof(struct DigiconvertWork));
+    loadDigiconvertSpecies(digiconvert);
+    digiconvert->work->list = digiconvert->work->lists[3];
+    func_0205dc1c(digiconvert->work->lists[0]);
+    func_0205db84(digiconvert->work->lists[1]);
+    func_0205dab8(digiconvert->work->lists[2]);
+    func_0205d9e0(digiconvert->work->lists[3]);
+    clearSpeciesList(digiconvert->work->lists[4]);
+    digiconvert->order = heapAlloc(sizeof(struct DigiconvertOrder), 4);
+    CLEAR(digiconvert->order, sizeof(struct DigiconvertOrder));
+    digiconvert->order->order = 1;
+    digiconvert->scroll       = heapAlloc(sizeof(struct DigiconvertScroll), 4);
+    CLEAR(digiconvert->scroll, sizeof(struct DigiconvertScroll));
+    digiconvert->unk34 = heapAlloc(12, 4);
+    CLEAR(digiconvert->unk34, 12);
+    initMainBattleChrs(0x200);
+    initSubBattleChrs(0x200);
+    digiconvert->species       = -1;
+    digiconvert->scrollBar     = -1;
+    digiconvert->buttons       = -1;
+    digiconvert->unk40         = -1;
+    digiconvert->choiceButtons = -1;
+    digiconvert->windows[0]    = 0xFF;
+    digiconvert->windows[1]    = 0xFF;
+    digiconvert->windows[2]    = 0xFF;
+    digiconvert->windows[3]    = 0xFF;
+    digiconvert->windows[4]    = 0xFF;
+    digiconvert->unk9E         = 0;
+    loadDigiconvertBgs(digiconvert);
+    func_020aa340(2, 1);
+    func_020aa308(2, 1);
+    func_0205f630();
+    func_0205f6cc();
 }
 
 /* Comes back to the screen: as openDigiconvert makes it, keeping the lists and

@@ -5,7 +5,7 @@
 
 struct Digiconvert;
 
-s32 openDigiconvert();
+void openDigiconvert(void);
 void onDigiconvertEnd(void);
 u8 isDigiconvertClosed(void);
 void unloadDigiconvert(struct Digiconvert *digiconvert);

@@ -10,6 +10,7 @@ struct Digiconvert;
 void clearDigiconvertScreens(void);
 void freeDigiconvertBgs(struct Digiconvert *digiconvert);
 void loadDigiconvertBgs(struct Digiconvert *digiconvert);
+void tickDigiconvert(void);
 void func_0205f6cc(void);
 void func_0205f6b0(void);
 

@@ -115,6 +115,7 @@ src/menus/digiconvert/digiconvert.c:
     .text       start:0x0205f6b0 end:0x02061a68
 
 src/menus/digiconvert/digiconvert_open.c:
+    complete
     .text       start:0x02061a68 end:0x020625d8
 
 src/engine/save/save_data.c:
