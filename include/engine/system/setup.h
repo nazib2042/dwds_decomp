@@ -10,10 +10,12 @@ union OamAttr;
 /* A cell's scale and rotation, as the sprite drawing passes them: probably
  * NitroSystem's NNSG2dSRTControl. */
 struct CellTransform {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 angle;  /* in 65536ths of a turn */
-    /* 0x04 */ s32 scaleX; /* 20.12 fixed point */
-    /* 0x08 */ s32 scaleY;
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 angle;  /* in 65536ths of a turn */
+    /* 0x4 */ s32 scaleX; /* 20.12 fixed point */
+    /* 0x8 */ s32 scaleY;
+    /* 0xC */ u16 unkC;
+    /* 0xE */ u16 unkE;
 };
 
 /* The flags of the systems set up once (isSystemSetUp), cleared when the game

@@ -20,5 +20,7 @@ struct MapAnimFrame *func_020c6734(struct MapAnimFile *file, u16 animation, s16 
 void func_020c5fe4(struct Actor *actor);
 void removeSubActorCollision(struct Actor *actor);
 void removeMainActorCollision(struct Actor *actor);
+void func_020c6314(struct Actor *actor);
+void func_020c659c(struct Actor *actor);
 
 #endif /* FIELD_ACTORS_ACTOR_FACING_H */

@@ -26,12 +26,29 @@ struct StaffRoll {
     /* 0x2D */ u8 window; /* func_020a91c4's */
 };
 
+/* One of the staff roll's lines: the text of the staff roll, how many frames
+ * it holds and its flags. */
+struct StaffRollLine {
+    /* 0x00 */ s16 text;
+    /* 0x02 */ s16 frames;
+    /* 0x04 */ u16 flags;
+};
+
+extern struct StaffRollLine data_021282c0[];
+
 /* One of the staff roll's picture tasks, func_020c94e4 and func_020c9738. */
 struct StaffRollPictures {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state; /* STAFF_ROLL_END ends it */
     /* 0x1E */ s16 wait;
-    /* 0x20 */ u8 unk20[0x20];
+    /* 0x20 */ u8 unk20[4];
+    /* 0x24 */ u16 unk24; /* func_02085f34's */
+    /* 0x26 */ u16 unk26; /* func_02085f34's, freed by func_0208577c */
+    /* 0x28 */ u16 unk28; /* func_02085f34's */
+    /* 0x2A */ s8 unk2A;  /* func_02083ea8's, freed by stopMainPaletteEffectsButFades */
+    u8 unk2B;
+    /* 0x2C */ u16 sprites[4]; /* func_020c9738's, freed by freeMainSprite */
+    /* 0x34 */ u8 unk34[0xC];
     /* 0x40 */ s32 otherId; /* func_020c94e4's: the task id of func_020c9738 */
 };
 
@@ -41,6 +58,7 @@ void startStaffRoll(void);
 void func_020c9954(s32 id);
 void func_020c8e7c(void);
 s32 startStaffRollText(void);
+void func_020c9494(void);
 void func_020c94e4(void);
 void func_020c9738(void);
 s32 startStaffRollPictures(void);

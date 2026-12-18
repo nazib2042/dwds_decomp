@@ -9,14 +9,32 @@ struct StatsScreen;
 struct NNSG2dPaletteData;
 struct NNSiFndHeapHead; /* NitroSystem's heap head; a pointer to it is an NNSFndHeapHandle */
 struct ExchangeData;
+struct CellTransform;
 
 /* One OAM entry, the attributes of a sprite as the hardware reads them: copied
- * a word at a time or read a halfword attribute at a time. */
+ * a word at a time or read a halfword attribute a time. */
 union OamAttr {
     u32 words[2];
     s16 attr[4];
     u8 bytes[8];
     u16 halfwords[4];
+    struct {
+        /* Attribute 0, then attribute 1 */
+        u32 y : 8;
+        u32 affine : 2;
+        u32 objMode : 2;
+        u32 mosaic : 1;
+        u32 color256 : 1;
+        u32 shape : 2;
+        u32 x : 9;
+        u32 affineParam : 5;
+        u32 size : 2;
+        /* Attribute 2, then attribute 3 */
+        u32 tile : 10;
+        u32 priority : 2;
+        u32 palette : 4;
+        u32 unk : 16;
+    } bits;
 };
 
 /* The OAM's entries, and its sets of affine parameters (in the fourth
@@ -1140,6 +1158,31 @@ struct CellAnimation {
     struct CellData *cell;
 };
 
+/* A frame of a sprite's animation: its cell's transform and how many frames
+ * it shows. */
+struct CellAnimFrame {
+    /* 0x0 */ struct CellTransform *transform;
+    /* 0x4 */ u16 duration;
+    /* 0x6 */ u16 unk6;
+};
+
+/* One animation of a sprite's animation file, sixteen bytes: its frames and
+ * the kind of transform it uses (1 affine, 2 rotation). */
+struct CellAnimEntry {
+    /* 0x0 */ u16 frameCount;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ u32 unk4;
+    /* 0x8 */ u32 unk8;
+    /* 0xC */ struct CellAnimFrame *frames;
+};
+
+/* A sprite's animations, at sprite->unk4C. */
+struct CellAnimFile {
+    /* 0x0 */ u16 count;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ struct CellAnimEntry *entries;
+};
+
 /* A sprite of one of the screens (the layout of setSubSpritePos's module). */
 struct Sprite {
     /* 0x00 */ u16 unk0;
@@ -1159,7 +1202,7 @@ struct Sprite {
     /* 0x29 */ u8 unk29;
     /* 0x2A */ u16 unk2A;
     /* 0x2C */ s16 unk2C;
-    /* 0x2E */ u16 unk2E;
+    /* 0x2E */ s16 unk2E;
     /* 0x30 */ u8 anim;
     /* 0x31 */ u8 unk31;
     /* 0x32 */ s16 animLoops; /* -1 for ever */
@@ -1170,7 +1213,7 @@ struct Sprite {
     /* 0x40 */ void *unk40;
     /* 0x44 */ u8 unk44[4];
     /* 0x48 */ struct CellAnimation *cellAnim;
-    /* 0x4C */ void *unk4C;
+    /* 0x4C */ struct CellAnimFile *unk4C;
     /* 0x50 */ u8 unk50[4];
 };
 
@@ -1771,6 +1814,12 @@ struct SpriteOffset {
     s16 y;
 };
 
+extern s32 (*data_0210ad00[4])(void);
+extern s32 (*data_0210ad10[4])(void);
+extern s32 (*data_0210ad20[4])(void);
+extern s32 (*data_0210ad30[4])(void);
+extern s32 (*data_0210ad40[4])(void);
+extern s32 (*data_0210ad50[4])(void);
 extern s32 (*data_0210ad60[8])(void);
 extern s32 data_0210af2c[];
 extern s32 data_0210afa4[];

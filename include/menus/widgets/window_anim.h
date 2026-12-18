@@ -42,21 +42,26 @@ struct WindowCloseParams {
 
 extern struct WindowCloseAnim WINDOW_CLOSES[8];
 extern struct WindowSlide WINDOW_SLIDES[8];
+/* The window layouts createMenuWindow takes by index: unk8, unkA, width and
+ * height. */
+extern s16 data_02116800[];
 
 void startWindowSlide(const struct WindowSlideParams *params);
 void tickMenuDisplays(void);
-s8 createMenuWindow();
+u8 createMenuWindow(s32 kind, u16 flags, s16 x, s16 y);
 void unloadSubWindowFrame(void);
 void unloadMainWindowFrame(void);
-s32 tickWindowSlides(void);
-s32 stepWindowSlide();
-s32 endWindowSlide();
+void tickWindowSlides(void);
+void endWindowSlide(s32 window);
+u8 stepWindowSlide(s32 window, s16 targetX, s16 targetY, s16 stepX, s16 stepY);
 s32 isWindowSlideDone(s32 window);
 s32 loadSubWindowFrameInSlot(s8 slot, s32 value);
 s32 loadMainWindowFrameInSlot(s8 slot, s32 value);
 void tickWindowCloses(void);
-void tickWindowClose();
+s32 tickWindowClose(struct WindowCloseAnim *anim);
 s32 isWindowCloseDone(s32 window);
 void startWindowClose(const struct WindowCloseParams *params);
+void func_0205a504(u16 *map, u16 color, s16 percent, s16 width, s16 height);
+void func_0205a744(u16 *map, u16 color, s16 percent, s16 width, s16 height);
 
 #endif /* MENUS_WIDGETS_WINDOW_ANIM_H */

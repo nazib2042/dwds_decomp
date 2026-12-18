@@ -1,19 +1,354 @@
 #include "eggs/egg_breeding.h"
+#include "eggs/egg_panel.h"
 #include "eggs/family_tree_sprites.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/digimon/digimon_records.h"
 #include "engine/digimon/game_data.h"
+#include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/palette/palette_upload.h"
 #include "engine/save/progress.h"
+#include "engine/script/interpreter.h"
+#include "engine/system/display.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/message_box.h"
 #include "farm/data.h"
 #include "farm/farm_groups.h"
 #include "farm/panel_pages.h"
 #include "field/actors/actor_create.h"
 #include "field/actors/actor_tasks.h"
 #include "link/farm_visit.h"
+#include "nitro/gx.h"
+#include "title/title_menu.h"
+
+/* Whether Digimon meets one of the 47 breeding conditions (0 to 46), with
+ * value for the comparisons and other for the family and name ones. */
+BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Digimon *other) {
+    BOOL result;
+    s32 i;
+
+    result = 0;
+    if (digimon == NULL) {
+        return result;
+    }
+    switch (condition) {
+        case 0:
+            result = 1;
+            break;
+        case 1:
+            if (digimon->level >= value) {
+                result = 1;
+            }
+            break;
+        case 2:
+            if (digimon->exp[0] >= value) {
+                result = 1;
+            }
+            break;
+        case 3:
+            if (digimon->exp[1] >= value) {
+                result = 1;
+            }
+            break;
+        case 4:
+            if (digimon->exp[2] >= value) {
+                result = 1;
+            }
+            break;
+        case 5:
+            if (digimon->exp[3] >= value) {
+                result = 1;
+            }
+            break;
+        case 6:
+            if (digimon->exp[4] >= value) {
+                result = 1;
+            }
+            break;
+        case 7:
+            if (digimon->exp[5] >= value) {
+                result = 1;
+            }
+            break;
+        case 8:
+            if (digimon->exp[6] >= value) {
+                result = 1;
+            }
+            break;
+        case 9:
+            if (digimon->exp[7] >= value) {
+                result = 1;
+            }
+            break;
+        case 10: {
+            s32 sum;
+            sum = digimon->exp[0];
+            sum += digimon->exp[1];
+            sum += digimon->exp[2];
+            sum += digimon->exp[3];
+            sum += digimon->exp[4];
+            sum += digimon->exp[5];
+            sum += digimon->exp[6];
+            sum += digimon->exp[7];
+            if (sum >= value) {
+                result = 1;
+            }
+        } break;
+        case 11:
+            if (digimon->maxHp >= value) {
+                result = 1;
+            }
+            break;
+        case 12:
+            if (digimon->maxMp >= value) {
+                result = 1;
+            }
+            break;
+        case 13:
+            if (digimon->unk48 >= value) {
+                result = 1;
+            }
+            break;
+        case 14:
+            if (digimon->unk4A >= value) {
+                result = 1;
+            }
+            break;
+        case 15:
+            if (digimon->unk4C >= value) {
+                result = 1;
+            }
+            break;
+        case 16:
+            if (digimon->unk4E >= value) {
+                result = 1;
+            }
+            break;
+        case 17:
+            if (digimon->maxLevel >= value) {
+                result = 1;
+            }
+            break;
+        case 18:
+            if (digimon->unk72 >= value) {
+                result = 1;
+            }
+            break;
+        case 19:
+            if (digimon->unk72 <= value) {
+                result = 1;
+            }
+            break;
+        case 20:
+            if (digimon->unk70 >= value) {
+                result = 1;
+            }
+            break;
+        case 21:
+            if (digimon->unk70 <= value) {
+                result = 1;
+            }
+            break;
+        case 22:
+            if (digimon->unk1A == 0) {
+                result = 1;
+            }
+            break;
+        case 23:
+            if (digimon->unk1A == 1) {
+                result = 1;
+            }
+            break;
+        case 24:
+            if (digimon->unk1A == 2) {
+                result = 1;
+            }
+            break;
+        case 25:
+            if (digimon->unk1A == 3) {
+                result = 1;
+            }
+            break;
+        case 26:
+            if (digimon->unk1A == 4) {
+                result = 1;
+            }
+            break;
+        case 27:
+            if (digimon->unk1A == 5) {
+                result = 1;
+            }
+            break;
+        case 28:
+            if (digimon->unk1A == 6) {
+                result = 1;
+            }
+            break;
+        case 29:
+            if (digimon->unk1A == 7) {
+                result = 1;
+            }
+            break;
+        case 30:
+            if (digimon->unk1D == 0) {
+                result = 1;
+            }
+            break;
+        case 31:
+            if (digimon->unk1D == 1) {
+                result = 1;
+            }
+            break;
+        case 32:
+            if (digimon->unk1D == 2) {
+                result = 1;
+            }
+            break;
+        case 33:
+            if (digimon->unk1D == 3) {
+                result = 1;
+            }
+            break;
+        case 34:
+            if (digimon->unk1D == 4) {
+                result = 1;
+            }
+            break;
+        case 35:
+            if (digimon->unk1D == 5) {
+                result = 1;
+            }
+            break;
+        case 36:
+            if (digimon->unk1D == 6) {
+                result = 1;
+            }
+            break;
+        case 37:
+            if (digimon->unk1D == 7) {
+                result = 1;
+            }
+            break;
+        case 38:
+            if (other == NULL) {
+                break;
+            }
+            {
+                u16 *name      = (u16 *) digimon->name;
+                u16 *otherName = (u16 *) other->name;
+                for (i = 0; name[i] != 0xFFFF; i++) {
+                    if (name[i] != otherName[i]) {
+                        break;
+                    }
+                }
+                if (name[i] == 0xFFFF && otherName[i] == 0xFFFF) {
+                    result = 1;
+                }
+            }
+            break;
+        case 39:
+            if (other == NULL) {
+                break;
+            }
+            if (func_02099578(-1, digimon) != 0) {
+                break;
+            }
+            if (func_02099578(-1, other) != 0) {
+                break;
+            }
+            if (func_02099578(digimon->parents[0].species, other) != 0 ||
+                func_02099578(digimon->parents[1].species, other) != 0) {
+                result = 1;
+            }
+            break;
+        case 40:
+            if (other == NULL) {
+                break;
+            }
+            if (func_02099534(-1, digimon) != 0) {
+                break;
+            }
+            if (func_02099534(-1, other) != 0) {
+                break;
+            }
+            if (func_02099534(digimon->grandparents[0].species, other) != 0 ||
+                func_02099534(digimon->grandparents[1].species, other) != 0 ||
+                func_02099534(digimon->grandparents[2].species, other) != 0 ||
+                func_02099534(digimon->grandparents[3].species, other) != 0) {
+                result = 1;
+            }
+            break;
+        case 41:
+            if (other == NULL) {
+                break;
+            }
+            if (func_02099578(-1, digimon) != 0) {
+                break;
+            }
+            if (func_02099534(-1, digimon) != 0) {
+                break;
+            }
+            if (func_02099578(-1, other) != 0) {
+                break;
+            }
+            if (func_02099534(-1, other) != 0) {
+                break;
+            }
+            if ((func_02099578(digimon->parents[0].species, other) != 0 ||
+                 func_02099578(digimon->parents[1].species, other) != 0) &&
+                (func_02099534(digimon->grandparents[0].species, other) != 0 ||
+                 func_02099534(digimon->grandparents[1].species, other) != 0 ||
+                 func_02099534(digimon->grandparents[2].species, other) != 0 ||
+                 func_02099534(digimon->grandparents[3].species, other) != 0)) {
+                result = 1;
+            }
+            break;
+        case 42:
+            if (other == NULL) {
+                break;
+            }
+            if ((digimon->unk4 == 0xF2 && other->unk4 == 0xF4) || (digimon->unk4 == 0xF4 && other->unk4 == 0xF2)) {
+                result = 1;
+            }
+            break;
+        case 43:
+            if (other == NULL) {
+                break;
+            }
+            if ((digimon->unk4 == 0x124 && other->unk4 == 0x10C) || (digimon->unk4 == 0x10C && other->unk4 == 0x124)) {
+                result = 1;
+            }
+            break;
+        case 44:
+            if (other == NULL) {
+                break;
+            }
+            if ((digimon->unk4 == 0x59 && other->unk4 == 0x5A) || (digimon->unk4 == 0x5A && other->unk4 == 0x59)) {
+                result = 1;
+            }
+            break;
+        case 45:
+            if (other == NULL) {
+                break;
+            }
+            if ((digimon->unk4 == 0xEE && other->unk4 == 0xEF) || (digimon->unk4 == 0xEF && other->unk4 == 0xEE)) {
+                result = 1;
+            }
+            break;
+        case 46:
+            if (other == NULL) {
+                break;
+            }
+            if ((digimon->unk4 == 0xAC && other->unk4 == 0x9D) || (digimon->unk4 == 0x9D && other->unk4 == 0xAC)) {
+                result = 1;
+            }
+            break;
+    }
+    return result;
+}
 
 /* Returns whether a species is one of a Digimon's parents. */
 BOOL func_02099578(s32 species, struct Digimon *digimon) {
@@ -30,6 +365,15 @@ BOOL func_02099534(s32 species, struct Digimon *digimon) {
         return TRUE;
     }
     return FALSE;
+}
+
+/* The egg's size from its two parents' grades: 90 to 110 percent of their
+ * sum and visits, times the fixed 0xB2, over 100. */
+s16 func_020994ac(struct Digimon *parentA, struct Digimon *parentB) {
+    s32 total;
+
+    total = func_020993dc(parentA) + func_020993dc(parentB) + data_021e0af8.visits / 10;
+    return (s16) (total * 0xB2 * (getRandom(0x15) + 0x5A) / 100);
 }
 
 /* Grades a parent for its egg's size, 7 to 21: 1 to 3 points for each of its
@@ -137,6 +481,90 @@ void func_0209928c(void) {
     gallery->wait  = 0;
     data_021da408  = getTaskId(gallery);
     setUiFlag(0xF);
+}
+
+/* The DigiEgg gallery's task: sets up its screen, fades the backgrounds in,
+ * runs until the menu closes, fades them out and closes the gallery. */
+void func_02098ea0(void) {
+    struct EggGallery *gallery;
+    struct BgGraphics gfx;
+
+    gallery = (struct EggGallery *) getCurrentTask();
+    if (gallery->wait != 0) {
+        gallery->wait--;
+        return;
+    }
+    switch (gallery->state) {
+        case 0:
+            lockMainPalettes();
+            lockSubPalettes();
+            func_020ac1f8();
+            func_020ac1cc();
+            REG_POWCNT1 |= REG_POWCNT1_DSEL_MASK;
+            func_020a3454(4);
+            func_020a3454(2);
+            func_02097d8c();
+            startMainActorTask();
+            startSubActorTask();
+            func_020aa340(1, 2);
+            func_020aa308(0, 1);
+            gallery->state++;
+            break;
+        case 1:
+            func_02086df4(100, (s32 *) &gfx);
+            gallery->unk22 = func_02085f34(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+            gallery->unk24 = func_02085eac(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
+            gallery->unk20 = func_02083ea8(0x22, 0xE, 6, 1, 10000);
+            gallery->unk21 = func_02083e78(2, 0xE, 6, 1, 10000);
+            gallery->state++;
+            break;
+        case 2:
+            func_020964ec(5, 9, 0, 0, 3);
+            fadeInMainPalette(0, 0x100, 0, 0, 4);
+            fadeInMainPalette(0x900, 0x100, 0, 0, 4);
+            fadeInMainPalette(0xA00, 0x300, 0, 0, 4);
+            fadeInSubPalette(0, 0x100, 0, 0, 4);
+            fadeInSubPalette(0x900, 0x100, 0, 0, 4);
+            fadeInSubPalette(0xA00, 0x300, 0, 0, 4);
+            unlockMainPalettes();
+            unlockSubPalettes();
+            gallery->state++;
+            break;
+        case 3:
+            if (isMainPaletteEffectRunning(-1) == 1) {
+                return;
+            }
+            if (isSubPaletteEffectRunning(-1) == 1) {
+                return;
+            }
+            gallery->state = 500;
+            break;
+        case 500:
+            if (func_0209585c() == 0) {
+                gallery->state = 10000;
+            }
+            break;
+        case 10000:
+            fadeOutMainPalette(0, 0x100, 0, 0, 4);
+            fadeOutMainPalette(0x900, 0x100, 0, 0, 4);
+            fadeOutMainPalette(0xA00, 0x300, 0, 0, 4);
+            fadeOutSubPalette(0, 0x100, 0, 0, 4);
+            fadeOutSubPalette(0x900, 0x100, 0, 0, 4);
+            fadeOutSubPalette(0xA00, 0x300, 0, 0, 4);
+            gallery->state++;
+            break;
+        case 10001:
+            if (isMainPaletteEffectRunning(-1) == 1) {
+                return;
+            }
+            if (isSubPaletteEffectRunning(-1) == 1) {
+                return;
+            }
+            func_02098e08();
+            break;
+        default:
+            break;
+    }
 }
 
 /* Returns whether the DigiEgg gallery is open. */

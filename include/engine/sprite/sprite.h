@@ -8,8 +8,11 @@
 
 struct Sprite;
 union Fixed16;
+struct CellAnimFile;
+struct CellAnimFrame;
 
 struct Sprite *func_0203f7d8(u32 index, union Fixed16 x, union Fixed16 y);
+s32 func_0203f768(struct CellAnimFile *anim, s32 animIndex, u16 time, struct CellAnimFrame **frame);
 struct Sprite *setSubSpritePos(u32 index, u16 x, u16 y);
 void releaseSubSpriteKind(u16 kind, u16 set);
 void releaseMainSpriteKind(u16 kind, u16 set);

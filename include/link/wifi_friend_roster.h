@@ -33,14 +33,24 @@ struct FriendRosterList {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
     /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 top;    /* the row at the top */
+    /* 0x20 */ s16 top;
     /* 0x22 */ s16 cursor; /* from top */
-    /* 0x24 */ u8 unk24[8];
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ s8 unk26; /* a font slot */
+    /* 0x27 */ u8 unk27; /* a window */
+    /* 0x28 */ u8 unk28; /* a window */
+    /* 0x29 */ u8 unk29[3];
     /* 0x2C */ s32 unk2C;
     /* 0x30 */ s16 result; /* 0 open, 1 a friend picked; getFriendRosterListResult */
-    /* 0x32 */ u8 unk32[0x1A];
+    /* 0x32 */ u8 unk32[2];
+    /* 0x34 */ s32 unk34;
+    /* 0x38 */ s32 unk38; /* a sprite */
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40; /* a sprite */
+    /* 0x44 */ s32 unk44; /* a sprite */
+    /* 0x48 */ s32 unk48; /* a scroll bar */
     /* 0x4C */ struct TextWindow window;
-    /* 0x74 */ u8 unk74[4];
+    /* 0x74 */ s32 unk74; /* a palette effect */
     /* 0x78 */ s16 unk78;
     /* 0x7A */ s16 unk7A;
     /* 0x7C */ u16 unk7C;

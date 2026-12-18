@@ -12,6 +12,7 @@ src/menus/digimon/tamer_screen.c:
     .text       start:0x0227bd1c end:0x0227cbd0
 
 src/menus/digimon/item_menu_choices.c:
+    complete
     .text       start:0x0227f7e4 end:0x0228011c
 
 src/menus/digimon/item_menu.c:
@@ -123,6 +124,7 @@ src/menus/digimon/tab_list2.c:
     .text       start:0x022832a8 end:0x02283cf4
 
 src/menus/digimon/technique_rows.c:
+    complete
     .text       start:0x02285858 end:0x0228666c
 
 src/menus/digimon/guide_tabs.c:

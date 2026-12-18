@@ -5,6 +5,7 @@
     .bss        start:0x0213a540 end:0x021f9be0 kind:bss align:32
 
 src/engine/sprite/sprite_draw.c:
+    complete
     .text       start:0x0203e77c end:0x0203f084
 
 src/engine/input/touch.c:
@@ -34,6 +35,7 @@ src/engine/bg/bg_screen.c:
     .text       start:0x02041504 end:0x02041ecc
 
 src/engine/bg/bg_screen_task.c:
+    complete
     .text       start:0x02041ecc end:0x020427c4
 
 src/engine/bg/bg_load.c:
@@ -85,6 +87,7 @@ src/menus/widgets/compare_colors.c:
     .text       start:0x0204d144 end:0x0204d9cc
 
 src/menus/widgets/status_window.c:
+    complete
     .text       start:0x02058590 end:0x02059028
 
 src/menus/widgets/digimon_detail.c:
@@ -92,6 +95,7 @@ src/menus/widgets/digimon_detail.c:
     complete
 
 src/menus/widgets/window_anim.c:
+    complete
     .text       start:0x0205a2f0 end:0x0205afa4
 
 src/menus/widgets/menu_displays.c:
@@ -131,12 +135,14 @@ src/link/exchange_screen.c:
     .text       start:0x02063ec0 end:0x02064e84
 
 src/link/exchange_panels_task.c:
+    complete
     .text       start:0x02068174 end:0x02068a00
 
 src/link/exchange.c:
     .text       start:0x02068a00 end:0x02069dcc
 
 src/link/exchange_programs.c:
+    complete
     .text       start:0x02069dcc end:0x0206aaa4
 
 src/link/exchange_start.c:
@@ -156,6 +162,7 @@ src/link/wifi_friend_code.c:
     complete
 
 src/link/wifi_friend_roster_data.c:
+    complete
     .text       start:0x020736a4 end:0x02074130
 
 src/link/wifi_friend_roster.c:
@@ -297,6 +304,7 @@ src/eggs/family_tree_sprites.c:
     .text       start:0x02097cc4 end:0x020985d0
 
 src/eggs/egg_breeding.c:
+    complete
     .text       start:0x02098e08 end:0x02099ca8
 
 src/eggs/egg_hatch.c:
@@ -375,6 +383,7 @@ src/engine/text/font.c:
     .text       start:0x020a9610 end:0x020aa2e4
 
 src/title/title_menu.c:
+    complete
     .text       start:0x020aa2e4 end:0x020ac01c
 
 src/engine/window/message_box.c:
@@ -388,6 +397,7 @@ src/engine/ui/buttons.c:
     .text       start:0x020b10d8 end:0x020b2924
 
 src/farm/farm_task.c:
+    complete
     .text       start:0x020b2924 end:0x020b3584
 
 src/farm/farm_groups.c:
@@ -418,6 +428,7 @@ src/field/actors/route_commands.c:
     .text       start:0x020c30ec end:0x020c390c
 
 src/field/actors/route_run.c:
+    complete
     .text       start:0x020c390c end:0x020c4450
 
 src/field/actors/actor_walk.c:
@@ -433,6 +444,7 @@ src/field/actors/actor_create.c:
     .text       start:0x020c7108 end:0x020c79fc
 
 src/ending/staff_roll.c:
+    complete
     .text       start:0x020c8de4 end:0x020c9a28
 
 src/menus/farm_stats/sections.c:
@@ -478,6 +490,7 @@ src/engine/window/choice_dialog.c:
     .text       start:0x020a7bac end:0x020a85a0
 
 src/farm/farm_commands.c:
+    complete
     .text       start:0x020b3584 end:0x020b48a4
 
 src/field/actors/actor_tasks.c:
@@ -504,9 +517,11 @@ src/menus/quests/quest_list.c:
     .text       start:0x0207a160 end:0x0207b2e0
 
 src/link/exchange_panels.c:
+    complete
     .text       start:0x020678bc end:0x02068174
 
 src/eggs/egg_list.c:
+    complete
     .text       start:0x02096d38 end:0x02097cc4
 
 src/menus/widgets/unit_panel_slots.c:
@@ -517,6 +532,7 @@ src/eggs/egg_panel.c:
     complete
 
 src/field/actors/actor_update.c:
+    complete
     .text       start:0x020c4c70 end:0x020c5fe4
 
 src/menus/farm_stats/ability_pages.c:
@@ -543,9 +559,11 @@ src/engine/sprite/sprite_resources.c:
     .text       start:0x020400f8 end:0x02040c38
 
 src/menus/field_menu/panel.c:
+    complete
     .text       start:0x020489b8 end:0x02049824
 
 src/menus/widgets/item_menu_panel.c:
+    complete
     .text       start:0x0204e710 end:0x0204f098
 
 src/menus/widgets/number_display.c:
@@ -556,6 +574,7 @@ src/engine/digimon/digivolution.c:
     .text       start:0x020a1c1c end:0x020a2894
 
 src/menus/widgets/icon_display.c:
+    complete
     .text       start:0x0204d9cc end:0x0204e710
 
 src/menus/shop/shop.c:

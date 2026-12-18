@@ -27,13 +27,19 @@ struct TitleMenu {
     /* 0x34 */ s32 sprites[2];
     /* 0x3C */ s16 unk3C;
     /* 0x3E */ s16 unk3E;
+    /* 0x40 */ s16 unk40; /* getScriptGlobal's */
+    /* 0x44 */ void *unk44; /* a text from func_0209d470 or getFarmText */
 };
+
+/* The window system's task id (func_020aa378's). */
+extern s32 data_021e33d4;
 
 void func_020aa2e4(s8 *value, s8 *value2);
 void func_020aa308(s8 value, s8 value2);
 void func_020aa340(s8 value, s8 value2);
-s32 func_020aa6a0();
-s32 func_020aab34();
+void func_020aa378(void);
+void func_020aa6a0(s8 value, s8 value2);
+void func_020aab34(void);
 void closeTitleMenu(void);
 void func_020aaa34(s32 button, s16 index, struct ButtonGroup *group);
 void func_020aa968(s32 button, s16 index, struct ButtonGroup *group);

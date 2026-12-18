@@ -1,7 +1,217 @@
+#define ENGINE_SPRITE_SPRITE_DRAW_SOURCE
 #include "engine/sprite/sprite_draw.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/sprite/sprite.h"
+#include "engine/sprite/sprite_create.h"
+#include "engine/system/setup.h"
 #include "nitro/fs.h"
+
+/* Draws every sub screen sprite in use: steps its animation, adds its cell's
+ * OAM entries and their affine parameters. */
+void drawSubSprites(void) {
+    s32 i;
+    s32 j;
+    struct Sprite *sprite;
+    s32 x;
+    s32 y;
+    struct CellData *cell;
+    struct CellAnimEntry *anim;
+    s32 affine;
+    s32 hasAffine;
+    union OamAttr attr;
+    struct CellAnimFrame *frame;
+    struct CellTransform transform;
+    s32 width;
+    s32 height;
+    s16 xpos;
+    s16 ypos;
+
+    uploadSubSpriteChars();
+    for (i = 0; i < SPRITE_COUNT; i++) {
+        sprite    = &SUB_SPRITES[i];
+        affine    = -1;
+        hasAffine = FALSE;
+        if (!(sprite->flags & SPRITE_IN_USE) || (sprite->flags & SPRITE_HIDDEN)) {
+            continue;
+        }
+        sprite->unk2C++;
+        x    = sprite->x;
+        y    = sprite->y;
+        anim = func_020b9908(sprite->unk4C, sprite->anim);
+        if (anim == NULL) {
+            anim = func_020b9908(sprite->unk4C, 0);
+        }
+        func_020ba360(sprite->cellAnim, anim);
+        if (sprite->unk4C->count <= sprite->anim) {
+            sprite->anim = sprite->unk4C->count - 1;
+        }
+        sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
+        if (sprite->unk2E == -1) {
+            if (sprite->animLoops != -1) {
+                sprite->animLoopsDone++;
+                if (sprite->animLoopsDone >= sprite->animLoops) {
+                    sprite->animLoopsDone = sprite->animLoops;
+                    sprite->unk2C--;
+                } else {
+                    sprite->unk2C = 0;
+                }
+            } else {
+                sprite->unk2C = 0;
+            }
+            sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
+        }
+        func_020ba338(sprite->cellAnim, sprite->unk2E);
+        cell = sprite->cellAnim->cell;
+        for (j = cell->numOAMAttrs - 1; j >= 0; j--) {
+            struct CellOamAttr *oam = &cell->oamAttrs[(u16) j];
+
+            attr.halfwords[0] = oam->attr0;
+            attr.halfwords[1] = oam->attr1;
+            attr.halfwords[2] = oam->attr2;
+            if (!hasAffine) {
+                if (attr.bits.affine != 0 && frame != NULL) {
+                    switch (anim->unk4 & 0xFFFF) {
+                        case 1:
+                            affine = allocSubOamAffine(frame->transform);
+                            break;
+                        case 2:
+                            affine = allocSubOamRotation(frame->transform);
+                            break;
+                    }
+                    hasAffine = TRUE;
+                } else if (sprite->unk36 != 0 || sprite->unk38 != 0x10000 || sprite->unk3C != 0x10000) {
+                    transform.unk0   = 0;
+                    transform.angle  = sprite->unk36;
+                    transform.scaleX = sprite->unk38 / 16;
+                    transform.scaleY = sprite->unk3C / 16;
+                    transform.unkC   = 0;
+                    transform.unkE   = 0;
+                    affine           = allocSubOamAffine(&transform);
+                    hasAffine        = TRUE;
+                }
+            }
+            if (attr.bits.affine != 0 && frame != NULL) {
+                attr.bits.affineParam = affine;
+            }
+            xpos = attr.bits.x - ((u32) attr.bits.x >= 0x100 ? 0x200 : 0);
+            ypos = attr.bits.y - ((u32) attr.bits.y >= 0x80 ? 0x100 : 0);
+            switch (attr.words[0] & 0xC000C000) {
+                case 0x00000000:
+                    width  = 8;
+                    height = 8;
+                    break;
+                case 0x40000000:
+                    width  = 16;
+                    height = 16;
+                    break;
+                case 0x80000000:
+                    width  = 32;
+                    height = 32;
+                    break;
+                case 0xC0000000:
+                    width  = 64;
+                    height = 64;
+                    break;
+                case 0x00004000:
+                    width  = 16;
+                    height = 8;
+                    break;
+                case 0x40004000:
+                    width  = 32;
+                    height = 8;
+                    break;
+                case 0x80004000:
+                    width  = 32;
+                    height = 16;
+                    break;
+                case 0xC0004000:
+                    width  = 64;
+                    height = 32;
+                    break;
+                case 0x00008000:
+                    width  = 8;
+                    height = 16;
+                    break;
+                case 0x40008000:
+                    width  = 8;
+                    height = 32;
+                    break;
+                case 0x80008000:
+                    width  = 16;
+                    height = 32;
+                    break;
+                case 0xC0008000:
+                    width  = 32;
+                    height = 64;
+                    break;
+            }
+            if (xpos + x >= 0x100) {
+                continue;
+            }
+            if (xpos + x + width <= 0) {
+                continue;
+            }
+            if (ypos + y >= 0xC0) {
+                continue;
+            }
+            if (ypos + y + height <= 0) {
+                continue;
+            }
+            attr.bits.x = x + attr.bits.x;
+            attr.bits.y = attr.bits.y + y;
+            if (sprite->unk36 != 0 || sprite->unk38 != 0x10000 || sprite->unk3C != 0x10000) {
+                s16 dx = -(width / 2);
+                s16 dy = -(height / 2);
+                dx += (-dx * (sprite->unk38 - 0x10000) / 0x10000) / 2;
+                dy += (-dy * (sprite->unk3C - 0x10000) / 0x10000) / 2;
+                attr.bits.x = attr.bits.x + dx;
+                attr.bits.y = attr.bits.y + dy;
+            }
+            attr.bits.tile = attr.bits.tile * sprite->unk31 >> 7;
+            attr.bits.tile = attr.bits.tile + sprite->charSlot;
+            if (!attr.bits.color256) {
+                attr.bits.palette = sprite->palette + attr.bits.palette;
+            } else {
+                attr.bits.palette = sprite->palette;
+            }
+            attr.bits.priority = sprite->unk1C;
+            addSubOamEntry(&attr, sprite->unk1D);
+        }
+    }
+}
+
+/* Adds palette << 4 to every nonzero byte of a 256-color character set's
+ * pixels. */
+void func_0203e968(u8 *data, u32 palette, u32 size) {
+    u32 i;
+
+    for (i = 0; i < size; i++) {
+        if (data[i] != 0) {
+            data[i] += (u8) (palette << 4);
+        }
+    }
+}
+
+/* Sets a main screen sprite's BG priority if it is in use. */
+void setMainSpriteBgPriority(u32 index, s32 priority) {
+    if (index >= SPRITE_COUNT) {
+        return;
+    }
+    if (MAIN_SPRITES[index].flags & SPRITE_IN_USE) {
+        MAIN_SPRITES[index].unk1C = priority;
+    }
+}
+
+/* Sets a sub screen sprite's BG priority if it is in use. */
+void setSubSpriteBgPriority(u32 index, s32 priority) {
+    if (index >= SPRITE_COUNT) {
+        return;
+    }
+    if (SUB_SPRITES[index].flags & SPRITE_IN_USE) {
+        SUB_SPRITES[index].unk1C = priority;
+    }
+}
 
 /* Sets the BG priority of every main screen sprite in use. */
 void setMainSpritesBgPriority(u8 priority) {
@@ -18,6 +228,26 @@ void setSubSpritesBgPriority(u8 priority) {
 
     for (i = 0; i < SPRITE_COUNT; i++) {
         setSubSpriteBgPriority(i, priority);
+    }
+}
+
+/* Sets a main screen sprite's unk1D if it is in use. */
+void func_0203e878(u32 index, u8 value) {
+    if (index >= SPRITE_COUNT) {
+        return;
+    }
+    if (MAIN_SPRITES[index].flags & SPRITE_IN_USE) {
+        MAIN_SPRITES[index].unk1D = value;
+    }
+}
+
+/* Sets a sub screen sprite's unk1D if it is in use. */
+void func_0203e848(u32 index, u8 value) {
+    if (index >= SPRITE_COUNT) {
+        return;
+    }
+    if (SUB_SPRITES[index].flags & SPRITE_IN_USE) {
+        SUB_SPRITES[index].unk1D = value;
     }
 }
 

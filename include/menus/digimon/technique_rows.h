@@ -5,9 +5,11 @@
 
 #include "types.h"
 
+struct ButtonGroup;
 struct DigimonMenu;
 
-void closeTechniqueRows(struct DigimonMenu *menu);
+void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group);
 void openTechniqueRows(struct DigimonMenu *menu);
+void closeTechniqueRows(struct DigimonMenu *menu);
 
 #endif /* MENUS_DIGIMON_TECHNIQUE_ROWS_H */

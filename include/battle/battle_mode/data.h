@@ -447,4 +447,65 @@ extern struct WindowLayout data_ov002_0225a6b8;
 extern struct WindowLayout data_ov002_0225a6e4;
 extern void *BATTLE_MOVIE_GRAPHICS[];
 
+/* A battle map's two layers' files: the palette, the characters and the
+ * screen data, as named in /dat/btmap/ ("%sap", "%sac", "%sas"). */
+struct BattleMapFiles {
+    /* 0x0 */ char *palette;
+    /* 0x4 */ char *chars;
+    /* 0x8 */ char *screen;
+};
+
+/* The two files of one of a battle map's animated layers: its "%sn" step
+ * file and its "%sc" character file. */
+struct BattleMapLayerFile {
+    /* 0x0 */ char *anim;
+    /* 0x4 */ char *chars;
+};
+
+/* A step of a battle map layer's animation: how many frames it lasts and the
+ * tiles it copies. */
+struct BattleMapLayerFrame {
+    /* 0x0 */ u16 duration;
+    /* 0x2 */ u16 firstTile;
+    /* 0x4 */ u16 lastTile;
+};
+
+/* A battle map layer's animation file, /dat/btmap/%sn: a header and a list of
+ * steps, each ending in a step of 0xFFFF frames. */
+struct BattleMapLayerAnim {
+    /* 0x00 */ u8 unk0[0x14];
+    /* 0x14 */ u16 destTile; /* the tile its steps copy to */
+    /* 0x16 */ u8 unk16[2];
+    /* 0x18 */ struct BattleMapLayerFrame frames[];
+};
+
+/* An animated layer of the battle map, data_021ab8e8's and
+ * data_021ab868's entries. */
+struct BattleMapLayer {
+    /* 0x0 */ struct BattleMapLayerAnim *anim;
+    /* 0x4 */ void *charsFile;
+    /* 0x8 */ struct CharacterData *chars;
+    /* 0xc */ u16 time;  /* frames since its animation started */
+    /* 0xe */ u16 frame; /* step showing, 0xFFFF for none */
+};
+
+extern struct BattleMapFiles *data_ov002_022587b0[]; /* the layers' "%sa..." files */
+extern struct BattleMapFiles *data_ov002_022588c4[]; /* the second layers' "%sb..." files */
+extern struct BattleMapLayerFile *data_ov002_02258588[]; /* the layers' file names */
+extern struct BattleMapLayerFile *data_ov002_0225869c[]; /* the second layers' file names */
+extern struct BattleMapLayer data_021ab8e8[8];
+extern struct BattleMapLayer data_021ab868[8];
+extern u16 data_ov002_02256f60[]; /* the 16 white colors of the map palette's top row */
+extern u16 data_ov002_0225a760;   /* frames the layers have animated */
+extern struct CharacterData *data_ov002_0225a764;
+extern struct ScreenData *data_ov002_0225a768;
+extern struct NNSG2dPaletteData *data_ov002_0225a76c;
+extern s32 data_ov002_0225a770;
+extern struct ScreenData *data_ov002_0225a774;
+extern struct NNSG2dPaletteData *data_ov002_0225a778;
+extern struct CharacterData *data_ov002_0225a77c;
+extern struct BgGraphics data_ov002_0225a780;
+extern struct BgGraphics data_ov002_0225a798;
+extern u16 data_021b2d68[];
+
 #endif /* BATTLE_BATTLE_MODE_DATA_H */

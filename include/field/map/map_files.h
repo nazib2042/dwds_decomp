@@ -5,6 +5,10 @@
 
 #include "types.h"
 
+struct Actor;
+
+void func_ov000_022018e4(struct Actor *actor);
+void func_ov000_02201bc4(struct Actor *actor);
 void func_ov000_021fe598(u16 map);
 void func_ov000_021feb6c(u16 map);
 void func_ov000_0220130c(u16 map);

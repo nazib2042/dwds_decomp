@@ -8,6 +8,8 @@
 struct Task02292f48;
 
 void askExitFarm(void);
+void func_ov005_02292750(void);
+void func_ov005_022929f4(void);
 s32 func_ov005_02292f48();
 void func_ov005_02292cfc(struct Task02292f48 *task);
 void func_ov005_02292d5c(u8 window, s32 text);

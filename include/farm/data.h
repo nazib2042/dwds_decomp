@@ -317,7 +317,7 @@ struct DigimonNameWindow {
     /* 0x38 */ s32 nameText; /* the text task of func_0209dbc8 */
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
+    /* 0x44 */ s16 *unk44; /* the texts of the chosen interaction */
     /* 0x48 */ s8 gfxSlot;
     /* 0x4A */ u16 unk4A;
     /* 0x4C */ s16 unk4C;
@@ -499,6 +499,82 @@ struct Task0228e23c {
     /* 0x58 */ s16 count;
 };
 
+/* tickFarmTask's task: struct FarmTask's fields, with the slot unsigned as
+ * the binary reads it (match depends on the u16 slot: the binary loads it
+ * with ldrh, not ldrsh). */
+struct FarmTaskState {
+    /* 0x00 */ struct Task task;
+    /* 0x1C */ s16 state;
+    /* 0x1E */ s16 wait;
+    /* 0x20 */ u16 slot;
+    /* 0x22 */ u16 unk22;
+    /* 0x24 */ u16 unk24;
+    /* 0x26 */ u8 unk26[2];
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ u8 unk2C[4];
+    /* 0x30 */ s16 iconX;
+    /* 0x32 */ s16 iconY;
+    /* 0x34 */ s16 picked;
+    /* 0x36 */ u16 icon;
+    /* 0x38 */ u16 unk38;
+    /* 0x3A */ u16 unk3A;
+    /* 0x3C */ u16 marks[8];
+    /* 0x4C */ s16 unk4C;
+    /* 0x4E */ s16 unk4E;
+    /* 0x50 */ s8 gfxSlot;
+    /* 0x51 */ u8 unk51;
+    /* 0x52 */ s8 unk52;
+    /* 0x53 */ s8 unk53;
+};
+
+/* The task func_020b48b4 starts and func_020b3614 runs, as the binary lays
+ * it out: the digimon picked at 0x54, the Digimon list's state saved in it,
+ * the check's result and the text choice. (engine/data.h's Task020b3614
+ * leaves the digimon inside its unk52.) */
+struct FarmCommandTask {
+    /* 0x00 */ struct Task task;
+    /* 0x1C */ s16 state;
+    /* 0x1E */ s16 wait;
+    /* 0x20 */ s16 slot;
+    /* 0x22 */ u8 unk22[0x2E];
+    /* 0x50 */ u16 flags; /* bit 0: opens pages and the Digimon list as such,
+                           * bit 1: the other DS's farm */
+    /* 0x52 */ u8 unk52[2];
+    /* 0x54 */ s32 digimon;
+    /* 0x58 */ u16 sort;
+    /* 0x5A */ s16 page;
+    /* 0x5C */ s16 scroll;
+    /* 0x5E */ s16 cursor;
+    /* 0x60 */ s16 check;  /* the check's result */
+    /* 0x62 */ s16 choice; /* the text choice, 0 to 2 */
+};
+
+/* The visit of the other DS's farm (func_0209b11c), as func_020b3614 reads
+ * it out of struct FarmVisit's unk20: its position, farm id and graphics
+ * slot. */
+struct FarmVisitTask {
+    /* 0x00 */ struct Task task;
+    /* 0x1C */ s16 state;
+    /* 0x1E */ s16 wait;
+    /* 0x20 */ u8 unk20[8];
+    /* 0x28 */ s16 x;
+    /* 0x2A */ s16 y;
+    /* 0x2C */ u8 unk2C[0x28];
+    /* 0x54 */ s32 farmId;
+    /* 0x58 */ u8 unk58[6];
+    /* 0x5E */ s8 gfxSlot;
+};
+
+/* An entry of data_ov005_0229513c, indexed by a Digimon's unk1D: the
+ * texts and items of its interactions on the farm. */
+struct FarmInteractionData {
+    /* 0x0 */ s16 *texts; /* five for each unk2C */
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ u16 *items;
+    /* 0xC */ u32 unkC;
+};
+
 /* The panel of farm goods (func_ov005_0228d164, data_021e5cb8): its
  * actors and numbers in one window, its name and one of two texts in another,
  * its icon and its farm in the third. */
@@ -565,5 +641,9 @@ extern s16 FOOD_PER_STAGE[];
 extern s8 data_ov005_022a1ba0[]; /* sprite animations for the item kinds */
 extern s16 data_ov005_022950c0[]; /* item ids given kind 2, -1 ended */
 extern s32 data_ov005_022950f8[];
+extern u16 data_021e5ca0; /* the farm task's window flags: 0x8000 while it opens */
+extern u16 data_021e5cc8[4]; /* the farm task's four sub screen sprites, 0xFFFF for none */
+extern s16 data_02137864[3][4]; /* the farm task's texts by choice and step */
+extern struct FarmInteractionData data_ov005_0229513c[];
 
 #endif /* FARM_DATA_H */

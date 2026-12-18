@@ -11,8 +11,18 @@ void setMainSpritesBgPriority(u8 priority);
 void setSubSpriteBgPriority(u32 index, s32 priority);
 void setMainSpriteBgPriority(u32 index, s32 priority);
 s32 readMovieFile(void *dest, const char *path);
-void func_0203e848(); /* (u32 index, u8 value): sets the sub sprite's unk1D */
-void func_0203e878(); /* (u32 index, u8 value): sets the main sprite's unk1D */
+/* Callers must keep the old-style declarations: call sites in the target pass
+ * the value promoted to u32 instead of truncating it to u8. */
+#ifdef ENGINE_SPRITE_SPRITE_DRAW_SOURCE
+void func_0203e848(u32 index, u8 value); /* sets the sub sprite's unk1D */
+void func_0203e878(u32 index, u8 value); /* sets the main sprite's unk1D */
+#else
+void func_0203e848(); /* (u32 index, u8 value) */
+void func_0203e878(); /* (u32 index, u8 value) */
+#endif
 s32 isMainSpriteAnimDone(u32 index);
+void func_0203e968(u8 *data, u32 palette, u32 size);
+void drawMainSprites(void);
+void drawSubSprites(void);
 
 #endif /* ENGINE_SPRITE_SPRITE_DRAW_H */

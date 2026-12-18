@@ -19,6 +19,9 @@ u32 func_020b8fb0(struct NNSiFndHeapHead *heap);
 
 s32 func_0202ec98();
 void func_0202ed30(void);
+void *func_020b9908(void *file, s32 index);
+void func_020ba338(void *anim, u16 frame);
+void func_020ba360(void *anim, void *entry);
 s32 func_020b9cc0();
 s32 func_020b9d30();
 s32 func_020b9d80();
@@ -106,6 +109,15 @@ s32 func_020e52cc();
 s32 func_020e52e0();
 void func_020d9e60(vu16 *reg, s32 brightness);
 void func_020d9e8c(s32 mode);
+void func_020d9ea8(s32 arg0, s32 arg1, s32 arg2);
+void func_020da5b0(s32 arg0);
+void func_020da63c(s32 arg0);
+void func_020da6c8(s32 arg0);
+void func_020da744(s32 arg0);
+void func_020dad00(s32 arg0);
+void func_020dadb8(s32 arg0);
+void func_020daecc(s32 arg0);
+void func_020db038(s32 arg0);
 s16 func_020e9340();
 s32 _s32_div_f();
 u64 func_0202dbd8(u64 value, u64 divisor); /* the 64-bit unsigned divide helper */

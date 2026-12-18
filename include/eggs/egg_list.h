@@ -34,8 +34,9 @@ struct EggList {
 void closeEggList(void);
 BOOL isEggListOpen(void);
 void func_02097810();
-void func_02096e34();
-void func_02096ef4();
+void func_02096e34(s32 selected, u8 *rowWindows, s8 gfxSlot);
+void func_02096ef4(s32 top, u8 windowId, u8 *rowWindows, s8 *eggs, s32 *rowSprites);
+void func_020974e4(s8 *eggs);
 void func_020975e4(s8 row);
 
 #endif /* EGGS_EGG_LIST_H */

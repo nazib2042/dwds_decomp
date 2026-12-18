@@ -6,6 +6,7 @@
 
 #include "types.h"
 
+void func_ov000_022001c4(u32 index);
 void func_ov000_02200450();
 void func_ov000_02200528();
 void func_ov000_02200600();

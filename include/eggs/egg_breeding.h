@@ -28,6 +28,7 @@ void func_020993a4(s32 id, s32 unk2D, s32 unk30);
 BOOL func_02098e7c(void);
 s32 createEgg(s8 kind, s16 size, struct Digimon *parentA, u16 *tamerA, struct Digimon *parentB, u16 *tamerB);
 BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Digimon *other);
+s16 func_020994ac(struct Digimon *parentA, struct Digimon *parentB);
 s32 func_020993dc(struct Digimon *digimon);
 
 #endif /* EGGS_EGG_BREEDING_H */

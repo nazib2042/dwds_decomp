@@ -57,7 +57,9 @@ struct ItemMenuGraphics {
     /* 0x00 */ struct BgGraphics bg[4];
     /* 0x60 */ u8 unk60[4];
     /* 0x64 */ struct TextWindow text;
-    /* 0x8C */ u8 unk8C[0x18];
+    /* 0x8C */ s16 hp[3];     /* each panel Digimon's HP */
+    /* 0x92 */ s16 mp[3];     /* each panel Digimon's MP */
+    /* 0x98 */ u32 panels[3]; /* the unit panel slots' Digimon, by func_0204c818 */
 };
 
 /* The item menu, the field menu's "Check inventory": its task,
@@ -122,7 +124,9 @@ struct DigimonMenuWork {
     /* 0x000 */ struct BgGraphics bg[4]; /* loaded by loadDigimonMenuBgs */
     /* 0x060 */ u8 unk60[0x180];
     /* 0x1E0 */ struct Digimon *digimon; /* the one the menu shows */
-    /* 0x1E4 */ u8 unk1E4[0x140];      /* at its start, the help text's window */
+    /* 0x1E4 */ struct TextWindow helpText;  /* the help text's window */
+    /* 0x20C */ struct TextWindow choiceText; /* the selected entry's text */
+    /* 0x234 */ u8 unk234[0xF0];
     /* 0x324 */ u32 unk324;            /* sprites */
     /* 0x328 */ s32 unk328;
     /* 0x32C */ u32 unk32C;
@@ -256,6 +260,26 @@ struct TreeScroll {
     /* 0xE */ s16 endY;
 };
 
+/* One of the digivolution screen's two status panels: its window, Digimon,
+ * sprite and five stat text windows (func_ov006_022905dc). */
+struct DigivolvePanel {
+    /* 0x00 */ u8 window; /* 0xFF for none */
+    /* 0x01 */ u8 flags;  /* bit 0: shown, bit 1: redraw */
+    /* 0x02 */ s16 x;
+    /* 0x04 */ s16 y;
+    /* 0x06 */ u8 unk6[2];
+    /* 0x08 */ struct Digimon *digimon;
+    /* 0x0C */ u16 modes[5]; /* func_ov006_02290354's mode for each stat's text */
+    /* 0x16 */ u8 unk16[2];
+    /* 0x18 */ u32 sprite;
+    /* 0x1C */ u32 unk1C;
+    /* 0x20 */ s16 bg;   /* each stat text's background */
+    /* 0x22 */ s16 tile; /* each stat text's first tile less one */
+    /* 0x24 */ u16 textFlags; /* each stat text's flags; bit 0: sub screen sprite */
+    /* 0x26 */ u8 unk26[2];
+    /* 0x28 */ struct TextWindow texts[5];
+};
+
 /* The block of the digivolution screen. The tree has a column for each of the
  * five stages (func_020a30d4's): the forms the digimon has had, from its
  * record, and the three forms each of them can take next. Actors are 0xFFFF
@@ -300,7 +324,8 @@ struct DigivolveWork {
     /* 0x212 */ s16 nextY[15];
     /* 0x230 */ s32 history[5]; /* species, -1 for none */
     /* 0x244 */ s32 next[15];   /* species, [stage * 3 + i], -1 for none */
-    /* 0x280 */ u8 unk280[0x600];
+    /* 0x280 */ u8 unk280[0x420];
+    /* 0x6A0 */ struct DigivolvePanel panels[2];
     /* 0x880 */ struct TextWindow texts[3];
     /* 0x8F8 */ struct Digimon preview; /* the digimon as the form selected would make it */
 };
@@ -447,6 +472,7 @@ extern s16 data_ov006_0229f530;
 extern s16 data_ov006_0229f534;
 extern s16 data_ov006_0229f538;
 extern u16 *data_ov006_0229f548;
+extern s16 data_ov006_0229f288[]; /* four s16 per window layout: x, y offset, width and height in tiles */
 extern s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */

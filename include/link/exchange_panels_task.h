@@ -1,9 +1,14 @@
 #ifndef LINK_EXCHANGE_PANELS_TASK_H
 #define LINK_EXCHANGE_PANELS_TASK_H
 
+#include "link/exchange.h"
 #include "types.h"
 
+extern s16 data_02116944[];
+
+void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group);
+void func_02068638(struct Exchange *exchange);
+void func_0206872c(struct Exchange *exchange);
 void clearExchangeScreens(void);
-s32 func_02068638();
 
 #endif /* LINK_EXCHANGE_PANELS_TASK_H */

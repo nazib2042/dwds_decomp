@@ -1,8 +1,12 @@
 #ifndef LINK_WIFI_FRIEND_ROSTER_DATA_H
 #define LINK_WIFI_FRIEND_ROSTER_DATA_H
 
+#include "link/wifi_friend_roster.h"
 #include "types.h"
 
+s32 func_020736a4(u16 *text);
+void func_020736e0(struct FriendRosterList *list);
+void func_02073e70(s16 touched, s16 cursor, struct ButtonGroup *group);
 s16 getFriendRosterListCursor(void);
 s16 getFriendRosterListTop(void);
 s32 func_02073c0c(void);

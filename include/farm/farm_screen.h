@@ -27,6 +27,7 @@ void tickFarmScreen(void);
 void openFarmScreen(s32 id);
 void func_ov005_02287dc8(s32 type, s8 amount, s32 *rates);
 void func_ov005_022880e0(s32 *rates, struct Farm *farm);
+void func_ov005_02288bf0(u16 slot, s16 x, s16 y);
 void func_ov005_02288e20(void);
 void func_ov005_022867bc(struct FarmScreen *screen);
 void func_ov005_02288d08(u16 slot, s16 x, s16 y);

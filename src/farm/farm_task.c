@@ -1,10 +1,308 @@
 #include "farm/farm_task.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_fade.h"
+#include "engine/palette/palette_upload.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/display_modes.h"
 #include "engine/system/system.h"
+#include "engine/text/font.h"
+#include "engine/text/text_banks.h"
 #include "engine/ui/buttons.h"
+#include "engine/window/message_box.h"
+#include "engine/window/window.h"
+#include "engine/window/window_draw.h"
+#include "farm/checks.h"
+#include "farm/data.h"
+#include "farm/events.h"
+#include "farm/exit_question.h"
+#include "farm/farm_commands.h"
+#include "farm/farm_groups.h"
+#include "farm/farm_screen.h"
+#include "farm/goods_panel.h"
+#include "farm/goods_placing.h"
 #include "link/sjis.h"
+#include "nitro/gx.h"
+
+/* The farm's task: opens the farm's screen, runs its menus, and closes it
+ * again, one state at a time. */
+void tickFarmTask(void) {
+    struct FarmTaskState *task;
+
+    task = (struct FarmTaskState *) getCurrentTask();
+    switch (task->state) {
+        case 0:
+            lockMainPalettes();
+            lockSubPalettes();
+            func_020ac1f8();
+            func_020ac1cc();
+            task->unk28 = 0;
+            task->unk2A = 0;
+            task->iconX = 0x80;
+            task->iconY = 0x60;
+            task->unk22 = 0;
+            task->unk24 = 0;
+            task->icon  = 0xFFFF;
+            task->unk3A = 0xFFFF;
+            /* match depends on the order of the resets: this order makes
+             * the compiler pair the resets as the original does. */
+            data_021e5c9c = 0xFFFF;
+            data_021e5c80 = -1;
+            data_021e5c98 = -1;
+            data_021e5ca4 = -1;
+            data_021e5cac = 0;
+            data_021e5cc0 = 0;
+            data_021e5c90 = 0xFF;
+            data_021e5c88 = 0xFF;
+            data_021e5c94 = 0xFF;
+            data_021e5cb4 = 0;
+            data_021e5cc4 = 0;
+            data_021e5cb8 = 0;
+            data_021e5cb0 = 0;
+            REG_POWCNT1 |= REG_POWCNT1_DSEL_MASK;
+            func_020a3454(4);
+            func_020a3454(2);
+            func_ov005_02289b80();
+            startMainActorTask();
+            startSubMap();
+            startSubActorTask();
+            func_020aa340(1, 2);
+            func_020aa308(0, 1);
+            task->gfxSlot = func_020aa220(0x3A, -1, 0);
+            task->unk52   = func_020a9da0(0x3B, -1, 0xE);
+            task->unk53   = func_020aa1a4(0x59, -1, 0xD);
+            task->state++;
+            break;
+        case 1:
+            func_ov005_02289a78();
+            func_ov005_02288bf0(task->slot, task->unk28, task->unk2A);
+            func_ov005_0228a980((s8) task->slot);
+            func_ov005_0228ad10((s8) task->slot);
+            task->state++;
+            break;
+        case 2:
+            playBgm(0x15);
+            unlockMainPalettes();
+            unlockSubPalettes();
+            fadeInMainPalette(0, 0x100, 0, 0, 4);
+            fadeInMainPalette(0x900, 0x100, 0, 0, 4);
+            fadeInMainPalette(0xA00, 0x300, 0, 0, 4);
+            fadeInSubPalette(0, 0x100, 0, 0, 4);
+            fadeInSubPalette(0x900, 0x100, 0, 0, 4);
+            fadeInSubPalette(0xA00, 0x300, 0, 0, 4);
+            task->state++;
+            break;
+        case 3:
+            if (isMainPaletteEffectRunning(-1) == 0 && isSubPaletteEffectRunning(-1) == 0) {
+                task->state = 0xC8;
+            }
+            break;
+        case 0xC8: {
+            struct WindowParams params;
+
+            params.flags    = 0xD;
+            params.x        = 0;
+            params.y        = 0x18;
+            params.gfxSlot  = task->unk52;
+            params.unk8     = 0;
+            params.unkA     = 4;
+            params.width    = 0x20;
+            params.height   = 0xA;
+            params.unk10    = 0;
+            params.unk12    = 0;
+            params.unk14    = 0xFFFF;
+            params.unk16    = 0xFFFF;
+            params.unk18    = 0xFFFF;
+            params.callback = NULL;
+            data_021e5c88   = func_020a91c4(&params);
+            openFarmStatusBySlot((s8) task->slot, task->gfxSlot);
+            task->state++;
+            break;
+        }
+        case 0xC9: {
+            struct Window *window;
+
+            window = (struct Window *) getWindow(data_021e5c88);
+            if (window->y > 0xE) {
+                func_020a8d80(data_021e5c88, 0, -1);
+                break;
+            }
+            func_ov005_0228a54c(task->unk22, task->unk24, task->unk52, task->unk53);
+            data_021e5ca4 = -1;
+            task->state   = 0x12C;
+            break;
+        }
+        case 0x12C: {
+            struct Window *window;
+
+            if (data_021e5ca4 == -1) {
+                break;
+            }
+            task->unk22 = getButtonGroupCursor(data_021e5cac);
+            task->unk24 = getButtonGroupCursor(data_021e5cc0);
+            closeButtonGroup(data_021e5cc0);
+            closeButtonGroup(data_021e5cac);
+            data_021e5cc0 = 0;
+            data_021e5cac = 0;
+            data_021e5ca0 |= 0x8000;
+            window = (struct Window *) getWindow(data_021e5c94);
+            func_020a8e04(data_021e5c94, window->x, 0x18, 0, 2);
+            task->state = 0x1F4;
+            break;
+        }
+        case 0x1F4: {
+            s32 i;
+            struct Window *window;
+
+            if (func_020a8dcc(data_021e5c94) != 0) {
+                break;
+            }
+            i = 0;
+            while (i < 4) {
+                if (data_021e5cc8[i] != 0xFFFF) {
+                    freeSubSprite(data_021e5cc8[i]);
+                    data_021e5cc8[i] = 0xFFFF;
+                }
+                i++;
+            }
+            closeWindowAndClear(&data_021e5c90);
+            window = (struct Window *) getWindow(data_021e5c88);
+            func_020a8e04(data_021e5c88, window->x, 0x18, 0, 2);
+            task->state++;
+            break;
+        }
+        case 0x1F5:
+            if (func_020a8dcc(data_021e5c88) != 0) {
+                break;
+            }
+            func_ov005_02289f1c();
+            func_ov005_022890f0();
+            releaseGfxSlot(task->gfxSlot);
+            releaseGfxSlot(task->unk52);
+            releaseGfxSlot(task->unk53);
+            task->state++;
+            break;
+        case 0x1F6: {
+            struct FarmTaskState *newTask;
+            struct FarmCommandTask *commandTask;
+            struct Task0228e23c *listTask;
+
+            switch (data_021e5ca4) {
+                case 0:
+                    newTask = createTask(askExitFarm, 0x10F);
+                    break;
+                case 0xA:
+                    newTask = createTask(func_ov005_022929f4, 0x10F);
+                    break;
+                case 0xB:
+                    newTask = createTask(func_ov005_02292750, 0x10F);
+                    break;
+                case 0x14:
+                    newTask = createTask(func_ov005_022920f0, 0x10F);
+                    break;
+                case 0x15:
+                    commandTask         = (struct FarmCommandTask *) createTask(func_020b3614, 0x10F);
+                    commandTask->flags  = 0;
+                    commandTask->sort   = 0;
+                    commandTask->page   = 0;
+                    commandTask->scroll = 0;
+                    commandTask->cursor = 0;
+                    newTask             = (struct FarmTaskState *) commandTask;
+                    break;
+                case 0x16:
+                    newTask = createTask(func_ov005_02291a34, 0x10F);
+                    break;
+                case 0x1E:
+                    newTask = createTask(func_ov005_02290df8, 0x10F);
+                    break;
+                case 0x1F:
+                    listTask        = (struct Task0228e23c *) createTask(func_ov005_0228e23c, 0x10F);
+                    listTask->unk50 = 0;
+                    newTask         = (struct FarmTaskState *) listTask;
+                    break;
+                case 0x20:
+                    newTask = createTask(func_ov005_0228b19c, 0x10F);
+                    break;
+            }
+            newTask->state = 0;
+            newTask->wait  = 0;
+            newTask->slot  = task->slot;
+            data_021e5cb4  = getTaskId(newTask);
+            data_021e5ca4  = -1;
+            task->state++;
+            break;
+        }
+        case 0x1F7:
+            if (data_021e5ca4 == -1) {
+                break;
+            }
+            /* match depends on testing for 0 last: the binary lays the
+             * nonzero path out first. */
+            if (data_021e5ca4 != 0) {
+                if (data_021e5ca4 == 1) {
+                    task->state = 10000;
+                }
+            } else {
+                task->gfxSlot = func_020aa220(0x3A, -1, 0);
+                task->unk52   = func_020a9da0(0x3B, -1, 0xE);
+                task->unk53   = func_020aa1a4(0x59, -1, 0xD);
+                task->state   = 0xC8;
+            }
+            break;
+        case 10000:
+            if (data_021e5c80 != -1) {
+                stopSubPaletteEffects(data_021e5c80);
+            }
+            if (data_021e5c98 != -1) {
+                stopSubPaletteEffects(data_021e5c98);
+            }
+            data_021e5c80 = -1;
+            data_021e5c98 = -1;
+            fadeOutMainPalette(0, 0x100, 0, 0, 4);
+            fadeOutMainPalette(0x900, 0x100, 0, 0, 4);
+            fadeOutMainPalette(0xA00, 0x300, 0, 0, 4);
+            fadeOutSubPalette(0, 0x100, 0, 0, 4);
+            fadeOutSubPalette(0x900, 0x100, 0, 0, 4);
+            fadeOutSubPalette(0xA00, 0x300, 0, 0, 4);
+            task->state++;
+            break;
+        case 10001:
+            if (isMainPaletteEffectRunning(-1) == 0 && isSubPaletteEffectRunning(-1) == 0) {
+                task->state++;
+            }
+            break;
+        case 10002:
+            if (data_021e5cc0 != 0) {
+                closeButtonGroup(data_021e5cc0);
+            }
+            if (data_021e5cac != 0) {
+                closeButtonGroup(data_021e5cac);
+            }
+            data_021e5cc0 = 0;
+            data_021e5cac = 0;
+            func_ov005_022890f0();
+            data_021e5ca0 |= 0x8000;
+            freeTextBank();
+            closeAllWindows();
+            func_020a95c0();
+            freeMainSprites();
+            freeSubSprites();
+            endMainActorTask();
+            endSubActorTask();
+            stopSubMapTask();
+            if (data_021e5c9c != 0xFFFF) {
+                func_0208577c(3, data_021e5c9c);
+            }
+            task->state++;
+            break;
+        case 10003:
+            endTask(task);
+            FARM_TASK_ID = 0;
+            clearAllDigimonFlags(0x380);
+            break;
+    }
+}
 
 /* The id of the group in the slot. */
 s32 getGroupId(s32 slot) {

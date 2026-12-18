@@ -6,5 +6,6 @@
 #include "types.h"
 
 void startFarmEventTask(u16 slot, u16 event, s16 unk72, s32 unk8C);
+void func_ov005_02290df8(void);
 
 #endif /* FARM_EVENTS_H */
