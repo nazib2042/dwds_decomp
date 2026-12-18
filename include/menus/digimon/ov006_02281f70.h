@@ -11,6 +11,8 @@ struct DigimonMenu;
 
 void func_ov006_0228210c(struct DigimonMenu *menu);
 void func_ov006_02282620(struct DigimonMenu *menu);
+void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group);
+void func_ov006_02282654(struct DigimonMenu *menu);
 void func_ov006_02281f70(void);
 void func_ov006_02282140(struct DigimonMenu *menu);
 void func_ov006_02282018(s16 button, s16 cursor, struct ButtonGroup *group);

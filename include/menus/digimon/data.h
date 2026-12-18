@@ -457,6 +457,7 @@ extern s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button 
 extern s16 data_ov006_0229f090[3 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f0c0[];
 extern s16 data_ov006_0229f120[5 * 4]; /* x, y, width and height of each button */
+extern s16 data_ov006_0229f148[];
 extern s16 data_ov006_0229f178[6 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f210[6 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f30c[2 * 4]; /* x, y, width and height of each button */

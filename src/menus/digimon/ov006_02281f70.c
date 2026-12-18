@@ -1,7 +1,9 @@
 #include "menus/digimon/ov006_02281f70.h"
 #include "engine/bg/bg_layers.h"
+#include "engine/bg/bg_screen.h"
 #include "engine/data.h"
 #include "engine/gfx/gfx_files.h"
+#include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/sprite/sprite.h"
@@ -10,9 +12,53 @@
 #include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
+#include "items/equipment.h"
 #include "menus/digimon/data.h"
+#include "menus/widgets/menu_displays.h"
 #include "nitro/g2d.h"
 #include "nitro/pad.h"
+
+/* Shows the menu of three by the row of the cursor in the list of the tab
+ * picked, with the cursor on its first choice, and makes their touch buttons. */
+void func_ov006_02282654(struct DigimonMenu *menu) {
+    struct ScrollList *list;
+    struct Sprite *sprite;
+    s32 i;
+
+    switch (menu->tab->cursor) {
+        case 0:
+            list = menu->list0;
+            break;
+        case 1:
+            list = menu->list1;
+            break;
+        case 2:
+            list = menu->list2;
+            break;
+    }
+    if (list->cursor == 5) {
+        menu->work->popupSprite = createMainSprite(0x3D7, data_ov006_0229f148[list->cursor * 4],
+                                                   (s16) (data_ov006_0229f148[list->cursor * 4 + 1] + 0x10), 7, 0);
+        sprite                  = getMainSprite(menu->work->popupSprite);
+        setMainSpriteAnim(menu->work->popupSprite, 3, -1);
+    } else {
+        menu->work->popupSprite =
+            createMainSprite(0x3D7, data_ov006_0229f148[list->cursor * 4], data_ov006_0229f148[list->cursor * 4 + 1], 7, 0);
+        sprite = getMainSprite(menu->work->popupSprite);
+    }
+    menu->popup->prevCursor = 0;
+    menu->popup->cursor     = menu->popup->prevCursor;
+    menu->popupButtons      = createButtonGroup(0x30, menu->popup->cursor, func_ov006_0228221c);
+    if (list->cursor == 5) {
+        for (i = 0; i < 3; i++) {
+            addRectButton(sprite->x, (s16) (sprite->y + i * 16 - 0x38), 0x50, 0x10, 0, menu->popupButtons);
+        }
+    } else {
+        for (i = 0; i < 3; i++) {
+            addRectButton(sprite->x, (s16) (sprite->y + i * 16 + 0x18), 0x50, 0x10, 0, menu->popupButtons);
+        }
+    }
+}
 
 /* Closes the menu of three by a row. */
 void func_ov006_02282620(struct DigimonMenu *menu) {
@@ -20,6 +66,150 @@ void func_ov006_02282620(struct DigimonMenu *menu) {
     if (menu->popupButtons != -1) {
         closeButtonGroup(menu->popupButtons);
         menu->popupButtons = -1;
+    }
+}
+
+/* The callback of the menu of three by a row: a touch moves the cursor and
+ * changes the sprite's animation; A or a tap acts on the row and B or the back
+ * button returns. */
+void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
+    /* match depends on: this declaration order gives the menu pointer r4, the
+     * list r5, taskId r6 and the changed flag r7. */
+    s32 changed;
+    s32 taskId;
+    struct ScrollList *list;
+    struct EquipSlot *slot;
+    struct DigimonMenu *menu;
+
+    menu    = findTask(DIGIMON_MENU_TASK_ID);
+    changed = FALSE;
+    switch (menu->tab->cursor) {
+        case 0:
+            list = menu->list0;
+            break;
+        case 1:
+            list = menu->list1;
+            break;
+        case 2:
+            list = menu->list2;
+            break;
+    }
+    taskId = getTaskId(group);
+    getTouchX();
+    getTouchY();
+    if (button != -1 && menu->popup->cursor != button) {
+        menu->popup->cursor = button;
+        changed             = TRUE;
+    }
+    if (changed == TRUE) {
+        if (list->cursor == 5) {
+            setMainSpriteAnim(menu->work->popupSprite, (s16) (menu->popup->cursor + 3), -1);
+        } else {
+            setMainSpriteAnim(menu->work->popupSprite, menu->popup->cursor, -1);
+        }
+    }
+    if ((getPadPressed() & PAD_BUTTON_A) || takeButtonGroupTap(taskId) != 0) {
+        switch (menu->popup->cursor) {
+            case 0:
+                switch (menu->equipSlots->cursor) {
+                    case 0:
+                        if (menu->tab->cursor != menu->work->unk36C) {
+                            return;
+                        }
+                        slot = menu->work->equipment[menu->list0->cursor + menu->list0->scroll];
+                        if (slot == NULL) {
+                            return;
+                        }
+                        if (func_0205bc40(menu->work->digimon->id, slot->id) == 0) {
+                            return;
+                        }
+                        playSound(1);
+                        closeBackButton();
+                        menu->state = 0x528;
+                        return;
+                    case 1:
+                        if (menu->tab->cursor != menu->work->unk36C) {
+                            return;
+                        }
+                        slot = menu->work->equipment[menu->list1->cursor + menu->list1->scroll];
+                        if (slot == NULL) {
+                            return;
+                        }
+                        if (func_0205bc40(menu->work->digimon->id, slot->id) == 0) {
+                            return;
+                        }
+                        playSound(1);
+                        closeBackButton();
+                        menu->state = 0x528;
+                        return;
+                    case 2:
+                        if (menu->tab->cursor != menu->work->unk36C) {
+                            return;
+                        }
+                        slot = menu->work->equipment[menu->list2->cursor + menu->list2->scroll];
+                        if (slot == NULL) {
+                            return;
+                        }
+                        if (func_0205bc40(menu->work->digimon->id, slot->id) == 0) {
+                            return;
+                        }
+                        playSound(1);
+                        closeBackButton();
+                        menu->state = 0x528;
+                        return;
+                }
+                return;
+            case 1:
+                switch (menu->equipSlots->cursor) {
+                    case 0:
+                        slot = menu->work->equipment[menu->list0->cursor + menu->list0->scroll];
+                        if (slot == NULL) {
+                            return;
+                        }
+                        if (slot->owner != 0 && slot->owner != -1) {
+                            return;
+                        }
+                        playSound(1);
+                        closeBackButton();
+                        menu->state = 0x910;
+                        return;
+                    case 1:
+                        slot = menu->work->equipment[menu->list1->cursor + menu->list1->scroll];
+                        if (slot == NULL) {
+                            return;
+                        }
+                        if (slot->owner != 0 && slot->owner != -1) {
+                            return;
+                        }
+                        playSound(1);
+                        closeBackButton();
+                        menu->state = 0x910;
+                        return;
+                    case 2:
+                        slot = menu->work->equipment[menu->list2->cursor + menu->list2->scroll];
+                        if (slot == NULL) {
+                            return;
+                        }
+                        if (slot->owner != 0 && slot->owner != -1) {
+                            return;
+                        }
+                        playSound(1);
+                        closeBackButton();
+                        menu->state = 0x910;
+                        return;
+                }
+                return;
+            case 2:
+                playSound(3);
+                closeBackButton();
+                menu->state = 0xCF8;
+                return;
+        }
+        return;
+    }
+    if ((getPadPressed() & PAD_BUTTON_B) || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+        playSound(3);
+        menu->state = 0x2468;
     }
 }
 
