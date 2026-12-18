@@ -27,6 +27,7 @@ src/battle/battle_mode/movie.c:
     .text       start:0x02250f14 end:0x022518a8
 
 src/battle/battle_mode/link_setup.c:
+    complete
     .text       start:0x022518a8 end:0x0225427c
 
 src/battle/battle_mode/link_wait.c:

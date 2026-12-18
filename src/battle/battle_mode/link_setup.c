@@ -37,6 +37,7 @@
 #include "menus/widgets/status_window.h"
 #include "menus/widgets/window_anim.h"
 #include "nitro/fs.h"
+#include "nitro/g2.h"
 #include "nitro/g2d.h"
 #include "nitro/pad.h"
 
@@ -189,6 +190,178 @@ void copyLinkWindowLayout(struct WindowLayout *layout, struct TextWindow *window
     window->unk1C  = layout->window.unk1C;
     window->unk20  = layout->window.unk20;
     window->flags  = layout->window.flags;
+}
+
+/* Sets up the party screen: its backgrounds, the units' panels and sprites,
+ * the window text and the link icon, then fills the panels from the party. */
+void func_ov002_02253754(struct LinkSetupTask *task) {
+    struct ScreenCopy copy;
+    struct TextWindow text;
+    u32 i;
+    s32 j;
+    u8 n;
+    u32 colors;
+    u32 color;
+    struct BattleBg *data;
+    struct LinkBgSource *source;
+    struct LinkBg *bg;
+    struct Digimon *digimon;
+    s32 *party;
+
+    switch (task->step) {
+        case 0:
+            func_020a3454(0);
+            hideMainLayers(0x1F);
+            hideSubLayers(0x1F);
+            clearBattleChrState();
+            initSubBattleChrs(0);
+            setSubBgOffset(0, 0, 0);
+            setSubBgOffset(1, 0, 0);
+            setSubBgOffset(2, 0, 0);
+            setSubBgOffset(3, 0, 0);
+            setMainBgOffset(0, 0, 0);
+            setMainBgOffset(1, 0, 0);
+            setMainBgOffset(2, 0, 0);
+            setMainBgOffset(3, 0, 0);
+            setMainBgPriorities(0, 1, 2, 3);
+            setSubBgPriorities(0, 2, 1, 3);
+            func_020a9c40(2, 1, 0xA);
+            func_020a9c40(1, 2, 0x10);
+            func_020a9c40(4, 3, 0x10);
+            func_020a9c40(5, 4, 0x10);
+            func_020a9ae0(2, 5, 0xC);
+            func_020a9ae0(1, 6, 0xE);
+            func_020a9ae0(4, 7, 0xE);
+            func_020a9ae0(5, 8, 0xE);
+            func_020a9ae0(1, 9, 0x10);
+            func_020a9ae0(4, 0xA, 0x10);
+            func_020a9ae0(5, 0xB, 0x10);
+            initUnitPanels();
+            initSpriteSlots();
+            func_020aa308(0, 1);
+            for (j = 0; j < 4; j++) {
+                data_ov002_022626f4[j].loaded = 0;
+                data_ov002_02262f74[j].loaded = 0;
+            }
+            color = 0;
+            for (i = 0; i < 3; i++) {
+                source    = &data_ov002_0225a63c[i];
+                bg        = &data_ov002_022626f4[i];
+                data      = &bg->data;
+                bg->layer = source->layer;
+                loadBattleBgGraphics(source->file, &data->gfx);
+                data->unk218 = loadMainBgChars(bg->layer, -1, data->gfx.chars);
+                colors       = getPaletteSize((s32) data->gfx.paletteFile, data->gfx.palette) >> 1;
+                loadMainPalette((u16) color, (u16) colors, (s32) data->gfx.palette->pRawData);
+                copy.bg    = bg->layer;
+                copy.unk2  = data->unk218;
+                copy.unk4  = color >> 4;
+                copy.x     = source->x;
+                copy.y     = source->y;
+                copy.srcX  = 0;
+                copy.srcY  = 0;
+                copy.width = data->gfx.screen->width / 8;
+                if (source->file == 0) {
+                    /* Background file 0 uses a fixed six-tile height. */
+                    copy.height = 6;
+                } else {
+                    copy.height = data->gfx.screen->height / 8;
+                }
+                copy.src       = data->gfx.screen->data;
+                copy.srcWidth  = data->gfx.screen->width / 8;
+                copy.srcHeight = data->gfx.screen->height / 8;
+                copyMainBgScreenAndFlush((u8 *) &copy);
+                setMainBgOffset(bg->layer, 0, 0);
+                bg->loaded = 1;
+                color += colors;
+            }
+            task->unk2C = func_02083ea8(2, 0xE, 6, 1, 10000);
+            loadBattleBgGraphics(0x63, &data_ov002_022624d8.gfx);
+            /* match depends on: i holds the palette offset and color the loop
+             * index here, swapped from the main-screen loop, to get the target's
+             * registers. */
+            i = 0x40;
+            for (color = 0; color < 2; color++) {
+                source    = &data_ov002_0225a5d4[color];
+                bg        = &data_ov002_02262f74[color];
+                data      = &bg->data;
+                bg->layer = source->layer;
+                loadBattleBgGraphics(source->file, &data->gfx);
+                data->unk218 = loadSubBgChars(bg->layer, -1, data->gfx.chars);
+                colors       = getPaletteSize((s32) data->gfx.paletteFile, data->gfx.palette) >> 1;
+                loadSubPalette((u16) i, (u16) colors, (s32) data->gfx.palette->pRawData);
+                copy.bg        = bg->layer;
+                copy.unk2      = data->unk218;
+                copy.unk4      = i >> 4;
+                copy.x         = source->x;
+                copy.y         = source->y;
+                copy.srcX      = 0;
+                copy.srcY      = 0;
+                copy.width     = data->gfx.screen->width / 8;
+                copy.height    = data->gfx.screen->height / 8;
+                copy.src       = data->gfx.screen->data;
+                copy.srcWidth  = data->gfx.screen->width / 8;
+                copy.srcHeight = data->gfx.screen->height / 8;
+                copySubBgScreenAndFlush((u8 *) &copy);
+                setSubBgOffset(source->layer, 0, 0);
+                bg->loaded = 1;
+                i += colors;
+            }
+            startMenuDisplaysTask();
+            loadSubWindowFrameInSlot(0, 0);
+            task->unk29 = createMenuWindow(0, 1, 1, 8);
+            task->unk34 = func_02083e78(0x42, 0xE, 6, 1, 10000);
+            queueSlotSprite(0x41A, 0, 8, 0xF, 0, 0x80);
+            showSlotSprite(0x80);
+            queueSlotSprite(0x3DB, 0x18, 0x90, 3, 0, 0);
+            showSlotSprite(0);
+            setSlotSpritePriority(0, 1);
+            queueSlotSprite(0x418, 0x10, 0xA8, 0xD, 0, 1);
+            showSlotSprite(1);
+            setSlotSpritePriority(1, 1);
+            loadTextBank(7);
+            copyLinkWindowLayout(&data_ov002_0225a6b8, &text);
+            func_020a6b10(&text);
+            func_020a5338(&text, func_0209d6f8(0x3E), 0, 0x270F);
+            func_020a5d1c(data_ov002_0225a6b8.x, data_ov002_0225a6b8.y, &text);
+            freeWindowImage(&text);
+            func_020db8cc(&REG_BLDCNT, 2, 0x1D, 0xA, 0xC);
+            showMainLinkIcon(7, 0xF);
+            task->step++;
+            break;
+        case 1:
+            party = func_020a1238();
+            for (j = 0; j < LINK_PARTY_SLOT_COUNT; j++) {
+                task->party[j] = *party++;
+            }
+            n     = 0;
+            party = task->party;
+            for (j = 0; j < LINK_PARTY_SLOT_COUNT; party++, j++) {
+                if (*party != 0) {
+                    digimon = getDigimon(*party);
+                    func_0207d404(n, digimon->id, digimon->maxHp, digimon->maxMp);
+                    func_0207debc(n);
+                    if (j < LINK_BATTLE_SLOT_COUNT) {
+                        func_0207d990(n, j * 0x30 + 8, 0x60);
+                    } else {
+                        func_0207d990(n, (j - 5) * 0x30 + 0x68, 0x90);
+                    }
+                    func_0207d524(n, 2);
+                    n++;
+                }
+            }
+            task->cursor = 0;
+            func_ov002_02252f44(task->cursor);
+            task->statusShown = 0;
+            if (task->party[task->cursor] != 0) {
+                task->showStep = 1;
+            }
+            task->held = LINK_NOT_HELD;
+            playBgm(0x14);
+            task->state = LINK_SETUP_SHOW_PARTY;
+            task->step  = 0;
+            break;
+    }
 }
 
 /* Shows the screens and fades the party in. */
