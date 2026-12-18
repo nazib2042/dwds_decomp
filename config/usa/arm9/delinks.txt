@@ -562,6 +562,7 @@ src/field/actors/actor_files.c:
     .text       start:0x020c6858 end:0x020c7108
 
 src/engine/sprite/sprite_resources.c:
+    complete
     .text       start:0x020400f8 end:0x02040c38
 
 src/menus/field_menu/panel.c:
