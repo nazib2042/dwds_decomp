@@ -14,6 +14,6 @@ struct Battle *getBattle(void);
 s32 tickBattleTask();
 void loadBattleBgGraphics(s32 index, struct BgGraphics *gfx);
 void applyBattleDispSelect(void);
-u32 getBattleRandom(u32 range);
+s32 getBattleRandom(s32 range);
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_H */

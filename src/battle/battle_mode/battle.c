@@ -13,7 +13,7 @@ struct Battle *getBattle(void) {
 
 /* A number below range from the battle's table of random numbers, which both
  * DS of a link battle share. */
-u32 getBattleRandom(u32 range) {
+s32 getBattleRandom(s32 range) {
     u32 value = BATTLE->randomTable[BATTLE->randomIndex] % range;
 
     BATTLE->randomIndex++;

@@ -1219,7 +1219,8 @@ enum SkillKind {
  * returns. */
 struct SkillData {
     /* 0x00 */ u16 id;
-    /* 0x02 */ u8 unk02[3];
+    /* 0x02 */ s16 mpCost; /* compared with the unit's MP to disable the skill */
+    /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 kind; /* enum SkillKind */
     /* 0x06 */ u8 unk06[0xA];
     /* 0x10 */ union {

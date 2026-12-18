@@ -95,8 +95,16 @@ struct BattleBg {
     /* 0x218 */ u16 unk218; /* loadMainBgChars's result, handed to func_0208577c and func_02085710 */
 };
 
-/* What the battle knows of a Digimon taking part in it. The four stats are
- * each the sum of three parts. */
+/* One of the seven skill entries of BattleStats: its skill id, -1 for none,
+ * and whether its MP cost is above the unit's MP. */
+struct BattleSkillSlot {
+    /* 0x0 */ s16 id;
+    /* 0x2 */ u8 unk2;
+    /* 0x3 */ u8 unk3[3];
+};
+
+/* What the battle knows of a Digimon taking part in it. The four main stats
+ * are each the sum of three parts; statParts continues with other stats. */
 struct BattleStats {
     /* 0x00 */ s32 id; /* getSpeciesStage gives its stage, func_020a14e8 its enemy data */
     /* 0x04 */ u8 unk04;
@@ -106,7 +114,7 @@ struct BattleStats {
     /* 0x10 */ s32 maxHp;
     /* 0x14 */ s32 mp;
     /* 0x18 */ s32 maxMp;
-    /* 0x1C */ u8 unk1C[0x2A];
+    /* 0x1C */ struct BattleSkillSlot skills[7];
     /* 0x46 */ s16 abilities[4]; /* ids of data_0210c11c, -1 for none */
     /* 0x4E */ u8 unk4E[2];
     /* 0x50 */ u32 turnInterval;
@@ -114,12 +122,31 @@ struct BattleStats {
     /* 0x58 */ u8 unk58;     /* 0xFF for none */
     /* 0x59 */ u8 unk59;
     /* 0x5A */ s16 unk5A;
-    /* 0x5C */ u8 unk5C[4];
-    /* 0x60 */ s16 statParts[4][3];
-    /* 0x78 */ u8 unk78[0x42];
+    /* 0x5C */ u8 statKind;
+    /* 0x5D */ u8 statUnk;
+    /* 0x5E */ s16 statValue;
+    /* 0x60 */ s16 statParts[13][3];
+    /* 0xAE */ u8 unkAE[0xC];
     /* 0xBA */ u16 unkBA;
     /* 0xBC */ s16 unkBC;
     /* 0xBE */ u8 unkBE[6];
+};
+
+/* What a battle action does to a unit's stats: its hp and mp changes, its
+ * status and its stat changes. */
+struct BattleAction {
+    /* 0x0 */ u8 unk0;
+    /* 0x1 */ u8 unk1;
+    /* 0x2 */ s16 hp;
+    /* 0x4 */ s16 mp;
+    /* 0x6 */ u8 status;
+    /* 0x7 */ u8 unk7;
+    /* 0x8 */ s16 statusValue;
+    /* 0xA */ u8 cure;
+    /* 0xB */ u8 statKind;
+    /* 0xC */ s16 statValue;
+    /* 0xE */ u8 unkE;
+    /* 0xF */ u8 unkF;
 };
 
 /* The battle's task, which startBattleTask starts. */

@@ -1,13 +1,18 @@
 #include "menus/digimon/digimon_menu_status.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/data.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
+#include "engine/palette/palette_fade.h"
+#include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
 #include "menus/digimon/data.h"
 #include "menus/widgets/digimon_detail.h"
 #include "menus/widgets/status_window.h"
 #include "nitro/g2.h"
+#include "nitro/g2d.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
 
@@ -64,6 +69,99 @@ void freeDigimonMenuBgs(struct DigimonMenu *menu) {
         heapFree(menu->work->bg[3].screenFile);
         menu->work->bg[3].screenFile = NULL;
     }
+}
+
+/* Loads the Digimon menu's backgrounds: copies their characters and screens
+ * to VRAM, loads their palettes and starts the palette effects. */
+void func_ov006_022880d0(struct DigimonMenu *menu) {
+    struct VramCopy copy     = {0};
+    struct ScreenCopy screen = {0};
+    struct CharacterData *chars;
+    struct NNSG2dPaletteData *palette;
+    struct ScreenData *screenData;
+    s32 size;
+
+    chars     = menu->work->bg[0].chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db54c();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = menu->work->bg[0].palette;
+    size    = getPaletteSize((s32) menu->work->bg[0].paletteFile, palette);
+    loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
+    menu->subPaletteEffect = func_02083e78(2, 0xE, 6, 1, 10000);
+    screenData             = menu->work->bg[0].screen;
+    *(u8 *) &screen.bg     = 0;
+    screen.unk2            = 0;
+    screen.unk4            = 0;
+    screen.x               = 0;
+    screen.y               = 0;
+    screen.srcX            = 0;
+    screen.srcY            = 0;
+    screen.width           = 0x20;
+    screen.height          = 0x20;
+    screen.src             = screenData->data;
+    screen.srcWidth        = 0x20;
+    screen.srcHeight       = 0x20;
+    copySubBgScreenAndFlush((u8 *) &screen);
+
+    chars     = menu->work->bg[1].chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db56c();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = menu->work->bg[1].palette;
+    size    = getPaletteSize((s32) menu->work->bg[1].paletteFile, palette);
+    loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
+    menu->mainPaletteEffect = func_02083ea8(2, 0xE, 6, 1, 10000);
+    screenData              = menu->work->bg[1].screen;
+    *(u8 *) &screen.bg      = 0;
+    screen.unk2             = 0;
+    screen.unk4             = 0;
+    screen.x                = 0;
+    screen.y                = 0;
+    screen.srcX             = 0;
+    screen.srcY             = 0;
+    screen.width            = 0x20;
+    screen.height           = 0x20;
+    screen.src              = screenData->data;
+    screen.srcWidth         = 0x20;
+    screen.srcHeight        = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+
+    chars     = menu->work->bg[2].chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = menu->work->bg[2].palette;
+    size    = getPaletteSize((s32) menu->work->bg[2].paletteFile, palette);
+    /* match depends on the equal-arm ternary: it emits no extra instructions,
+     * but puts the main background-offset setup in the ROM's order. */
+    loadMainPalette(0x50, (u16) (menu ? (size >> 1) : (size >> 1)), (s32) palette->pRawData);
+    screenData       = menu->work->bg[2].screen;
+    screen.bg        = 2;
+    screen.unk2      = 0x380;
+    screen.unk4      = 0x5;
+    screen.x         = 0;
+    screen.y         = 0;
+    screen.srcX      = 0;
+    screen.srcY      = 0;
+    screen.width     = 0x20;
+    screen.height    = 0x20;
+    screen.src       = screenData->data;
+    screen.srcWidth  = 0x20;
+    screen.srcHeight = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+
+    setMainBgOffset(0, 0, 0);
+    setMainBgOffset(1, 0, 0);
+    setMainBgOffset(2, 0, 0);
+    setMainBgOffset(3, 0, 0);
+    setSubBgOffset(0, 0, 0);
+    setSubBgOffset(1, 0, 0);
+    setSubBgOffset(2, 0, 0);
+    setSubBgOffset(3, 0, 0);
 }
 
 /* Clears the VRAM of both screens' backgrounds and sprites, their OAM and

@@ -3,10 +3,51 @@
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_state.h"
+#include "battle/exp_level_up.h"
+#include "engine/digimon/game_data.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/window/message_box.h"
 
+/* Whether the party can flee the enemy units: compares the average speed of
+ * the living enemies with the selected unit's, with the flee rate bonus.
+ * Match depends on the declaration order (i before the pointers) and on
+ * dividing total in place. */
+s32 func_ov002_0224d044(struct Battle *battle, s32 unit) {
+    s32 i;
+    struct BattleUnit *enemy;
+    struct BattleUnit *target;
+    struct BattleStats *stats;
+    s32 bonus;
+    u16 total;
+    u8 count;
+    u16 speed;
+
+    total = 0;
+    count = 0;
+    for (i = FIRST_ENEMY_UNIT, enemy = &battle->units[FIRST_ENEMY_UNIT]; i <= LAST_ENEMY_UNIT; i++, enemy++) {
+        if (enemy->unk00 != -1) {
+            stats = &enemy->stats;
+            if (stats->hp > 0) {
+                count++;
+                total = stats->statParts[3][0] + stats->statParts[3][1] + total;
+            }
+        }
+    }
+    total /= count;
+    target = &battle->units[unit];
+    stats  = &target->stats;
+    speed  = stats->statParts[3][0] + stats->statParts[3][1] + stats->statParts[3][2];
+    bonus  = getFleeRateBonus(0, target->unk04);
+    if (total < speed) {
+        if (getBattleRandom(0x6A) < bonus + 0x4B) {
+            return 1;
+        }
+    } else if (getBattleRandom(0x6A) < bonus + 0x32) {
+        return 1;
+    }
+    return 0;
+}
 /* A skill of the pairs from 0xE6 on (Positron Laser, Mega Tornado, ...): the
  * pair is the unit's unk05, and the second of it is taken once the Digimon's
  * stage (getSpeciesStage) is above 1. */
@@ -55,6 +96,42 @@ u8 getEffectLength(struct Battle *battle, s32 unit, s32 length) {
     return length + getAbilityBonus(0x1C, length, battle->units[unit].stats.abilities);
 }
 
+/* The bonus a skill of the given kind and value gets from the unit's
+ * abilities: kind 1 to 7 selects effects 0x24 to 0x2A, and all kinds get
+ * effect 0x2B. */
+s32 func_ov002_0224ce70(struct Battle *battle, s32 unit, s32 kind, s32 value) {
+    s16 *abilities;
+    s32 effect;
+
+    switch (kind) {
+        case 1:
+            effect = 0x24;
+            break;
+        case 2:
+            effect = 0x25;
+            break;
+        case 3:
+            effect = 0x26;
+            break;
+        case 4:
+            effect = 0x27;
+            break;
+        case 5:
+            effect = 0x28;
+            break;
+        case 6:
+            effect = 0x29;
+            break;
+        case 7:
+            effect = 0x2A;
+            break;
+        default:
+            return 0;
+    }
+    abilities = battle->units[unit].stats.abilities;
+    return getAbilityBonus(effect, value, abilities) + getAbilityBonus(0x2B, value, abilities);
+}
+
 /* Copies a unit's stats into a Digimon record, for the damage formulas. */
 void func_ov002_0224cda4(struct BattleStats *stats, struct Digimon *digimon) {
     s32 i;
@@ -95,6 +172,184 @@ void func_ov002_0224cd48(struct BattleStats *stats, struct Digimon *digimon) {
         stats->unk58 = unk100;
     }
     stats->unkBC = digimon->unk72;
+}
+
+/* One of battle->unk3614's 50 four-byte counts: an id and how many are left. */
+struct BattleCount {
+    u16 id;
+    u8 count;
+    u8 unk3;
+};
+
+/* Takes one from the count of the entry with id; once a count reaches 0,
+ * removes the entry and moves the ones after it down. */
+void func_ov002_0224cca0(struct Battle *battle, u16 id) {
+    s32 i;
+    struct BattleCount *entry;
+    struct BattleCount *next;
+
+    entry = (struct BattleCount *) battle->unk3614;
+    for (i = 0; i < 0x32; i++, entry++) {
+        if (entry->id == id) {
+            entry->count--;
+            if (entry->count != 0) {
+                return;
+            }
+            next = entry + 1;
+            for (; i < 0x31; i++, entry++, next++) {
+                if (next->id == 0xFFFF) {
+                    break;
+                }
+                entry->id    = next->id;
+                entry->count = next->count;
+            }
+            for (; i < 0x32; i++) {
+                (entry++)->id = 0xFFFF;
+            }
+            return;
+        }
+    }
+}
+
+/* Applies an action to a unit's stats: its HP, MP, status, the usability of
+ * its seven skills, and then its stat change to the enemy group when it is
+ * one of a species group of more than one. Match depends on the declaration
+ * order, on the skill flag's branches in increasing order, and on indexing the
+ * enemy slice through a pointer to its first unit. */
+void func_ov002_0224c92c(struct BattleStats *stats, struct BattleAction *action) {
+    s32 count;
+    struct Battle *battle;
+    s32 i;
+    s32 id;
+    struct SkillData *skill;
+
+    if (func_0207f930(stats->id) >= 2) {
+        battle = getBattle();
+        id     = func_0207f8d0(stats->id);
+        for (i = FIRST_ENEMY_UNIT; i < BATTLE_UNIT_COUNT; i++) {
+            if (battle->units[i].stats.id == id) {
+                stats = &battle->units[i].stats;
+                count = 5;
+                break;
+            }
+        }
+    } else {
+        count = 1;
+    }
+    stats->hp += action->hp;
+    if (stats->hp < 0) {
+        stats->hp    = 0;
+        stats->unk58 = 2;
+        if ((stats->unk04 & 1) == 0) {
+            if (stats->unkBA >= 5) {
+                stats->unkBA -= 5;
+            } else {
+                stats->unkBA = 0;
+            }
+            stats->unk04 |= 1;
+        }
+    } else if (stats->maxHp < stats->hp) {
+        stats->hp = stats->maxHp;
+    }
+    if (stats->maxMp > 0) {
+        stats->mp += action->mp;
+        if (stats->mp < 0) {
+            stats->mp = 0;
+        } else if (stats->maxMp < stats->mp) {
+            stats->mp = stats->maxMp;
+        }
+        for (i = 0; i < 7; i++) {
+            if (stats->skills[i].id == -1) {
+                continue;
+            }
+            skill = func_020a1268((u16) stats->skills[i].id);
+            if (skill->mpCost <= stats->mp) {
+                stats->skills[i].unk2 = 0;
+            } else {
+                stats->skills[i].unk2 = 1;
+            }
+        }
+    }
+    if (action->cure != 0xFF) {
+        stats->unk58 = 0xFF;
+        stats->unk59 = 0;
+        stats->unk5A = 0;
+    }
+    if (action->status != 0xFF && stats->unk58 != action->status) {
+        stats->unk58 = action->status;
+        stats->unk59 = action->unk7;
+        if (action->status == 0) {
+            stats->unk5A = action->statusValue;
+        } else if (action->status == 5) {
+            stats->nextTurn += stats->turnInterval;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        if (count == 5) {
+            if ((&battle->units[FIRST_ENEMY_UNIT])[i].unk00 == -1) {
+                continue;
+            }
+            stats = &battle->units[FIRST_ENEMY_UNIT + i].stats;
+        }
+        if (action->statKind == 0xFF) {
+            continue;
+        }
+        switch (action->statKind) {
+            case 0:
+            case 1:
+                stats->statParts[0][1] = action->statValue;
+                break;
+            case 2:
+            case 3:
+                stats->statParts[1][1] = action->statValue;
+                break;
+            case 4:
+            case 5:
+                stats->statParts[2][1] = action->statValue;
+                break;
+            case 6:
+            case 7:
+                stats->statParts[3][1] = action->statValue;
+                break;
+            case 8:
+            case 9:
+                stats->statParts[6][1] = action->statValue;
+                break;
+            case 10:
+            case 11:
+                stats->statParts[7][1] = action->statValue;
+                break;
+            case 12:
+            case 13:
+                stats->statParts[8][1] = action->statValue;
+                break;
+            case 14:
+            case 15:
+                stats->statParts[9][1] = action->statValue;
+                break;
+            case 16:
+            case 17:
+                stats->statParts[10][1] = action->statValue;
+                break;
+            case 18:
+            case 19:
+                stats->statParts[11][1] = action->statValue;
+                break;
+            case 20:
+            case 21:
+                stats->statParts[12][1] = action->statValue;
+                break;
+            case 22:
+            case 23:
+                for (i = 6; i <= 12; i++) {
+                    stats->statParts[i][1] = action->statValue;
+                }
+                break;
+        }
+        stats->statKind  = action->statKind;
+        stats->statUnk   = action->unkE;
+        stats->statValue = action->statValue;
+    }
 }
 
 /* Starts the battle's task; the game passes 0. */

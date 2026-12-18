@@ -35,6 +35,7 @@ src/battle/battle_mode/link_wait.c:
     .text       start:0x0225427c end:0x02254650
 
 src/battle/battle_mode/start_battle.c:
+    complete
     .text       start:0x0224c8f4 end:0x0224d15c
 
 src/battle/battle_mode/panels.c:

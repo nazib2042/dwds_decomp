@@ -29,6 +29,7 @@ src/menus/digimon/digimon_menu_pages.c:
     .text       start:0x022873d0 end:0x02287ca4
 
 src/menus/digimon/digimon_menu_status.c:
+    complete
     .text       start:0x02287ca4 end:0x02288698
 
 src/menus/digimon/digimon_menu.c:

@@ -7,6 +7,7 @@
 #include "types.h"
 
 struct Battle;
+struct BattleAction;
 struct BattleStats;
 struct Digimon;
 
@@ -17,5 +18,9 @@ void func_ov002_0224cd48(struct BattleStats *stats, struct Digimon *digimon);
 u16 func_ov002_0224cff8(struct Battle *battle, s32 index);
 s32 hasAbilityEffect(struct Battle *battle, s32 unit, s32 effect);
 void func_ov002_0224cda4(struct BattleStats *stats, struct Digimon *digimon);
+s32 func_ov002_0224ce70(struct Battle *battle, s32 unit, s32 kind, s32 value);
+void func_ov002_0224cca0(struct Battle *battle, u16 id);
+void func_ov002_0224c92c(struct BattleStats *stats, struct BattleAction *action);
+s32 func_ov002_0224d044(struct Battle *battle, s32 unit);
 
 #endif /* BATTLE_BATTLE_MODE_START_BATTLE_H */
