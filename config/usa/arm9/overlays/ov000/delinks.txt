@@ -17,6 +17,7 @@ src/field/map/map_character.c:
     .text       start:0x021fb290 end:0x021fbb2c
 
 src/field/map/ov000_021fbb2c.c:
+    complete
     .text       start:0x021fbb2c end:0x021fc674
 
 src/field/map/map_task_end.c:
@@ -32,6 +33,7 @@ src/field/map/ov000_021ff94c.c:
     complete
 
 src/field/map/map_files.c:
+    complete
     .text       start:0x022011cc end:0x022020d0
 
 src/field/map/map_sub_character.c:

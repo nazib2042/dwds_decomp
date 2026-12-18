@@ -7,6 +7,7 @@
 #include "types.h"
 
 struct ButtonGroup;
+struct DigimonMenu;
 struct StatusScreen;
 
 u8 isDigimonMenuClosed(void);
@@ -14,5 +15,7 @@ BOOL isRectTappedInclusive(s32 x, s32 y, s32 width, s32 height);
 void closeStatusTechniqueButtons(struct StatusScreen *screen);
 void func_ov006_0228b468(s16 touched, s16 cursor, struct ButtonGroup *group);
 void openStatusTechniqueButtons(struct StatusScreen *screen);
+void func_ov006_0228b8bc(s16 touched, s16 cursor, struct ButtonGroup *group);
+void func_ov006_0228b218(struct DigimonMenu *menu);
 
 #endif /* MENUS_DIGIMON_OV006_0228B1F8_H */

@@ -73,4 +73,5 @@ src/farm/events.c:
     .text       start:0x022908b4 end:0x02291a34
 
 src/farm/panel_status.c:
+    complete
     .text       start:0x02280098 end:0x02280d24

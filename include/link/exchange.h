@@ -75,6 +75,8 @@ struct LinkPacket {
 
 extern s32 EXCHANGE_TASK_ID; /* the exchange's task id */
 extern s32 EXCHANGE_ACTIVE; /* the exchange's task, 0 for none */
+extern u16 data_021b77b4;
+extern u16 data_021b77b8;
 
 void freeExchangeFonts(void);
 void loadExchangeFonts(void);

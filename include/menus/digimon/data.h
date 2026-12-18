@@ -114,8 +114,8 @@ struct Ov006Unk58Work {
     /* 0x6 */ u8 unk6;
     /* 0x7 */ u8 unk7;
     /* 0x8 */ u8 unk8;
-    /* 0x9 */ u8 unk9;
-    /* 0xA */ u8 unkA;
+    /* 0x9 */ s8 unk9;
+    /* 0xA */ s8 unkA;
 };
 
 /* The block of the heap of the Digimon menu, 0x978 bytes (made by
@@ -131,7 +131,8 @@ struct DigimonMenuWork {
     /* 0x328 */ s32 unk328;
     /* 0x32C */ u32 unk32C;
     /* 0x330 */ u32 scrollBarSprite;
-    /* 0x334 */ u8 unk334[0xC];
+    /* 0x334 */ u8 unk334[8];
+    /* 0x33C */ u32 unk33C;
     /* 0x340 */ u32 unk340[5];
     /* 0x354 */ u8 unk354[4];
     /* 0x358 */ u32 popupSprite;
@@ -482,6 +483,7 @@ extern s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button 
 extern s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f090[3 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f0c0[];
+extern s16 data_ov006_0229f0f8[5 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f120[5 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229f148[];
 extern s16 data_ov006_0229f178[6 * 4]; /* x, y, width and height of each button */

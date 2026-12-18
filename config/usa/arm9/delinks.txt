@@ -32,6 +32,7 @@ src/engine/sprite/sprite_create.c:
     .text       start:0x02040c38 end:0x02041504
 
 src/engine/bg/bg_screen.c:
+    complete
     .text       start:0x02041504 end:0x02041ecc
 
 src/engine/bg/bg_screen_task.c:
@@ -39,6 +40,7 @@ src/engine/bg/bg_screen_task.c:
     .text       start:0x02041ecc end:0x020427c4
 
 src/engine/bg/bg_load.c:
+    complete
     .text       start:0x020427c4 end:0x02042fdc
 
 src/engine/ui/dial.c:
@@ -62,6 +64,7 @@ src/menus/digiconvert/convert_scene.c:
     .text       start:0x020469f0 end:0x020474b8
 
 src/menus/digimon/menu_digivolve.c:
+    complete
     .text       start:0x020474b8 end:0x0204801c
 
 src/engine/bg/bg_affine.c:
@@ -139,6 +142,7 @@ src/link/exchange_panels_task.c:
     .text       start:0x02068174 end:0x02068a00
 
 src/link/exchange.c:
+    complete
     .text       start:0x02068a00 end:0x02069dcc
 
 src/link/exchange_programs.c:
@@ -146,6 +150,7 @@ src/link/exchange_programs.c:
     .text       start:0x02069dcc end:0x0206aaa4
 
 src/link/exchange_start.c:
+    complete
     .text       start:0x0206aaa4 end:0x0206b480
 
 src/link/link_screen.c:
@@ -464,6 +469,7 @@ src/menus/shop/item_equipment_shop.c:
     .text       start:0x020d1ffc end:0x020d5598
 
 src/menus/shop/shop_ui.c:
+    complete
     .text       start:0x020d5598 end:0x020d5f14
 
 src/battle/equip_bonus.c:

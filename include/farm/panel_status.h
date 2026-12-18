@@ -11,6 +11,8 @@ struct DigimonPanel;
 
 void func_ov005_02280704(void);
 void func_ov005_022809f4(void);
+void func_ov005_02280098(struct DigimonPanel *panel, struct Digimon *digimon);
+void func_ov005_022802ac(struct DigimonPanel *panel, struct Digimon *digimon);
 void func_ov005_022804c0(struct DigimonPanel *panel, struct Digimon *digimon);
 void func_ov005_022805e0(struct DigimonPanel *panel, struct Digimon *digimon);
 

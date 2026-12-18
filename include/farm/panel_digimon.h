@@ -19,5 +19,6 @@ void func_ov005_0227fe6c(s32 digimon);
 void func_ov005_0227fc64(void);
 void func_ov005_0227fe08(s32 digimon);
 void func_ov005_0227fe84(struct ActorView *view);
+void func_ov005_0227febc(void);
 
 #endif /* FARM_PANEL_DIGIMON_H */

@@ -20,5 +20,6 @@ void releaseSubMapCharacter(s32 character);
 void releaseMainMapCharacter(s32 character);
 void func_ov000_021fb95c(s16 x, s16 y, s16 value);
 void scrollSubMap(s16 x, s16 y, s16 value);
+void func_ov000_021fcb90(void);
 
 #endif /* FIELD_MAP_MAP_CHARACTER_H */

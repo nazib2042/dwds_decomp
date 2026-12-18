@@ -41,7 +41,7 @@ struct LinkSessionWork {
     /* 0x168 */ s64 unk168; /* func_020b50f0's */
     /* 0x170 */ u8 unk170[8];
     /* 0x178 */ u16 unk178; /* shown with system text 0x3D */
-    /* 0x17A */ u16 unk17A[6]; /* allocMainVram's */
+    /* 0x17A */ s16 unk17A[6]; /* allocMainVram's */
     /* 0x186 */ u16 unk186;
 };
 
@@ -61,7 +61,7 @@ struct LinkSession {
     /* 0x3C */ s32 unk3C; /* when set, ending the session calls func_0207270c(2, 0) */
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 kind; /* LINK_KIND of its mode */
-    /* 0x48 */ s16 unk48;
+    /* 0x48 */ u16 unk48;
     /* 0x4A */ u16 unk4A;
     /* 0x4C */ u8 unk4C;
     /* 0x4D */ u8 unk4D[3];

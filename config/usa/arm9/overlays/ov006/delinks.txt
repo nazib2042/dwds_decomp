@@ -9,6 +9,7 @@ src/menus/digimon/tamer_play_time.c:
     complete
 
 src/menus/digimon/tamer_screen.c:
+    complete
     .text       start:0x0227bd1c end:0x0227cbd0
 
 src/menus/digimon/item_menu_choices.c:
@@ -16,6 +17,7 @@ src/menus/digimon/item_menu_choices.c:
     .text       start:0x0227f7e4 end:0x0228011c
 
 src/menus/digimon/item_menu.c:
+    complete
     .text       start:0x0228011c end:0x02281618
 
 src/menus/digimon/item_menu_open.c:
@@ -23,6 +25,7 @@ src/menus/digimon/item_menu_open.c:
     .text       start:0x02281618 end:0x02281f70
 
 src/menus/digimon/ov006_0228666c.c:
+    complete
     .text       start:0x0228666c end:0x022873d0
 
 src/menus/digimon/digimon_menu_pages.c:
@@ -34,9 +37,11 @@ src/menus/digimon/digimon_menu_status.c:
     .text       start:0x02287ca4 end:0x02288698
 
 src/menus/digimon/digimon_menu.c:
+    complete
     .text       start:0x02288698 end:0x0228a6d8
 
 src/menus/digimon/ov006_0228b1f8.c:
+    complete
     .text       start:0x0228b1f8 end:0x0228c2ec
 
 src/menus/digimon/status_screen_pages.c:
@@ -52,6 +57,7 @@ src/menus/digimon/learn_trait_menu.c:
     .text       start:0x0228e900 end:0x02290058
 
 src/menus/digimon/learn_trait_menu_open.c:
+    complete
     .text       start:0x02290058 end:0x02290ccc
 
 src/menus/digimon/digivolve_tree.c:
@@ -118,9 +124,11 @@ src/menus/digimon/ov006_02281f70.c:
     .text       start:0x02281f70 end:0x02282850
 
 src/menus/digimon/tab_list3.c:
+    complete
     .text       start:0x02282850 end:0x022832a8
 
 src/menus/digimon/tab_list2.c:
+    complete
     .text       start:0x022832a8 end:0x02283cf4
 
 src/menus/digimon/technique_rows.c:
@@ -136,6 +144,7 @@ src/menus/digimon/guide_list.c:
     .text       start:0x0229ac6c end:0x0229b75c
 
 src/menus/digimon/tab_list1.c:
+    complete
     .text       start:0x02283cf4 end:0x02284744
 
 src/menus/digimon/equip_rows.c:

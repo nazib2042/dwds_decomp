@@ -493,6 +493,17 @@ extern struct BattleMapFiles *data_ov002_022587b0[]; /* the layers' "%sa..." fil
 extern struct BattleMapFiles *data_ov002_022588c4[]; /* the second layers' "%sb..." files */
 extern struct BattleMapLayerFile *data_ov002_02258588[]; /* the layers' file names */
 extern struct BattleMapLayerFile *data_ov002_0225869c[]; /* the second layers' file names */
+/* The "/dat/btmap/" path prefix, one copy for each of the map files' paths. */
+extern char data_ov002_02256f80[];
+extern char data_ov002_02256f8c[];
+extern char data_ov002_02256f98[];
+extern char data_ov002_02256fa4[];
+extern char data_ov002_02256fb0[];
+extern char data_ov002_02256fbc[];
+extern char data_ov002_02256fc8[];
+extern char data_ov002_02256fd4[];
+extern char data_ov002_02256fe0[];
+extern char data_ov002_02256fec[];
 extern struct BattleMapLayer data_021ab8e8[8];
 extern struct BattleMapLayer data_021ab868[8];
 extern u16 data_ov002_02256f60[]; /* the 16 white colors of the map palette's top row */
