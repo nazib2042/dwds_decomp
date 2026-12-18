@@ -99,6 +99,7 @@ src/menus/widgets/menu_displays.c:
 
 src/items/inventory.c:
     .text       start:0x0205c8ec end:0x0205d750
+    complete
 
 src/menus/digiconvert/digiconvert_data.c:
     .text       start:0x0205d750 end:0x0205e638
