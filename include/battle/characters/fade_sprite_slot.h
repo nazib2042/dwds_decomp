@@ -23,7 +23,8 @@ void startFadeTask(s16 start, s16 count, s16 level);
 BOOL runMoveScriptCommand(void);
 u8 isMainListSpriteDone(u32 index);
 void tickListSprites(void);
-void startMainListSprite(s32 kind, s32 palette, s16 x, s16 y, s16 seq, u32 index);
+void startMainListSprite(s32 kind, s32 palette, s16 x, s16 y, u16 seq, u32 index);
+void startSubListSprite(s32 kind, s32 palette, s16 x, s16 y, u16 seq, u32 index);
 void endSubListSprite(s32 index);
 void endMainListSprite(s32 index);
 

@@ -14,6 +14,9 @@
  * file, placed at one of the screen's places. */
 #define BATTLE_CHR_COUNT 5
 
+/* The records of BATTLE_CHR_FILES and its file tables, one for each character. */
+#define BATTLE_CHR_FILE_COUNT 278
+
 /* struct BattleChr's flags. */
 #define BATTLE_CHR_IN_USE 1
 #define BATTLE_CHR_HIDDEN 0x10 /* not drawn and its sequence stopped */
@@ -63,6 +66,12 @@ struct BtchrFrame {
     /* 0x2 */ u16 duration;
 };
 
+/* A battle character place's position, in a battle map layer animation's head. */
+struct BattleChrPos {
+    /* 0x0 */ u16 x;
+    /* 0x2 */ u16 y;
+};
+
 /* The head of a .a file. */
 struct BtchrAnim {
     /* 0x0 */ u16 size; /* twice the tiles it takes from the screen's pool */
@@ -72,6 +81,22 @@ struct BtchrAnim {
     /* 0x8 */ s16 unk8;
     /* 0xA */ s16 unkA;
     /* 0xC */ struct BtchrFrame frames[1];
+};
+
+/* What a battle character's .l file unpacks into: the pointer at 0x4 is the
+ * CellData the character draws. */
+struct BtchrCellBank {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ struct CellData *cell;
+};
+
+/* One of the cell animations in data_ov001_0220bfec, 0x54 bytes each; its
+ * cell at 0x2C is the CellData func_020ba338 selects. */
+struct BtchrCellAnim {
+    /* 0x00 */ u8 unk0[0x2C];
+    /* 0x2C */ struct CellData *cell;
+    /* 0x30 */ u8 unk30[0x24];
 };
 
 /* A battle character on one screen, a sprite animated from its .a file. */
@@ -102,13 +127,13 @@ struct BattleChr {
     /* 0x3E */ s16 loops;
     /* 0x40 */ s16 unk40;
     /* 0x42 */ u16 sprite;
-    /* 0x44 */ void *chrData;
-    /* 0x48 */ void *unk48;
-    /* 0x4C */ void *unk4C;
-    /* 0x50 */ void *unk50;
+    /* 0x44 */ struct CharacterData *chrData;
+    /* 0x48 */ struct BtchrCellBank *unk48;
+    /* 0x4C */ struct BtchrCellAnim *unk4C;
+    /* 0x50 */ struct CellAnimFile *unk50;
     /* 0x54 */ struct BtchrAnim *anim;
     /* 0x58 */ struct BtchrFrame *frames;
-    /* 0x5C */ void *paletteData;
+    /* 0x5C */ struct NNSG2dPaletteData *paletteData;
     /* 0x60 */ u8 animDone;
 };
 
@@ -131,20 +156,13 @@ struct ChrPlaceTask {
 
 #define CHR_PLACE_TASK_NEW 0xFFFF
 
-/* An effect drawn into a BG map, at a place counted in tiles. */
-struct BgEffect {
-    /* 0x00 */ s16 x;
-    /* 0x02 */ s16 y;
-    /* 0x04 */ s16 unk04;
-    /* 0x06 */ s16 unk06;
-    /* 0x08 */ s32 flags; /* EFFECT_IN_USE, EFFECT_ENDING */
-    /* 0x0C */ u16 effect;
-    /* 0x0E */ u16 unk0E;
-    /* 0x10 */ s32 slot;
-    /* 0x14 */ u8 unk14[0xD0];
-    /* 0xE4 */ void *unkE4;
-    /* 0xE8 */ void *unkE8;
-    /* 0xEC */ void *unkEC;
+/* One frame of an effect's "<n>d" file: how long it shows, the cell to draw
+ * and the two blend values to set; a duration of 0xFFFF ends the list. */
+struct BgEffectFrame {
+    /* 0x0 */ u16 duration;
+    /* 0x2 */ u16 cell;
+    /* 0x4 */ u16 ev1;
+    /* 0x6 */ u16 ev2;
 };
 
 /* The head of an effect's "<n>d" file, as the effect loaders read it: unk2
@@ -155,6 +173,35 @@ struct BgEffectFile {
     /* 0x2 */ u16 unk2;
     /* 0x4 */ u16 unk4;
     /* 0x6 */ u16 unk6;
+    /* 0x8 */ u16 unk8;
+    /* 0xA */ u16 width;
+    /* 0xC */ u16 height;
+    /* 0xE */ struct BgEffectFrame frames[1];
+};
+
+/* An effect drawn into a BG map, at a place counted in tiles. */
+struct BgEffect {
+    /* 0x00 */ s16 x;
+    /* 0x02 */ s16 y;
+    /* 0x04 */ s16 unk04;
+    /* 0x06 */ s16 unk06;
+    /* 0x08 */ s32 flags; /* EFFECT_IN_USE, EFFECT_ENDING */
+    /* 0x0C */ u16 effect;
+    /* 0x0E */ u16 unk0E;
+    /* 0x10 */ s32 slot;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ u16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ u16 unk22;
+    /* 0x24 */ struct CharacterData *chars[16];
+    /* 0x64 */ struct ScreenData *screens[32];
+    /* 0xE4 */ struct BgEffectFile *file;
+    /* 0xE8 */ struct BgEffectFrame *frames;
+    /* 0xEC */ struct NNSG2dPaletteData *paletteData;
 };
 
 /* A sprite of one of the 16-slot lists, drawn at x, y plus the tile offset
@@ -212,15 +259,23 @@ extern struct Task *MAIN_BG_EFFECT_TASK;
 extern struct Task *SUB_BG_EFFECT_TASK;
 extern s32 data_ov001_0222aff4;
 extern struct Task *LIST_SPRITE_TASK;
-extern u16 SUB_BG_EFFECT_PALETTES[];
-extern u16 MAIN_BG_EFFECT_PALETTES[];
+extern u16 SUB_BG_EFFECT_PALETTES[BG_EFFECT_FILE_COUNT];
+extern u16 MAIN_BG_EFFECT_PALETTES[BG_EFFECT_FILE_COUNT];
 extern struct BgEffect MAIN_BG_EFFECTS[BG_EFFECT_COUNT];
 extern struct BgEffect SUB_BG_EFFECTS[BG_EFFECT_COUNT];
 extern struct ListSprite MAIN_LIST_SPRITES[LIST_SPRITE_COUNT];
-extern s16 SUB_BG_EFFECT_VRAM[][8];
-extern s16 MAIN_BG_EFFECT_VRAM[][8];
-extern u8 SUB_BATTLE_CHR_RELOAD[];
-extern u8 MAIN_BATTLE_CHR_RELOAD[];
+extern s16 SUB_BG_EFFECT_VRAM[BG_EFFECT_FILE_COUNT][8];
+extern s16 MAIN_BG_EFFECT_VRAM[BG_EFFECT_FILE_COUNT][8];
+extern u8 SUB_BATTLE_CHR_RELOAD[BATTLE_CHR_FILE_COUNT];
+extern u8 MAIN_BATTLE_CHR_RELOAD[BATTLE_CHR_FILE_COUNT];
+/* The VRAM base functions each background of either screen uses, indexed by
+ * an effect's background: start and tick of the main and sub screens. */
+extern s32 (*data_ov001_02200524[4])(void);
+extern s32 (*data_ov001_02200534[4])(void);
+extern s32 (*data_ov001_02200544[4])(void);
+extern s32 (*data_ov001_02200554[4])(void);
+/* Whether the characters' sequences run. */
+extern u8 data_ov001_02208ce0;
 /* The effects' names in /dat/bgeff/ are a table at data_ov001_02200564, four
  * an effect: two lists of names, then its "<n>p" and "<n>d" files. The symbols
  * after the first start at the table's later columns: the "p" and "d" files. */
@@ -247,25 +302,36 @@ extern void *data_ov001_0221a0b4[BG_EFFECT_FILE_COUNT][16];
 extern struct CharacterData *data_ov001_02216a74[BG_EFFECT_FILE_COUNT][16];
 extern void *data_ov001_0221d6f4[BG_EFFECT_FILE_COUNT][32];
 extern struct ScreenData *data_ov001_02224374[BG_EFFECT_FILE_COUNT][32];
-extern struct BtchrFiles BATTLE_CHR_FILES[];
+extern struct BtchrFiles BATTLE_CHR_FILES[BATTLE_CHR_FILE_COUNT];
 extern char data_ov001_02201300[];
 extern char data_ov001_02201308[];
 extern char data_ov001_02201314[];
 extern char data_ov001_0220131c[];
+extern char data_ov001_02201328[];
+extern char data_ov001_02201330[];
+extern char data_ov001_0220133c[];
+extern char data_ov001_02201344[];
 extern char data_ov001_02201350[];
 extern char data_ov001_02201358[];
 extern char data_ov001_02201364[];
 extern char data_ov001_0220136c[];
 extern char data_ov001_02208cc0[];
 extern char data_ov001_02208cc4[];
-extern s8 BTCHR_P_USERS[];
-extern s8 BTCHR_A_USERS[];
-extern s8 BTCHR_C_USERS[];
-extern void *BTCHR_C_FILES[];
-extern struct NNSG2dPaletteData *BTCHR_PALETTES[];
-extern void *BTCHR_P_FILES[];
-extern void *BTCHR_A_FILES[];
-extern struct CharacterData *BTCHR_CHAR_DATA[];
+extern s8 BTCHR_P_USERS[BATTLE_CHR_FILE_COUNT];
+extern s8 BTCHR_A_USERS[BATTLE_CHR_FILE_COUNT];
+extern s8 BTCHR_C_USERS[BATTLE_CHR_FILE_COUNT];
+extern void *BTCHR_C_FILES[BATTLE_CHR_FILE_COUNT];
+extern struct NNSG2dPaletteData *BTCHR_PALETTES[BATTLE_CHR_FILE_COUNT];
+extern void *BTCHR_P_FILES[BATTLE_CHR_FILE_COUNT];
+extern void *BTCHR_A_FILES[BATTLE_CHR_FILE_COUNT];
+extern struct CharacterData *BTCHR_CHAR_DATA[BATTLE_CHR_FILE_COUNT];
+extern s8 data_ov001_022091a4[BATTLE_CHR_FILE_COUNT];
+extern s8 data_ov001_022093d4[BATTLE_CHR_FILE_COUNT];
+extern void *data_ov001_022098d4[BATTLE_CHR_FILE_COUNT];
+extern void *data_ov001_0220b2e4[BATTLE_CHR_FILE_COUNT];
+extern struct BtchrCellBank *data_ov001_0220b73c[BATTLE_CHR_FILE_COUNT];
+extern struct CellAnimFile *data_ov001_0220ae8c[BATTLE_CHR_FILE_COUNT];
+extern struct BtchrCellAnim data_ov001_0220bfec[BATTLE_CHR_FILE_COUNT];
 extern struct ListSprite SUB_LIST_SPRITES[LIST_SPRITE_COUNT];
 
 #endif /* BATTLE_CHARACTERS_DATA_H */

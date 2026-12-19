@@ -12,10 +12,13 @@ void freeSubBattleChrTiles(s16 offset);
 s16 allocSubBattleChrTiles(s16 size);
 void freeMainBattleChrTiles(s16 offset);
 s16 allocMainBattleChrTiles(s16 size);
+u8 func_ov001_021f9d58(u16 place, s16 *x, s16 *y);
+void func_ov001_021f9ea8(u16 place, s16 *x, s16 *y);
 void tickMainBattleChrs(void);
 void sortMainBattleChrs(void);
 void sortSubBattleChrs(void);
 void tickSubBattleChrs(void);
+void func_ov001_021fa008(u16 place, s16 *x, s16 *y);
 /* Takes the slot, but func_ov002_02233b48 calls it with none: the slot it
  * checks is already in r0. */
 u8 isMainBattleChrSeqDone();

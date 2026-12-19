@@ -30,6 +30,7 @@ void loadSubBattleChrPalette(s32 chr, s32 palette);
 void loadMainBattleChrPalette(s32 chr, s32 palette);
 void loadBattleChrAnim(s32 chr);
 void loadBattleChrChars(s32 chr);
+void func_ov001_021fb640(s32 chr);
 void startMainBattleChrPlaceTask(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, u8 unk2E, u8 withSprite, s32 delay,
                                  u16 priority);
 void startSubBattleChrPlaceTask(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, u8 unk2E, u8 withSprite, s32 delay,

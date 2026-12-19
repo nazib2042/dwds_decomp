@@ -1,12 +1,249 @@
 #include "battle/characters/chr.h"
+#include "battle/battle_mode/data.h"
 #include "battle/characters/chr_draw.h"
 #include "battle/characters/data.h"
 #include "engine/bg/bg_layers.h"
+#include "engine/bg/bg_screen.h"
 #include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/system.h"
+
+/* The same for the main screen. */
+void placeMainBattleChr(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, u8 unk2E, u8 withSprite) {
+    struct BattleChr *chrPtr;
+    struct Sprite *sprite;
+    s32 value;
+
+    if (slot >= BATTLE_CHR_COUNT) {
+        return;
+    }
+    chrPtr = &MAIN_BATTLE_CHRS[slot];
+    if (!(chrPtr->flags & BATTLE_CHR_IN_USE) || chrPtr->chr != chr) {
+        removeMainBattleChr(slot);
+        chrPtr->chr = chr;
+        chrPtr->seq = 0;
+        chrPtr->flags |= BATTLE_CHR_IN_USE | BATTLE_CHR_HIDDEN;
+        loadBattleChrChars(chr);
+        loadBattleChrAnim(chr);
+        func_ov001_021fb640(chr);
+        loadMainBattleChrPalette(chr, palette);
+        chrPtr->tileOffset =
+            allocMainBattleChrTiles(((struct BtchrAnim *) BTCHR_A_FILES[BATTLE_CHR_FILES[chrPtr->chr].aFile])->size >> 1);
+        if (chrPtr->tileOffset == BATTLE_CHR_NO_TILES) {
+            removeMainBattleChr(slot);
+            return;
+        }
+    }
+    chrPtr->slot     = slot;
+    chrPtr->priority = 2;
+    if (x == -1 && y == -1) {
+        if (data_021ab8e8[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].y - 0x60;
+        } else if (data_021ab868[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab868[0].anim)[place].x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab868[0].anim)[place].y - 0x60;
+        } else {
+            chrPtr->x = 0;
+            chrPtr->y = 0;
+        }
+    } else if (y == -1) {
+        if (data_021ab8e8[0].anim != NULL) {
+            chrPtr->x = x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].y - 0x60;
+        } else if (data_021ab868[0].anim != NULL) {
+            chrPtr->x = x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab868[0].anim)[place].y - 0x60;
+        } else {
+            chrPtr->x = x;
+            chrPtr->y = 0;
+        }
+    } else if (x == -1) {
+        if (data_021ab8e8[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].x;
+            chrPtr->y = y;
+        } else if (data_021ab868[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab868[0].anim)[place].x;
+            chrPtr->y = y;
+        } else {
+            chrPtr->x = 0;
+            chrPtr->y = y;
+        }
+    } else {
+        chrPtr->x = x;
+        chrPtr->y = y - 0x60;
+    }
+    if (unk2E) {
+        chrPtr->time = 0;
+    } else {
+        chrPtr->time = slot * 3;
+    }
+    chrPtr->loops       = 0;
+    chrPtr->loopLimit   = -1;
+    chrPtr->animDone    = 0;
+    chrPtr->chrData     = BTCHR_CHAR_DATA[BATTLE_CHR_FILES[chrPtr->chr].cFile];
+    chrPtr->anim        = (struct BtchrAnim *) BTCHR_A_FILES[BATTLE_CHR_FILES[chrPtr->chr].aFile];
+    chrPtr->frames      = chrPtr->anim->frames;
+    chrPtr->unk18       = chrPtr->anim->unk4;
+    chrPtr->unk1A       = chrPtr->anim->unk6;
+    chrPtr->unk1C       = chrPtr->anim->unk8;
+    chrPtr->unk1E       = chrPtr->anim->unkA;
+    chrPtr->place       = place;
+    chrPtr->unk48       = data_ov001_0220b73c[BATTLE_CHR_FILES[chrPtr->chr].lFile];
+    chrPtr->paletteData = BTCHR_PALETTES[BATTLE_CHR_FILES[chrPtr->chr].pFile];
+    chrPtr->unk4C       = &data_ov001_0220bfec[BATTLE_CHR_FILES[chrPtr->chr].nFile];
+    chrPtr->unk50       = data_ov001_0220ae8c[BATTLE_CHR_FILES[chrPtr->chr].nFile];
+    /* engine/data.h keeps the character data's unk8 as bytes; the loader reads
+     * the word at 0x8. */
+    value = *(s32 *) chrPtr->chrData->unk8;
+    switch (value) {
+        case 0x10:
+            chrPtr->unk40 = 0x20;
+            break;
+        case 0x100010:
+            chrPtr->unk40 = 0x40;
+            break;
+        case 0x200010:
+            chrPtr->unk40 = 0x80;
+            break;
+        case 0x300010:
+            chrPtr->unk40 = 0x100;
+            break;
+    }
+    chrPtr->sprite = BATTLE_CHR_NO_SPRITE;
+    if (withSprite) {
+        chrPtr->sprite = 0x7f - slot;
+        createMainSpriteAt(chrPtr->anim->unk2, 0, 0, 0xF, 0, chrPtr->sprite);
+        sprite        = getMainSprite(chrPtr->sprite);
+        sprite->unk1C = 2;
+        sprite->unk1D = 9;
+    }
+    chrPtr->cell     = getBattleChrCell(chrPtr);
+    chrPtr->prevCell = -1;
+    chrPtr->frame    = 0;
+    chrPtr->palette  = palette;
+}
+
+/* Puts a character in a slot of the sub screen: loads its files, takes its
+ * tiles, sets its position by x, y (-1 stands for the map's place table),
+ * and makes its sprite unless withSprite is 0. */
+void placeSubBattleChr(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, u8 unk2E, u8 withSprite) {
+    struct BattleChr *chrPtr;
+    struct Sprite *sprite;
+    s32 value;
+
+    if (slot >= BATTLE_CHR_COUNT) {
+        return;
+    }
+    chrPtr = &SUB_BATTLE_CHRS[slot];
+    if (!(chrPtr->flags & BATTLE_CHR_IN_USE) || chrPtr->chr != chr) {
+        removeSubBattleChr(slot);
+        chrPtr->chr = chr;
+        chrPtr->seq = 0;
+        chrPtr->flags |= BATTLE_CHR_IN_USE | BATTLE_CHR_HIDDEN;
+        loadBattleChrChars(chr);
+        loadBattleChrAnim(chr);
+        func_ov001_021fb640(chr);
+        loadSubBattleChrPalette(chr, palette);
+        chrPtr->tileOffset =
+            allocSubBattleChrTiles(((struct BtchrAnim *) BTCHR_A_FILES[BATTLE_CHR_FILES[chrPtr->chr].aFile])->size >> 1);
+        if (chrPtr->tileOffset == BATTLE_CHR_NO_TILES) {
+            removeSubBattleChr(slot);
+            return;
+        }
+    }
+    chrPtr->slot     = slot;
+    chrPtr->priority = 2;
+    if (x == -1 && y == -1) {
+        if (data_021ab8e8[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].y - 0x60;
+        } else if (data_021ab868[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab868[0].anim)[place].x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab868[0].anim)[place].y - 0x60;
+        } else {
+            chrPtr->x = 0;
+            chrPtr->y = 0;
+        }
+    } else if (y == -1) {
+        if (data_021ab8e8[0].anim != NULL) {
+            chrPtr->x = x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].y - 0x60;
+        } else if (data_021ab868[0].anim != NULL) {
+            chrPtr->x = x;
+            chrPtr->y = ((struct BattleChrPos *) data_021ab868[0].anim)[place].y - 0x60;
+        } else {
+            chrPtr->x = x;
+            chrPtr->y = 0;
+        }
+    } else if (x == -1) {
+        if (data_021ab8e8[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab8e8[0].anim)[place].x;
+            chrPtr->y = y;
+        } else if (data_021ab868[0].anim != NULL) {
+            chrPtr->x = ((struct BattleChrPos *) data_021ab868[0].anim)[place].x;
+            chrPtr->y = y;
+        } else {
+            chrPtr->x = 0;
+            chrPtr->y = y;
+        }
+    } else {
+        chrPtr->x = x;
+        chrPtr->y = y - 0x60;
+    }
+    if (unk2E) {
+        chrPtr->time = 0;
+    } else {
+        chrPtr->time = slot * 3;
+    }
+    chrPtr->loops       = 0;
+    chrPtr->loopLimit   = -1;
+    chrPtr->animDone    = 0;
+    chrPtr->chrData     = BTCHR_CHAR_DATA[BATTLE_CHR_FILES[chrPtr->chr].cFile];
+    chrPtr->anim        = (struct BtchrAnim *) BTCHR_A_FILES[BATTLE_CHR_FILES[chrPtr->chr].aFile];
+    chrPtr->frames      = chrPtr->anim->frames;
+    chrPtr->unk18       = chrPtr->anim->unk4;
+    chrPtr->unk1A       = chrPtr->anim->unk6;
+    chrPtr->unk1C       = chrPtr->anim->unk8;
+    chrPtr->unk1E       = chrPtr->anim->unkA;
+    chrPtr->place       = place;
+    chrPtr->unk48       = data_ov001_0220b73c[BATTLE_CHR_FILES[chrPtr->chr].lFile];
+    chrPtr->paletteData = BTCHR_PALETTES[BATTLE_CHR_FILES[chrPtr->chr].pFile];
+    chrPtr->unk4C       = &data_ov001_0220bfec[BATTLE_CHR_FILES[chrPtr->chr].nFile];
+    chrPtr->unk50       = data_ov001_0220ae8c[BATTLE_CHR_FILES[chrPtr->chr].nFile];
+    /* engine/data.h keeps the character data's unk8 as bytes; the loader reads
+     * the word at 0x8. */
+    value = *(s32 *) chrPtr->chrData->unk8;
+    switch (value) {
+        case 0x10:
+            chrPtr->unk40 = 0x20;
+            break;
+        case 0x100010:
+            chrPtr->unk40 = 0x40;
+            break;
+        case 0x200010:
+            chrPtr->unk40 = 0x80;
+            break;
+        case 0x300010:
+            chrPtr->unk40 = 0x100;
+            break;
+    }
+    chrPtr->sprite = BATTLE_CHR_NO_SPRITE;
+    if (withSprite) {
+        chrPtr->sprite = 0x7f - slot;
+        createSubSpriteAt(chrPtr->anim->unk2, 0, 0, 0xF, 0, chrPtr->sprite);
+        sprite        = getSubSprite(chrPtr->sprite);
+        sprite->unk1C = 2;
+        sprite->unk1D = 9;
+    }
+    chrPtr->cell     = getBattleChrCell(chrPtr);
+    chrPtr->prevCell = -1;
+    chrPtr->frame    = 0;
+    chrPtr->palette  = palette;
+}
 
 /* Puts a character in a slot of the main screen after delay frames, by
  * placeMainBattleChr, and shows it. A different character in the slot is
@@ -293,6 +530,33 @@ void loadBattleChrAnim(s32 chr) {
     BTCHR_A_USERS[file]++;
 }
 
+/* Loads a character's "%d.l" and "%d.n" files unless they are in, counting one
+ * more user of each, and sets the cell animation up for the character. */
+void func_ov001_021fb640(s32 chr) {
+    char name[8];
+    char path[68];
+    u16 lFile;
+    u16 nFile;
+
+    lFile = BATTLE_CHR_FILES[chr].lFile;
+    nFile = BATTLE_CHR_FILES[chr].nFile;
+    if (data_ov001_0220b73c[lFile] == NULL && data_ov001_022093d4[lFile] == 0) {
+        func_020e3a68(name, data_ov001_02201328, lFile);
+        joinPath(path, data_ov001_02201330, name);
+        func_02043fc4(&data_ov001_022098d4[lFile], path);
+        func_020b9bcc(data_ov001_022098d4[lFile], &data_ov001_0220b73c[lFile]);
+    }
+    data_ov001_022093d4[lFile]++;
+    if (data_ov001_0220ae8c[nFile] == NULL && data_ov001_022091a4[nFile] == 0) {
+        func_020e3a68(name, data_ov001_0220133c, nFile);
+        joinPath(path, data_ov001_02201344, name);
+        func_02043fc4(&data_ov001_0220b2e4[nFile], path);
+        func_020b9a98(data_ov001_0220b2e4[nFile], &data_ov001_0220ae8c[nFile]);
+        func_020ba37c(&data_ov001_0220bfec[nFile], data_ov001_0220ae8c[nFile]->entries, data_ov001_0220b73c[lFile]);
+    }
+    data_ov001_022091a4[nFile]++;
+}
+
 /* Loads a character's "%d.p" file unless it is in, counts one more user, and
  * copies its 256 colours to the main screen's sprite palette. */
 void loadMainBattleChrPalette(s32 chr, s32 palette) {
@@ -326,6 +590,65 @@ void loadSubBattleChrPalette(s32 chr, s32 palette) {
     }
     loadSubPalette((u16) ((palette << 8) + 0xA00), 0x100, (s32) BTCHR_PALETTES[file]->pRawData);
     BTCHR_P_USERS[file]++;
+}
+
+void freeBattleChrFiles(s32 chr) {
+    /* match depends on the declaration order: it sets the file ids' registers. */
+    u16 cFile;
+    u16 aFile;
+    u16 lFile;
+    u16 nFile;
+    u16 pFile;
+
+    cFile = BATTLE_CHR_FILES[chr].cFile;
+    lFile = BATTLE_CHR_FILES[chr].lFile;
+    nFile = BATTLE_CHR_FILES[chr].nFile;
+    aFile = BATTLE_CHR_FILES[chr].aFile;
+    pFile = BATTLE_CHR_FILES[chr].pFile;
+    BTCHR_C_USERS[cFile]--;
+    if (BTCHR_C_USERS[cFile] <= 0) {
+        BTCHR_C_USERS[cFile] = 0;
+        if (BTCHR_C_FILES[cFile] != NULL) {
+            heapFree(BTCHR_C_FILES[cFile]);
+            BTCHR_C_FILES[cFile]   = NULL;
+            BTCHR_CHAR_DATA[cFile] = NULL;
+        }
+    }
+    data_ov001_022093d4[lFile]--;
+    if (data_ov001_022093d4[lFile] <= 0) {
+        data_ov001_022093d4[lFile] = 0;
+        if (data_ov001_022098d4[lFile] != NULL) {
+            heapFree(data_ov001_022098d4[lFile]);
+            data_ov001_022098d4[lFile] = NULL;
+            data_ov001_0220b73c[lFile] = NULL;
+        }
+    }
+    data_ov001_022091a4[nFile]--;
+    if (data_ov001_022091a4[nFile] <= 0) {
+        data_ov001_022091a4[nFile] = 0;
+        if (data_ov001_0220b2e4[nFile] != NULL) {
+            heapFree(data_ov001_0220b2e4[nFile]);
+            data_ov001_0220b2e4[nFile] = NULL;
+            data_ov001_0220ae8c[nFile] = NULL;
+        }
+    }
+    BTCHR_A_USERS[aFile]--;
+    if (BTCHR_A_USERS[aFile] <= 0) {
+        BTCHR_A_USERS[aFile] = 0;
+        if (BTCHR_A_FILES[aFile] != NULL) {
+            heapFree(BTCHR_A_FILES[aFile]);
+            BTCHR_A_FILES[aFile] = NULL;
+        }
+    }
+    BTCHR_P_USERS[pFile]--;
+    if (BTCHR_P_USERS[pFile] <= 0) {
+        BTCHR_P_USERS[pFile] = 0;
+        if (BTCHR_P_FILES[pFile] != NULL) {
+            heapFree(BTCHR_P_FILES[pFile]);
+            BTCHR_P_FILES[pFile]  = NULL;
+            BTCHR_PALETTES[pFile] = NULL;
+        }
+    }
 }
 
 /* Sets flags of a main screen character in use. */
