@@ -94,6 +94,7 @@ struct WifiMatching {
 
 extern struct WifiMatching *WIFI_MATCHING;
 extern s32 WIFI_MATCHING_TASK_ID; /* the Wi-Fi matching session's task id */
+void runWifiMatching(void);
 
 #ifdef LINK_WIFI_MATCHING_SCREEN_SOURCE
 void func_02076030(struct WifiMatching *matching);
