@@ -19,12 +19,12 @@
 #define PLACE_PARTY 1
 #define PLACE_ELSEWHERE 2
 
-s32 func_020a30d4();
+s32 func_020a30d4(s32 stage);
 s32 getSpeciesStage(s32 species);
 s32 func_020a31e8(s32 key);
-s32 func_020a331c();
-s32 func_020a3418();
-s32 func_020a3454();
+s32 func_020a331c(s32 species);
+s32 func_020a3418(void);
+void func_020a3454(s32 mode);
 s32 func_020a3360(s32 id);
 s32 getDigimonPlace(s32 id);
 s32 func_020a3098(s32 species);

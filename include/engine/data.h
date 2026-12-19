@@ -2125,6 +2125,7 @@ extern s32 data_021e5cac;
 extern s32 data_021e5cb0;
 extern struct FollowTrail FOLLOW_TRAIL;
 extern u8 data_0210c11c[][8];
+extern s32 data_02111bf8[][4];
 extern s32 data_02111bfc[][4];
 extern u8 data_02113698[][0x18];
 extern s32 data_0210b388[];

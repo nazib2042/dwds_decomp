@@ -1,13 +1,340 @@
 #include "engine/system/display_modes.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/digimon/digimon_records.h"
 #include "engine/digimon/game_data.h"
+#include "engine/libs.h"
+#include "engine/system/display.h"
+#include "engine/window/window.h"
 #include "farm/farm_queries.h"
+#include "nitro/gx.h"
 
 #define PLACE_NONE 99
 #define ORDER_NONE 9999
 #define ORDER_IN_GROUP 100 /* plus the place of the group */
 #define ORDER_ELSE 200
+
+/* match depends on the NitroSDK inline forms of GX_SetBGScrOffset,
+ * GX_SetBGCharOffset and GX_SetDispSelect: direct register writes allocate
+ * differently. */
+
+/* Sets up both screens' displays and backgrounds for the mode. */
+void func_020a3454(s32 mode) {
+    switch (mode) {
+        case 0:
+            func_020a95c0();
+            closeAllWindows();
+            initMainVramStacks(1, 1, 1, 1, 1);
+            initSubVramStacks(1, 1, 1, 1, 1);
+            GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
+            func_020db038(1);
+            func_020da744(4);
+            func_020daecc(2);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setSubLayersShown(0x1F);
+            setMainBgPriorities(0, 1, 2, 3);
+            setSubBgPriorities(0, 1, 2, 3);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x4;
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x8210;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x8414;
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4618;
+            REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x4004;
+            REG_BG1CNT    = (REG_BG1CNT & 0x43) | 0x4418;
+            REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x420c;
+            REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4610;
+            break;
+        case 1:
+            initMainVramStacks(1, 1, 1, 1, 1);
+            func_020db038(1);
+            func_020daecc(2);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setMainBgPriorities(0, 1, 3, 2);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            REG_BG2CNT = (REG_BG2CNT & 0x43) | 0x4004;
+            REG_BG3CNT = (REG_BG3CNT & 0x43) | 0x420c;
+            REG_BG1CNT = (REG_BG1CNT & 0x43) | 0x4410;
+            REG_BG0CNT = (REG_BG0CNT & 0x43) | 0x4614;
+            break;
+        case 2:
+            initSubVramStacks(1, 1, 1, 1, 1);
+            func_020da744(4);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setSubLayersShown(0x1F);
+            setSubBgPriorities(0, 1, 3, 2);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x4004;
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x420c;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x4410;
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4614;
+            break;
+        case 3:
+            initMainVramStacks(1, 1, 1, 1, 1);
+            func_020db038(1);
+            func_020daecc(2);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setMainBgPriorities(3, 2, 1, 0);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            REG_BG0CNT = (REG_BG0CNT & 0x43) | 0x84;
+            REG_BG1CNT = (REG_BG1CNT & 0x43) | 0x4210;
+            REG_BG2CNT = (REG_BG2CNT & 0x43) | 0x4414;
+            REG_BG3CNT = (REG_BG3CNT & 0x43) | 0x4618;
+            break;
+        case 4:
+            initMainVramStacks(1, 1, 1, 1, 1);
+            func_020db038(1);
+            func_020daecc(2);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setMainBgPriorities(0, 1, 2, 3);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            REG_BG0CNT = (REG_BG0CNT & 0x43) | 0x4014;
+            REG_BG1CNT = (REG_BG1CNT & 0x43) | 0x4210;
+            REG_BG2CNT = (REG_BG2CNT & 0x43) | 0x404;
+            REG_BG3CNT = (REG_BG3CNT & 0x43) | 0x60c;
+            setMainBgOffset(0, 0, 0);
+            setMainBgOffset(1, 0, 0);
+            setMainBgOffset(2, 0, 0);
+            setMainBgOffset(3, 0, 0);
+            break;
+        case 5:
+        case 11:
+            func_020a95c0();
+            closeAllWindows();
+            GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
+            initMainVramStacks(1, 1, 1, 1, 1);
+            initSubVramStacks(1, 1, 1, 1, 1);
+            func_020db038(1);
+            func_020da744(4);
+            func_020daecc(2);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setSubLayersShown(0x1F);
+            setMainBgPriorities(0, 1, 2, 3);
+            setSubBgPriorities(0, 1, 2, 3);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4014;
+            REG_BG1CNT    = (REG_BG1CNT & 0x43) | 0x4210;
+            REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x404;
+            REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x60c;
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x14;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x210;
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x404;
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x60c;
+            break;
+        case 6:
+            break;
+        case 7:
+            func_020a95c0();
+            closeAllWindows();
+            initMainVramStacks(1, 1, 1, 1, 1);
+            initSubVramStacks(1, 0, 1, 1, 1);
+            GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
+            func_020db038(1);
+            func_020da744(4);
+            func_020daecc(2);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setSubLayersShown(0x1F);
+            setMainBgPriorities(0, 1, 2, 3);
+            setSubBgPriorities(0, 1, 2, 3);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x4004;
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x4208;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x440c;
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4610;
+            REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x4004;
+            REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x4208;
+            REG_BG1CNT    = (REG_BG1CNT & 0x43) | 0x440c;
+            REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4610;
+            break;
+        case 8:
+            func_020a95c0();
+            closeAllWindows();
+            initMainVramStacks(1, 0, 1, 1, 1);
+            initSubVramStacks(1, 0, 1, 1, 1);
+            GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
+            func_020db038(1);
+            func_020da744(4);
+            func_020daecc(2);
+            func_020da6c8(8);
+            func_020d9ea8(1, 3, 0);
+            func_020d9e8c(3);
+            REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setSubLayersShown(0x1F);
+            setMainBgPriorities(3, 1, 0, 2);
+            setSubBgPriorities(3, 2, 1, 0);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4004;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x4208;
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x440c;
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x4614;
+            REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4004;
+            REG_BG1CNT    = (REG_BG1CNT & 0x43) | 0x4208;
+            REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x440c;
+            REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x4610;
+            break;
+        case 9:
+            func_020a95c0();
+            closeAllWindows();
+            initMainVramStacks(1, 0, 1, 1, 1);
+            initSubVramStacks(1, 0, 1, 1, 1);
+            GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
+            func_020db038(1);
+            func_020da744(4);
+            func_020daecc(2);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setSubLayersShown(0x1F);
+            setMainBgPriorities(3, 2, 1, 0);
+            setSubBgPriorities(3, 2, 1, 0);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4004;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x4208;
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x440c;
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x4614;
+            REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4004;
+            REG_BG1CNT    = (REG_BG1CNT & 0x43) | 0x4208;
+            REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x440c;
+            REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x4614;
+            break;
+        case 10:
+            func_020a95c0();
+            closeAllWindows();
+            initMainVramStacks(1, 0, 1, 1, 1);
+            initSubVramStacks(1, 0, 1, 1, 1);
+            GX_SetDispSelect(GX_DISP_SELECT_SUB_MAIN);
+            func_020db038(1);
+            func_020da744(4);
+            func_020daecc(2);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setMainLayersShown(0x1F);
+            setSubLayersShown(0x1F);
+            setMainBgPriorities(0, 2, 1, 3);
+            setSubBgPriorities(3, 2, 1, 0);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020dadb8(0x10);
+            func_020dad00(0x20);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4004;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x4208;
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x440c;
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x4614;
+            REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x4614;
+            REG_BG1CNT    = (REG_BG1CNT & 0x43) | 0x4208;
+            REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x440c;
+            REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4004;
+            break;
+        case 12:
+            initSubVramStacks(1, 1, 1, 1, 1);
+            func_020da744(4);
+            func_020da6c8(8);
+            func_020d9ea8(1, 0, 0);
+            func_020d9e8c(0);
+            REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
+            setSubLayersShown(0x1F);
+            setSubBgPriorities(0, 1, 3, 2);
+            GX_SetBGScrOffset(0);
+            GX_SetBGCharOffset(0);
+            func_020da63c(0x80);
+            func_020da5b0(0x100);
+            REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x4004;
+            REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x4208;
+            REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x440c;
+            REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4614;
+            break;
+        default:
+            break;
+    }
+}
+
+/* Counts the Digimon kept. */
+s32 func_020a3418(void) {
+    s32 i;
+    s32 count = 0;
+    struct Digimon *digimon;
+
+    for (i = 0; i < 40; i++) {
+        digimon = getDigimonAt(i);
+        if (digimon->id != 0) {
+            count++;
+        }
+    }
+    return count;
+}
 
 /* Returns where a Digimon is: PLACE_PARTY, PLACE_GROUP, PLACE_ELSEWHERE, or
  * 99 when there is no such Digimon. */
@@ -48,6 +375,21 @@ s32 func_020a3360(s32 id) {
         }
     }
     return order;
+}
+
+/* Counts the Digimon kept that are of a species. */
+s32 func_020a331c(s32 species) {
+    s32 i;
+    s32 count = 0;
+    struct Digimon *digimon;
+
+    for (i = 0; i < 40; i++) {
+        digimon = getDigimonAt(i);
+        if (digimon->id != 0 && digimon->unk4 == species) {
+            count++;
+        }
+    }
+    return count;
 }
 
 /* Counts the Digimon kept with a value of unk1D. */
@@ -109,6 +451,18 @@ s32 func_020a3224(s32 species) {
     return data_02111bfc[species][0];
 }
 
+/* Returns the first species with a key of func_020a3224, or -1. */
+s32 func_020a31e8(s32 key) {
+    s32 i;
+
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        if (data_02111bf8[i][1] == key) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 /* Returns the number of a species in data_02111bf8, 0 for a second form. */
 s32 func_020a31d8(s32 species) {
     return data_02111c00[species][0];
@@ -145,6 +499,27 @@ s32 getSpeciesStage(s32 species) {
         return STAGE_MEGA;
     }
     return STAGE_IN_TRAINING;
+}
+
+/* Returns the stage Armor counts as, or the stage itself; 3 for Armor, 4 for
+ * Mega. */
+s32 func_020a30d4(s32 stage) {
+    switch (stage) {
+        case STAGE_IN_TRAINING:
+            return 0;
+        case STAGE_ROOKIE:
+            return 1;
+        case STAGE_CHAMPION:
+            return 2;
+        case STAGE_ULTIMATE:
+        case STAGE_ARMOR:
+            return 3;
+        case STAGE_MEGA:
+            return 4;
+    }
+    /* Invalid stages never return. */
+    for (;;) {
+    }
 }
 
 /* Returns byte 3 of a species' record, or -1 for an id out of range. */

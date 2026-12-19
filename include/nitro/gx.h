@@ -50,6 +50,14 @@ static inline void GX_SetDispSelect(enum GXDispSelect sel) {
     REG_POWCNT1 = (u16) ((sel << REG_POWCNT1_DSEL_SHIFT) | (REG_POWCNT1 & ~REG_POWCNT1_DSEL_MASK));
 }
 
+static inline void GX_SetBGScrOffset(s32 offset) {
+    REG_DISPCNT = (u32) ((REG_DISPCNT & ~0x38000000) | (offset << 27));
+}
+
+static inline void GX_SetBGCharOffset(s32 offset) {
+    REG_DISPCNT = (u32) ((REG_DISPCNT & ~0x07000000) | (offset << 24));
+}
+
 /* Keeps the BG's priority and mosaic. */
 static inline void G2S_SetBG0Control(s32 screenSize, s32 colorMode, s32 screenBase, s32 charBase, s32 bgExtPltt) {
     REG_DB_BG0CNT = (u16) ((REG_DB_BG0CNT & 0x43) | (screenSize << 14) | (colorMode << 7) | (screenBase << 8) |
