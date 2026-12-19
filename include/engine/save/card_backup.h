@@ -23,18 +23,31 @@
 #define CARD_REQUEST_MODE_RECV 0
 #define CARD_REQUEST_MODE_SEND_VERIFY 2
 
+/* The two words at 0x10 and 0x14 of the save, copied into each backup slot's
+ * header and checked when a slot is read. */
+struct CardBackupHeader {
+    s32 words[2];
+};
+
+/* A SHA1 digest, as func_020d6ca0 writes it. */
+struct Sha1Digest {
+    u32 words[4];
+};
+
 /* The state of the reads and writes of the backup memory. */
 struct CardBackup {
     /* 0x00 */ s32 state;  /* 1 ready, 2 done, -1 failed */
     /* 0x04 */ s32 result; /* the last request's, 0 for success */
     /* 0x08 */ s32 unk8;   /* func_020ebc34's */
-    /* 0x0C */ u8 unkC[4];
+    /* 0x0C */ s32 unkC;   /* the backup type passed to func_0207c290 */
     /* 0x10 */ s32 lockId; /* from func_020e2d7c, 0 for none */
     /* 0x14 */ s32 (*request)(s32 offset, s32 buffer, s32 size);
-    /* 0x18 */ u8 unk18[4];
+    /* 0x18 */ s32 (*write)(s32 offset, s32 buffer, s32 size);
     /* 0x1C */ s32 buffer;
     /* 0x20 */ s32 stride; /* the offset of a chunk is its index times this */
-    /* 0x24 */ u8 unk24[0x10];
+    /* 0x24 */ s32 unk24;  /* a read's destination or a write's source */
+    /* 0x28 */ s32 unk28;  /* its size */
+    /* 0x2C */ struct CardBackupHeader unk2C; /* from the save's 0x10, compared by func_0207bae0 */
     /* 0x34 */ u32 chunkCount;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ u32 chunk; /* the next one */
@@ -43,6 +56,8 @@ struct CardBackup {
     /* 0x48 */ s32 offset;
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
+    /* 0x54 */ u8 sha1Context[0x58];  /* SHA1 context (func_020d6e58, func_020d6d64, func_020d6ca0) */
+    /* 0xAC */ struct Sha1Digest sha1Digest;
 };
 
 /* The quest screen, a task. */
@@ -93,7 +108,11 @@ s32 getBackupResult(void);
 s32 getBackupPageSize(void);
 void closeQuestScreen(void);
 void openQuestList(s8 unk21, s8 unk22);
+#ifdef CARD_BACKUP_SOURCE
+void runQuestScreen(void);
+#else
 s32 runQuestScreen();
+#endif
 void openQuestScreen(void);
 void writeSaveSignature(s32 save, u8 *signature);
 s32 isQuestScreenOpen(void);
@@ -102,13 +121,21 @@ s32 writeFlash(s32 offset, s32 buffer, s32 size);
 s32 readFlash(s32 offset, s32 buffer, s32 size);
 s32 writeEeprom(s32 offset, s32 buffer, s32 size);
 s32 readEeprom(s32 offset, s32 buffer, s32 size);
-s32 func_0207c0f0();
+#ifdef CARD_BACKUP_SOURCE
+s32 func_0207c290(s32 type, s32 *save);
+s32 func_0207c0f0(u32 buffer, u32 stride);
+#else
 s32 func_0207c290();
-void func_0207bec8(void);
+s32 func_0207c0f0();
+#endif
 void func_0207c22c(void);
-s32 func_0207bf40(void);
-s32 func_0207bf8c(void *src, s32 size);
-s32 func_0207bff4(void *src, s32 size);
 s32 func_0207c06c(void);
+s32 func_0207bff4(void *dst, s32 size);
+s32 func_0207bf8c(void *src, s32 size);
+s32 func_0207bf40(void);
+void func_0207bec8(void);
+void func_0207bda0(void);
+void func_0207b8f0(void);
+void func_0207bae0(void);
 
 #endif /* ENGINE_SAVE_CARD_BACKUP_H */
