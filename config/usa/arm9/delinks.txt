@@ -213,6 +213,7 @@ src/battle/battle_state.c:
     .text       start:0x020808f0 end:0x0208110c
 
 src/battle/link_party.c:
+    complete
     .text       start:0x0208110c end:0x02081a5c
 
 src/menus/name_entry/name_entry.c:
