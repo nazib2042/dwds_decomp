@@ -382,7 +382,7 @@ void func_ov006_0229b830(struct DigimonGuide *guide) {
     params.count     = 4;
     params.unk8      = 0x30;
     params.value     = guide->order;
-    guide->orderDial = openDial(&params);
+    guide->orderDial = openDial((struct DialParams *) &params);
 }
 
 /* Closes the order dial. */

@@ -124,6 +124,7 @@ void func_020db038(s32 arg0);
 s16 func_020e9340();
 s32 _s32_div_f();
 u64 func_0202dbd8(u64 value, u64 divisor); /* the 64-bit unsigned divide helper */
+float func_0202d120(float a, float b);
 float func_0202d600(float x);
 s32 func_020e70a8();
 s32 func_020e7610();

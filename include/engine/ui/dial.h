@@ -45,19 +45,21 @@ struct DialTask {
     /* 0x3F */ u8 unk3F;
 };
 
-void func_0204306c();
+s16 func_02043498(struct DialTask *dial);
+s16 func_02043274(s32 x, s32 y);
+void func_020433f4(s32 id, s32 delta);
+void func_0204306c(u16 *src, u16 *dst, s32 x, s32 y, u16 width, u16 height);
 void getSubMapView(s32 *x, s32 *y, u16 *width, u16 *height);
 void getMainMapView(s32 *x, s32 *y, u16 *width, u16 *height);
 void endDialTask(s32 id);
 struct DialTask *findDial(s32 id);
 s16 getDialValue(s32 id);
 struct DialTask *func_02043558(s32 id);
-void func_020433f4(s32 id, s32 delta);
 void closeDial(s32 id);
 void setDialValue(s32 id, s16 value);
 void updateDial(struct DialTask *dial);
 void tickDial(void);
 s16 getDialAngle(s32 id);
-s32 openDial(); /* (struct DialParams *params) */
+s32 openDial(struct DialParams *params);
 
 #endif /* ENGINE_UI_DIAL_H */

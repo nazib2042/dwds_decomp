@@ -130,7 +130,7 @@ void func_0205f364(struct Digiconvert *digiconvert) {
     params[5]          = 4;
     params[4]          = 0x30;
     params[6]          = digiconvert->order->order;
-    digiconvert->unk40 = openDial(params);
+    digiconvert->unk40 = openDial((struct DialParams *) params);
 }
 
 /* Frees the Digiconvert screen's openDial object. */

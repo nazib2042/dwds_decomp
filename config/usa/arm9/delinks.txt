@@ -44,6 +44,7 @@ src/engine/bg/bg_load.c:
     .text       start:0x020427c4 end:0x02042fdc
 
 src/engine/ui/dial.c:
+    complete
     .text       start:0x02042fdc end:0x02043a68
 
 src/engine/gfx/gfx_files.c:
