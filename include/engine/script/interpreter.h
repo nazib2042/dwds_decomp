@@ -22,33 +22,41 @@ struct ScriptTask {
 struct FieldPopupTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s8 unk20[4];
-    /* 0x24 */ u16 unk24;
+    /* 0x1E */ s16 wait;
+    /* 0x20 */ s8 unk20;
+    /* 0x21 */ s8 palette; /* of its graphics (func_020aa1a4) */
+    /* 0x22 */ s8 unk22;
+    /* 0x23 */ u8 unk23; /* passed to createLoopingMainSprite for its sprites */
+    /* 0x24 */ u16 egg;
     /* 0x26 */ s8 font;    /* releaseGfxSlot's */
-    /* 0x27 */ u8 unk27;
+    /* 0x27 */ s8 page;    /* the 16 eggs shown start at page * 16 */
     /* 0x28 */ u8 window;  /* closeWindow's */
     /* 0x2C */ s32 buttons; /* closeButtonGroup's */
-    /* 0x30 */ s16 sprites[16]; /* -1 where none */
+    /* 0x30 */ s16 sprites[16]; /* actor indexes, -1 where none */
+    /* 0x50 */ s16 selected; /* the cell selected, or -1..-4 for the buttons */
 };
 
 void setScriptGlobal(s32 var, s16 value);
 void endScriptThread(u8 index);
 u8 startScriptThread(u16 *pc, s32 first);
-void resumeScripts(void);
-void pauseScripts(void);
-void func_02095798(s32 id);
-struct ScriptThread *getScriptThread(u32 index);
 /* Returns the new thread's index as an int: startEventScript, above it in the
  * source, masks the result to a u8 as for an implicit declaration. */
 s32 startEventScriptFrom(s32 script, s32 first);
-u8 startEventScript(s32 script);
-s32 func_020957b0();
+void resumeScripts(void);
+void pauseScripts(void);
+void tickScripts(void);
+void initScripts(void);
+s32 func_02095728(s32 id);
+void func_02095798(s32 id);
+void func_020957b0(u8 window, s16 *sprites);
 void func_020957f0(void);
 BOOL func_0209585c(void);
+void func_02095880(s16 touched, s16 cursor, struct ButtonGroup *group);
+void func_02095a70(u8 window, s8 page, s16 *sprites);
+void func_02095c4c(void);
+struct ScriptThread *getScriptThread(u32 index);
 s32 getEventScriptOffset(s32 index);
-s32 func_02095728(s32 id);
-void func_02095c4c();
 s32 findEventScript(s32 offset);
+u8 startEventScript(s32 script);
 
 #endif /* ENGINE_SCRIPT_INTERPRETER_H */

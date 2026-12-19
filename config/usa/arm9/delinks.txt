@@ -325,6 +325,7 @@ src/engine/script/cmd_core.c:
     .text       start:0x020948f4 end:0x02095110
 
 src/engine/script/interpreter.c:
+    complete
     .text       start:0x02095110 end:0x020964ec
 
 src/eggs/family_tree_sprites.c:
