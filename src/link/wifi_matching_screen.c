@@ -1,8 +1,605 @@
+#define LINK_WIFI_MATCHING_SCREEN_SOURCE
 #include "link/wifi_matching_screen.h"
 #include "engine/bg/bg_load.h"
+#include "engine/bg/bg_screen_task.h"
+#include "engine/data.h"
+#include "engine/input/touch.h"
+#include "engine/save/save_data.h"
+#include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"
+#include "engine/system/system.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_banks.h"
 #include "engine/ui/buttons.h"
+#include "engine/ui/digimon_list.h"
+#include "engine/window/message_box.h"
+#include "farm/farm_task.h"
+#include "link/wifi.h"
+#include "link/wifi_connect.h"
+#include "link/wifi_matching.h"
+#include "nitro/g2.h"
+
+/* The Wi-Fi matching session's states: sets up the screen, sends the music
+ * and the profile, waits for the other DS's answers and the link to finish,
+ * and shows the matched or failed message. */
+void func_02076030(struct WifiMatching *matching) {
+    u16 *buffer;
+
+    switch (matching->state) {
+        case 0:
+            func_0204252c(&matching->work->bgs[2], 1, 3, 0, 0, 0, 1, 0x1F, 0x16, 0x20, 0x20);
+            G2_SetBlendAlpha(2, 0x21, 8, 8);
+            if (matching->work->sprites[4] == -1) {
+                matching->work->sprites[4] = createMainSprite(0x3F0, 0xB0, 0x18, 3, 0);
+            }
+            setMainSpriteAnim(matching->work->sprites[4], 3, -1);
+            if (matching->work->sprites[5] == -1) {
+                matching->work->sprites[5] = createMainSprite(0x414, 0x28, 0, 4, 0);
+            }
+            if (matching->work->sprites[2] == -1) {
+                matching->work->sprites[2] = createMainSprite(0x40C, 0, 0xAC, 0, 0);
+            }
+            matching->state++;
+            matching->wait  = 0;
+            matching->unk32 = 0;
+            break;
+        case 1:
+            if (matching->wait++ < 0x40) {
+                return;
+            }
+            func_02042ee0(1, 0x10, 0x1E, 2);
+            func_02075bf0(matching);
+            matching->state = 10;
+            matching->wait  = 0;
+            matching->unk32 = 0;
+            break;
+        case 10:
+            if (func_020b599c() != 1) {
+                return;
+            }
+            freeWifiMatchingButtons(matching);
+            matching->wait  = 0;
+            matching->unk32 = 0;
+            matching->state = 0x270F;
+            break;
+        case 11:
+            matching->state = 0x14;
+            matching->wait  = 0;
+            break;
+        case 12:
+            clearWifiMatchingScreen(matching);
+            matching->state = 0x64;
+            break;
+        case 0x64:
+            openFarmMessage(0xC7, 1, 8, 0xA, 0xF, 4);
+            matching->state++;
+            break;
+        case 0x65: {
+            s32 answer = func_020ac6b8();
+            if (answer == 0) {
+                matching->state = 0x2328;
+                openFarmMessage(0xC3, 1, 8, 0xA, 0xF, 6);
+            } else if (answer == 1) {
+                matching->state = 0;
+                func_020ac6f8();
+            }
+            break;
+        }
+        case 20:
+            func_02042ce8(8, 0x10, (u16 *) func_0209cd08(0x2C), 0, matching->unk68, 0);
+            matching->state++;
+            matching->wait  = 0;
+            matching->unk32 = 0;
+            break;
+        case 21:
+            if (matching->wait++ < 0xB4) {
+                return;
+            }
+            if (matching->unk38 == 0) {
+                func_020798f4(0xA, 0);
+            } else if (matching->unk38 == 1) {
+                func_020798f4(9, 0);
+            }
+            matching->state++;
+            matching->wait  = 0;
+            matching->unk32 = 0;
+            break;
+        case 22:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b599c() == 0xE) {
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state++;
+            }
+            break;
+        case 23:
+            if (func_020b599c() == 1) {
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b599c() == 0xE) {
+                if ((getPadPressed() & 2) != 0 || isSpriteTapped((u16) matching->work->sprites[2]) != 0) {
+                    matching->state = 0x1F40;
+                }
+                return;
+            }
+            if (func_020b599c() == 0xF) {
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state++;
+            }
+            break;
+        case 24:
+            if (matching->work->sprites[2] == -1) {
+                freeMainSprite(matching->work->sprites[2]);
+                matching->work->sprites[2] = -1;
+            }
+            matching->state = 0x1E;
+            break;
+        case 30:
+            setReceiveBuffer(matching->partner, 0x34);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 31:
+            if (func_020b599c() == 1) {
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                func_020ac6f8();
+                return;
+            }
+            if (matching->wait++ < 0x80) {
+                return;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 32:
+            *(struct PlayerName *) matching->profile = PLAYER_NAME;
+            matching->profile->visits                = data_021e0af8.visits;
+            matching->profile->score                 = *(s32 *) ((u8 *) &data_021de5f8 + 0xE38);
+            matching->profile->rank                  = *(u8 *) ((u8 *) &data_021de5f8 + 0xE34);
+            matching->profile->unk18                 = SAVE->unk1E0;
+            matching->profile->magic                 = 0x8080;
+            func_020b5208((s32) matching->profile, 0x34);
+            if (matching->work->sprites[2] != -1) {
+                freeMainSprite(matching->work->sprites[2]);
+                matching->work->sprites[2] = -1;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 33:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b2990() != 0) {
+                matching->state++;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+            }
+            break;
+        case 34:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b296c() != 0) {
+                matching->state++;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->unk30 = 0;
+            }
+            break;
+        case 35:
+            func_02075d04(matching);
+            if (matching->unk30 != 2) {
+                return;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            matching->unk30 = 0;
+            break;
+        case 36:
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            matching->state = 0x28;
+            break;
+        case 40:
+            if (func_020b599c() == 1) {
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
+                if (matching->wait++ <= 0x1E0) {
+                    return;
+                }
+            }
+            func_02042ee0(1, 0x10, 0x1E, 2);
+            func_02042ce8(8, 0x10, (u16 *) func_0209cd08(0x48), 0, matching->unk68, 0);
+            matching->profile->magic = 0x8081;
+            func_020b5208((s32) matching->profile, 0x34);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 41:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b2990() != 0) {
+                matching->state++;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+            }
+            break;
+        case 42:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->partner->magic != 0x8081) {
+                return;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            setReceiveBuffer(NULL, 0);
+            func_020b296c();
+            break;
+        case 43:
+            func_02042ee0(1, 0x10, 0x1E, 2);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 44:
+            clearWifiMatchingScreen(matching);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 45:
+            matching->state = 0x32;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 50:
+            setTextArg(0, matching->partner);
+            setTextArg(1, getTamerRankName(matching->partner->rank));
+            buffer = (u16 *) allocVramTransferData(0xE);
+            formatNumber(matching->partner->score, 6, buffer, 0);
+            setTextArg(2, buffer);
+            buffer = (u16 *) allocVramTransferData(8);
+            formatNumber(matching->partner->visits, 3, buffer, 0);
+            setTextArg(3, buffer);
+            openFarmMessage(0xA7, 1, 8, 0xA, 0xF, 0x806);
+            setReceiveBuffer(matching->recvData, matching->dataSize);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 51:
+            if (func_020b599c() == 1) {
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                func_020ac6f8();
+                return;
+            }
+            if (matching->wait++ < 0x80) {
+                return;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 52:
+            func_020b5208((s32) matching->sendData, matching->dataSize);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 53:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b2990() != 0) {
+                matching->state++;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+            }
+            break;
+        case 54:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b296c() != 0) {
+                setReceiveBuffer(NULL, 0);
+                matching->state++;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+            }
+            break;
+        case 55:
+            if (matching->wait++ < 0xF0) {
+                return;
+            }
+            matching->state = 0x3C;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 60:
+            setReceiveBuffer(matching->partner, 0x34);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 61:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                func_020ac6f8();
+                return;
+            }
+            if (matching->wait++ < 0xF0) {
+                return;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 62:
+            *(struct PlayerName *) matching->profile = PLAYER_NAME;
+            matching->profile->visits                = data_021e0af8.visits;
+            matching->profile->score                 = *(s32 *) ((u8 *) &data_021de5f8 + 0xE38);
+            matching->profile->rank                  = *(u8 *) ((u8 *) &data_021de5f8 + 0xE34);
+            matching->profile->unk18                 = SAVE->unk1E0;
+            matching->profile->magic                 = 0x8082;
+            func_020b5208((s32) matching->profile, 0x34);
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 63:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (func_020b2990() != 0) {
+                matching->state++;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+            }
+            break;
+        case 64:
+            if (func_020b599c() == 1) {
+                matching->unk6E = 0;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->unk32++ > 0x1C20) {
+                matching->unk6E = 1;
+                matching->unk32 = 0;
+                matching->wait  = 0;
+                matching->state = 0x270F;
+                return;
+            }
+            if (matching->partner->magic != 0x8082) {
+                return;
+            }
+            matching->state++;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            setReceiveBuffer(NULL, 0);
+            break;
+        case 65:
+            matching->state = 0xC8;
+            matching->unk32 = 0;
+            matching->wait  = 0;
+            break;
+        case 0xC8:
+            func_020ac6f8();
+            matching->state++;
+            break;
+        case 0xC9:
+            openFarmMessage(0xC3, 1, 8, 0xA, 0xF, 6);
+            func_020798f4(2, 0);
+            matching->state++;
+            break;
+        case 0xCA:
+            if (func_020b599c() != 0) {
+                return;
+            }
+            if (matching->unk38 == 0) {
+                copyRosterFriendRow((struct WifiData *) data_021db618, (s32) matching->partner->friendData, matching->partner);
+            }
+            openFarmMessage(0xC4, 1, 8, 0xA, 0xF, 6);
+            matching->state++;
+            matching->wait = 0;
+            break;
+        case 0xCB:
+            if (matching->wait++ <= 0x78) {
+                return;
+            }
+            func_020ac6f8();
+            matching->state++;
+            matching->wait = 0;
+            break;
+        case 0xCC:
+            setTextArg(0, matching->partner);
+            setTextArg(1, getTamerRankName(matching->partner->rank));
+            buffer = (u16 *) allocVramTransferData(0xE);
+            formatNumber(matching->partner->score, 6, buffer, 0);
+            setTextArg(2, buffer);
+            buffer = (u16 *) allocVramTransferData(8);
+            formatNumber(matching->partner->visits, 3, buffer, 0);
+            setTextArg(3, buffer);
+            openFarmMessage(0xA8, 1, 8, 0xA, 0xF, 0x806);
+            matching->state++;
+            break;
+        case 0xCD:
+            if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
+                matching->state++;
+                func_020ac6f8();
+            }
+            break;
+        case 0xCE:
+            setTextArg(0, matching->partner);
+            openFarmMessage(0xA9, 1, 8, 0xA, 0xF, 6);
+            matching->state++;
+            break;
+        case 0xCF:
+            if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
+                matching->state++;
+                func_020ac6f8();
+            }
+            break;
+        case 0xD0:
+            matching->unk28++;
+            break;
+        case 0x1F40:
+            func_020798f4(0xB, 0);
+            matching->state++;
+            break;
+        case 0x1F41:
+            clearWifiMatchingScreen(matching);
+            matching->state++;
+            break;
+        case 0x1F42:
+            func_02042ce8(8, 0x10, (u16 *) func_0209cd08(0x48), 0, matching->unk68, 0);
+            matching->unk28 += 3;
+            break;
+        case 0x2328:
+            func_020798f4(0xB, 0);
+            matching->state++;
+            break;
+        case 0x2329:
+            if (func_020b599c() != 0xA) {
+                return;
+            }
+            func_020798f4(2, 0);
+            matching->state++;
+            break;
+        case 0x232A:
+            openFarmMessage(0xC4, 1, 8, 0xA, 0xF, 6);
+            matching->state++;
+            break;
+        case 0x232B:
+            if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
+                func_020ac6f8();
+                matching->state++;
+            }
+            break;
+        case 0x232C:
+            matching->unk28 += 2;
+            break;
+        case 0x270F:
+            matching->state++;
+            break;
+        case 0x2710:
+            clearWifiMatchingScreen(matching);
+            matching->state++;
+            break;
+        case 0x2711:
+            matching->unk28 += 9;
+            break;
+    }
+}
 
 /* Clears the Wi-Fi matching screen's background 1 and frees its four
  * sprites. */
@@ -23,6 +620,14 @@ void clearWifiMatchingScreen(struct WifiMatching *matching) {
     copy.srcHeight = 0x20;
     copyMainBgScreenAndFlush((u8 *) &copy);
     func_02042ee0(0, 0, 0x20, 0x17);
+    if (matching->work->sprites[4] != -1) {
+        freeMainSprite(matching->work->sprites[4]);
+        matching->work->sprites[4] = -1;
+    }
+    if (matching->work->sprites[5] != -1) {
+        freeMainSprite(matching->work->sprites[5]);
+        matching->work->sprites[5] = -1;
+    }
     if (matching->work->sprites[2] != -1) {
         freeMainSprite(matching->work->sprites[2]);
         matching->work->sprites[2] = -1;
@@ -31,14 +636,73 @@ void clearWifiMatchingScreen(struct WifiMatching *matching) {
         freeMainSprite(matching->work->sprites[3]);
         matching->work->sprites[3] = -1;
     }
-    if (matching->work->sprites[0] != -1) {
-        freeMainSprite(matching->work->sprites[0]);
-        matching->work->sprites[0] = -1;
+}
+
+/* Draws the matched partner's profile, waiting for the text and the window
+ * before showing its numbers, then sends it back. */
+/* match depends on opt_propagation off and the partner local: together they
+ * keep the partner load at its statement, as the original's register order
+ * shows. */
+#pragma opt_propagation off
+void func_02075d04(struct WifiMatching *matching) {
+    u16 *buffer;
+    struct WifiPlayer *partner;
+
+    if (matching->unk30 == 0) {
+        matching->unk30++;
+        func_02042ee0(1, 0x10, 0x1E, 2);
+        func_02042be8(1, 0x10, func_0209cd08(0x45), 0, matching->unk68, 4, 0x1E);
     }
-    if (matching->work->sprites[1] != -1) {
-        freeMainSprite(matching->work->sprites[1]);
-        matching->work->sprites[1] = -1;
+    if (matching->partner->visits == -1) {
+        return;
     }
+    if (matching->partner->score == -1) {
+        return;
+    }
+    if (matching->partner->rank == 0xFF) {
+        return;
+    }
+    if (matching->partner->unk18 == -1) {
+        return;
+    }
+    if (matching->unk30 != 1) {
+        return;
+    }
+    matching->unk30++;
+    if (matching->work->sprites[3] == -1) {
+        matching->work->sprites[3] = createMainSprite(0x3F7, 0x18, 0x20, 2, 0);
+    }
+    setMainSpriteAnim(matching->work->sprites[3], 2, -1);
+    matching->partner->unkA = 0xFFFF;
+    partner                 = matching->partner;
+    func_02042be8(4, 7, partner, 2, matching->unk60, 0, 5);
+    buffer = (u16 *) allocVramTransferData(0x40);
+    formatNumber(matching->partner->visits, 3, buffer, 0);
+    *(struct PlayerName *) (buffer + 3) = *(struct PlayerName *) func_0209cd08(0x3B);
+    func_02042be8(0xC, 7, buffer, 2, matching->unk62, 0, 8);
+    buffer = (u16 *) allocVramTransferData(0xE);
+    formatNumber(matching->partner->score, 6, buffer, 0);
+    func_02042be8(0x16, 7, buffer, 2, matching->unk64, 8, 6);
+}
+
+/* Creates the matching session's cursor sprite and its button group. */
+void func_02075bf0(struct WifiMatching *matching) {
+    if (matching->buttons != -1) {
+        return;
+    }
+    func_02042ee0(4, 7, 0x18, 8);
+    if (matching->work->sprites[0] == -1) {
+        matching->work->sprites[0] = createMainSprite(0x41C, data_021357d8[0], data_021357d8[1], 1, 0);
+        setMainSpriteAnim(matching->work->sprites[0], 0, -1);
+    }
+    matching->choice[1] = 0;
+    matching->choice[0] = matching->choice[1];
+    /* match depends on the void pointer cast: mwcc 1.2 crashes when the
+     * callback is passed to the unprototyped createButtonGroup directly. */
+    matching->buttons = createButtonGroup(0, matching->choice[0], (void *) func_020759f4);
+    func_020b139c(matching->work->sprites[0], 0, matching->buttons);
+    findTask(matching->buttons);
+    setMainSpriteAnim(matching->work->sprites[matching->choice[0]], matching->choice[0] * 2 + 1, -1);
 }
 
 /* Frees the Wi-Fi matching screen's buttons and the sprite that goes with
@@ -53,9 +717,59 @@ void freeWifiMatchingButtons(struct WifiMatching *matching) {
             matching->buttons = -1;
         }
     }
-    if (matching->work->unk48 == -1) {
+    if (matching->work->sprites[0] == -1) {
         return;
     }
-    freeMainSprite(matching->work->unk48);
-    matching->work->unk48 = -1;
+    freeMainSprite(matching->work->sprites[0]);
+    matching->work->sprites[0] = -1;
+}
+
+/* The matching choice's buttons' callback: moves the cursor and its sprite,
+ * picks a choice, or goes back to the previous screen. */
+void func_020759f4(s32 touched, s32 cursor, struct ButtonGroup *group) {
+    s32 id;
+    struct WifiMatching *matching;
+    s32 changed;
+
+    matching = findTask(WIFI_MATCHING_TASK_ID);
+    id       = getTaskId(group);
+    changed  = 0;
+    getTouchX();
+    getTouchY();
+    if (touched != -1 && matching->choice[0] != touched) {
+        if (touched < 2) {
+            matching->choice[1] = matching->choice[0];
+            matching->choice[0] = touched;
+        } else {
+            if (touched >= 2) {
+                matching->choice[1] = matching->choice[0];
+                matching->choice[0] = 0;
+            }
+            setButtonGroupCursor(matching->choice[0], id);
+        }
+        changed = 1;
+    }
+    if (changed != 0) {
+        setMainSpriteAnim(matching->work->sprites[0], 0, -1);
+        setMainSpriteAnim(matching->work->sprites[matching->choice[0]], matching->choice[0] * 2 + 1, -1);
+    }
+    if ((getPadPressed() & 1) != 0 || takeButtonGroupTap(id) != 0) {
+        switch (matching->choice[0]) {
+            case 0:
+                freeWifiMatchingButtons(matching);
+                matching->unk38 = 0;
+                matching->state++;
+                return;
+            case 1:
+                freeWifiMatchingButtons(matching);
+                matching->unk38 = 1;
+                matching->state++;
+                return;
+        }
+        return;
+    }
+    if ((getPadPressed() & 2) != 0 || isSpriteTapped((u16) matching->work->sprites[2]) != 0) {
+        freeWifiMatchingButtons(matching);
+        matching->state += 2;
+    }
 }

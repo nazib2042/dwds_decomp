@@ -15,4 +15,11 @@ void closeExchangeWindows(struct Exchange *exchange);
 void loadExchangeFontSlots(struct Exchange *exchange);
 void freeExchangeFontSlots(struct Exchange *exchange);
 
+#ifdef LINK_EXCHANGE_SCREEN_SOURCE
+void func_02064714(struct Exchange *exchange, s32 unk);
+void func_020644c0(struct Exchange *exchange);
+void func_020640b0(u8 windowA, u8 windowB, struct Digimon *digimon);
+void openSaveMenu(void);
+#endif
+
 #endif /* LINK_EXCHANGE_SCREEN_H */

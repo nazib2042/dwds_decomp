@@ -2146,6 +2146,8 @@ extern s32 data_02118a78[];
 extern s16 data_02127644[][2];
 extern struct SpriteOffset SPRITE_OFFSETS[13]; /* the 13th, all zero, when no id matches */
 extern u8 data_02135714;
+extern s16 data_0213572c[]; /* the exchange screen's sprite positions */
+extern s16 data_021357d8[]; /* the Wi-Fi matching screen's sprite positions */
 extern void *MOVIE_GRAPHICS[3]; /* the movie's palette, characters and screen */
 extern s32 DIAL_TASK_IDS[];
 extern s16 data_021b4978;
