@@ -29,12 +29,15 @@ struct ChoiceMenuTask {
     /* 0x75 */ s8 unk75;
     /* 0x76 */ u8 window;
     /* 0x77 */ s8 count;
-    /* 0x78 */ struct ButtonGroup *buttons;
+    /* 0x78 */ s32 buttons; /* the button group's task id, or -1 */
     /* 0x7C */ s8 choice; /* -1 until one is picked */
     /* 0x7D */ s8 sprite; /* the cursor's */
 };
 
+void func_0208b7a0(void);
+s32 func_0208bd28(struct ScriptThread *thread);
 s32 func_0208be30(struct ScriptThread *thread);
+s32 func_0208be70(struct ScriptThread *thread);
 s32 func_0208bee4(struct ScriptThread *thread);
 s32 func_0208bf2c(struct ScriptThread *thread);
 s32 func_0208bf80(struct ScriptThread *thread);
