@@ -11,7 +11,7 @@ struct BgGraphics;
 
 void freeBattleBgGraphics(struct BgGraphics *gfx);
 struct Battle *getBattle(void);
-s32 tickBattleTask();
+void tickBattleTask(void);
 void loadBattleBgGraphics(s32 index, struct BgGraphics *gfx);
 void applyBattleDispSelect(void);
 s32 getBattleRandom(s32 range);

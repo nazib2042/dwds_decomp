@@ -20,6 +20,7 @@ src/battle/battle_mode/battle_bg.c:
     .text       start:0x0224b4d4 end:0x0224bd58
 
 src/battle/battle_mode/battle.c:
+    complete
     .text       start:0x0224bd58 end:0x0224c8f4
 
 src/battle/battle_mode/enemy_ai.c:

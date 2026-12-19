@@ -156,11 +156,19 @@ struct BattleTask {
     /* 0x1D */ u8 step;
     /* 0x1E */ u8 unk1E[2];
     /* 0x20 */ u8 turn; /* the entry of the turn order being played */
-    /* 0x21 */ u8 unk21[0xA];
+    /* 0x21 */ u8 unk21[3];
+    /* 0x24 */ u8 *unk24;
+    /* 0x28 */ u16 unk28;
+    /* 0x2A */ u8 unk2A;
     /* 0x2B */ s8 received; /* 1 the table of random numbers, 2 unk3DF0 */
     /* 0x2C */ u8 packetType; /* of the last packet from the other DS */
-    /* 0x2D */ u8 unk2D[0x17];
-    /* 0x44 */ s8 unk44;
+    /* 0x2D */ u8 unk2D;
+    /* 0x2E */ u8 unk2E;
+    /* 0x2F */ u8 unk2F[0x11];
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ u8 unk44;
+    /* 0x45 */ u8 unk45[3];
+    /* 0x48 */ s32 unk48;
 };
 
 /* Where a text window goes and how it is set up, copied into the window by
@@ -346,7 +354,8 @@ struct BattleAdjacentAbility {
 /* The battle's state, in data_ov002_0225b488 and reached through
  * BATTLE. */
 struct Battle {
-    /* 0x0000 */ u8 unk0000[0x18];
+    /* 0x0000 */ u8 unk0000[4];
+    /* 0x0004 */ s32 unk0004[5];
     /* 0x0018 */ struct BattleBg bg[4];
     /* 0x0888 */ u8 unk0888[4];
     /* 0x088C */ struct BattleBg unk088C;
@@ -361,10 +370,25 @@ struct Battle {
     /* 0x1B88 */ u8 unk1B88[0x10E8];
     /* 0x2C70 */ struct BattleUnit units[BATTLE_UNIT_COUNT];
     /* 0x3600 */ struct BattleAdjacentAbility adjacentAbilities[5];
-    /* 0x3614 */ u8 unk3614[0x190];
+    union {
+        /* 0x3614 */ u8 unk3614[0x190];
+        struct {
+            /* 0x3614 */ u16 unk3614Id;
+            /* 0x3616 */ u8 unk3614Count;
+        };
+    };
     /* 0x37A4 */ s8 unitOrder[2][6]; /* each side's non-empty units, in order */
     /* 0x37B0 */ struct Turn turns[TURN_COUNT];
-    /* 0x3DF0 */ u8 unk3DF0[0xC];
+    /* 0x3DF0 */ union {
+        s8 unk3DF0[0xC];
+        struct {
+            /* 0x3DF0 */ s8 unk3DF0Unit;
+            /* 0x3DF1 */ u8 unk3DF1[5];
+            /* 0x3DF6 */ u16 unk3DF0Action;
+            /* 0x3DF8 */ u8 unk3DF8;
+            /* 0x3DF9 */ u8 unk3DF9[3];
+        };
+    };
     /* 0x3DFC */ s8 actor;
     /* 0x3DFD */ u8 unk3DFD;
     /* 0x3DFE */ u16 unk3DFE;
@@ -396,24 +420,33 @@ struct Battle {
     /* 0x4B98 */ struct TextWindow windows[22];
     /* 0x4F08 */ u8 unk4F08[0x556];
     /* 0x545E */ u8 unk545E;
-    /* 0x545F */ u8 unk545F[0xF0D];
+    /* 0x545F */ u8 unk545F[0xEF6];
+    /* 0x6355 */ u8 unk6355;
+    /* 0x6356 */ u8 unk6356[0x16];
     /* 0x636C */ struct UnitNumber unitNumbers[6];
     /* 0x675C */ u8 unk675C[0xE];
     /* 0x676A */ u8 messageTimer;
-    /* 0x676B */ u8 unk676B[0x11];
+    /* 0x676B */ u8 unk676B[3];
+    /* 0x676E */ u8 unk676E[0xC];
+    /* 0x677A */ u8 unk677A[2];
     /* 0x677C */ struct Popup popups[POPUP_COUNT];
     /* 0x683C */ u8 unk683C[0x1B0];
     /* 0x69EC */ struct Flash flashes[FLASH_COUNT];
     /* 0x6A1C */ s8 animResets[6]; /* characters set back to sequence 0 once their animation ends */
     /* 0x6A22 */ struct UnitWait removals[6]; /* character and sprite taken off once effect and timer end */
     /* 0x6A3A */ struct UnitWait reveals[6];  /* sprite shown again once the effect ends */
-    /* 0x6A52 */ u8 unk6A52[0xBF];
+    /* 0x6A52 */ u8 unk6A52[0xBE];
+    /* 0x6B10 */ u8 unk6B10;
     /* 0x6B11 */ s8 result; /* enum BattleResult */
-    /* 0x6B12 */ u8 unk6B12[0xFA];
+    /* 0x6B12 */ u8 unk6B12[0xD2];
+    /* 0x6BE4 */ u8 unk6BE4;
+    /* 0x6BE5 */ u8 unk6BE5;
+    /* 0x6BE6 */ u8 unk6BE6[0x26];
     /* 0x6C0C */ s16 bits; /* the Bits the enemies beaten give */
     /* 0x6C0E */ u8 unk6C0E[0x32];
     /* 0x6C40 */ s32 exp; /* the EXP the enemies beaten give */
-    /* 0x6C44 */ u8 unk6C44[0x388];
+    /* 0x6C44 */ u8 unk6C44[0x387];
+    /* 0x6FCB */ u8 unk6FCB;
     /* 0x6FCC */ u8 unk6FCC[3];
     /* 0x6FCF */ u8 unk6FCF;
     /* 0x6FD0 */ s8 linkBattleLost; /* 1 lost, 0 won */
@@ -450,6 +483,7 @@ extern s32 data_ov002_02262460;
 extern s32 data_ov002_02262464;
 extern s32 data_ov002_02262468;
 extern u16 *data_ov002_0226246c;
+extern char data_ov002_0225a580[];
 extern char data_ov002_0225a590[];
 extern char data_ov002_0225a59c[];
 extern char data_ov002_0225a5a8[];
