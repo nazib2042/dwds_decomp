@@ -26,6 +26,7 @@ src/battle/battle_mode/enemy_ai.c:
     .text       start:0x0225018c end:0x02250f14
 
 src/battle/battle_mode/movie.c:
+    complete
     .text       start:0x02250f14 end:0x022518a8
 
 src/battle/battle_mode/link_setup.c:

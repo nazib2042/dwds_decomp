@@ -445,7 +445,17 @@ extern struct WindowLayout data_ov002_0225a660;
 extern struct WindowLayout data_ov002_0225a68c;
 extern struct WindowLayout data_ov002_0225a6b8;
 extern struct WindowLayout data_ov002_0225a6e4;
-extern void *BATTLE_MOVIE_GRAPHICS[];
+extern struct BgGraphics BATTLE_MOVIE_GRAPHICS;
+extern s32 data_ov002_02262460;
+extern s32 data_ov002_02262464;
+extern s32 data_ov002_02262468;
+extern u16 *data_ov002_0226246c;
+extern char data_ov002_0225a590[];
+extern char data_ov002_0225a59c[];
+extern char data_ov002_0225a5a8[];
+extern char data_ov002_0225a5b4[];
+extern u16 data_0212e068[];
+extern struct MovieFrame *data_0212e074[];
 
 /* A battle map's two layers' files: the palette, the characters and the
  * screen data, as named in /dat/btmap/ ("%sap", "%sac", "%sas"). */
