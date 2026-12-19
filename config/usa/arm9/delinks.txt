@@ -59,9 +59,11 @@ src/engine/ui/captions.c:
     complete
 
 src/menus/digiconvert/convert_captions.c:
+    complete
     .text       start:0x020459ec end:0x020469f0
 
 src/menus/digiconvert/convert_scene.c:
+    complete
     .text       start:0x020469f0 end:0x020474b8
 
 src/menus/digimon/menu_digivolve.c:
@@ -111,6 +113,7 @@ src/items/inventory.c:
     complete
 
 src/menus/digiconvert/digiconvert_data.c:
+    complete
     .text       start:0x0205d750 end:0x0205e638
 
 src/menus/digiconvert/digiconvert_buttons.c:
@@ -122,6 +125,7 @@ src/menus/digiconvert/digiconvert_view.c:
     .text       start:0x0205ee44 end:0x0205f6b0
 
 src/menus/digiconvert/digiconvert.c:
+    complete
     .text       start:0x0205f6b0 end:0x02061a68
 
 src/menus/digiconvert/digiconvert_open.c:

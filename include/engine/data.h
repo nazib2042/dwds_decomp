@@ -1822,6 +1822,7 @@ extern s32 (*data_0210ad30[4])(void);
 extern s32 (*data_0210ad40[4])(void);
 extern s32 (*data_0210ad50[4])(void);
 extern s32 (*data_0210ad60[8])(void);
+extern u16 data_0210adc8[];
 extern s32 data_0210af2c[];
 extern s32 data_0210afa4[];
 extern s32 data_0210b014[];

@@ -12,7 +12,7 @@
 /* The scene's block of the heap. */
 struct ConvertWork {
     /* 0x000 */ struct BgGraphics bg;
-    /* 0x018 */ u8 unk18[0x180];
+    /* 0x018 */ struct Digimon digimon;
 };
 
 /* The scene's task (tickConvert), started by startConvertTask. */
@@ -27,9 +27,9 @@ struct ConvertTask {
     /* 0x2A */ u16 unk2A; /* from the species' stage */
     /* 0x2C */ s32 unk2C; /* func_020a31d8's, of the species */
     /* 0x30 */ s32 species; /* the scanned species it converts */
-    /* 0x34 */ s32 unk34;
-    /* 0x38 */ s32 unk38;
-    /* 0x3C */ s32 unk3C;
+    /* 0x34 */ u32 unk34; /* a main sprite */
+    /* 0x38 */ void *unk38; /* getMainSprite's */
+    /* 0x3C */ void *unk3C; /* getMainBattleChr's */
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ u8 windows[3]; /* 0xFF for none */
@@ -38,6 +38,11 @@ struct ConvertTask {
 
 void clearScanPercent(s32 species);
 void closeConvertStatus(void);
+void func_02046b38(s32 species, s32 x, s32 y);
+void func_02046a18(s32 species);
+void createConvertedDigimon(struct ConvertTask *task);
+void func_02046dc4(struct ConvertTask *task);
+void func_02046f90(struct ConvertTask *task);
 void freeConvertText(void);
 void initConvertText(void);
 void freeSubWindowFrame(void);
