@@ -9,6 +9,7 @@
 struct StatusScreen;
 
 void func_ov006_0228caf4(void);
+void tickStatusScreen(void);
 void func_ov006_0228cc70(void);
 void unloadStatusScreenFonts(void);
 void loadStatusScreenFonts(void);
