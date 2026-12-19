@@ -488,6 +488,13 @@ extern struct BgGraphics data_ov006_0229f588;
 extern struct BgGraphics data_ov006_0229f5a0;
 extern struct BgGraphics data_ov006_0229f5b8;
 extern s16 data_ov006_0229f2a0[]; /* x, y, width and height of each of the five slot buttons */
+/* The kinds of the digivolve menu's four choice sprites and the tree's five
+ * stage icons, in the overlay's .rodata. */
+struct DigivolveMenuKinds {
+    u16 kinds[4];
+};
+extern struct DigivolveMenuKinds data_ov006_0229f240;
+extern u16 data_ov006_0229f248[];
 extern struct Rect data_ov006_0229f2c8;
 extern s16 data_ov006_0229ef98[2 * 4]; /* x, y, width and height of each button */
 extern s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */

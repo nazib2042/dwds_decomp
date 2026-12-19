@@ -6,6 +6,7 @@
 
 #include "types.h"
 
+struct ButtonGroup;
 struct DigimonHistory;
 struct DigivolveScreen;
 
@@ -14,12 +15,19 @@ void func_ov006_022948f4(struct DigivolveScreen *screen);
 void askDegenerate(struct DigivolveScreen *screen);
 void func_ov006_022949ac(struct DigivolveScreen *screen);
 void askDigivolve(struct DigivolveScreen *screen);
+void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group);
+void func_ov006_02294da0(struct DigivolveScreen *screen);
 void func_ov006_02294d78(struct DigivolveScreen *screen);
+void func_ov006_02295068(struct DigivolveScreen *screen);
+void func_ov006_022951f4(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_022953e4(struct DigivolveScreen *screen);
 void func_ov006_022953f4(struct DigivolveScreen *screen);
+void func_ov006_0229542c(struct DigivolveScreen *screen);
 void func_ov006_02295404(struct DigivolveScreen *screen);
+u8 func_ov006_02295378(struct DigivolveScreen *screen);
 void func_ov006_02295034(struct DigivolveScreen *screen);
 void func_ov006_02294614(struct DigivolveScreen *screen);
+void func_ov006_02294690(struct DigivolveScreen *screen);
 void func_ov006_02294830(struct DigivolveScreen *screen);
 void func_ov006_02294894(struct DigivolveScreen *screen);
 void func_ov006_022948c8(s32 *next, s32 species);
