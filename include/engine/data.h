@@ -1989,6 +1989,7 @@ extern u16 data_021e4ad8[0x800];
 extern s32 data_021e5ad8;
 extern s32 data_021e5ae4;
 extern s32 data_021e5ae8;
+extern s32 OVERLAY_IDS[];
 extern s32 DIGIMON_LIST_TASK_ID;
 extern u8 data_021e5c70;
 extern struct RecvBuffer RECEIVE_BUFFER;

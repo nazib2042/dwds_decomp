@@ -256,5 +256,7 @@ s32 func_020dbf58();
 s32 func_020dbe88();
 void func_020dc75c();
 void func_020dc7c4();
+s32 FS_LoadOverlay(s32 mount, s32 overlay);
+s32 FS_UnloadOverlay(s32 mount, s32 overlay);
 
 #endif /* ENGINE_LIBS_H */

@@ -417,6 +417,7 @@ src/engine/ui/digimon_list.c:
     .text       start:0x020ad0cc end:0x020b10d8
 
 src/engine/ui/buttons.c:
+    complete
     .text       start:0x020b10d8 end:0x020b2924
 
 src/farm/farm_task.c:

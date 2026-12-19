@@ -74,5 +74,8 @@ void clearButtons(void);
 s32 addObjectButton(s16 sprite, u16 flags, s32 id);
 s32 func_020b139c(s16 sprite, u16 flags, s32 id);
 void func_020b1168();
+void func_020b12dc(s32 index, u16 sprite, s32 id);
+s16 *func_020b1b18(struct ButtonGroup *group);
+void func_020b1c98(struct ButtonGroup *group);
 
 #endif /* ENGINE_UI_BUTTONS_H */
