@@ -1,9 +1,103 @@
 #include "menus/widgets/unit_panel_slots.h"
 #include "battle/battle_mode/battle_bg.h"
+#include "engine/bg/bg_screen.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
+#include "engine/digimon/species_flags.h"
 #include "engine/libs.h"
+#include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
+
+/* Sets up the unit panel of the index-th party Digimon (func_020a11e0 for
+ * the first three, func_020a1188 for the others) in the slot that has it. */
+void func_0204d038(u32 index, s32 x, s32 y) {
+    struct UnitPanelSlots *slots = &UNIT_PANEL_SLOTS;
+    struct Digimon *digimon;
+    s32 *party;
+    s32 id;
+    s32 i;
+    s32 px;
+    s32 py;
+
+    if (index < 3) {
+        id = func_020a11e0((s16) index);
+    } else {
+        id = func_020a1188((s16) (index - 3));
+    }
+    if (id == 0) {
+        return;
+    }
+    party = func_020a1238();
+    for (i = 0; i < UNIT_PANEL_SLOT_COUNT; i++) {
+        if (party[i] == id) {
+            break;
+        }
+    }
+    if (i == UNIT_PANEL_SLOT_COUNT) {
+        return;
+    }
+    slots->ids[i]   = index;
+    px              = x + UNIT_PANEL_OFFSETS[i * 2];
+    slots->x[i]     = x + UNIT_PANEL_OFFSETS[i * 2];
+    py              = y + UNIT_PANEL_OFFSETS[i * 2 + 1];
+    slots->y[i]     = py;
+    slots->unk10[i] = id;
+    digimon         = getDigimon(id);
+    func_ov002_0224b7b8((s8) index, id, (s16) digimon->hp, digimon->mp);
+    func_ov002_0224b7f4((s8) index);
+    func_ov002_0224b7e8((s8) index, (s16) px, (s16) py);
+}
+
+/* Makes the unit panels' sprites for the item and Digimon menus: the base
+ * sprite, the five sprites around it, and the six unit panels at (x, y). */
+void func_0204cd98(s16 x, s16 y, s32 palette) {
+    s32 i;
+    s32 j;
+    s32 *party;
+    struct UnitPanelSlots *slots = &UNIT_PANEL_SLOTS;
+
+    slots->unk78 = x;
+    slots->unk7A = y;
+    if (slots->sprite != -1) {
+        /* match depends on indexing the offsets with j, uninitialised here as
+         * in the original: mwcc gives this use and the final loop's j r1. */
+        createMainSpriteAt(0x3DA, (s16) (x + UNIT_PANEL_OFFSETS[j * 2]), (s16) (y + UNIT_PANEL_OFFSETS[j * 2 + 1]), palette, 0,
+                           slots->sprite);
+    } else {
+        slots->sprite =
+            createMainSprite(0x3DB, (s16) (UNIT_PANEL_OFFSETS[0] + 0x10), (s16) (UNIT_PANEL_OFFSETS[1] + 0x30), palette, 0);
+    }
+    setMainSpriteBgPriority(slots->sprite, 3);
+    func_0203e878(slots->sprite, 0x3F);
+    for (i = 0; i < UNIT_PANEL_SPRITES; i++) {
+        slots->unk50[i] = x;
+        slots->unk5A[i] = y;
+        if (slots->sprites[i] != -1) {
+            createMainSpriteAt(0x3DA, (s16) (x + UNIT_PANEL_OFFSETS[i * 2]), (s16) (y + UNIT_PANEL_OFFSETS[i * 2 + 1]),
+                               palette, 0, slots->sprites[i]);
+        } else {
+            slots->sprites[i] = createMainSprite(0x3DA, (s16) (x + UNIT_PANEL_OFFSETS[i * 2]),
+                                                 (s16) (y + UNIT_PANEL_OFFSETS[i * 2 + 1]), palette, 0);
+        }
+        setMainSpriteBgPriority(slots->sprites[i], 3);
+        func_0203e878(slots->sprites[i], 0x3F);
+    }
+    func_0204d038(0, x, y);
+    func_0204d038(1, x, y);
+    func_0204d038(2, x, y);
+    func_0204d038(3, x, y);
+    func_0204d038(4, x, y);
+    func_0204d038(5, x, y);
+    party = func_020a1238();
+    for (j = 0; j < UNIT_PANEL_SLOT_COUNT; j++) {
+        if (party[j] == 0) {
+            slots->ids[j]   = 0xFFFF;
+            slots->x[j]     = x;
+            slots->y[j]     = y;
+            slots->unk10[j] = 0;
+        }
+    }
+}
 
 /* Swaps two unit panel slots and moves both panels to their new places. */
 void swapUnitPanels(s32 a, s32 b) {
@@ -123,6 +217,61 @@ void moveUnitPanel(s32 id, s16 x, s16 y) {
     panels->x[slot] = x;
     panels->y[slot] = y;
     func_ov002_0224b7d0(id, x + UNIT_PANEL_OFFSETS[slot * 2], y + UNIT_PANEL_OFFSETS[slot * 2 + 1]);
+}
+
+/* Moves the unit panels' sprites to the origin (x, y) plus their offsets,
+ * and the six unit panels to (x, y). */
+void func_0204c8e8(s16 x, s16 y) {
+    s32 i;
+    struct UnitPanelSlots *slots = &UNIT_PANEL_SLOTS;
+
+    slots->unk78 = x;
+    slots->unk7A = y;
+    setMainSpritePos(slots->sprite, (u16) (UNIT_PANEL_OFFSETS[0] + x + 0x10), (u16) (UNIT_PANEL_OFFSETS[1] + y + 0x30));
+    for (i = 0; i < UNIT_PANEL_SPRITES; i++) {
+        slots->unk50[i] = x;
+        slots->unk5A[i] = y;
+        setMainSpritePos(slots->sprites[i], (u16) (x + UNIT_PANEL_OFFSETS[i * 2]), (u16) (y + UNIT_PANEL_OFFSETS[i * 2 + 1]));
+    }
+    moveUnitPanel(0, x, y);
+    moveUnitPanel(1, x, y);
+    moveUnitPanel(2, x, y);
+    moveUnitPanel(3, x, y);
+    moveUnitPanel(4, x, y);
+    moveUnitPanel(5, x, y);
+}
+
+/* Picks the unit panel slots whose unk10 is set into slots, keeping those
+ * whose flag is set: mode 0 picks slots 0 to 4 with bits 0x10 to 1, other
+ * modes pick slots 5 to 7 with bits 8 to 2. */
+void func_0204c818(u32 *slots, u8 flags, s32 mode) {
+    struct UnitPanelSlots *unitSlots = &UNIT_PANEL_SLOTS;
+    s32 count;
+    s32 bit;
+    s32 i;
+
+    CLEAR(slots, 12);
+    if (mode == 0) {
+        for (i = 0, count = 0; i < 5; i++) {
+            if (unitSlots->unk10[i] != 0) {
+                bit = 1 << (4 - i);
+                if (flags & bit) {
+                    slots[count] = unitSlots->unk10[i];
+                }
+                count++;
+            }
+        }
+    } else {
+        for (i = 0, count = 0; i < 3; i++) {
+            if (unitSlots->unk10[i + 5] != 0) {
+                bit = 2 << (2 - i);
+                if (flags & bit) {
+                    slots[count] = unitSlots->unk10[i + 5];
+                }
+                count++;
+            }
+        }
+    }
 }
 
 /* The number of decimal digits of a value, up to 7 (0 has 1). */

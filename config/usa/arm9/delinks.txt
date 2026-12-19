@@ -556,6 +556,7 @@ src/eggs/egg_list.c:
     .text       start:0x02096d38 end:0x02097cc4
 
 src/menus/widgets/unit_panel_slots.c:
+    complete
     .text       start:0x0204c7b8 end:0x0204d144
 
 src/eggs/egg_panel.c:
