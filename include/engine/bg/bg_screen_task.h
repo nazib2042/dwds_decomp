@@ -23,6 +23,7 @@ void func_020422ac(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y,
                    s16 srcWidth, s16 srcHeight, s16 charSlot);
 void func_02041fe4(void);
 #else
+s32 func_02042668();
 s32 func_020422ac();
 s32 func_020423f0();
 s32 func_0204252c();

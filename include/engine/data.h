@@ -2538,7 +2538,13 @@ extern u8 data_021c428c[];
 extern u8 data_021c548c[];
 /* The play time, counted in ticks of 1/PLAY_TIME_TICKS s (getPlayTime). */
 #define PLAY_TIME_TICKS 64
-extern s32 PLAY_TIME;
+struct PlayTime {
+    /* 0x0 */ s32 time;
+    /* 0x4 */ u16 area;
+    /* 0x6 */ u8 rank;
+    /* 0x7 */ u8 unk7;
+};
+extern struct PlayTime PLAY_TIME;
 extern u8 data_021da998[];
 extern u8 data_021dac48[];
 extern u8 data_021daf28[];

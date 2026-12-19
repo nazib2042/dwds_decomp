@@ -11,5 +11,8 @@ u8 isSaveMenuClosed(void);
 void freeSaveMenu(struct SaveMenu *menu);
 void printPlayTime(struct SaveMenu *menu);
 s32 getPlayTime(s32 *hours, s32 *minutes, s32 *seconds);
+void func_0206323c(struct SaveMenu *menu);
+void func_02063564(struct SaveMenu *menu);
+void runSaveMenu(void);
 
 #endif /* MENUS_SAVE_SAVE_MENU_H */

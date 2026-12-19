@@ -140,6 +140,7 @@ src/engine/save/save_data.c:
     complete
 
 src/menus/save/save_menu.c:
+    complete
     .text       start:0x02062ec0 end:0x02063ec0
 
 src/link/exchange_screen.c:
