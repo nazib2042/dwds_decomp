@@ -1195,7 +1195,8 @@ struct Sprite {
     /* 0x1C */ u8 unk1C; /* the BG priority, OAM attribute 2's */
     /* 0x1D */ u8 unk1D;       /* passed with the OAM entry to addSubOamEntry */
     /* 0x1E */ s16 charsId;   /* the id of its struct SpriteChars */
-    /* 0x20 */ u8 unk20[4];
+    /* 0x20 */ s16 unk20;     /* its palette's id */
+    /* 0x22 */ s16 unk22;     /* its cells' id */
     /* 0x24 */ u16 charSlot;  /* where its characters are in the screen's sprite VRAM */
     /* 0x26 */ u16 charIndex; /* which of the SpriteChars' sets it shows */
     /* 0x28 */ u8 palette; /* the OAM palette; func_020a0a00 makes the sprite again with it */
@@ -1211,10 +1212,10 @@ struct Sprite {
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ void *unk40;
-    /* 0x44 */ u8 unk44[4];
+    /* 0x44 */ void *unk44;
     /* 0x48 */ struct CellAnimation *cellAnim;
     /* 0x4C */ struct CellAnimFile *unk4C;
-    /* 0x50 */ u8 unk50[4];
+    /* 0x50 */ struct NNSG2dPaletteData *unk50;
 };
 
 /* Each screen has this many sprites. */
@@ -1767,8 +1768,8 @@ struct SpriteCells {
     /* 0x04 */ void *unk4;
     /* 0x08 */ void *unk8;
     /* 0x0C */ void *unkC;
-    /* 0x10 */ void *unk10;
-    /* 0x14 */ void *unk14;
+    /* 0x10 */ struct CellAnimFile *unk10;
+    /* 0x14 */ struct CellAnimation *unk14;
     /* 0x18 */ s8 users;
 };
 
@@ -2466,6 +2467,17 @@ extern u16 data_021271f4[][4];
 extern u16 data_0212720c[][4];
 extern s16 data_021283d4[]; /* the skill pages' tabs, 4 each: x, y, width and height */
 extern s16 data_021283fc[]; /* the section menu's four buttons, 4 each: x, y, width and height */
+extern char *data_02130ea0[]; /* the sprite palette files' names */
+extern char data_0212f030[];
+extern char data_0212f03c[];
+extern char data_0212f048[];
+extern char data_0212f054[];
+extern char data_0212f060[];
+extern char data_0212f064[];
+extern char data_0212f070[];
+extern char data_0212f074[];
+extern char data_0212f080[];
+extern char data_0212f084[];
 extern void *data_0213537c[]; /* the background graphics entries, each a list of file paths */
 extern char data_02137658[];
 extern char data_0213765c[];
