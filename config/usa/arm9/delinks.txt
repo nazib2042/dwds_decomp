@@ -157,6 +157,7 @@ src/link/link_screen.c:
     .text       start:0x0206ec70 end:0x0207198c
 
 src/link/link_session.c:
+    complete
     .text       start:0x0207198c end:0x020722f0
 
 src/link/link_start.c:

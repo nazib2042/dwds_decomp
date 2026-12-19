@@ -1,4 +1,5 @@
 #include "link/link_session.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_screen_task.h"
 #include "engine/data.h"
 #include "engine/debug/debug_print.h"
@@ -14,6 +15,94 @@
 #include "link/link_screen.h"
 #include "link/link_start.h"
 #include "link/wifi.h"
+
+/* The first 12 bytes of data_021e5d00, a friend's data (strongly inferred to
+ * be NitroDWC's DWCFriendData): func_02071f18 copies them into the link
+ * session's unk20 block. */
+struct FriendData {
+    u8 bytes[12];
+};
+
+/* Starts the link session: makes its task, allocates its blocks and sets up
+ * its state. */
+void func_02071f18(s32 mode) {
+    struct LinkSession *session;
+    u8 *block;
+
+    closeDebugPrint();
+    stopDebugPrint();
+    func_020a3454(9);
+    session              = (struct LinkSession *) createTask(runLinkSession, 0x103);
+    session->task.onEnd  = onLinkSessionEnd;
+    LINK_SESSION_TASK_ID = getTaskId(session);
+    LINK_SESSION         = session;
+    session->work        = heapAlloc(sizeof(struct LinkSessionWork), 4);
+    func_02030f18(session->work, 0, sizeof(struct LinkSessionWork));
+    session->unk20 = heapAlloc(sizeof(struct LinkBlock), 4);
+    func_02030f18(session->unk20, 0, sizeof(struct LinkBlock));
+    session->unk24 = heapAlloc(sizeof(struct LinkBlock), 4);
+    func_02030f18(session->unk24, 0, sizeof(struct LinkBlock));
+    session->choice  = heapAlloc(4, 4);
+    block            = (u8 *) session->choice;
+    block[0]         = 0;
+    block[1]         = 0;
+    block[2]         = 0;
+    block[3]         = 0;
+    session->buttons = -1;
+    session->state   = 0;
+    session->step    = 0;
+    session->unk34   = 0x28;
+    session->unk36   = 0;
+    func_02071b28(1);
+    session->unk40 = 0;
+    session->unk48 = 0;
+    session->unk4A = 0;
+    session->unk4C = 0;
+    session->unk74 = 0;
+    session->unk78 = 0;
+    switch (mode) {
+        case LINK_TRADE:
+            session->kind = LINK_KIND(LINK_TRADE);
+            break;
+        case LINK_TRAINING:
+            session->kind = LINK_KIND(LINK_TRAINING);
+            break;
+        case LINK_MATCHING:
+            session->kind = LINK_KIND(LINK_MATCHING);
+            break;
+        case LINK_BATTLE:
+            session->kind = LINK_KIND(LINK_BATTLE);
+            break;
+        case LINK_WIFI:
+            session->kind = LINK_KIND(LINK_WIFI);
+            break;
+    }
+    session->work->cursorSprite = -1;
+    session->work->unk14C[0]    = -1;
+    session->work->unk14C[1]    = -1;
+    session->work->sprites[0]   = -1;
+    session->work->sprites[1]   = -1;
+    session->work->unk15C[0]    = -1;
+    session->work->unk15C[1]    = -1;
+    session->work->unk164       = -1;
+    session->work->unk178       = allocMainVram(2, 0x40);
+    session->work->unk17A[0]    = allocMainVram(2, 0x2C);
+    session->work->unk17A[1]    = allocMainVram(2, 0x2C);
+    session->work->unk17A[2]    = allocMainVram(2, 0x2C);
+    session->work->unk17A[3]    = allocMainVram(2, 0x2C);
+    session->work->unk17A[4]    = allocMainVram(2, 0x20);
+    session->work->unk17A[5]    = allocMainVram(2, 0x20);
+    session->unk3C              = 1;
+    session->unk60[0]           = 0;
+    session->unk60[1]           = 0;
+    session->unk60[2]           = 0;
+    session->unk6C              = 0;
+    session->unk70              = 0;
+    /* match depends on copying the 12 bytes as a struct: it gives the
+     * original's two-byte copy loop. */
+    *(struct FriendData *) session->unk20->unk20 = *(struct FriendData *) func_020b51c4(data_021db618);
+    session->work->unk168                        = func_020b50f0(data_021db618);
+}
 
 /* The link session's onEnd: frees its four blocks. */
 void onLinkSessionEnd(void) {

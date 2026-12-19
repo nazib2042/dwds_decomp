@@ -7,6 +7,7 @@
 #include "link/link_session.h"
 #include "types.h"
 
+void runLinkSession(void);
 void showMainLinkIcon(s32 palette, u16 unk12);
 void freeLinkScreenFonts(void);
 void loadLinkScreenFonts(void);
