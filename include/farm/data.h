@@ -380,11 +380,13 @@ struct FarmGoodsData {
  * through (struct FarmEventTask), 0xC bytes. */
 struct FarmEventData {
     /* 0x0 */ s8 unk0; /* added to the digimon's unk72, which must stay within 100 */
-    /* 0x1 */ u8 unk1;
+    /* 0x1 */ s8 unk1;
     /* What the event does to the digimon. applyEventEffect indexes this
      * with a field its task never sets; only the first fits. */
     /* 0x2 */ struct FarmEffect effects[1];
-    /* 0xA */ s16 unkA;
+    /* 0xA */ s8 unkA; /* where its sprite goes: 0 the actor's feet, 1 its
+                        * center, 2 its feet less the animation's unk6 */
+    /* 0xB */ u8 unkB;
 };
 
 /* The task startFarmEventTask starts and tickFarmEventTask runs: a digimon
@@ -401,8 +403,23 @@ struct FarmEventTask {
     /* 0x6A */ u8 unk6A[8];
     /* 0x72 */ s16 unk72;
     /* 0x74 */ s32 digimon; /* its id */
-    /* 0x78 */ u8 unk78[0x14];
+    /* 0x78 */ u16 sprite; /* the event's sprite, 0xFFFF for none */
+    /* 0x7A */ u8 unk7A[0x12];
     /* 0x8C */ s32 unk8C; /* a task's id, passed on from the task that started this */
+    /* 0x90 */ u16 indicator; /* the event panel's sprite, 0xFFFF for none */
+    /* 0x92 */ s8 gfxSlot;
+};
+
+/* The task func_ov005_02290994 runs, as tickFarmEventTask reads it: the
+ * farm's digimon as their stress numbers, in the event menu. */
+struct Task02290994 {
+    /* 0x00 */ struct Task task;
+    /* 0x1C */ s16 state;
+    /* 0x1E */ s16 wait;
+    /* 0x20 */ u8 unk20[0x30];
+    /* 0x50 */ s16 count;
+    /* 0x52 */ u16 unk52;
+    /* 0x54 */ struct NumberSprite *numbers;
 };
 
 /* The task tickFarmTask starts to close its screen, run by
@@ -635,12 +652,16 @@ extern s32 data_ov005_022a1d14;
 extern s16 FARM_PAGE_STATES[];
 extern struct FarmGoods *TEMP_FARM_GOODS;
 extern s32 data_ov005_022a1d9c[];
+extern s32 data_ov005_022a1ddc[]; /* the farm's daily EXP by type */
 extern u16 FARM_DIGIMON_ACTORS[];
 extern u16 data_ov005_022a1d4c[];
 extern s16 FOOD_PER_STAGE[];
 extern s8 data_ov005_022a1ba0[]; /* sprite animations for the item kinds */
 extern s16 data_ov005_022950c0[]; /* item ids given kind 2, -1 ended */
 extern s32 data_ov005_022950f8[];
+extern s16 data_ov005_022a1c3a[]; /* the events' sounds, every 4 bytes from 0x022a1c3a */
+extern u16 data_ov005_022a1c38[]; /* the events' sprites, every 4 bytes */
+extern s32 data_02118538[];       /* the farm effects' texts */
 extern u16 data_021e5ca0; /* the farm task's window flags: 0x8000 while it opens */
 extern u16 data_021e5cc8[4]; /* the farm task's four sub screen sprites, 0xFFFF for none */
 extern s16 data_02137864[3][4]; /* the farm task's texts by choice and step */

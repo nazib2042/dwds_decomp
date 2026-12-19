@@ -26,6 +26,8 @@ void func_ov005_02284fd4(u16 actor, s32 digimon, s32 farm, s16 event);
 void tickFarmScreen(void);
 void openFarmScreen(s32 id);
 void func_ov005_02287dc8(s32 type, s8 amount, s32 *rates);
+void func_ov005_02287df0(s32 *rates, s32 id);
+s32 func_ov005_02288394(s32 chance, s32 type, s32 *rates);
 void func_ov005_022880e0(s32 *rates, struct Farm *farm);
 void func_ov005_02288bf0(u16 slot, s16 x, s16 y);
 void func_ov005_02288e20(void);

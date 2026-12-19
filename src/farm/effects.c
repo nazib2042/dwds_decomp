@@ -1,9 +1,201 @@
 #include "farm/effects.h"
+#include "battle/exp_level_up.h"
+#include "engine/bg/bg_layers.h"
 #include "engine/data.h"
+#include "engine/digimon/digimon_records.h"
+#include "engine/digimon/game_data.h"
+#include "engine/digimon/species_flags.h"
+#include "engine/input/touch.h"
+#include "engine/save/game_state.h"
+#include "engine/save/progress.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "engine/text/font.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_banks.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
+#include "engine/ui/buttons.h"
+#include "engine/ui/digimon_list.h"
+#include "engine/window/window.h"
 #include "farm/data.h"
+#include "farm/event_script.h"
+#include "farm/farm_groups.h"
+#include "farm/farm_screen.h"
 #include "farm/farms.h"
+#include "field/actors/actor_files.h"
+#include "field/map/data.h"
+#include "m2c_macros.h"
+#include "nitro/pad.h"
+
+/* The task startFarmEventTask starts: shows an event's effect on the digimon of
+ * task->slot with its sprite and the change of its stress, and waits for the
+ * player to dismiss it before ending. */
+void tickFarmEventTask(void) {
+    struct FarmEventTask *task  = (struct FarmEventTask *) getCurrentTask();
+    struct FarmEventData *event = &FARM_EVENTS[task->event];
+
+    if (task->wait > 0) {
+        task->wait--;
+        return;
+    }
+    switch (task->state) {
+        case 0: {
+            struct Task02290994 *panel;
+            struct Rect rect;
+            s32 before;
+            s32 after;
+            struct WindowParams params;
+            struct WindowImage image;
+            u16 text[18];
+            s32 rates[9];
+            struct Window *window;
+            struct MapAnimFile *animFile;
+            struct Digimon *digimon;
+            struct Actor *actor;
+            struct FarmEffect *effect;
+            s16 x;
+            s16 y;
+
+            panel = findTask(task->unk8C);
+            func_020b17b4(&rect, FARM_DIGIMON_ACTORS[task->slot]);
+            effect        = &event->effects[task->unk72];
+            digimon       = getDigimon(task->digimon);
+            actor         = getSubActor(FARM_DIGIMON_ACTORS[task->slot]);
+            animFile      = actor->animFile;
+            task->gfxSlot = func_020aa1a4(0x53, -1, 0xC);
+            switch (event->unkA) {
+                case 0:
+                    x = (s16) (rect.x + rect.width / 2);
+                    y = (s16) (rect.y + rect.height);
+                    break;
+                case 1:
+                    x = (s16) (rect.x + rect.width / 2);
+                    y = (s16) (rect.y + rect.height / 2);
+                    break;
+                case 2:
+                    x = (s16) (rect.x + rect.width / 2);
+                    y = (s16) (rect.y + rect.height - M2C_FIELD(animFile, s16 *, 6));
+                    break;
+            }
+            task->sprite    = 0xFFFF;
+            task->indicator = 0xFFFF;
+            /* match depends on the switch: a plain if predicates the state
+             * store and return, while the binary branches past them. */
+            switch (effect->kind) {
+                case 0:
+                    task->state = 10000;
+                    return;
+            }
+            if (task->unk72 == 0) {
+                if (getRandom(100) < event->unk1) {
+                    panel->numbers[task->slot].unk0C = func_020a09c0(data_ov005_022a1d9c[task->slot], event->unk0);
+                }
+            }
+            func_ov005_02287df0(rates, data_ov005_022a1d0c);
+            /* match depends on testing success first: it gives the original's
+             * branch to the failure arm at the end of the task's states. */
+            if (func_ov005_02288394(effect->chance, (s8) digimon->unk1A, rates) != 0) {
+                if (data_021e5c90 == 0xFF) {
+                    params.flags = 1;
+                    params.x     = 6;
+                    /* match depends on assigning y in each arm: the original stores
+                     * it conditionally in each too. */
+                    if (rect.y + rect.height < 0x78) {
+                        params.y = 0x10;
+                    } else {
+                        params.y = 0;
+                    }
+                    params.gfxSlot  = task->gfxSlot;
+                    params.unk8     = 0;
+                    params.unkA     = 0xE;
+                    params.width    = 0x14;
+                    params.height   = 8;
+                    params.unk10    = 0;
+                    params.unk12    = 0;
+                    params.unk14    = 0x48;
+                    params.unk16    = 0xFFFF;
+                    params.unk18    = 0xFFFF;
+                    params.callback = NULL;
+                    data_021e5c90   = func_020a91c4(&params);
+                }
+                func_ov005_0228f5d4(effect->value, (s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
+                task->sprite = createSubSprite(data_ov005_022a1c38[task->event * 2], x, y, 6, 0);
+                setSubSpriteAnim(task->sprite, 0, 1);
+                window       = getWindow(data_021e5c90);
+                image.flags  = 5;
+                image.bg     = window->unk2;
+                image.tiles  = window->unk8;
+                image.file   = 2;
+                image.width  = 0x12;
+                image.height = 2;
+                image.pixels = allocVramTransferData(image.width * image.height << 5);
+                image.map    = allocVramTransferData(image.width * image.height * 2);
+                func_020a6b10(&image);
+                /* match depends on calling func_020a5304 as void: its u16 return
+                 * gives a later call's stack argument another register. */
+                ((void (*)(void *, void *)) func_020a5304)(&image, func_0209d470(data_02118538, effect->kind));
+                func_020a5bbc(&image, 1, 2, data_021e5c90);
+                applyEventEffect(digimon, &after, &before, task->event, task->unk50);
+                formatNumber(before, 6, text, 0);
+                /* The 0x28 is the arrow between the two numbers. */
+                text[6] = 0;
+                text[7] = 0x28;
+                text[8] = 0;
+                formatNumber(after, 6, text + 9, 0);
+                image.tiles  = window->unk8 + 0x24;
+                image.pixels = allocVramTransferData(image.width * image.height << 5);
+                image.map    = allocVramTransferData(image.width * image.height * 2);
+                func_020a522c(&image, text);
+                func_020a5bbc(&image, 2, 4, data_021e5c90);
+                freeWindowImage(&image);
+                playSound(data_ov005_022a1c3a[task->event * 2]);
+                if (M2C_FIELD(&data_021df5f8, s32 *, 0x43C) == data_ov005_022a1d9c[task->slot]) {
+                    func_0209f9c4(0x14A);
+                }
+                task->wait = 0x78;
+                task->state++;
+                return;
+            } else {
+                closeWindowAndClear(&data_021e5c90);
+                func_ov005_0228f82c((s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
+                task->wait  = 0x46;
+                task->state = 10000;
+                return;
+            }
+        }
+        case 1: {
+            struct Task02290994 *panel = findTask(task->unk8C);
+            struct Window *window      = getWindow(data_021e5c90);
+
+            task->indicator = createSubSprite(0x21A, (s16) ((window->x + 0xA) * 8), (s16) ((window->y + 6) * 8), 0xC, 0);
+            panel->numbers[task->slot].unk0C = func_020a09c0(data_ov005_022a1d9c[task->slot], 0);
+            task->state++;
+            break;
+        }
+        case 2:
+            if ((getPadPressed() & PAD_BUTTON_A) != 0 || getTouchPressed() != 0) {
+                playSound(1);
+                task->state = 10000;
+            }
+            break;
+        case 9999:
+        case 10000:
+            setDigimonFlags(data_ov005_022a1d9c[task->slot], 0x800);
+            clearDigimonFlags(data_ov005_022a1d9c[task->slot], 0xC000);
+            if (task->indicator != 0xFFFF) {
+                freeSubSprite(task->indicator);
+            }
+            if (task->sprite != 0xFFFF) {
+                freeSubSprite(task->sprite);
+            }
+            releaseGfxSlot(task->gfxSlot);
+            endTask(task);
+            data_021e5ca8 = 1;
+            break;
+    }
+}
 
 /* Puts event's effect n on the digimon, giving what the stat was before and
  * after. */
@@ -17,6 +209,281 @@ void applyGoodsEffect(struct Digimon *digimon, s32 *after, s32 *before, u32 id) 
     struct FarmGoodsData *item = func_ov005_02293c14(id);
 
     applyFarmEffect(digimon, after, before, &item->effects[0]);
+}
+
+/* Applies a farm effect to a digimon, giving the affected stat before and
+ * after, and then gains the daily EXP and levels it up. */
+void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct FarmEffect *effect) {
+    s16 level;
+    s16 max;
+    s16 value;
+    s8 kind;
+
+    *after  = 0;
+    *before = 0;
+    kind    = effect->kind;
+    value   = effect->value;
+    max     = effect->max;
+    switch (kind) {
+        case FARM_EFFECT_HP:
+            *before = digimon->maxHp;
+            if (digimon->maxHp < max) {
+                digimon->maxHp += value;
+                if (digimon->maxHp > max) {
+                    digimon->maxHp = max;
+                }
+                digimon->hp = digimon->maxHp;
+            }
+            *after = digimon->maxHp;
+            break;
+        case FARM_EFFECT_MP:
+            *before = digimon->maxMp;
+            if (digimon->maxMp < max) {
+                digimon->maxMp += value;
+                if (digimon->maxMp > max) {
+                    digimon->maxMp = max;
+                }
+                digimon->mp = digimon->maxMp;
+            }
+            *after = digimon->maxMp;
+            break;
+        case FARM_EFFECT_EXP_DRAGON:
+            data_ov005_022a1ddc[0] = value;
+            *before                = digimon->exp[0];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_BEAST:
+            data_ov005_022a1ddc[1] = value;
+            *before                = digimon->exp[1];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_AQUAN:
+            data_ov005_022a1ddc[2] = value;
+            *before                = digimon->exp[2];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_BIRD:
+            data_ov005_022a1ddc[3] = value;
+            *before                = digimon->exp[3];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_INSECT:
+            data_ov005_022a1ddc[4] = value;
+            *before                = digimon->exp[4];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_MACHINE:
+            data_ov005_022a1ddc[5] = value;
+            *before                = digimon->exp[5];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_DARK:
+            data_ov005_022a1ddc[6] = value;
+            *before                = digimon->exp[6];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_HOLY:
+            data_ov005_022a1ddc[7] = value;
+            *before                = digimon->exp[7];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_EXP_ALL:
+            data_ov005_022a1ddc[0] = value;
+            data_ov005_022a1ddc[1] = value;
+            data_ov005_022a1ddc[2] = value;
+            data_ov005_022a1ddc[3] = value;
+            data_ov005_022a1ddc[4] = value;
+            data_ov005_022a1ddc[5] = value;
+            data_ov005_022a1ddc[6] = value;
+            data_ov005_022a1ddc[7] = value;
+            *before                = digimon->exp[0];
+            *after                 = *before + value;
+            if (*after > EXP_CAP) {
+                *after = EXP_CAP;
+            }
+            break;
+        case FARM_EFFECT_ATTACK:
+            *before = digimon->unk48;
+            if (digimon->unk48 < max) {
+                digimon->unk48 += value;
+                if (digimon->unk48 > max) {
+                    digimon->unk48 = max;
+                }
+            }
+            *after = digimon->unk48;
+            break;
+        case FARM_EFFECT_DEFENSE:
+            *before = digimon->unk4A;
+            if (digimon->unk4A < max) {
+                digimon->unk4A += value;
+                if (digimon->unk4A > max) {
+                    digimon->unk4A = max;
+                }
+            }
+            *after = digimon->unk4A;
+            break;
+        case FARM_EFFECT_SPIRIT:
+            *before = digimon->unk4C;
+            if (digimon->unk4C < max) {
+                digimon->unk4C += value;
+                if (digimon->unk4C > max) {
+                    digimon->unk4C = max;
+                }
+            }
+            *after = digimon->unk4C;
+            break;
+        case 15:
+            *before = digimon->maxLevel;
+            if (digimon->maxLevel < max) {
+                digimon->maxLevel += value;
+                if (digimon->maxLevel > max) {
+                    digimon->maxLevel = max;
+                }
+            }
+            *after = digimon->maxLevel;
+            break;
+        case FARM_EFFECT_SPEED:
+            *before = digimon->unk4E;
+            if (digimon->unk4E < max) {
+                digimon->unk4E += value;
+                if (digimon->unk4E > max) {
+                    digimon->unk4E = max;
+                }
+            }
+            *after = digimon->unk4E;
+            break;
+        case FARM_EFFECT_STRESS:
+            *before = func_020a09c0(digimon->id, 0);
+            *after  = func_020a09c0(digimon->id, value);
+            break;
+        case FARM_EFFECT_FRIENDSHIP:
+            *before = func_020a0908(digimon->id, 0);
+            *after  = func_020a0908(digimon->id, value);
+            break;
+        case FARM_EFFECT_BITS:
+            addMoney(value);
+            break;
+        case 38:
+            digimon->maxHp -= digimon->maxHp * value / 100;
+            digimon->hp = digimon->maxHp;
+            digimon->maxMp -= digimon->maxMp * value / 100;
+            digimon->mp = digimon->maxMp;
+            digimon->unk48 -= digimon->unk48 * value / 100;
+            digimon->unk4A -= digimon->unk4A * value / 100;
+            digimon->unk4C -= digimon->unk4C * value / 100;
+            digimon->unk4E -= digimon->unk4E * value / 100;
+            break;
+        case FARM_EFFECT_FOOD:
+            addFood(value);
+            break;
+        case 29:
+            *before = digimon->history.resistances[3];
+            digimon->history.resistances[3] += value;
+            if (digimon->history.resistances[3] > STAT_CAP) {
+                digimon->history.resistances[3] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[3];
+            break;
+        case 30:
+            *before = digimon->history.resistances[6];
+            digimon->history.resistances[6] += value;
+            if (digimon->history.resistances[6] > STAT_CAP) {
+                digimon->history.resistances[6] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[6];
+            break;
+        case 31:
+            *before = digimon->history.resistances[4];
+            digimon->history.resistances[4] += value;
+            if (digimon->history.resistances[4] > STAT_CAP) {
+                digimon->history.resistances[4] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[4];
+            break;
+        case 32:
+            *before = digimon->history.resistances[5];
+            digimon->history.resistances[5] += value;
+            if (digimon->history.resistances[5] > STAT_CAP) {
+                digimon->history.resistances[5] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[5];
+            break;
+        case 33:
+            *before = digimon->history.resistances[2];
+            digimon->history.resistances[2] += value;
+            if (digimon->history.resistances[2] > STAT_CAP) {
+                digimon->history.resistances[2] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[2];
+            break;
+        case 34:
+            *before = digimon->history.resistances[1];
+            digimon->history.resistances[1] += value;
+            if (digimon->history.resistances[1] > STAT_CAP) {
+                digimon->history.resistances[1] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[1];
+            break;
+        case 35:
+            *before = digimon->history.resistances[0];
+            digimon->history.resistances[0] += value;
+            if (digimon->history.resistances[0] > STAT_CAP) {
+                digimon->history.resistances[0] = STAT_CAP;
+            }
+            *after = digimon->history.resistances[0];
+            break;
+    }
+    level = digimon->level;
+    digimon->level += (s16) gainExp(digimon, data_ov005_022a1ddc);
+    recordHighestLevel();
+    func_0207f9b8(level, digimon->level);
+}
+
+/* Makes the goods' icon at (x, y) and its back sprite, and the marks over
+ * the farm's digimon. */
+void func_ov005_0228f954(s32 kind, s16 x, s16 y) {
+    struct FarmTask *task = findTask(FARM_TASK_ID);
+    s32 i;
+
+    if (task == NULL) {
+        return;
+    }
+    func_ov005_0228f8a8();
+    task->icon  = createLoopingMainSprite((u16) (kind + 0x18F), x, y, 0, 0, 0, 0, 0);
+    task->iconX = x;
+    task->iconY = y;
+    task->unk3A = createLoopingMainSprite(0x1C4, 0x3E7, 0x3E7, 1, 0, 0xC0, 3, 0);
+    for (i = 0; i < FARM_SLOT_COUNT; i++) {
+        task->marks[i] = 0xFFFF;
+        if (data_ov005_022a1d9c[i] != 0) {
+            task->marks[i] = createLoopingMainSprite(0x1F4, 0x3E7, 0x3E7, 4, 0, 0x40, 1,
+                                                     (func_020a2ca8(data_ov005_022a1d9c[i]) & 8) ? 1 : 0);
+        }
+    }
 }
 
 /* The sprite of the goods' icon, 0xFFFF for none. */
