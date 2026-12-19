@@ -2487,6 +2487,32 @@ extern char data_0212f074[];
 extern char data_0212f080[];
 extern char data_0212f084[];
 extern void *data_0213537c[]; /* the background graphics entries, each a list of file paths */
+/* The name entry keyboard's sprites and touch tables. */
+struct NameEntrySprite {
+    /* 0x00 */ u32 index;
+    /* 0x04 */ u16 spriteId;
+    /* 0x06 */ s16 x;
+    /* 0x08 */ s16 y;
+    /* 0x0A */ u16 palette;
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u16 animation;
+    /* 0x10 */ u16 priority;
+    /* 0x12 */ u16 show;
+};
+extern u32 data_02135fe4[3];
+extern u16 data_02135ff0[12];
+extern u16 data_02136008[12];
+extern struct TouchRect data_02136020[11];
+extern struct TouchRect data_02136078[11];
+extern struct TouchRect data_021360d0[12];
+extern struct TouchRect data_02136130[13];
+extern struct TouchRect data_02136198[13];
+extern struct TouchRect data_02136200[13];
+extern struct TouchRect data_02136268[13];
+extern u16 data_021362d0[66];
+extern u16 data_02136354[66];
+extern u16 data_021363d8[66];
+extern struct NameEntrySprite data_02136474[17];
 extern char data_02137658[];
 extern char data_0213765c[];
 extern char data_02137668[];
