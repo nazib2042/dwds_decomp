@@ -2146,6 +2146,9 @@ extern s32 data_02118a78[];
 extern s16 data_02127644[][2];
 extern struct SpriteOffset SPRITE_OFFSETS[13]; /* the 13th, all zero, when no id matches */
 extern u8 data_02135714;
+extern s16 data_0213566c[12];
+extern s16 data_02135684[12];
+extern s16 data_021356cc[12];
 extern s16 data_0213572c[]; /* the exchange screen's sprite positions */
 extern s16 data_021357d8[]; /* the Wi-Fi matching screen's sprite positions */
 extern s16 data_02136c7c[]; /* the farm visit's event scripts */

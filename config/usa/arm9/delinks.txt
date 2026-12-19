@@ -580,6 +580,7 @@ src/menus/farm_stats/ability_pages.c:
     .text       start:0x020c9a28 end:0x020cad30
 
 src/menus/widgets/item_displays.c:
+    complete
     .text       start:0x0204f098 end:0x020530ec
 
 src/menus/widgets/skill_displays.c:

@@ -24,6 +24,7 @@ s32 findFreeKeyItemSlot(void);
 u16 *addKeyItem(u16 item);
 struct ItemSlot *getItemSlot(u16 item);
 s16 func_0205c164(void *list, void *items);
+s16 func_0205c474(u16 *list, struct ItemSlot *items);
 s16 countKeyItems(void);
 s16 countItems(void);
 s16 countAccessories(void);
