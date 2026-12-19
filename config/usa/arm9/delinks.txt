@@ -474,6 +474,7 @@ src/menus/farm_stats/sections.c:
     .text       start:0x020cad30 end:0x020cb538
 
 src/menus/farm_stats/stats_screen.c:
+    complete
     .text       start:0x020cb538 end:0x020cd070
 
 src/menus/farm_stats/stats_open.c:

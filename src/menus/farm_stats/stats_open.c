@@ -24,10 +24,6 @@
 #include "menus/widgets/window_anim.h"
 #include "title/title_menu.h"
 
-/* Not declared in stats_screen.h yet. */
-extern void func_020cb7ac(struct StatsScreen *screen);
-extern void func_020cbde8(void);
-
 /* Draws the farm goods shop's list rows: each entry's name and price (coloured
  * as unavailable when it cannot be bought or sold) and its icon sprite. */
 /* match depends on the induction updates' order and on incrementing row in

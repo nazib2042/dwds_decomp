@@ -1,7 +1,7 @@
 #ifndef MENUS_FARM_STATS_STATS_SCREEN_H
 #define MENUS_FARM_STATS_STATS_SCREEN_H
 
-/* The farm's "View Stats" screen: its task func_020cbde8 (still asm), opened by
+/* The farm's "View Stats" screen: its task func_020cbde8, opened by
  * openStatsScreen with a Digimon of the save, and its helpers. */
 
 #include "engine/data.h"
@@ -10,7 +10,7 @@
 /* The farm's View Stats screen, the task openStatsScreen starts. */
 struct StatsScreen {
     /* 0x00 */ struct Task task;
-    /* 0x1C */ s16 state;
+    /* 0x1C */ u16 state;
     /* 0x1E */ u8 unk1E[2];
     /* 0x20 */ s32 unk20; /* createMainSprite's, at (16, 168) */
     /* 0x24 */ s32 unk24; /* createSubSprite's */
@@ -43,11 +43,14 @@ enum StatsScreenFlag {
  * func_020cbde8 handles it. */
 #define STATS_STATE_ABILITIES_CLOSED 0x23FA
 
+void func_020cb538(struct StatsScreen *screen);
 void func_020cb5ec(void);
 void func_020cb61c(void);
 void func_020cb66c(void);
 void func_020cb6fc(void);
+void func_020cb7ac(struct StatsScreen *screen);
 void freeStatsScreenBgs(struct StatsScreen *screen);
 void loadStatsScreenBgs(void);
+void func_020cbde8(void);
 
 #endif /* MENUS_FARM_STATS_STATS_SCREEN_H */
