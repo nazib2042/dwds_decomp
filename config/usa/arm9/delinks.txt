@@ -496,6 +496,7 @@ src/menus/farm_stats/stats_open.c:
     .text       start:0x020cd070 end:0x020cdd70
 
 src/menus/shop/farm_shops.c:
+    complete
     .text       start:0x020cdd70 end:0x020d1ffc
 
 src/menus/shop/item_equipment_shop.c:
