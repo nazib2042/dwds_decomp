@@ -160,6 +160,7 @@ src/menus/digimon/guide_window_texts.c:
     .text       start:0x02298598 end:0x0229914c
 
 src/menus/digimon/item_menu_icons.c:
+    complete
     .text       start:0x0227d600 end:0x0227e520
 
 src/menus/digimon/guide_open.c:
