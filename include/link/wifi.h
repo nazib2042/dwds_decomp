@@ -6,6 +6,8 @@
 
 #include "types.h"
 
+struct WifiData;
+
 #define GAME_CODE 0x41444E45 /* 'ADNE', the ROM's game code */
 
 /* What the game puts in its beacon for the others to see: probably the
@@ -23,7 +25,9 @@ struct LinkGameInfo {
  * at 0x50, 0x70 bytes. */
 struct BssDesc {
     /* 0x00 */ u16 length; /* 0 for an empty entry */
-    /* 0x02 */ u8 unk2[0x4E];
+    /* 0x02 */ u8 unk2[2];
+    /* 0x04 */ u32 unk4;
+    /* 0x08 */ u8 unk8[0x48];
     /* 0x50 */ u16 userGameInfo[0x38]; /* a LinkGameInfo */
 };
 
@@ -65,7 +69,7 @@ struct WifiWork {
 
 s32 func_020b50ac(s32 unk0, s32 unk1, s32 unk2);
 s64 func_020b50f0(void *userData);
-s32 func_020b5128();
+s32 func_020b5128(struct WifiData *wifi, void *friendData);
 s32 *func_020b51c4(void *userData);
 void func_020b5208(s32 unk1, s32 unk2);
 void *func_020b5230(void);
@@ -121,14 +125,19 @@ s32 func_020b65cc(void);
 s32 getGgid(void);
 u16 getTgid(void);
 void useLocalLink(void);
-void useWifiLink(void);
+void useWifiLink();
 s32 isLocalLink(void);
 s32 isWifiLink(void);
 void setLinkState(s32 state);
 s32 getLinkState(void);
 void setLinkWork(void *work);
 void func_020b5e44(s32 error, s32 value);
-s32 func_020b5ef8();
+void func_020b5ef8(s32 error, void *data, u32 size);
+void func_020b551c(void);
+void func_020b58a4(void);
+void func_020b5d8c(s32 error, void *data);
+void func_020b5f58(struct BssDesc *desc);
+s32 func_020b6480(s32 index);
 void allocLinkWork(void);
 void *allocWifiBlock(s32 kind, u32 size, s32 align);
 void func_020b59a8(s32 mode, s32 arg1);

@@ -411,6 +411,7 @@ src/farm/farm_groups.c:
     .text       start:0x020b48a4 end:0x020b50ac
 
 src/link/wifi.c:
+    complete
     .text       start:0x020b50ac end:0x020b66ac
 
 src/link/sjis.c:

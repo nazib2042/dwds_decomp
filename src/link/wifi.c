@@ -6,26 +6,35 @@
 #include "link/sjis.h"
 #include "link/wifi_matching.h"
 
-/* The allocator allocLinkWork hands the Wi-Fi library (func_020f9b00): a
- * zeroed block, with the interrupts off. The kind of block is ignored. */
-void *allocWifiBlock(s32 kind, u32 size, s32 align) {
-    s32 saved;
-    void *block;
+/* The Wi-Fi library functions whose types the game's headers don't give.
+ * match depends on their declarations, especially the u8 ids of func_020f93c4
+ * and func_020f9274: they make mwcc convert i at each call. */
+s32 func_020ee08c(void);
+s32 func_020ee070(void);
+void func_020f9364(void (*callback)(void));
+void func_020f93c4(u8 id, void *data, u32 size);
+void func_020f9274(u8 id, s32 timeout);
 
-    saved = func_020e5e04();
-    block = heapAllocZeroed(size, align);
-    func_020e5e18(saved);
-    return block;
-}
+extern u8 data_02127df8[];
+extern char *data_0213787c;
+extern char *data_02137880;
+extern char data_021378a8[];
+extern char data_021378b4[];
+extern u16 data_021378bc[];
+extern char data_021378d4[];
 
-/* Empty. */
-void func_020b60d0(void) {}
-
-/* Empty: the callback func_020b551c hands the parent setup. */
-void func_020b60cc(void) {}
-
-/* Empty: a callback func_020b5e44 registers with func_020ee16c. */
-void func_020b5ef4(void) {}
+/* The DS owner info func_020e5ff8 fills: the owner's name and its length go
+ * into the local link's beacon. */
+struct OwnerInfo {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u16 name[10];
+    /* 0x18 */ u16 nameLength;
+    /* 0x1A */ u16 unk1A[26];
+    /* 0x4E */ u16 unk4E;
+};
 
 /* Sets the link's work, the block allocLinkWork allocates. */
 void setLinkWork(void *work) {
@@ -56,7 +65,7 @@ s32 isLocalLink(void) {
 }
 
 /* Makes the link go over Nintendo Wi-Fi Connection. */
-void useWifiLink(void) {
+void useWifiLink() {
     LINK_OVER_WIFI = 1;
 }
 
@@ -139,6 +148,22 @@ void func_020b64f8(s32 index) {
 /* Clears the index-th of the local link's unk700. */
 void func_020b64d8(s32 index) {
     getLinkWork()->unk700[index] = 0;
+}
+
+/* Sets the index-th of the local link's unk700 to 0, returning 1 if it became 0
+ * from 1, else 0. */
+s32 func_020b6480(s32 index) {
+    u16 count;
+
+    count = getLinkWork()->unk700[index];
+    if (count != 0) {
+        count--;
+        getLinkWork()->unk700[index] = count;
+        if (count == 0) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* The game's own beacon info. */
@@ -280,6 +305,31 @@ s32 func_020b61cc(void) {
     return func_020fefd0(getUserData());
 }
 
+/* The allocator allocLinkWork hands the Wi-Fi library (func_020f9b00): a
+ * zeroed block, with the interrupts off. The kind of block is ignored. */
+void *allocWifiBlock(s32 kind, u32 size, s32 align) {
+    s32 saved;
+    void *block;
+
+    saved = func_020e5e04();
+    block = heapAllocZeroed(size, align);
+    func_020e5e18(saved);
+    return block;
+}
+
+/* Frees a block of the Wi-Fi library's heap, with the library's interrupts
+ * off. */
+void freeWifiBlock(s32 kind, void *block, u32 size) {
+    s32 saved;
+
+    if (block == NULL) {
+        return;
+    }
+    saved = func_020e5e04();
+    heapFreeBlock(block);
+    func_020e5e18(saved);
+}
+
 /* Allocates the work of the link: the small one for a local link, or the
  * Wi-Fi one, which also hands the library its allocator. */
 void allocLinkWork(void) {
@@ -300,9 +350,68 @@ void freeLinkWork(void) {
     setLinkWork(0);
 }
 
+/* Empty. */
+void func_020b60d0(void) {}
+
+/* Empty: the callback func_020b551c hands the parent setup. */
+void func_020b60cc(void) {}
+
 /* Calls func_020b6c30. */
 void func_020b60c0(void) {
     func_020b6c30();
+}
+
+/* Matches desc against the scanned parents: adds it to an empty slot when its
+ * byte 0x65 is clear, or removes the matching parent otherwise. match depends
+ * on the declaration order of add, found, i and empty, on building add from 1
+ * and `>= 1`, and on BssDesc's u32 field making the struct copy use words. */
+void func_020b5f58(struct BssDesc *desc) {
+    s32 add;
+    s32 found;
+    s32 i;
+    s32 empty;
+    u8 *descBytes;
+    u8 *parentBytes;
+
+    descBytes = (u8 *) desc;
+    add       = 1;
+    found     = 1;
+    empty     = -1;
+    if (descBytes[0x65] >= 1) {
+        add = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        if (getScannedParent(i)->length != 0) {
+            parentBytes = (u8 *) getScannedParent(i) + 4;
+            if (parentBytes[0] == descBytes[4] && parentBytes[1] == descBytes[5] && parentBytes[2] == descBytes[6] &&
+                parentBytes[3] == descBytes[7] && parentBytes[4] == descBytes[8] && parentBytes[5] == descBytes[9]) {
+                if (add != 0) {
+                    func_020b64f8(i);
+                } else {
+                    func_020b64d8(i);
+                    getScannedParent(i)->length = 0;
+                    func_020b6518(1);
+                }
+                found = 0;
+                break;
+            }
+        } else if (empty == -1) {
+            empty = i;
+        }
+    }
+    if (add != 1) {
+        return;
+    }
+    if (found != 1) {
+        return;
+    }
+    if (empty == -1) {
+        return;
+    }
+    *getScannedParent(empty) = *desc;
+    func_020b75e0(desc);
+    func_020b64f8(empty);
+    func_020b6518(1);
 }
 
 /* Forgets the parents the scan found. */
@@ -323,6 +432,14 @@ void clearScannedParents(void) {
 void func_020b5f0c(void) {
     func_020b29f0();
 }
+
+/* The link's receive callback: copies the received data. */
+void func_020b5ef8(s32 error, void *data, u32 size) {
+    copyReceivedData(data, size);
+}
+
+/* Empty: a callback func_020b5e44 registers with func_020ee16c. */
+void func_020b5ef4(void) {}
 
 /* A callback of func_020ee3f0, registered by func_020b5e44: calls
  * func_02072718. */
@@ -359,6 +476,166 @@ void func_020b5e2c(void) {
     func_02079390();
 }
 
+/* Starts the Wi-Fi library's transfers and registers each user's data file.
+ * match depends on declaring j before i: it gives j r7 and i r6. */
+void func_020b5d8c(s32 error, void *data) {
+    s32 j;
+    s32 i;
+
+    if (error != 0) {
+        return;
+    }
+    if (data != NULL) {
+        return;
+    }
+    func_020f9364(func_020b5e2c);
+    j = 0;
+    for (i = 0; i < func_020ee08c(); i++) {
+        if (i != func_020ee070()) {
+            func_020f93c4(i, func_020b62e4(j), 0x7800);
+            func_020f9274(i, 0xEA60);
+            j++;
+        }
+    }
+    func_020b6244(1);
+}
+
+/* The Wi-Fi link's state machine: starts and stops the local and Wi-Fi links
+ * and steps the Wi-Fi library through its connection. */
+void func_020b59a8(s32 mode, s32 arg1) {
+    struct OwnerInfo info;
+    struct WifiWork *work;
+    void *buffer;
+
+    if (getLinkState() == 1 && isWifiLink() != 0 && getWifiWork()->errorCode != 0) {
+        getWifiWork()->errorCode = 0;
+        func_020eecc4();
+    }
+    switch (mode) {
+        /* match depends on this order of the case labels: it gives the
+         * original's layout of the handlers. */
+        case 0:
+            useLocalLink();
+            allocLinkWork();
+            updateTgid();
+            func_020e5ff8(&info);
+            getLinkWork()->gameInfo.unk14 = (u8) info.nameLength;
+            func_020b2a04((char *) getLinkWork()->gameInfo.unk0, info.name, info.nameLength);
+            func_020b7180();
+            func_020e9aec(func_020b60d0);
+            func_020b7614(0x400221);
+            setLinkState(2);
+            return;
+        case 2:
+            if (isLocalLink() != 0) {
+                func_020b6c30();
+            } else if (func_020b625c() != 0) {
+                func_020b6244(0);
+                func_020ee87c();
+            }
+            setLinkState(16);
+            return;
+        case 3:
+            func_020b658c(1);
+            setLinkState(3);
+            return;
+        case 4:
+            setLinkState(9);
+            return;
+        case 5:
+            clearScannedParents();
+            func_020b658c(0);
+            setLinkState(5);
+            return;
+        case 6:
+            func_020b65b8(arg1);
+            setLinkState(7);
+            return;
+        case 11:
+            if (isLocalLink() != 0) {
+                /* match depends on case 6 before cases 1 and 4: it gives the
+                 * original's layout of the handlers. */
+                switch (getLinkState()) {
+                    case 6:
+                        func_020b7e68();
+                        setLinkState(2);
+                        return;
+                    case 1:
+                    case 4:
+                        func_020b60c0();
+                        setLinkState(2);
+                        return;
+                }
+            } else {
+                switch (getLinkState()) {
+                    case 13:
+                        func_020ee87c();
+                        func_020f9be0();
+                        setLinkState(10);
+                        return;
+                    case 14:
+                        func_020ee87c();
+                        setLinkState(10);
+                        return;
+                }
+            }
+            return;
+        case 1:
+            /* match depends on passing the argument 1, though useWifiLink
+             * ignores it. */
+            useWifiLink(1);
+            allocLinkWork();
+            func_020b6278(0);
+            func_020b6244(0);
+            work = getWifiWork();
+            func_020b63c4();
+            work->unk8DC4 = func_020ff70c();
+            setLinkState(10);
+            return;
+        case 7:
+            func_020f9be0();
+            func_020f9ed8(2);
+            buffer = heapAllocZeroed(0x40000, 0x20);
+            switch (isDisplayReady()) {
+                case 0:
+                    func_ov004_022376e8(buffer, 0, 0x10);
+                    break;
+                case 1:
+                    func_ov004_022376e8(buffer, 1, 0x20);
+                    break;
+                case 2:
+                    func_ov004_022376e8(buffer, 2, 0);
+                    break;
+                case 3:
+                    func_ov004_022376e8(buffer, 3, 0);
+                    break;
+                case 4:
+                    func_ov004_022376e8(buffer, 4, 0);
+                    break;
+                case 5:
+                    func_ov004_022376e8(buffer, 5, 0);
+                    break;
+            }
+            heapFreeBlock(buffer);
+            return;
+        case 8:
+            func_020f9f4c(func_020b62cc());
+            func_020f9ed8(2);
+            func_020f9e18();
+            setLinkState(11);
+            return;
+        case 9:
+            func_020f8924(0, data_0213787c, data_02137880);
+            func_020ee348(2, data_021378d4, func_020b5d8c, 0, 0, 0);
+            setLinkState(14);
+            return;
+        case 10:
+            func_020ee194(0, 0, 2, 0, func_020b5d8c, 0, 0, 0);
+            setLinkState(14);
+            return;
+    }
+}
+
 /* The state of the link. */
 s32 func_020b599c(void) {
     return getLinkState();
@@ -379,6 +656,157 @@ void func_020b5970(void) {
 void func_020b5954(void) {
     func_020b6d70();
     setLinkState(0x10);
+}
+
+/* Finishes the local transfer when the link's state is 5: copies the received
+ * packets of the two DS onto the send packet's block, then sets the send
+ * packet's state byte. */
+void func_020b58a4(void) {
+    u16 i;
+    void *packet;
+    u8 *dest;
+
+    if (getLinkState() == 0) {
+        return;
+    }
+    if (isLocalLink() == 0) {
+        return;
+    }
+    if (func_020b75f4() == 5) {
+        if (func_020b6d98(getSendPacket()) != 0) {
+            for (i = 0; i < 2; i++) {
+                packet = getReceivedPacket(i);
+                dest   = (u8 *) func_020b6e14(i);
+                if (dest != NULL) {
+                    func_020e2454(dest, packet, 0x48);
+                }
+            }
+            func_020b63f8(1);
+            ((u8 *) getSendPacket())[0] = getLinkState();
+            return;
+        }
+        func_020b63f8(0);
+        return;
+    }
+    func_020b63f8(1);
+}
+
+/* Steps the link's state through the local and Wi-Fi link libraries. */
+void func_020b551c(void) {
+    s32 i;
+    s32 value;
+
+    if (getLinkState() == 0) {
+        return;
+    }
+    if (isLocalLink() != 0) {
+        /* match depends on these case labels' order: cases 9 and 10 before 7
+         * give the original's layout. */
+        switch (func_020b75f4()) {
+            case 9:
+            case 10:
+                func_020b60c0();
+                setLinkState(1);
+                break;
+            case 7:
+                value = func_020b72e8();
+                updateTgid();
+                func_020b6f68(4, getTgid(), value);
+                break;
+        }
+    }
+    /* match depends on this order of the case labels: it gives the original's
+     * layout of the handlers. */
+    switch (getLinkState()) {
+        case 3:
+            if (func_020b75f4() == 1) {
+                func_020b750c();
+                setLinkState(4);
+            }
+            break;
+        case 4:
+            getLinkGameInfo()->unk15 = (u8) (func_020dc820(func_020b7604()) - 1);
+            func_020eb9e8(func_020b60cc, getLinkGameInfo(), sizeof(struct LinkGameInfo), getGgid(), getTgid(), 1);
+            break;
+        case 5:
+            if (func_020b75f4() == 1) {
+                func_020b81c8(func_020b5f58, data_02127df8, 0);
+                setLinkState(6);
+            }
+            break;
+        case 6:
+            for (i = 0; i < 4; i++) {
+                if (func_020b6480(i) == 1) {
+                    getScannedParent(i)->length = 0;
+                    func_020b6518(1);
+                }
+            }
+            break;
+        case 7:
+            if (func_020b75f4() == 2) {
+                func_020b7e68();
+            } else if (func_020b75f4() == 1) {
+                func_020b6e34(5, getScannedParent(func_020b65cc()));
+                setLinkState(8);
+            }
+            break;
+        case 8:
+            if (((u8 *) getReceivedPacket(0))[0] == 9) {
+                setLinkState(9);
+            }
+            break;
+        case 16:
+            if (isLocalLink() != 0) {
+                if (func_020b75f4() == 1) {
+                    func_020b6bd8();
+                    freeLinkWork();
+                    setLinkState(0);
+                }
+                break;
+            }
+            if (func_020f9b54() != 0) {
+                freeLinkWork();
+                setLinkState(0);
+                return;
+            }
+            break;
+        case 11:
+            func_020f9d04();
+            if (func_020f9dbc() == 0) {
+                break;
+            }
+            if (func_020eed98(0) != 0) {
+                break;
+            }
+            func_020ee9f8(func_020b62ac(), getUserData(), 0x2A63, data_021378a8, data_021378b4, 0x7800, 0x7800,
+                          func_020b637c(), 0x10);
+            func_020ee4a0(data_021378bc, 0, func_020b5e44, 0);
+            setLinkState(12);
+            break;
+        case 12:
+            func_020ee5c0();
+            if (func_020b6290() != 0) {
+                setLinkState(13);
+            }
+            break;
+        case 13:
+            func_020ee5c0();
+            break;
+        case 14:
+            func_020ee5c0();
+            if (func_020b625c() != 0) {
+                setLinkState(15);
+            }
+            break;
+        case 15:
+            func_020ee5c0();
+            break;
+    }
+    if (isWifiLink() != 0) {
+        if (func_020eecec(&getWifiWork()->errorCode, getWifiWork()->unk8DDC) != 0) {
+            setLinkState(1);
+        }
+    }
 }
 
 /* The Wi-Fi error code (0 in a local link), positive. */
@@ -476,6 +904,34 @@ s32 *func_020b51c4(void *userData) {
     return &data_021e5d00;
 }
 
+/* Copies the empty slot found for friendData, or returns 1 if a slot matches
+ * friendData and 2 if none is free. */
+s32 func_020b5128(struct WifiData *wifi, void *friendData) {
+    s32 freeIndex;
+    s32 i;
+    u8 *friend;
+
+    freeIndex = -1;
+    i         = 0;
+    friend    = wifi->friends[0];
+    while (i < WIFI_FRIEND_COUNT) {
+        if (func_020ff144(friend) != 0) {
+            if (func_020fec48(friendData, friend) != 0) {
+                return 1;
+            }
+        } else if (freeIndex == -1) {
+            freeIndex = i;
+        }
+        i++;
+        friend += sizeof(wifi->friends[0]);
+    }
+    if (freeIndex == -1) {
+        return 2;
+    }
+    func_020e2454(friendData, wifi->friends[freeIndex], sizeof(wifi->friends[0]));
+    return 0;
+}
+
 /* Hands the user data to func_020fee60, making it first if it isn't valid,
  * and returns its result. */
 s64 func_020b50f0(void *userData) {
@@ -493,5 +949,5 @@ s32 func_020b50ac(s32 unk0, s32 unk1, s32 unk2) {
         return 3;
     }
     func_020fee20(&data_021e5d00, unk1, unk2);
-    return func_020b5128(unk0, &data_021e5d00);
+    return func_020b5128((struct WifiData *) unk0, &data_021e5d00);
 }
