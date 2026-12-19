@@ -239,6 +239,7 @@ src/engine/palette/palette_upload.c:
     .text       start:0x02084794 end:0x02084ff4
 
 src/engine/bg/bg_layers.c:
+    complete
     .text       start:0x02084ff4 end:0x02086df4
 
 src/engine/system/display.c:
@@ -337,6 +338,7 @@ src/eggs/egg_hatch.c:
     .text       start:0x02099ca8 end:0x0209a524
 
 src/link/farm_visit.c:
+    complete
     .text       start:0x0209a524 end:0x0209c224
 
 src/link/exchange_data.c:

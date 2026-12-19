@@ -2148,6 +2148,19 @@ extern struct SpriteOffset SPRITE_OFFSETS[13]; /* the 13th, all zero, when no id
 extern u8 data_02135714;
 extern s16 data_0213572c[]; /* the exchange screen's sprite positions */
 extern s16 data_021357d8[]; /* the Wi-Fi matching screen's sprite positions */
+extern s16 data_02136c7c[]; /* the farm visit's event scripts */
+/* The BGM sequences and the screens' sizes. */
+struct BgmEntry {
+    s16 seq;
+    s16 group;
+};
+struct ScreenSize {
+    s16 width;
+    s16 height;
+};
+extern u8 SOUND_GROUPS[];
+extern struct BgmEntry BGM_SEQS[];
+extern struct ScreenSize data_021365c8[];
 extern void *MOVIE_GRAPHICS[3]; /* the movie's palette, characters and screen */
 extern s32 DIAL_TASK_IDS[];
 extern s16 data_021b4978;
