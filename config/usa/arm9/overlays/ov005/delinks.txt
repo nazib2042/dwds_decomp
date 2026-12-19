@@ -60,6 +60,7 @@ src/farm/stats_window.c:
     .text       start:0x0227c51c end:0x0227cf04
 
 src/farm/panel_digimon.c:
+    complete
     .text       start:0x0227f688 end:0x02280098
 
 src/farm/exit_question.c:
