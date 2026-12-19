@@ -26,9 +26,9 @@ struct MessageTask {
     /* 0x1C */ s32 state;
     /* 0x20 */ s32 wait;
     /* 0x24 */ u16 flags; /* bit 0: style 6 for func_0209e9cc, else 2 */
-    /* 0x26 */ s16 text;  /* func_0209d6f8's id */
-    /* 0x28 */ s16 nameText; /* the speaker's name, a message id */
-    /* 0x2A */ s16 unk2A;
+    /* 0x26 */ u16 text;  /* func_0209d6f8's id */
+    /* 0x28 */ u16 nameText; /* the speaker's name, a message id */
+    /* 0x2A */ u16 unk2A;
     /* 0x2C */ u8 unk2C[4];
     /* 0x30 */ u16 unk30;
     /* 0x32 */ u8 window;
@@ -38,10 +38,20 @@ struct MessageTask {
     /* 0x64 */ u16 unk64;
 };
 
-s32 func_0208ebb4();
-s32 func_0208ed28();
+void func_0208ed28(void);
+void func_0208ebb4(void);
+void func_0208ea60(struct MessageTask *task);
+void func_0208e90c(struct MessageTask *task);
+void func_0208e854(struct MessageTask *task);
+void func_0208e79c(struct MessageTask *task);
+void func_0208e660(struct MessageTask *task);
+void func_0208e524(struct MessageTask *task);
 void *getMessageText(s32 id);
-s32 func_0208e1e8(struct ScriptThread *thread);
+s32 func_0208e3b0(struct ScriptThread *thread);
+s32 func_0208e2d8(struct ScriptThread *thread);
 s32 func_0208e260(struct ScriptThread *thread);
+s32 func_0208e1e8(struct ScriptThread *thread);
+s32 func_0208e158(struct ScriptThread *thread);
+s32 func_0208e0c8(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_MESSAGE_H */
