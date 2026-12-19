@@ -406,6 +406,7 @@ src/engine/window/window.c:
     complete
 
 src/engine/text/font.c:
+    complete
     .text       start:0x020a9610 end:0x020aa2e4
 
 src/title/title_menu.c:
