@@ -6,10 +6,17 @@
 
 #include "types.h"
 
+struct Digimon;
 struct Shop;
+struct StatsScreen;
 
-u8 isStatsScreenClosed(void);
-void endStatsScreen(void);
+void func_020cd800(struct Shop *shop);
+void func_020cd6b8(u16 dataIndex, struct Shop *shop);
 void func_020cd6ac(struct Shop *shop);
+void func_020cd508(struct StatsScreen *screen);
+void openStatsScreen(struct Digimon *digimon);
+void func_020cd0ec(void);
+void endStatsScreen(void);
+u8 isStatsScreenClosed(void);
 
 #endif /* MENUS_FARM_STATS_STATS_OPEN_H */
