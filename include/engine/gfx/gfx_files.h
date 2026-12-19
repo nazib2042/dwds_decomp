@@ -9,19 +9,31 @@
 struct ScreenData;
 
 u32 getPaletteSize(s32 file, void *palette); /* a struct NNSG2dPaletteData */
-s32 func_02043ae4();
+void func_02043ae4(void);
 void func_02043c40(void);
 void initDials(void);
-s32 func_02043cdc();
-s32 func_02043da0();
+void func_02043cdc(u16 *colors, s32 first, s32 last, u16 color);
+void func_02043da0(u16 *colors, s32 first, s32 last, u16 color);
 void expandPixels(u8 *src, u8 *dst, s32 base, u32 count);
-void joinPath();
+void joinPath(); /* (char *dst, const char *a, const char *b) */
 s32 func_02043e9c(void *file, void *path);
 s32 func_02043fc4(void *file, void *path);
-s32 func_020440ec();
+s32 func_020440ec(const char *path, void *dest);
 void *func_0204414c(const char *path);
-void func_02044220();
+void func_02044220(); /* (u16 *src, u16 *dst, u16 *width, u16 *height) */
 void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, s32 unk4, s32 unk5, s32 unk6, u16 width,
                          s32 height);
+
+/* The graphics files' data. */
+extern s32 data_021ab7a4;
+extern s32 data_021ab7ac;
+extern s32 data_021ab7e8[8];
+extern s32 data_021ab828[8];
+extern s32 data_021ab9e8[0x20];
+extern s32 data_021aba68[0x20];
+extern s32 data_021abae8[0x20];
+extern s32 data_021abb68[0x20];
+extern s32 data_021abc68[0x20];
+extern s32 data_021abce8[0x20];
 
 #endif /* ENGINE_GFX_GFX_FILES_H */

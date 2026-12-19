@@ -4,6 +4,7 @@
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/dial.h"
+#include "nitro/fs.h"
 #include "nitro/g2d.h"
 
 /* Rearranges a background's screen data in place: func_02044220 copies its
@@ -20,6 +21,281 @@ void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, 
     screen->width = width;
     func_020e22f4(buffer, screen->data, screen->size);
     heapFree(buffer);
+}
+
+/* Rearranges the 32 by 32 tile blocks of a screen's data into a wider
+ * screen: copies the used columns of up to four blocks of src into dst, a
+ * row at a time, and writes the new width. match depends on the scans and
+ * the first copy loop sharing j, the outer loop using i, and the order the
+ * locals are cleared, which set the register allocation and store order. */
+void func_02044220(u16 *src, u16 *dst, u16 *width, u16 *height) {
+    s32 i;
+    u16 *block1;
+    u16 *block2;
+    u16 *block3;
+    u16 width1;
+    u16 width2;
+    u16 width3;
+    s32 j;
+    s32 k;
+    s32 l;
+    s32 m;
+
+    width2 = 0;
+    block2 = NULL;
+    block3 = NULL;
+    width1 = 0;
+    width3 = 0;
+    block1 = src + 0x400;
+    if (*height > 32) {
+        block2 = block1 + 0x400;
+        block3 = block2 + 0x400;
+        width1 = 32;
+        for (j = 0; j < 32; j++) {
+            if (block2[j] == 0) {
+                width2 = j;
+                break;
+            }
+        }
+        if (j == 32) {
+            width2 = 32;
+        }
+        for (j = 0; j < 32; j++) {
+            if (block3[j] == 0) {
+                width3 = j;
+                break;
+            }
+        }
+        if (j == 32) {
+            width3 = 32;
+        }
+    } else {
+        for (j = 0; j < 32; j++) {
+            if (block1[j] == 0) {
+                width1 = j;
+                break;
+            }
+        }
+        if (j == 32) {
+            width1 = 32;
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        for (j = 0; j < 32; j++) {
+            *dst++ = *src++;
+        }
+        if (block1 != NULL) {
+            for (k = 0; k < width1; k++) {
+                *dst++ = *block1++;
+            }
+            block1 += 32 - width1;
+        }
+        if (block2 != NULL) {
+            for (l = 0; l < width2; l++) {
+                *dst++ = *block2++;
+            }
+            block2 += 32 - width2;
+        }
+        if (block3 != NULL) {
+            for (m = 0; m < width3; m++) {
+                *dst++ = *block3++;
+            }
+            block3 += 32 - width3;
+        }
+    }
+    *width = width1 + width2 + width3 + 32;
+}
+
+/* Loads a file whole into a block of the main heap, from its end. */
+void *func_0204414c(const char *path) {
+    struct FSFile file;
+    void *block;
+    s32 length;
+
+    block = NULL;
+    func_020d93bc(&file);
+    if (func_020d906c(&file, path) != 0) {
+        length = FS_GetLength(&file);
+        block  = heapAlloc(length, -8);
+        if (func_020d8ee8(&file, block, length) != length) {
+            heapFree(block);
+            block = NULL;
+        }
+        func_020d9024(&file);
+    }
+    return block;
+}
+
+/* Reads a file whole into dest; returns its length, or 0 if it cannot be
+ * opened. */
+s32 func_020440ec(const char *path, void *dest) {
+    struct FSFile file;
+    s32 length;
+
+    func_020d93bc(&file);
+    length = 0;
+    if (func_020d906c(&file, path) != 0) {
+        length = FS_GetLength(&file);
+        func_020d8ee8(&file, dest, length);
+        func_020d9024(&file);
+    }
+    return length;
+}
+
+/* Loads a compressed graphics file: allocates its unpacked size at the front
+ * of the main heap, decompresses it into *out by its format, frees the file
+ * and returns the size. */
+s32 func_02043fc4(void *file, void *path) {
+    void *loaded;
+    void **out = file;
+    s32 size;
+
+    loaded = func_0204414c(path);
+    if (loaded == NULL) {
+        return 0;
+    }
+    size = ((*(u32 *) loaded >> 8) + 0xF) & ~0xF;
+    *out = heapAlloc(size, 0x10);
+    if (*out == NULL) {
+        heapFree(loaded);
+        return 0;
+    }
+    switch (*(u32 *) loaded & 0xF0) {
+        case 0x10:
+            func_020e2620(loaded, *out);
+            break;
+        case 0x20:
+            func_020e26f8(loaded, *out);
+            break;
+        case 0x30:
+            func_020e27d0(loaded, *out);
+            break;
+    }
+    heapFree(loaded);
+    return size;
+}
+
+/* The same as func_02043fc4, the unpacked block at the end of the main heap. */
+s32 func_02043e9c(void *file, void *path) {
+    void *loaded;
+    void **out = file;
+    s32 size;
+
+    loaded = func_0204414c(path);
+    if (loaded == NULL) {
+        return 0;
+    }
+    size = ((*(u32 *) loaded >> 8) + 0xF) & ~0xF;
+    *out = heapAlloc(size, -16);
+    if (*out == NULL) {
+        heapFree(loaded);
+        return 0;
+    }
+    switch (*(u32 *) loaded & 0xF0) {
+        case 0x10:
+            func_020e2620(loaded, *out);
+            break;
+        case 0x20:
+            func_020e26f8(loaded, *out);
+            break;
+        case 0x30:
+            func_020e27d0(loaded, *out);
+            break;
+    }
+    heapFree(loaded);
+    return size;
+}
+
+/* Joins a and b into dst. match depends on the while (1) loops with the
+ * break: a plain while loop compiles with separate loads of the characters. */
+void joinPath(char *dst, const char *a, const char *b) {
+    s32 i = 0;
+
+    while (1) {
+        if (*a == 0) {
+            break;
+        }
+        dst[i++] = *a++;
+    }
+    while (1) {
+        if (*b == 0) {
+            break;
+        }
+        dst[i++] = *b++;
+    }
+    dst[i] = 0;
+}
+
+/* Adds a color's components to a range of colors, clamping each at 31. */
+void func_02043da0(u16 *colors, s32 first, s32 last, u16 color) {
+    u16 tr;
+    u16 tg;
+    u16 tb;
+    u16 r;
+    u16 g;
+    u16 b;
+    u16 c;
+    s32 i;
+
+    tr = color & PALETTE_R_MASK;
+    tg = (color & PALETTE_G_MASK) >> 5;
+    tb = (color & PALETTE_B_MASK) >> 10;
+    for (i = first; i <= last; i++) {
+        c = colors[i];
+        r = c & PALETTE_R_MASK;
+        g = (c & PALETTE_G_MASK) >> 5;
+        b = (c & PALETTE_B_MASK) >> 10;
+        r += tr;
+        g += tg;
+        b += tb;
+        if (r >= 31) {
+            r = 31;
+        }
+        if (g >= 31) {
+            g = 31;
+        }
+        if (b >= 31) {
+            b = 31;
+        }
+        colors[i] = r | (g << 5) | (b << 10);
+    }
+}
+
+/* Subtracts a color's components from a range of colors. */
+void func_02043cdc(u16 *colors, s32 first, s32 last, u16 color) {
+    s16 tr;
+    s16 tg;
+    s16 tb;
+    u16 r;
+    u16 g;
+    u16 b;
+    u16 c;
+    s32 i;
+
+    tr = color & PALETTE_R_MASK;
+    tg = (color & PALETTE_G_MASK) >> 5;
+    tb = (color & PALETTE_B_MASK) >> 10;
+    for (i = first; i <= last; i++) {
+        c = colors[i];
+        r = c & PALETTE_R_MASK;
+        g = (c & PALETTE_G_MASK) >> 5;
+        b = (c & PALETTE_B_MASK) >> 10;
+        r -= tr;
+        g -= tg;
+        b -= tb;
+        /* match depends on the comparison against -1: the u16 channels keep
+         * mwcc's signed 16-bit clamp form. */
+        if (r < -1) {
+            r = 0;
+        }
+        if (g < -1) {
+            g = 0;
+        }
+        if (b < -1) {
+            b = 0;
+        }
+        colors[i] = r | (g << 5) | (b << 10);
+    }
 }
 
 /* Expands 4-bit pixels to a byte each, adding base to every one but 0. */
@@ -50,6 +326,20 @@ void func_02043c40(void) {
 
     task->onEnd = NULL;
     func_02043ae4();
+}
+
+/* Initializes the graphics files' state. */
+void func_02043ae4(void) {
+    func_02030f18(data_021ab7e8, 0, sizeof(data_021ab7e8));
+    CLEAR(data_021abce8, sizeof(data_021abce8));
+    CLEAR(data_021abc68, sizeof(data_021abc68));
+    CLEAR(data_021abb68, sizeof(data_021abb68));
+    data_021ab7ac = 0;
+    func_02030f18(data_021ab828, 0, sizeof(data_021ab828));
+    CLEAR(data_021abae8, sizeof(data_021abae8));
+    CLEAR(data_021aba68, sizeof(data_021aba68));
+    CLEAR(data_021ab9e8, sizeof(data_021ab9e8));
+    data_021ab7a4 = 0;
 }
 
 /* The size in bytes of a palette file's colors: for a compressed one, its
