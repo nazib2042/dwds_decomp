@@ -3,6 +3,44 @@
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 
+/* A consumable item's record of data_0210bc6c (func_020a1410). */
+struct ItemRecord {
+    /* 0x00 */ u8 unk0[0xE];
+    /* 0x0E */ u8 effect; /* which values of the battle's flags item 02080964
+                           * returns, and what func_020809fc applies */
+    /* 0x0F */ u8 percent; /* 0: value as it is; 1: a percentage of the max */
+    /* 0x10 */ s16 value;
+    /* 0x12 */ u8 unk12[2];
+    /* 0x14 */ u32 unk14;
+};
+
+/* A skill's record with the two battle effects at 0x06 and 0x0A. */
+struct BattleSkillRecord {
+    /* 0x00 */ u16 id;
+    /* 0x02 */ s16 mpCost;
+    /* 0x04 */ u8 unk04;
+    /* 0x05 */ u8 kind; /* enum SkillKind */
+    /* 0x06 */ struct {
+        u8 effect;
+        u8 percent;
+        s16 value;
+    } effects[2];
+    /* 0x10 */ u32 range;
+    /* 0x14 */ u8 unk14[4];
+};
+
+/* An entry of the encounter tables of /dat/ec/ (func_020a128c). */
+struct EncounterEntry {
+    /* 0x0 */ u16 weight;
+    /* 0x2 */ u16 values[5];
+};
+
+struct EncounterRecord {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u8 unk2[4];
+    /* 0x06 */ struct EncounterEntry entries[8];
+};
+
 /* The item the link partner's Digimon with the id equips in its second slot,
  * or NO_ITEM. */
 u16 getLinkPartyItem1(s32 id) {
@@ -77,6 +115,34 @@ void func_02080fe4(void) {
     data_021bb8b8 = 0;
 }
 
+/* Picks a random entry of the encounter record of /dat/ec/ id and gives its
+ * five values to func_02080e64. Match depends on the declaration order and
+ * on getRandom's implicit int declaration (system.h is not included), which
+ * truncates its result to u16. */
+void func_02080f2c(u16 id) {
+    struct EncounterRecord *record;
+    s16 i;
+    struct EncounterEntry *entry;
+    u16 roll;
+    u16 total;
+
+    data_021bb8b4 = 1;
+    record        = (struct EncounterRecord *) func_020a128c(id);
+    setBattleFlags(0);
+    func_02080ec4((u8) record->unk0);
+    func_02080ea4(0x10);
+    roll  = getRandom(10000);
+    total = 0;
+    entry = &record->entries[0];
+    for (i = 0; i < 8; i++, entry++) {
+        total += entry->weight;
+        if (roll < total) {
+            func_02080e64(entry->values[0], entry->values[1], entry->values[2], entry->values[3], entry->values[4]);
+            return;
+        }
+    }
+}
+
 void func_02080f1c(s8 value) {
     data_021bb8b4 = value;
 }
@@ -145,6 +211,194 @@ u8 func_02080de8(u32 id) {
     struct SkillData *skill = func_020a1268(id);
 
     return skill->kind;
+}
+
+/* Applies one of a recovery skill's two effects to target and returns what it
+ * gave; -1 if it is not a recovery skill or uses more MP than user has. */
+s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
+    struct BattleSkillRecord *skill = func_020a1268(skillId);
+    s16 amount;
+    s32 i;
+
+    if (skill->kind != SKILL_RECOVERY) {
+        return -1;
+    }
+    if (user->maxMp > 0) {
+        if (user->mp < skill->mpCost) {
+            return -1;
+        }
+        user->mp -= getAbilityBonus(0x1B, skill->mpCost, user->unk22);
+    }
+    for (i = 0; i < 2; i++) {
+        if (skill->effects[i].effect == 0x10) {
+            if (skill->effects[i].percent == 0) {
+                amount = skill->effects[i].value;
+            } else {
+                amount = (s16) (target->maxHp * skill->effects[i].value / 100);
+            }
+            amount += getAbilityBonus(0x2C, amount, user->unk22);
+            /* match depends on writing both updates out rather than with +=:
+             * that keeps the truncated amount in r4 for the return. */
+            target->hp = target->hp + amount;
+            if (target->hp > 9999) {
+                target->hp = 9999;
+            }
+            return amount;
+        }
+        if (skill->effects[i].effect == 0x11) {
+            if (skill->effects[i].percent == 0) {
+                amount = skill->effects[i].value;
+            } else {
+                amount = (s16) (target->maxMp * skill->effects[i].value / 100);
+            }
+            amount += getAbilityBonus(0x2C, amount, user->unk22);
+            target->mp = target->mp + amount;
+            if (target->mp > 9999) {
+                target->mp = 9999;
+            }
+            return amount;
+        }
+    }
+    return -1;
+}
+
+/* Applies the item's effect to a Digimon: TRUE if it did, FALSE if the
+ * Digimon was not the right one for it. */
+s32 func_020809fc(u32 itemId, struct Digimon *digimon) {
+    struct ItemRecord *item = func_020a1410(itemId);
+
+    if (item->effect != 4 && digimon->hp <= 0) {
+        return 0;
+    }
+    switch (item->effect) {
+        case 0:
+        case 10:
+        case 12:
+            break;
+        case 1:
+            digimon->hp += func_02080908(itemId, digimon->maxHp);
+            if (digimon->maxHp < digimon->hp) {
+                digimon->hp = digimon->maxHp;
+            }
+            break;
+        case 2:
+            digimon->mp += func_02080908(itemId, digimon->maxMp);
+            if (digimon->maxMp < digimon->mp) {
+                digimon->mp = digimon->maxMp;
+            }
+            break;
+        case 3:
+            if (digimon->unk100 != 1) {
+                return 0;
+            }
+            digimon->unk100 = 0xFFFF;
+            break;
+        case 4:
+            if (digimon->hp > 0) {
+                return 0;
+            }
+            digimon->hp = func_02080908(itemId, digimon->maxHp);
+            break;
+        case 5:
+            if (digimon->unk100 != 3) {
+                return 0;
+            }
+            digimon->unk100 = 0xFFFF;
+            break;
+        case 6:
+            if (digimon->unk100 != 0) {
+                return 0;
+            }
+            digimon->unk100 = 0xFFFF;
+            break;
+        case 7:
+            if (digimon->unk100 != 4) {
+                return 0;
+            }
+            digimon->unk100 = 0xFFFF;
+            break;
+        case 8:
+            if (digimon->unk100 == 0xFFFF) {
+                return 0;
+            }
+            digimon->unk100 = 0xFFFF;
+            digimon->hp += func_02080908(itemId, digimon->maxHp);
+            if (digimon->maxHp < digimon->hp) {
+                digimon->hp = digimon->maxHp;
+            }
+            break;
+        case 9:
+            digimon->unk100 = 0xFFFF;
+            digimon->hp += func_02080908(itemId, digimon->maxHp);
+            if (digimon->maxHp < digimon->hp) {
+                digimon->hp = digimon->maxHp;
+            }
+            digimon->mp += func_02080908(itemId, digimon->maxMp);
+            if (digimon->maxMp < digimon->mp) {
+                digimon->mp = digimon->maxMp;
+            }
+            break;
+        case 11:
+            digimon->unk72 -= func_02080908(itemId, 0);
+            if (digimon->unk72 < 0) {
+                digimon->unk72 = 0;
+            }
+            break;
+    }
+    return 1;
+}
+
+/* The battle flags of which kinds of effect the item has. */
+s32 func_02080964(u32 itemId) {
+    struct ItemRecord *item = func_020a1410(itemId);
+    s32 flags;
+
+    switch (item->effect) {
+        case 1:
+            flags = 1;
+            break;
+        case 2:
+            flags = 2;
+            break;
+        case 4:
+            flags = 8;
+            break;
+        case 3:
+        case 5:
+        case 6:
+        case 7:
+            flags = 4;
+            break;
+        case 8:
+            flags = 4;
+            break;
+        case 9:
+            flags = 7;
+            break;
+        case 10:
+            flags = 0x10;
+            break;
+        case 11:
+            flags = 0x20;
+            break;
+        case 12:
+            flags = 0x40;
+            break;
+    }
+    return flags;
+}
+
+/* The item's effect value, scaled by amount when it is a percentage. */
+s16 func_02080908(u32 itemId, s32 amount) {
+    struct ItemRecord *item = func_020a1410(itemId);
+    s16 value;
+
+    if (item->percent == 0) {
+        value = item->value;
+    } else if (item->percent == 1) {
+        value = (s16) (amount * item->value / 100);
+    }
+    return value;
 }
 
 /* What the ability does (enum AbilityEffect). */

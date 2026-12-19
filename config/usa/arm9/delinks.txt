@@ -199,6 +199,7 @@ src/battle/ability_bonus.c:
     .text       start:0x0207ff98 end:0x020808f0
 
 src/battle/battle_state.c:
+    complete
     .text       start:0x020808f0 end:0x0208110c
 
 src/battle/link_party.c:
