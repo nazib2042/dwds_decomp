@@ -4,6 +4,15 @@
 #include "engine/data.h"
 #include "types.h"
 
+/* The stat conversion tables the digivolution functions use. */
+extern s8 data_0210ae04[5][5];
+extern s16 data_0210ae20[][6];
+extern s16 data_0210ae74[][6];
+extern s16 data_0210aec8[][7];
+
+BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability);
+BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability);
+void func_020a1c70(struct Digimon *digimon, s32 species);
 BOOL func_020a1c1c(struct Digimon *digimon, s16 id);
 
 #endif /* ENGINE_DIGIMON_DIGIVOLUTION_H */
