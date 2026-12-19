@@ -77,6 +77,7 @@ src/engine/bg/bg_affine.c:
     .text       start:0x0204801c end:0x020489b8
 
 src/menus/field_menu/party_panel.c:
+    complete
     .text       start:0x02049824 end:0x0204a4d4
 
 src/menus/field_menu/field_menu.c:
@@ -555,6 +556,7 @@ src/field/actors/actor_update.c:
     .text       start:0x020c4c70 end:0x020c5fe4
 
 src/menus/farm_stats/ability_pages.c:
+    complete
     .text       start:0x020c9a28 end:0x020cad30
 
 src/menus/widgets/item_displays.c:

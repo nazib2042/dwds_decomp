@@ -2027,7 +2027,9 @@ extern void (*data_021bc718[16])();
 extern u16 data_021d8cb8;
 extern s32 data_021e33dc;
 extern struct NNSiFndHeapHead *SMALL_HEAP;
+extern s16 data_021167c4[];
 extern s8 data_021b4a08;
+extern s8 data_021b4a0c;
 extern u16 SUB_PALETTE_TARGET[PALETTE_COLOR_COUNT];
 extern u16 SUB_PALETTE_BASE[PALETTE_COLOR_COUNT];
 extern u16 MAIN_PALETTE_TARGET[PALETTE_COLOR_COUNT];
@@ -2467,6 +2469,7 @@ extern u8 data_021168c0[];
 extern u16 data_021271f4[][4];
 extern u16 data_0212720c[][4];
 extern s16 data_021283d4[]; /* the skill pages' tabs, 4 each: x, y, width and height */
+extern s16 data_02128424[]; /* the section menu's six buttons, 4 each: x, y, width and height */
 extern s16 data_021283fc[]; /* the section menu's four buttons, 4 each: x, y, width and height */
 extern char *data_02130ea0[]; /* the sprite palette files' names */
 extern char data_0212f030[];

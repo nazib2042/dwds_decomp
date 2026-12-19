@@ -21,9 +21,13 @@ struct StatsScreen;
 /* How much func_020846bc brightens a lit tab's colors. */
 #define TAB_LIGHT 8
 
+void func_020c9a28(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 flags);
 void func_020c9b88(s16 touched, s16 cursor, struct ButtonGroup *group);
-void closeAbilityPages(struct StatsScreen *screen);
+void func_020c9de8(s16 touched, s16 cursor, struct ButtonGroup *group);
+void func_020ca0a8(struct StatsScreen *screen);
 void func_020ca070(struct StatsScreen *screen);
+void func_020ca1a8(s16 touched, s16 cursor, struct ButtonGroup *group);
+void closeAbilityPages(struct StatsScreen *screen);
 void openAbilityPages(struct StatsScreen *screen);
 
 #endif /* MENUS_FARM_STATS_ABILITY_PAGES_H */

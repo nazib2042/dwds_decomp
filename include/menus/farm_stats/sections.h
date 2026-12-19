@@ -4,11 +4,8 @@
 /* The View Stats screen's section menu (func_020cadbc, callback func_020ca1a8)
  * and the windows of Digimon displays each section shows. */
 
+#include "menus/farm_stats/ability_pages.h"
 #include "types.h"
-
-struct StatsScreen;
-
-void func_020ca1a8();
 void func_020cadbc(struct StatsScreen *screen);
 u8 func_020cad30(struct StatsScreen *screen);
 void func_020cad9c(struct StatsScreen *screen);
