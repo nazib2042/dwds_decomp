@@ -97,6 +97,7 @@ s32 testBit(s32 index, u16 *bits);
 void clearBit(s32 index, u16 *bits);
 void setBit(s32 index, u16 *bits);
 void func_020b0a78(u32 index);
+void func_020b0b9c(void *entries, s32 count, s32 order);
 s32 closeDigimonList();
 BOOL isRectTapped(s16 x, s16 y, s16 width, s16 height);
 void closeMenu(void);

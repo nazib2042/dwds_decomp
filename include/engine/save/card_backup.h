@@ -66,10 +66,14 @@ struct QuestList {
     /* 0x21 */ s8 unk21;
     /* 0x22 */ s8 unk22;
     /* 0x23 */ s8 fonts[2]; /* font slots, freed by releaseGfxSlot */
-    /* 0x25 */ u8 windows[3];
-    /* 0x28 */ u8 unk28[8];
+    /* 0x25 */ s8 windows[3];
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 unk2E;
     /* 0x30 */ u8 unk30; /* 0xFF for none; else stopSubPaletteEffects is called */
-    /* 0x31 */ u8 unk31[0x3F];
+    /* 0x31 */ s8 quests[0x3D];
+    /* 0x6E */ s16 unk6E;
     /* 0x70 */ s32 buttons;
 };
 

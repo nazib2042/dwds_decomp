@@ -544,6 +544,7 @@ src/items/inventory_queries.c:
     .text       start:0x0205c0e8 end:0x0205c8ec
 
 src/menus/quests/quest_list.c:
+    complete
     .text       start:0x0207a160 end:0x0207b2e0
 
 src/link/exchange_panels.c:
