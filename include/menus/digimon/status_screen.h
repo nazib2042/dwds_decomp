@@ -8,7 +8,10 @@
 
 struct StatusScreen;
 
+void func_ov006_0228cb14(struct StatusScreen *screen);
+void func_ov006_0228cbc0(struct StatusScreen *screen);
 void func_ov006_0228caf4(void);
+void func_ov006_0228ce30(struct StatusScreen *screen);
 void tickStatusScreen(void);
 void func_ov006_0228cc70(void);
 void unloadStatusScreenFonts(void);

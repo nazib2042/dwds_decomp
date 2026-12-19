@@ -49,6 +49,7 @@ src/menus/digimon/status_screen_pages.c:
     .text       start:0x0228c2ec end:0x0228caf4
 
 src/menus/digimon/status_screen.c:
+    complete
     .text       start:0x0228caf4 end:0x0228e054
 
 src/menus/digimon/status_screen_open.c:
