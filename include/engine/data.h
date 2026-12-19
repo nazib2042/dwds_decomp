@@ -2167,6 +2167,9 @@ extern struct ScreenSize data_021365c8[];
 extern void *MOVIE_GRAPHICS[3]; /* the movie's palette, characters and screen */
 extern s32 DIAL_TASK_IDS[];
 extern s16 data_021b4978;
+extern s32 data_021b77e8[];
+extern s8 data_021b77c4;
+extern u16 data_021b77c8;
 extern s32 CAPTION_TASK_IDS[4]; /* the captions' task ids, -1 for none */
 extern s32 SCROLL_BAR_IDS[8]; /* the scroll bars' task ids, -1 for none */
 extern s32 TEXT_LIST_IDS[];

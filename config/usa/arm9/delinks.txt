@@ -165,6 +165,7 @@ src/link/exchange_start.c:
     .text       start:0x0206aaa4 end:0x0206b480
 
 src/link/link_screen.c:
+    complete
     .text       start:0x0206ec70 end:0x0207198c
 
 src/link/link_session.c:
