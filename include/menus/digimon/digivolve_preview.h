@@ -8,6 +8,9 @@
 
 struct DigivolveScreen;
 
+void func_ov006_02292ff8(struct DigivolveScreen *screen);
+void func_ov006_02292dcc(struct DigivolveScreen *screen);
 void func_ov006_02292be4(struct DigivolveScreen *screen);
+void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate);
 
 #endif /* MENUS_DIGIMON_DIGIVOLVE_PREVIEW_H */

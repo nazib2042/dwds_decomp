@@ -281,6 +281,46 @@ struct DigivolvePanel {
     /* 0x28 */ struct TextWindow texts[5];
 };
 
+/* One of the digivolution screen's two stat views (func_ov006_02291910): its
+ * window, the two sprites, its four text windows and its two number sprites. */
+struct DigivolveStatView {
+    /* 0x000 */ u8 window;
+    /* 0x001 */ u8 flags; /* 1: set up, 2: changed */
+    /* 0x002 */ s16 x;
+    /* 0x004 */ s16 y;
+    /* 0x006 */ u8 unk6[2];
+    /* 0x008 */ struct Digimon *digimon;
+    /* 0x00C */ u32 sprite;
+    /* 0x010 */ u16 unk10; /* the sprite's palette */
+    /* 0x012 */ u8 unk12[2];
+    /* 0x014 */ u32 sprite2;
+    /* 0x018 */ u16 unk18; /* the second sprite's palette */
+    /* 0x01A */ u16 unk1A; /* the number sprites' palette */
+    /* 0x01C */ u16 unk1C; /* the sprites' BG priority */
+    /* 0x01E */ s16 unk1E; /* the number sprites' unk01 */
+    /* 0x020 */ s16 unk20; /* the number sprites' tiles, less 0x1B and 0x26 */
+    /* 0x022 */ u16 screenFlags; /* bit 0: sub screen */
+    /* 0x024 */ u16 unk24;
+    /* 0x026 */ u8 unk26[2];
+    /* 0x028 */ struct TextWindow texts[4];
+    /* 0x0C8 */ struct NumberSprite numbers[2];
+};
+
+/* What func_ov006_02291910 sets a stat view up from. */
+struct DigivolveStatViewParams {
+    /* 0x00 */ u8 window;
+    /* 0x02 */ s16 x;
+    /* 0x04 */ s16 y;
+    /* 0x08 */ struct Digimon *digimon;
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u16 unkE;
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ u16 unk18;
+};
+
 /* The block of the digivolution screen. The tree has a column for each of the
  * five stages (func_020a30d4's): the forms the digimon has had, from its
  * record, and the three forms each of them can take next. Actors are 0xFFFF
@@ -325,7 +365,7 @@ struct DigivolveWork {
     /* 0x212 */ s16 nextY[15];
     /* 0x230 */ s32 history[5]; /* species, -1 for none */
     /* 0x244 */ s32 next[15];   /* species, [stage * 3 + i], -1 for none */
-    /* 0x280 */ u8 unk280[0x420];
+    /* 0x280 */ struct DigivolveStatView views[2];
     /* 0x6A0 */ struct DigivolvePanel panels[2];
     /* 0x880 */ struct TextWindow texts[3];
     /* 0x8F8 */ struct Digimon preview; /* the digimon as the form selected would make it */
@@ -499,7 +539,15 @@ struct DigivolveOffsets {
     /* 0x0 */ s16 values[10];
 };
 extern struct DigivolveOffsets data_ov006_0229f260;
+/* The x and y offsets of the three next forms of the form selected
+ * (func_ov006_02293f48), a pair for each. */
+struct DigivolveNextOffsets {
+    /* 0x0 */ s16 values[6];
+};
+extern struct DigivolveNextOffsets data_ov006_0229f254;
+extern struct DigivolveOffsets data_ov006_0229f274;
 extern s16 data_ov006_0229f1a8[8 * 4]; /* x, y, width and height of each button */
+extern s16 data_ov006_0229f1e8[2 * 4]; /* x, y, width and height of each button */
 extern u16 data_ov006_0229f5f0[4];
 extern u16 data_ov006_0229f5f8[4];
 extern u16 data_ov006_0229f600[4];

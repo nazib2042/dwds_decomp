@@ -45,6 +45,7 @@ src/menus/digimon/ov006_0228b1f8.c:
     .text       start:0x0228b1f8 end:0x0228c2ec
 
 src/menus/digimon/status_screen_pages.c:
+    complete
     .text       start:0x0228c2ec end:0x0228caf4
 
 src/menus/digimon/status_screen.c:
@@ -153,6 +154,7 @@ src/menus/digimon/equip_rows.c:
     .text       start:0x02284f74 end:0x02285858
 
 src/menus/digimon/digivolve_preview.c:
+    complete
     .text       start:0x022928f0 end:0x0229336c
 
 src/menus/digimon/guide_window_texts.c:
@@ -168,7 +170,9 @@ src/menus/digimon/guide_open.c:
     .text       start:0x0229e2d0 end:0x0229ed00
 
 src/menus/digimon/digivolve_texts.c:
+    complete
     .text       start:0x02291814 end:0x022928f0
 
 src/menus/digimon/digivolve_tree_sprites.c:
+    complete
     .text       start:0x02293dd8 end:0x02294614

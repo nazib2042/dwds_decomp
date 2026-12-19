@@ -9,11 +9,16 @@
 struct StatusScreen;
 
 u8 func_ov006_0228c2ec(struct StatusScreen *screen);
-void func_ov006_0228c358(struct StatusScreen *screen);
-void func_ov006_0228c630(void);
-void func_ov006_0228c740(void);
-void func_ov006_0228c940(void);
+void func_ov006_0228ca34(struct StatusScreen *screen);
 void func_ov006_0228ca14(void);
+void func_ov006_0228c960(struct StatusScreen *screen);
+void func_ov006_0228c940(void);
+void func_ov006_0228c780(struct StatusScreen *screen);
+void func_ov006_0228c740(void);
+void func_ov006_0228c660(struct StatusScreen *screen);
+void func_ov006_0228c630(void);
+void func_ov006_0228c378(struct StatusScreen *screen);
+void func_ov006_0228c358(struct StatusScreen *screen);
 void func_ov006_0228c308(struct StatusScreen *screen);
 
 #endif /* MENUS_DIGIMON_STATUS_SCREEN_PAGES_H */

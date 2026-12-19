@@ -8,6 +8,12 @@
 
 struct DigivolveScreen;
 
+void func_ov006_02294510(struct DigivolveScreen *screen);
 void func_ov006_02294440(struct DigivolveScreen *screen);
+void func_ov006_0229434c(struct DigivolveScreen *screen);
+void func_ov006_022941ac(struct DigivolveScreen *screen, s32 resetSelection);
+void func_ov006_02293f48(struct DigivolveScreen *screen);
+void func_ov006_02293ea0(struct DigivolveScreen *screen);
+void func_ov006_02293dd8(struct DigivolveScreen *screen, s32 stage);
 
 #endif /* MENUS_DIGIMON_DIGIVOLVE_TREE_SPRITES_H */
