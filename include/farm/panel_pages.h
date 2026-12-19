@@ -9,7 +9,7 @@
 struct Digimon;
 struct Window;
 
-s32 func_ov005_02280d24();
+void func_ov005_02280d24(s32 digimon, s32 palette, s32 mode);
 void setFarmPage(s32 owner, s16 page);
 void func_ov005_02281004(u16 flags, struct Window *window);
 void closeFarmPages(void);

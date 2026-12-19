@@ -217,7 +217,7 @@ struct FarmPages {
     /* 0x34 */ struct WindowImage image;
     /* 0x5C */ s16 imageX;
     /* 0x5E */ s16 imageY;
-    /* 0x60 */ s16 unk60;
+    /* 0x60 */ u16 unk60;
     /* 0x62 */ u16 unk62[8];
     /* 0x72 */ u16 unk72[8];
 };
@@ -420,6 +420,7 @@ struct Task02290994 {
     /* 0x50 */ s16 count;
     /* 0x52 */ u16 unk52;
     /* 0x54 */ struct NumberSprite *numbers;
+    /* 0x58 */ u16 sprites[8];
 };
 
 /* The task tickFarmTask starts to close its screen, run by
@@ -507,13 +508,23 @@ struct Task0228e23c {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
     /* 0x1E */ s16 wait;
-    /* 0x20 */ s16 slot;
-    /* 0x22 */ u8 unk22[0x2E];
+    /* 0x20 */ u16 slot;
+    /* 0x22 */ u8 unk22[0x16];
+    /* 0x38 */ s16 sprite;
+    /* 0x3A */ u8 unk3A[0x16];
     /* 0x50 */ u16 unk50;
     /* 0x52 */ s16 sort;   /* 0 to 2 */
     /* 0x54 */ s16 scroll; /* the entry on the first row */
     /* 0x56 */ s16 cursor; /* the row of the cursor */
     /* 0x58 */ s16 count;
+    /* 0x5A */ s8 order[0x32];
+    /* 0x8C */ u8 entries[8];
+    /* 0x94 */ s32 selected;
+    /* 0x98 */ u8 buttonActions[0x14];
+    /* 0xAC */ u16 message;
+    /* 0xAE */ s8 gfxSlot;
+    /* 0xAF */ u8 unkAF;
+    /* 0xB0 */ u16 sprites[18];
 };
 
 /* tickFarmTask's task: struct FarmTask's fields, with the slot unsigned as
@@ -630,7 +641,7 @@ struct GoodsPlacement {
     /* 0x4A */ s16 unk4A;
     /* 0x4C */ u8 unk4C[4];
     /* 0x50 */ s16 spot;        /* the one under the stylus, -1 for none */
-    /* 0x52 */ s8 buttons[17];  /* in the touch buttons of data_021e5cac */
+    /* 0x52 */ u8 buttons[17];  /* in the touch buttons of data_021e5cac */
     /* 0x64 */ s16 result;      /* -1 until a spot is picked, 9999 if cancelled */
 };
 
@@ -655,14 +666,19 @@ extern s32 data_ov005_022a1d9c[];
 extern s32 data_ov005_022a1ddc[]; /* the farm's daily EXP by type */
 extern u16 FARM_DIGIMON_ACTORS[];
 extern u16 data_ov005_022a1d4c[];
+extern u16 data_ov005_022a1d5c[][2];
 extern s16 FOOD_PER_STAGE[];
 extern s8 data_ov005_022a1ba0[]; /* sprite animations for the item kinds */
 extern s16 data_ov005_022950c0[]; /* item ids given kind 2, -1 ended */
 extern s32 data_ov005_022950f8[];
 extern s16 data_ov005_022a1c3a[]; /* the events' sounds, every 4 bytes from 0x022a1c3a */
 extern u16 data_ov005_022a1c38[]; /* the events' sprites, every 4 bytes */
+extern s8 data_ov005_022a1ba4[];
+extern s16 data_ov005_022a1bac[];
+extern struct WindowImage data_ov005_022a1e00;
 extern s32 data_02118538[];       /* the farm effects' texts */
 extern u16 data_021e5ca0; /* the farm task's window flags: 0x8000 while it opens */
+extern u8 data_021e5c84;  /* the window of the farm tabs (struct FarmTabs) */
 extern u16 data_021e5cc8[4]; /* the farm task's four sub screen sprites, 0xFFFF for none */
 extern s16 data_02137864[3][4]; /* the farm task's texts by choice and step */
 extern struct FarmInteractionData data_ov005_0229513c[];

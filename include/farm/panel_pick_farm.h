@@ -13,6 +13,7 @@ void func_ov005_02283048(void);
 void closeFarmChoice(void);
 s32 getChosenFarm(void);
 void openFarmPages(s32 owner, s16 page, s8 palette);
+void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 flags);
 void func_ov005_022833e4(void);
 void func_ov005_02282a58(s32 touched, s32 selected, void *buttons);
 

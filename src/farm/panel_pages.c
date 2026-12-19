@@ -1,15 +1,539 @@
 #include "farm/panel_pages.h"
 #include "engine/data.h"
+#include "engine/digimon/digimon_records.h"
+#include "engine/digimon/game_data.h"
 #include "engine/sprite/sprite.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_banks.h"
 #include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
 #include "engine/window/window.h"
+#include "engine/window/window_draw.h"
 #include "farm/data.h"
+#include "farm/exit_question.h"
+#include "farm/farm_groups.h"
+#include "farm/farm_queries.h"
+#include "farm/farm_screen.h"
+#include "farm/farms.h"
 #include "farm/goods_panel.h"
 #include "farm/panel_digimon.h"
 #include "farm/panel_status.h"
+
+/* Panel 4's task: sets up its windows and footer icon, and draws the page of
+ * the farm's digimon, goods, food, items, EXP or growth rates. */
+void func_ov005_02281080(void) {
+    struct FarmPages *pages;
+    struct Window *window;
+    struct Farm *farm;
+    struct FarmKind *kind;
+    struct FarmGoods *goods;
+    struct Digimon *digimon;
+    struct WindowParams params;
+    u16 text[16];
+    s32 exp[9];
+    s32 rates[9];
+    s32 counts[6];
+    struct WindowImage image;
+    s32 i;
+    s32 total;
+
+    pages = (struct FarmPages *) getCurrentTask();
+    if (pages->wait > 0) {
+        pages->wait--;
+        return;
+    }
+    switch (pages->state) {
+        case 0: {
+
+            func_020a9c40(2, -1, 0xF);
+            pages->gfxSlot     = func_020aa220(0x3A, -1, pages->palette);
+            pages->unk26       = 0;
+            pages->windows[0]  = 0xFF;
+            pages->windows[1]  = 0xFF;
+            pages->windows[2]  = 0xFF;
+            pages->image.flags = 0;
+            pages->unk60       = 3;
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                pages->unk62[i] = 0xFFFF;
+                pages->unk72[i] = 0xFFFF;
+            }
+            pages->state++;
+            break;
+        }
+        case 1:
+            params.flags      = 0;
+            params.x          = 1;
+            params.y          = 2;
+            params.gfxSlot    = pages->gfxSlot;
+            params.unk8       = 0;
+            params.unkA       = 0x2A;
+            params.width      = 0xD;
+            params.height     = 0xF;
+            params.unk10      = 0;
+            params.unk12      = 0;
+            params.unk14      = 0x6E;
+            params.unk16      = 0xFFFF;
+            params.unk18      = 0xFFFF;
+            params.callback   = NULL;
+            pages->windows[0] = func_020a91c4(&params);
+            func_020a8744(0x1F6, 0x50, 0xC0, 3, 0, 0, 0, 0, pages->windows[0], 0);
+            pages->state++;
+            break;
+        case 2: {
+
+            params.flags       = 0;
+            params.x           = 0x2E;
+            params.y           = 1;
+            params.gfxSlot     = pages->gfxSlot;
+            params.unk8        = 0xE;
+            params.unkA        = 0x2A;
+            params.width       = 0x12;
+            params.height      = 0x14;
+            params.unk10       = 0;
+            params.unk12       = 0;
+            params.unk14       = 0x100;
+            params.unk16       = 0xFFFF;
+            params.unk18       = 7;
+            params.callback    = func_ov005_02281004;
+            pages->windows[1]  = func_020a91c4(&params);
+            window             = getWindow(pages->windows[1]);
+            window->sprites[0] = (u8) createLoopingSubSprite(0x1EA, 0x178, 0x40, 1, 0, 0, 0, 0);
+            window->sprites[1] = (u8) createLoopingSubSprite(0x1D8, 0x3E7, 0x3E7, 3, 0, 0, 0, 0);
+            window->sprites[2] = (u8) createLoopingSubSprite(0x157, 0x3E7, 0x3E7, 3, 0, 0, 0, 0);
+            params.flags       = 0;
+            params.x           = 0x2E;
+            params.y           = 0x15;
+            params.gfxSlot     = pages->gfxSlot;
+            params.unk8        = 0xE;
+            params.unkA        = 0x3E;
+            params.width       = 0x12;
+            params.height      = 2;
+            params.unk10       = 0;
+            params.unk12       = 0;
+            params.unk14       = 0x14;
+            params.unk16       = 0xFFFF;
+            params.unk18       = 8;
+            params.callback    = NULL;
+            pages->windows[2]  = func_020a91c4(&params);
+            pages->state       = FARM_PAGE_STATES[pages->page];
+            break;
+        }
+        case 0x1F4: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            window = getWindow(pages->windows[1]);
+            func_ov005_02292d5c(pages->windows[0], 0x6A);
+            func_020a8e3c(pages->windows[1], 0x2E, 0x17);
+            func_020a8e3c(pages->windows[2], 0x2E, 0x17);
+            setMainSpritePos(window->sprites[0], 0x178, 0x40);
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x258: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            window = getWindow(pages->windows[1]);
+            func_ov005_02292d5c(pages->windows[0], 0x6B);
+            func_020a8e3c(pages->windows[1], 0x2E, 1);
+            func_020a8e3c(pages->windows[2], 0x2E, 0x17);
+            setMainSpritePos(window->sprites[0], 0x178, 0x40);
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x2BC: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            window = getWindow(pages->windows[1]);
+            func_ov005_02292d5c(pages->windows[0], 0x6C);
+            func_020a8e3c(pages->windows[1], 0x2E, 1);
+            func_020a8e3c(pages->windows[2], 0x2E, 0x17);
+            setMainSpritePos(window->sprites[0], 0x178, 0x40);
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x12C:
+            break;
+        case 0x320: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            farm   = (struct Farm *) getGroupById(pages->owner);
+            kind   = getFarmKind(farm->kind);
+            window = getWindow(pages->windows[1]);
+            setTextArg(0, farm->name);
+            func_ov005_02292d5c(pages->windows[0], 0x6D);
+            func_020a8e3c(pages->windows[1], 0xE, 1);
+            func_020a8e3c(pages->windows[2], 0x2E, 0x17);
+            setMainSpritePos(window->sprites[0], 0x78, 0x40);
+            setMainSpriteAnim(window->sprites[0], 0, -1);
+            func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
+            for (i = 0; i < kind->capacity[farm->capacityLevel - 1]; i++) {
+                if (farm->digimon[i] == 0) {
+                    image.bg     = window->unk2;
+                    image.tiles  = window->unk8 + i * 0x20;
+                    image.file   = 2;
+                    image.width  = 0x10;
+                    image.height = 2;
+                    image.pixels = (void *) -1;
+                    image.map    = (void *) -1;
+                    image.flags  = 1;
+                    func_020a6b10(&image);
+                    func_020a5304(&image, getFarmText(0x28));
+                    func_020a5bbc(&image, 2, (s16) (i * 2 + 3), pages->windows[1]);
+                    freeWindowImage(&image);
+                } else {
+                    digimon = getDigimon(farm->digimon[i]);
+
+                    image.bg     = window->unk2;
+                    image.tiles  = window->unk8 + i * 0x20;
+                    image.file   = 1;
+                    image.width  = 8;
+                    image.height = 2;
+                    image.pixels = (void *) -1;
+                    image.map    = (void *) -1;
+                    image.flags  = 1;
+                    func_020a6b10(&image);
+                    func_020a5304(&image, digimon->name);
+                    func_020a5bbc(&image, 2, (s16) (i * 2 + 3), pages->windows[1]);
+                    freeWindowImage(&image);
+                    pages->unk62[i] = createLoopingSubSprite(0x157, (s16) ((window->unk16 + 0xB) * 8),
+                                                             (s16) ((window->unk18 + 5 + i * 2) * 8), pages->unk60, 0, 1, 0x40,
+                                                             digimon->unk1A);
+                    pages->unk72[i] =
+                        createLoopingSubSprite(0x1E6, (s16) ((window->unk16 + 0xB) * 8),
+                                               (s16) ((window->unk18 + 5 + i * 2) * 8), pages->unk60, 0, 1, 0x40, 0);
+                    image.bg     = window->unk2;
+                    image.tiles  = window->unk8 + (i * 0x10 + 8) * 2;
+                    image.file   = 5;
+                    image.width  = 2;
+                    image.height = 2;
+                    image.pixels = (void *) -1;
+                    image.map    = (void *) -1;
+                    image.flags  = 3;
+                    func_020a6b10(&image);
+                    formatNumber(digimon->level, 2, text, 0);
+                    func_020a5304(&image, text);
+                    func_020a5bbc(&image, 0xE, (s16) (i * 2 + 4), pages->windows[1]);
+                    freeWindowImage(&image);
+                }
+            }
+            pages->imageX       = 0xE8;
+            pages->imageY       = 0xA8;
+            pages->image.flags  = 2;
+            pages->image.bg     = 4;
+            pages->image.tiles  = window->unkC;
+            pages->image.file   = 4;
+            pages->image.width  = 7;
+            pages->image.height = 1;
+            pages->image.pixels = (void *) -1;
+            pages->image.map    = (void *) -1;
+            /* match depends on splitting unk24's zero into two s16 stores:
+             * the binary writes it with two strh. */
+            *(s16 *) &pages->image.unk24       = 0;
+            *((s16 *) &pages->image.unk24 + 1) = 0;
+            func_020a6b10(&pages->image);
+            formatNumber(func_020b4c34(pages->owner), 1, text, 0);
+            text[1] = 0;
+            text[2] = 0xB;
+            text[3] = 0;
+            formatNumber(kind->capacity[farm->capacityLevel - 1], 1, text + 4, 0);
+            func_020a5304(&pages->image, text);
+            func_020a5a2c(&pages->image, pages->imageX, pages->imageY);
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x384: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            farm   = (struct Farm *) getGroupById(pages->owner);
+            kind   = getFarmKind(farm->kind);
+            window = getWindow(pages->windows[1]);
+            setTextArg(0, farm->name);
+            func_ov005_02292d5c(pages->windows[0], 0x6E);
+            func_020a8e3c(pages->windows[1], 0xE, 1);
+            func_020a8e3c(pages->windows[2], 0x2E, 0x17);
+            setMainSpritePos(window->sprites[0], 0x78, 0x40);
+            setMainSpriteAnim(window->sprites[0], 1, -1);
+            func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
+            for (i = 0; i < kind->goodsCapacity[farm->goodsLevel - 1]; i++) {
+                image.bg     = window->unk2;
+                image.tiles  = window->unk8 + i * 0x20;
+                image.file   = 2;
+                image.width  = 0x10;
+                image.height = 2;
+                image.pixels = (void *) -1;
+                image.map    = (void *) -1;
+                image.flags  = 1;
+                func_020a6b10(&image);
+                if (farm->goods[i] == 0) {
+                    func_020a5304(&image, getFarmText(0x28));
+                    func_020a5bbc(&image, 3, (s16) (i * 2 + 3), pages->windows[1]);
+                    freeWindowImage(&image);
+                } else {
+                    goods = findFarmGoods(farm->goods[i]);
+
+                    func_020a5304(&image, func_0209d378((s16) goods->dataIndex));
+                    func_020a5bbc(&image, 3, (s16) (i * 2 + 3), pages->windows[1]);
+                    freeWindowImage(&image);
+                    pages->unk62[i] =
+                        createLoopingSubSprite(0x1D8, (s16) ((window->unk16 + 1) * 8), (s16) ((window->unk18 + 3 + i * 2) * 8),
+                                               pages->unk60, 0, 1, 0x40, 0);
+                    pages->unk72[i] = createLoopingSubSprite(0x1D5, (s16) ((window->unk16 + 0xD) * 8),
+                                                             (s16) ((window->unk18 + 3 + i * 2) * 8), pages->unk60, 0, 1, 0x40,
+                                                             (s16) (goods->stage - 1));
+                }
+            }
+            pages->imageX       = 0xE8;
+            pages->imageY       = 0xA8;
+            pages->image.flags  = 2;
+            pages->image.bg     = 4;
+            pages->image.tiles  = window->unkC;
+            pages->image.file   = 4;
+            pages->image.width  = 7;
+            pages->image.height = 1;
+            pages->image.pixels = (void *) -1;
+            pages->image.map    = (void *) -1;
+            /* match depends on splitting unk24's zero into two s16 stores:
+             * the binary writes it with two strh. */
+            *(s16 *) &pages->image.unk24       = 0;
+            *((s16 *) &pages->image.unk24 + 1) = 0;
+            func_020a6b10(&pages->image);
+            formatNumber(countFarmGoods(farm->id), 1, text, 0);
+            text[1] = 0;
+            text[2] = 0xB;
+            text[3] = 0;
+            formatNumber(kind->goodsCapacity[farm->goodsLevel - 1], 1, text + 4, 0);
+            func_020a5304(&pages->image, text);
+            func_020a5a2c(&pages->image, pages->imageX, pages->imageY);
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x3E8: {
+            s32 tiles;
+            s32 y;
+            s32 rowOffset;
+            s32 numTiles;
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            farm = (struct Farm *) getGroupById(pages->owner);
+            getFarmKind(farm->kind);
+            window = getWindow(pages->windows[1]);
+            func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
+            setTextArg(0, farm->name);
+            func_ov005_02292d5c(pages->windows[0], 0x6F);
+            func_020a8e3c(pages->windows[1], 0xE, 1);
+            func_020a8e3c(pages->windows[2], 0xE, 0x15);
+            setMainSpritePos(window->sprites[0], 0x78, 0x40);
+            setMainSpriteAnim(window->sprites[0], 2, -1);
+            func_ov005_02288750(exp, pages->owner);
+            i         = 0;
+            total     = 0;
+            tiles     = 0;
+            y         = 3;
+            rowOffset = 0;
+            numTiles  = 0x60;
+            for (; i < 8; i++) {
+                func_020a6990(pages->windows[1], 3, (s16) y, 6, 2, func_0209d470(data_0210b7f0, i + 8), (u16) tiles, 2, 0);
+                pages->unk62[i] =
+                    createLoopingSubSprite(0x157, (s16) ((window->unk16 + 1) * 8), (s16) ((window->unk18 + 5 + rowOffset) * 8),
+                                           pages->unk60, 0, 1, 0x40, (s16) i);
+                total += exp[i];
+                func_0209d0ec(exp[i], 6, text);
+                func_020a6990(pages->windows[1], 0xB, (s16) y, 6, 2, text, (u16) numTiles, 2, 8);
+                tiles += 0xC;
+                y += 2;
+                rowOffset += 2;
+                numTiles += 0xC;
+            }
+            if (total > 0x1869F) {
+                total = 0x1869F;
+            }
+            window       = getWindow(pages->windows[2]);
+            image.bg     = window->unk2;
+            image.tiles  = window->unk8;
+            image.file   = 2;
+            image.width  = 6;
+            image.height = 2;
+            image.pixels = (void *) -1;
+            image.map    = (void *) -1;
+            image.flags  = 9;
+            func_020a6b10(&image);
+            formatNumber(total, 6, text, 0);
+            func_020a5304(&image, text);
+            func_020a5bbc(&image, 0xB, 0, pages->windows[2]);
+            freeWindowImage(&image);
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x44C: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            farm = (struct Farm *) getGroupById(pages->owner);
+            getFarmKind(farm->kind);
+            window = getWindow(pages->windows[1]);
+            func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
+            setTextArg(0, farm->name);
+            func_ov005_02292d5c(pages->windows[0], 0x70);
+            func_020a8e3c(pages->windows[1], 0xE, 1);
+            func_020a8e3c(pages->windows[2], 0xE, 0x15);
+            setMainSpritePos(window->sprites[0], 0x78, 0x40);
+            setMainSpriteAnim(window->sprites[0], 3, -1);
+            for (i = 0; i < 6; i++) {
+                counts[i] = 0;
+            }
+            for (i = 0; i < FARM_SLOT_COUNT && farm->digimon[i] != 0; i++) {
+                struct Digimon *digimon = getDigimon(farm->digimon[i]);
+
+                if ((func_020a2c9c(digimon) & 0x10) == 0) {
+                    counts[digimon->unk1E]++;
+                }
+            }
+            counts[3] += counts[5];
+            formatNumber(getFarmFoodProduced(pages->owner), 6, text, 0);
+            setTextArg(0, text);
+            func_020a6990(pages->windows[1], 2, 3, 0xE, 2, getFarmText(0x2A), 0, 2, 0);
+            func_020a6990(pages->windows[1], 2, 6, 0xE, 2, getFarmText(0x2B), 0x1C, 2, 0);
+            for (i = 0; i < 5; i++) {
+                func_0209d0ec(-(counts[i] * FOOD_PER_STAGE[i]), 6, text);
+                setTextArg(1, text);
+                formatNumber(counts[i], 1, text, 0);
+                setTextArg(0, text);
+                func_020a6990(pages->windows[1], 2, (s16) (i * 2 + 8), 7, 2, getFarmText((s16) (i + 0x2C)),
+                              (u16) ((i + 2) * 0x20), 2, 0);
+                text[0] = 0x15;
+                text[1] = 0xFFF0;
+                text[2] = 0x16;
+                text[3] = 0xFFFF;
+                func_020a6990(pages->windows[1], 9, (s16) (i * 2 + 8), 3, 2, text, (u16) ((i + 2) * 0x20 + 0xE), 2, 2);
+                text[0] = 0xFFF1;
+                text[1] = 0xFFFF;
+                func_020a6990(pages->windows[1], 0xC, (s16) (i * 2 + 8), 5, 2, text, (u16) ((i + 2) * 0x20 + 0x14), 2, 8);
+            }
+            func_0209d0ec(getFarmFoodProduced(pages->owner) - getFarmFoodConsumed(pages->owner), 6, text);
+            {
+                u16 flags;
+
+                if (i < 0) {
+                    flags = 0x28;
+                } else {
+                    flags = 8;
+                }
+                func_020a6990(pages->windows[2], 0xB, 0, 6, 2, text, 0, 2, flags);
+            }
+            pages->state = 0x12C;
+            break;
+        }
+        case 0x4B0: {
+
+            if (pages->image.flags != 0) {
+                freeWindowImage(&pages->image);
+            }
+            for (i = 0; i < FARM_SLOT_COUNT; i++) {
+                func_ov005_0228c7c4(&pages->unk62[i]);
+                func_ov005_0228c7c4(&pages->unk72[i]);
+            }
+            farm   = (struct Farm *) getGroupById(pages->owner);
+            window = getWindow(pages->windows[1]);
+            func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
+            setTextArg(0, farm->name);
+            func_ov005_02292d5c(pages->windows[0], 0x71);
+            func_020a8e3c(pages->windows[1], 0xE, 1);
+            func_020a8e3c(pages->windows[2], 0x2E, 0x15);
+            setMainSpritePos(window->sprites[0], 0x78, 0x40);
+            setMainSpriteAnim(window->sprites[0], 4, -1);
+            func_ov005_02287df0(rates, pages->owner);
+            for (i = 0; i < 8; i++) {
+                image.bg     = window->unk2;
+                image.tiles  = window->unk8 + i * 0xC;
+                image.file   = 2;
+                image.width  = 6;
+                image.height = 2;
+                image.pixels = (void *) -1;
+                image.map    = (void *) -1;
+                image.flags  = 1;
+                func_020a6b10(&image);
+                func_020a5304(&image, func_0209d470(data_0210b7f0, i + 8));
+                func_020a5bbc(&image, 3, (s16) (i * 2 + 3), pages->windows[1]);
+                freeWindowImage(&image);
+                pages->unk62[i] =
+                    createLoopingSubSprite(0x157, (s16) ((window->unk16 + 1) * 8), (s16) ((window->unk18 + 5 + i * 2) * 8),
+                                           pages->unk60, 0, 1, 0x40, (s16) i);
+                image.bg     = window->unk2;
+                image.tiles  = window->unk8 + (i * 0xC + 0x60);
+                image.file   = 2;
+                image.width  = 6;
+                image.height = 2;
+                image.pixels = (void *) -1;
+                image.map    = (void *) -1;
+                image.flags  = 9;
+                if (rates[i] > 100) {
+                    image.flags |= 0x20;
+                }
+                if (rates[i] == 100) {
+                    image.flags |= 0x100;
+                }
+                func_020a6b10(&image);
+                formatNumber(rates[i], 3, text, 0);
+                text[3] = 0xC;
+                text[4] = 0xFFFF;
+                func_020a5304(&image, text);
+                func_020a5bbc(&image, 0xB, (s16) (i * 2 + 3), pages->windows[1]);
+                freeWindowImage(&image);
+            }
+            pages->state = 0x12C;
+            break;
+        }
+        case 10000:
+            closeFarmPages();
+            break;
+    }
+}
 
 /* The callback of a window of the farm's pages: keeps the window's first
  * sprite and the image where the window is. */
@@ -104,4 +628,23 @@ void openSecondDigimonPanel(struct Digimon *digimon, s8 palette, s16 mode) {
     panel->palette = palette;
     panel->mode    = mode;
     setUiFlag(FARM_PANEL_DIGIMON_B);
+}
+
+/* Shows the digimon with the given id in panel 0, opening it if needed. */
+void func_ov005_02280d24(s32 digimonId, s32 palette, s32 mode) {
+    struct DigimonPanel *panel;
+
+    if (getUiFlag(FARM_PANEL_DIGIMON) == 1) {
+        func_ov005_0227fe6c(digimonId);
+        return;
+    }
+    panel          = createTask(func_ov005_022809f4, 0x10F);
+    data_021e5cb8  = getTaskId(panel);
+    panel->state   = 0;
+    panel->wait    = 0;
+    panel->shown   = getDigimon(digimonId);
+    panel->digimon = panel->shown;
+    panel->palette = palette;
+    panel->mode    = mode;
+    setUiFlag(FARM_PANEL_DIGIMON);
 }
