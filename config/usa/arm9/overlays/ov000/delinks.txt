@@ -41,4 +41,5 @@ src/field/map/map_sub_character.c:
     .text       start:0x022020d0 end:0x02202118
 
 src/field/map/ov000_022001c4.c:
+    complete
     .text       start:0x022001c4 end:0x022011cc
