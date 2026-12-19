@@ -332,6 +332,7 @@ src/engine/text/text_banks.c:
     .text       start:0x0209d2a8 end:0x0209dad0
 
 src/menus/experience/experience_screen.c:
+    complete
     .text       start:0x0209ec68 end:0x0209f980
 
 src/engine/save/progress.c:

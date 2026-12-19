@@ -12,7 +12,7 @@
 struct ExpScreen {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
-    /* 0x20 */ s32 unk20;    /* set by func_0209f980 */
+    /* 0x20 */ struct Digimon *digimon; /* set by func_0209f980 */
     /* 0x24 */ s8 gfxSlots[3];
     /* 0x27 */ u8 unk27;
     /* 0x28 */ u16 unk28;     /* freed with func_0208577c */
@@ -24,6 +24,8 @@ struct ExpScreen {
 
 void *func_0209ec68(s16 index);
 BOOL func_0209ed64(void);
+void func_0209ed80(u8 windowA, u8 windowB, u8 windowC, struct Digimon *digimon);
+void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon);
 void func_0209f2b0(void);
 void func_0209ec80(void);
 

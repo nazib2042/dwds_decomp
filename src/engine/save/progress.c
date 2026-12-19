@@ -304,8 +304,8 @@ void func_0209f9c4(s32 flag) {
 void func_0209f980(s32 unk20) {
     struct ExpScreen *screen;
 
-    screen        = createTask(func_0209f2b0, 0x108);
-    data_021da770 = getTaskId(screen);
-    screen->state = 0;
-    screen->unk20 = unk20;
+    screen          = createTask(func_0209f2b0, 0x108);
+    data_021da770   = getTaskId(screen);
+    screen->state   = 0;
+    screen->digimon = (struct Digimon *) unk20;
 }
