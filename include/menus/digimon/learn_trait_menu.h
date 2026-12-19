@@ -8,7 +8,10 @@
 
 struct LearnTraitMenu;
 
+void func_ov006_0228ee50(struct LearnTraitMenu *menu);
+void func_ov006_0228ec38(struct LearnTraitMenu *menu);
 void func_ov006_0228eb90(struct LearnTraitMenu *menu);
+void func_ov006_0228eac0(struct LearnTraitMenu *menu);
 void func_ov006_0228eda0(void);
 void unloadLearnTraitMenuFonts(void);
 void loadLearnTraitMenuFonts(void);
