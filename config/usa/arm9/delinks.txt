@@ -181,6 +181,7 @@ src/link/wifi_friend_roster_data.c:
     .text       start:0x020736a4 end:0x02074130
 
 src/link/wifi_friend_roster.c:
+    complete
     .text       start:0x02074130 end:0x02075098
 
 src/link/wifi_connect.c:

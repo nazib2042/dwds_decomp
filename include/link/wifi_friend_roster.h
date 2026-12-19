@@ -21,7 +21,9 @@ struct WifiMenu {
     /* 0x24 */ s16 state;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ s16 unk28;
-    /* 0x2A */ u8 unk2A[0xE];
+    /* 0x2A */ s16 friendIndex; /* the picked friend's row in the roster */
+    /* 0x2C */ s64 friendKey;   /* getPickedFriendKey's */
+    /* 0x34 */ void *friendRow; /* getPickedFriendRow's row of data_021db718 */
     /* 0x38 */ s32 sprite; /* freed by freeMainSprite */
     /* 0x3C */ struct TextWindow message;
     /* 0x64 */ s32 unk64[2]; /* freed by stopSubPaletteEffectsButFades */
@@ -68,5 +70,6 @@ void clearWifiMenuScreens(void);
 void runFriendRosterList();
 void openFriendRosterList(s16 top, s16 cursor, s16 c, s16 d, u16 e);
 void runFriendRosterMenu();
+void func_0207459c(void);
 
 #endif /* LINK_WIFI_FRIEND_ROSTER_H */
