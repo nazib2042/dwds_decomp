@@ -10,8 +10,10 @@ struct DigimonNameWindow;
 
 void func_ov005_022843e4(struct DigimonNameWindow *task);
 void func_ov005_022844c8(struct DigimonNameWindow *task);
+void func_ov005_02284538(struct DigimonNameWindow *task);
 void func_ov005_0228478c(void);
 void func_ov005_0228463c(struct DigimonNameWindow *task);
+void func_ov005_022846bc(struct DigimonNameWindow *task);
 void openFarmChoice(s32 digimon, s16 flags);
 
 #endif /* FARM_OPEN_PICK_FARM_H */

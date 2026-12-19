@@ -27,6 +27,7 @@ src/farm/panel_pick_farm.c:
     .text       start:0x022829d0 end:0x02284380
 
 src/farm/open_pick_farm.c:
+    complete
     .text       start:0x02284380 end:0x02284fd4
 
 src/farm/farm_screen.c:

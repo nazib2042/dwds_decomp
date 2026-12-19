@@ -317,7 +317,7 @@ struct DigimonNameWindow {
     /* 0x38 */ s32 nameText; /* the text task of func_0209dbc8 */
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
-    /* 0x44 */ s16 *unk44; /* the texts of the chosen interaction */
+    /* 0x44 */ u16 *unk44; /* the texts of the chosen interaction */
     /* 0x48 */ s8 gfxSlot;
     /* 0x4A */ u16 unk4A;
     /* 0x4C */ s16 unk4C;
@@ -569,7 +569,7 @@ struct FarmVisitTask {
 /* An entry of data_ov005_0229513c, indexed by a Digimon's unk1D: the
  * texts and items of its interactions on the farm. */
 struct FarmInteractionData {
-    /* 0x0 */ s16 *texts; /* five for each unk2C */
+    /* 0x0 */ u16 *texts; /* five for each unk2C */
     /* 0x4 */ s32 unk4;
     /* 0x8 */ u16 *items;
     /* 0xC */ u32 unkC;
