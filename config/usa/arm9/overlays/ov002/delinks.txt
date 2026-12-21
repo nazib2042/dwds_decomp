@@ -45,6 +45,7 @@ src/battle/battle_mode/start_battle.c:
     .text       start:0x0224c8f4 end:0x0224d15c
 
 src/battle/battle_mode/panels.c:
+    complete
     .text       start:0x02242e0c end:0x02247240
 
 src/battle/battle_mode/battle_end.c:
