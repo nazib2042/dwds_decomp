@@ -501,6 +501,7 @@ src/menus/shop/farm_shops.c:
     .text       start:0x020cdd70 end:0x020d1ffc
 
 src/menus/shop/item_equipment_shop.c:
+    complete
     .text       start:0x020d1ffc end:0x020d5598
 
 src/menus/shop/shop_ui.c:

@@ -17,7 +17,7 @@ void func_020d27cc(struct Shop *shop);
 void func_020d2258(struct Shop *shop);
 void func_020d4b1c(struct Shop *shop);
 s32 func_020d5340(struct Shop *shop);
-void func_020d2980(s16 item, struct Shop *shop);
+void func_020d2980(u16 item, struct Shop *shop);
 u8 func_020d2a68(s32 item);
 u8 func_020d2ac4(s32 item);
 u8 func_020d2b20(s32 item);
@@ -38,5 +38,14 @@ void func_020d44e4(struct Shop *shop);
 void func_020d4990(struct Shop *shop);
 void func_020d4c18(struct Shop *shop);
 void runEquipmentShop(struct Shop *shop);
+void func_020d51a8(struct Shop *shop);
+void func_020d52c8(struct Shop *shop);
+void func_020d27d8(u16 item, struct Shop *shop);
+void func_020d2c5c(struct Shop *shop);
+void func_020d2d34(struct Shop *shop);
+s16 func_020d2f7c(void);
+s16 func_020d3004(void);
+s16 func_020d308c(void);
+void func_020d324c(void);
 
 #endif /* MENUS_SHOP_ITEM_EQUIPMENT_SHOP_H */
