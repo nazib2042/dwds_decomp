@@ -8,8 +8,11 @@
 
 struct Battle;
 
+u8 func_ov002_0224f720(struct Battle *battle, s32 unit);
+u8 func_ov002_0224f6d0(struct Battle *battle, s32 unit);
+s32 func_ov002_0224f610(struct Battle *battle, s32 unit);
 s32 func_ov002_0224f520(struct Battle *battle, s32 unit);
 s32 func_ov002_0224f570(struct Battle *battle, s32 unit);
-s32 func_ov002_0224f82c();
+void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId);
 
 #endif /* BATTLE_BATTLE_MODE_OV002_0224F520_H */
