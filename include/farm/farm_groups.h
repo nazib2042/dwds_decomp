@@ -19,7 +19,11 @@ void func_020b4b80(void);
 struct Farm *getGroup(s32 slot);
 void func_020b4e10(void);
 s32 func_020b4e5c(s16 item);
+#ifdef FARM_SCREEN_SOURCE
+void func_020b4e64(s32 owner, s32 digimon, s16 item, u8 kind);
+#else
 void func_020b4e64(s32 owner, s32 digimon, s16 item, s8 kind);
+#endif
 void *getFarmText(s32 index);
 void closeWindowAndClear(u8 *window);
 void func_020b48b4(s32 id, s16 unk50);

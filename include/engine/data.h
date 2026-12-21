@@ -610,7 +610,14 @@ struct SaveData {
     /* 0x4CE0 */ u16 keyItems[ITEM_ID_END - ITEM_ID_KEY_ITEMS]; /* KEY_ITEMS */
 };
 
+#ifdef FARM_SCREEN_SOURCE
+/* farm_screen.c's accesses through SAVE use the struct-typed symbol directly,
+ * so the fields use base+offset loads and stores. */
+extern struct SaveData data_021db5f8;
+#define SAVE (&data_021db5f8)
+#else
 #define SAVE ((struct SaveData *) &data_021db5f8)
+#endif
 
 /* NitroSystem's NNSG2dScreenData: a background's map of tiles. */
 struct ScreenData {
@@ -1958,7 +1965,9 @@ extern struct ExchangeData *data_021da40c;
 extern s32 data_021da414;
 extern s32 data_021da770;
 extern s16 data_021da774;
+#ifndef FARM_SCREEN_SOURCE
 extern s32 data_021db5f8;
+#endif
 extern s32 data_021db7f8;
 extern s32 data_021db804[10];
 extern s32 data_021de5f8;

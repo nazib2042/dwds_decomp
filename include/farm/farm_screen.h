@@ -6,29 +6,44 @@
 
 #include "types.h"
 
+struct Digimon;
 struct Farm;
 struct FarmScreen;
+struct FarmTask;
 struct FarmDayTimer;
 struct FarmEffect;
 
 s32 func_ov005_02285034(void);
+s16 func_ov005_02285050(s32 id, s32 digimon);
 s16 func_ov005_02285644(s32 digimon, s32 farm);
+s16 func_ov005_022853ec(s32 id, s32 digimon);
+s32 func_ov005_022856f8(s32 x, s32 y);
+s32 func_ov005_022857d0(s32 x, s32 y);
+void func_ov005_0228586c(struct FarmTask *task, s32 flags);
 void func_ov005_02286424(void);
 struct FarmScreen *getFarmScreen(void);
 s32 func_ov005_02286010(s32 id);
+s32 func_ov005_022860ec(s32 slot, s32 id, s8 spot);
 s32 rollFarmFoodProduced(s32 id);
 s32 getFarmFoodProduced(s32 id);
 s16 rollFarmEffect(struct FarmEffect *effect);
-s32 func_ov005_02286198();
+void func_ov005_02286198(s32 frames);
 void closeFarmScreen(void);
 void drawFarmName(void);
 void func_ov005_02284fd4(u16 actor, s32 digimon, s32 farm, s16 event);
 void tickFarmScreen(void);
 void openFarmScreen(s32 id);
+void func_ov005_02286488(u8 window);
+void func_ov005_022865e0(struct FarmScreen *screen);
+void func_ov005_02286888(void);
+s32 func_ov005_02286fd0(s32 *digimon, s32 count);
 void func_ov005_02287dc8(s32 type, s8 amount, s32 *rates);
 void func_ov005_02287df0(s32 *rates, s32 id);
+s32 func_ov005_02288340(s32 id);
 s32 func_ov005_02288394(s32 chance, s32 type, s32 *rates);
 void func_ov005_022880e0(s32 *rates, struct Farm *farm);
+s32 func_ov005_02288750(s32 *exp, s32 id);
+void func_ov005_02288b30(s32 *exp, s32 id, s32 digimon, s32 *rates);
 void func_ov005_02288bf0(u16 slot, s16 x, s16 y);
 void func_ov005_02288e20(void);
 void func_ov005_022867bc(struct FarmScreen *screen);
@@ -48,6 +63,6 @@ s32 getFoodConsumed(void);
 s32 getFarmFoodConsumed(s32 id);
 void func_ov005_022883e0(s32 digimon, s32 id, s32 item);
 void giveFarmGoodsEffects(s32 id, s32 digimon);
-void func_ov005_02288e40();
+void func_ov005_02288e40(s32 index);
 
 #endif /* FARM_FARM_SCREEN_H */
