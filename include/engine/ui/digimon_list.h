@@ -66,14 +66,16 @@ struct DigimonList {
     /* 0x30 */ s16 count;  /* of ids */
     /* 0x32 */ s16 maxCount;
     /* 0x34 */ s32 *ids;
-    /* 0x38 */ s16 tabPages[8]; /* func_020ad8a0's page for each tab, less one */
+    /* 0x38 */ s16 tabPages[6]; /* func_020ad8a0's page for each tab, less one */
+    /* 0x44 */ s16 tabCount;   /* the number of tabs */
     /* 0x48 */ s32 chosen;      /* the id picked, 0 when cancelled */
     /* 0x4C */ u8 window;
     /* 0x4D */ u8 unk4D; /* a second window, closed with the list */
     /* 0x4E */ u8 unk4E[2];
     /* 0x50 */ s16 gfxSlot;
     /* 0x52 */ s8 palette;
-    /* 0x53 */ u8 unk53[2];
+    /* 0x53 */ s8 unk53;
+    /* 0x54 */ s8 unk54;
     /* 0x55 */ u8 rowButtons[6]; /* in the button group of data_021e5cac */
     /* 0x5B */ u8 unk5B[0xB];
     /* 0x66 */ u16 unk66[6]; /* sub screen sprites, freed with the list */
@@ -83,8 +85,62 @@ struct DigimonList {
     /* 0x84 */ s32 unk84;
     /* 0x88 */ s16 result;        /* a MenuResult */
     /* 0x8A */ s8 cursorBlink[2]; /* func_020839c8's effects on the cursor's colors */
+    /* 0x8C */ u16 unk8C;
 };
 
+/* Each function's exact signature for its own source file; callers keep the
+ * declarations they were built against. */
+#ifdef DIGIMON_LIST_SOURCE
+void openFarmMessage(u16 textId, s16 cursor, s32 unused, s8 palette, s8 unk3D, u16 flags);
+void func_020ad1bc(u16 textId, s8 palette, s8 unk3D, u16 flags);
+void nextDigimonListSort(struct DigimonList *list);
+void blinkDigimonListCursor(struct DigimonList *list);
+void func_020afc1c(void);
+BOOL stepCurve(struct Curve *curve);
+s32 testBit(s32 index, u16 *bits);
+void clearBit(s32 index, u16 *bits);
+void setBit(s32 index, u16 *bits);
+void func_020b0a78(u32 index);
+void func_020b0b9c(void *entries, s32 count, s32 order);
+BOOL func_020b0ccc(u16 *a, u16 *b);
+void func_020b0d34(void *entries, s32 count, s32 order);
+void closeDigimonList(void);
+BOOL isRectTapped(s16 x, s16 y, s16 width, s16 height);
+void closeMenu(void);
+void setMenuChoices(s32 index, s32 cursor);
+s16 getMenuResult(void);
+void openMenu(s32 index, s32 cursor, s8 palette, s8 unk3D, u16 flags);
+void tickMenu(void);
+void startMenuTask(u8 unk5A, u8 unk5B, s32 layout, s32 cursor, s8 palette, s8 unk3D, u16 flags);
+void func_020ad8a0(void);
+void refreshDigimonList(void);
+void restartDigimonList(void);
+void setDigimonListPage(s16 page);
+s16 func_020adb8c(void);
+s16 getDigimonListSort(void);
+s32 getChosenDigimon(void);
+s32 func_020adc68(void);
+s16 getDigimonListScroll(void);
+s16 getDigimonListCursor(void);
+s32 getDigimonListIds(s16 page, s32 *ids);
+BOOL isPointOnSubSprite(s32 sprite, s32 x, s32 y);
+BOOL isPointOnMainSprite(s32 sprite, s32 x, s32 y);
+void func_020afbdc(s32 id);
+void openMessage(void *text, s16 cursor, s8 palette, s8 unk3D, u16 flags);
+void sortDigimonList(s32 sort, struct DigimonList *list);
+void drawDigimonList(struct DigimonList *list);
+void func_020af298(s16 touched, s16 cursor, struct ButtonGroup *group);
+void tickDigimonList(void);
+void openDigimonList(u16 sort, s16 page, s16 scroll, s16 cursor, s8 palette, s8 unk3D, u16 flags);
+s32 createLoopingMainSprite(s32 kind, s32 x, s32 y, s32 unk3, u16 unk4, s16 unk1D, u16 unk1C, s16 anim);
+u32 createLoopingSubSprite(s32 kind, s32 x, s32 y, s32 unk3, u16 unk4, s16 unk1D, u16 unk1C, s16 anim);
+BOOL isSpriteRepeatTapped(s32 sprite);
+BOOL isSpriteFastRepeatTapped(s32 sprite);
+BOOL isSpriteTapped(s32 sprite);
+void updateMenuChoice(s16 touched, s16 cursor, struct ButtonGroup *group);
+BOOL isPointOnSprite(struct Sprite *sprite, s32 px, s32 py);
+void initCurve(s32 frames, s16 *points, struct Curve *curve);
+#else
 /* (u16 textId, s16 cursor, s32 unused, s8 palette, s8 unk3D, u16 flags), left
  * open: func_0208ae40 passes the flags in an s32. */
 void openFarmMessage();
@@ -98,19 +154,24 @@ void clearBit(s32 index, u16 *bits);
 void setBit(s32 index, u16 *bits);
 void func_020b0a78(u32 index);
 void func_020b0b9c(void *entries, s32 count, s32 order);
+BOOL func_020b0ccc();
+void func_020b0d34();
 s32 closeDigimonList();
 BOOL isRectTapped(s16 x, s16 y, s16 width, s16 height);
 void closeMenu(void);
 void setMenuChoices(s32 index, s32 cursor);
 s16 getMenuResult(void);
-void openMenu(s32 index, s32 cursor, s32 palette, s32 unk3D, u16 flags);
+void openMenu(s32 index, s32 cursor, s8 palette, s8 unk3D, u16 flags);
+void tickMenu(void);
 void startMenuTask();
+void func_020ad8a0(void);
 void refreshDigimonList();
 void restartDigimonList(void);
 void setDigimonListPage(s16 page);
 s16 func_020adb8c(void);
 s16 getDigimonListSort(void);
 s32 getChosenDigimon(void);
+s32 func_020adc68(void);
 s16 getDigimonListScroll(void);
 s16 getDigimonListCursor(void);
 s16 getDigimonListIds();
@@ -118,6 +179,11 @@ BOOL isPointOnSubSprite(s32 sprite, s32 x, s32 y);
 BOOL isPointOnMainSprite(s32 sprite, s32 x, s32 y);
 void func_020afbdc(s32 id);
 void openMessage(void *text, s16 cursor, s8 palette, s8 unk3D, u16 flags);
+void sortDigimonList();
+void drawDigimonList();
+void func_020af298();
+void tickDigimonList(void);
+void openDigimonList();
 s32 createLoopingMainSprite(s32 kind, s32 x, s32 y, s32 unk3, u16 unk4, s16 unk1D, u16 unk1C, s16 anim);
 u32 createLoopingSubSprite(s32 kind, s32 x, s32 y, s32 unk3, u16 unk4, s16 unk1D, u16 unk1C, s16 anim);
 BOOL isSpriteRepeatTapped(s32 sprite);
@@ -126,5 +192,6 @@ BOOL isSpriteTapped(s32 sprite);
 void updateMenuChoice(s16 touched, s16 cursor, struct ButtonGroup *group);
 BOOL isPointOnSprite(struct Sprite *sprite, s32 px, s32 py);
 void initCurve(s32 frames, s16 *points, struct Curve *curve);
+#endif
 
 #endif /* ENGINE_UI_DIGIMON_LIST_H */

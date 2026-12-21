@@ -425,6 +425,7 @@ src/engine/window/message_box.c:
     .text       start:0x020ac01c end:0x020ac884
 
 src/engine/ui/digimon_list.c:
+    complete
     .text       start:0x020ad0cc end:0x020b10d8
 
 src/engine/ui/buttons.c:
