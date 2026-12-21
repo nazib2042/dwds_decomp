@@ -589,6 +589,7 @@ src/menus/widgets/item_displays.c:
     .text       start:0x0204f098 end:0x020530ec
 
 src/menus/widgets/skill_displays.c:
+    complete
     .text       start:0x020530ec end:0x02056f64
 
 src/link/training_menu.c:
