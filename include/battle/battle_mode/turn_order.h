@@ -24,14 +24,16 @@ void setBattleDispSelect(enum GXDispSelect sel);
 void refreshUnitPanel(s32 index);
 BOOL func_ov002_02247b34(s16 value, s16 frames);
 void func_ov002_02247b94(void);
-void setUnitPanelUnit(s32 index, u8 unit);
-void setFirstUnitPanelUnit(u8 unit);
+void setUnitPanelUnit(s32 index, s8 unit);
+void setFirstUnitPanelUnit(s8 unit);
 void func_ov002_02247bf4(void);
 void func_ov002_022474e0();
 void func_ov002_02249a2c();
 void rebuildTurnOrder(struct BattleTask *task);
 void func_ov002_02249f64(struct Turn *turn);
 void func_ov002_0224a0c8(s32 reset);
+void func_ov002_0224a27c(u8 unit);
+void func_ov002_022480ac(void);
 void refreshFirstUnitPanel(void);
 
 #endif /* BATTLE_BATTLE_MODE_TURN_ORDER_H */
