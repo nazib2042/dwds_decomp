@@ -49,6 +49,7 @@ src/battle/battle_mode/panels.c:
     .text       start:0x02242e0c end:0x02247240
 
 src/battle/battle_mode/battle_end.c:
+    complete
     .text       start:0x02230abc end:0x0223764c
 
 src/battle/battle_mode/enemy_marks.c:
