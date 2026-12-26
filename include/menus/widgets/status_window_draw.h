@@ -5,6 +5,6 @@
 
 /* func_02057770, not decompiled: the status window's drawing. */
 
-s32 func_02057770();
+void func_02057770(void);
 
 #endif /* MENUS_WIDGETS_STATUS_WINDOW_DRAW_H */

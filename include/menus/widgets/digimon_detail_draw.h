@@ -6,6 +6,6 @@
 /* func_02059028, not decompiled: the drawing of the Digimon details
  * displays' 3-digit numbers. */
 
-s32 func_02059028();
+void func_02059028(void);
 
 #endif /* MENUS_WIDGETS_DIGIMON_DETAIL_DRAW_H */

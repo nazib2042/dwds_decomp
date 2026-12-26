@@ -6,7 +6,7 @@
 
 src/engine/sprite/sprite_draw.c:
     complete
-    .text       start:0x0203e77c end:0x0203f084
+    .text       start:0x0203e77c end:0x0203f8b0
 
 src/engine/input/touch.c:
     complete
@@ -96,9 +96,17 @@ src/menus/widgets/compare_colors.c:
     complete
     .text       start:0x0204d144 end:0x0204d9cc
 
+src/menus/widgets/status_window_draw.c:
+    complete
+    .text       start:0x02057770 end:0x02058590
+
 src/menus/widgets/status_window.c:
     complete
     .text       start:0x02058590 end:0x02059028
+
+src/menus/widgets/digimon_detail_draw.c:
+    complete
+    .text       start:0x02059028 end:0x02059acc
 
 src/menus/widgets/digimon_detail.c:
     .text       start:0x02059acc end:0x0205a2f0
