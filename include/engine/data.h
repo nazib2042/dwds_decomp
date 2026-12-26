@@ -2099,6 +2099,7 @@ extern u8 data_021ab9e0[];
 extern s16 SCRIPT_GLOBALS[SCRIPT_GLOBAL_COUNT];
 extern struct ScriptThread SCRIPT_THREADS[SCRIPT_THREAD_COUNT];
 extern s32 data_021da404;
+extern u16 data_021da570[0x100]; /* the expanded text of func_0209e9cc */
 extern u16 TEXT_ARGS[8][21];
 extern struct Digimon data_021db82c[40];
 extern struct EggRecord EGG_GALLERY[48];
