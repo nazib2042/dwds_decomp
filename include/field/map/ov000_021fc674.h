@@ -5,6 +5,8 @@
 
 #include "types.h"
 
-s32 tickMainMap();
+void tickMainMap(void);
+void func_ov000_021fcb90(void);
+void func_ov000_021fd41c(void);
 
 #endif /* FIELD_MAP_OV000_021FC674_H */

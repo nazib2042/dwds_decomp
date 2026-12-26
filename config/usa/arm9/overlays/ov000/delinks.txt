@@ -20,8 +20,12 @@ src/field/map/ov000_021fbb2c.c:
     complete
     .text       start:0x021fbb2c end:0x021fc674
 
+src/field/map/ov000_021fc674.c:
+    complete
+    .text       start:0x021fc674 end:0x021fdc88
+
 src/field/map/map_task_end.c:
-    .text       start:0x021fdc88 end:0x021fe598
+    .text       start:0x021fdc88 end:0x021ff140
     complete
 
 src/field/map/map.c:

@@ -62,7 +62,7 @@ src/menus/digimon/learn_trait_menu.c:
 
 src/menus/digimon/learn_trait_menu_open.c:
     complete
-    .text       start:0x02290058 end:0x02290ccc
+    .text       start:0x02290058 end:0x02291814
 
 src/menus/digimon/digivolve_tree.c:
     complete
