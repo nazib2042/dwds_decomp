@@ -176,6 +176,10 @@ src/link/exchange_start.c:
     complete
     .text       start:0x0206aaa4 end:0x0206b480
 
+src/link/link_status.c:
+    complete
+    .text       start:0x0206b480 end:0x0206e38c
+
 src/link/link_screen.c:
     complete
     .text       start:0x0206ec70 end:0x0207198c
