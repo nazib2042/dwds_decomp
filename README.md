@@ -24,11 +24,12 @@ function decompiled to C replaces its piece of the original while
 report to `build/usa/report.json`, and `python tools/progress.py` summarizes
 it.
 
-As of 2026-12-16, 2532 of the game's 3665 functions are C (69.1%): 271,268
-of its 1,065,540 bytes of code (25.5%). These figures count the game alone,
-the ARM9 program's game code and overlays 0, 1, 2, 5 and 6, from objdiff's
-report and the functions' sizes in `symbols.txt`. `tools/progress.py` also
-prints objdiff's totals for all modules, which include the libraries.
+As of 2026-12-27, all 3665 of the game's functions are C and match (100%):
+1,065,540 of its 1,065,540 bytes of code (100%) in 262 of 262 files. These
+figures count the game alone, the ARM9 program's game code and overlays 0, 1,
+2, 5 and 6, from objdiff's report and the functions' sizes in `symbols.txt`.
+`tools/progress.py` also prints objdiff's totals for all modules (3,665 of
+7,376 functions), which include the libraries.
 
 ## The ROM
 
@@ -106,19 +107,19 @@ On Windows `configure.py` runs the compilers directly, without wibo.
 ## Toolchain
 
 - **Compiler:** Metrowerks CodeWarrior for NINTENDO DS, `mwccarm` 1.2/sp4
-  (build 2.0.0.87, April 2006) at `-O4,p`, for the game's code. 1.2/sp3
-  gives the same code on everything tried so far; the 2.0 releases don't
-  match. The libraries at the start and end of the ARM9 program and
-  overlay 4 come from an older 1.2 release (sp2p3 or earlier): they end
-  their functions with `ldm sp!, {..., lr}; bx lr` where 1.2/sp3 and later
-  pop into `pc`.
+  (build 2.0.0.87, April 2006) at `-O4,p`, for the game's code. 1.2/sp4
+  matches all 3,665 game functions; a comparison with 1.2/sp3 matched 3,573
+  and missed 92, so sp4 is kept. The 2.0 releases don't match. The libraries
+  at the start and end of the ARM9 program and overlay 4 come from an older
+  1.2 release (sp2p3 or earlier): they end their functions with
+  `ldm sp!, {..., lr}; bx lr` where 1.2/sp3 and later pop into `pc`.
 - **Delinking, linking and checking:**
   [dsd](https://github.com/AetiasHax/ds-decomp) (`config/usa/arm9/`),
   with `mwldarm` as the linker.
 - **Build:** `tools/configure.py` writes the `build.ninja` that
   [ninja](https://ninja-build.org) runs. On Linux the compilers run through
-  [wibo](https://github.com/decompals/wibo), and
-  [sjiswrap](https://github.com/encounter/sjiswrap) reads the sources as
+  [wibo](https://github.com/decompals/wibo); on Windows they run directly
+  and [sjiswrap](https://github.com/encounter/sjiswrap) reads the sources as
   Shift-JIS.
 - **Progress:** [objdiff](https://github.com/encounter/objdiff), and
   [decomp.me](https://decomp.me) scratches with the compiler `mwcc_20_87`.
