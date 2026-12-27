@@ -5,6 +5,8 @@
 
 struct MapAnimFile;
 struct MapAnimFrame;
+struct MapFileData;
+struct MapPaletteFile;
 struct StatsScreen;
 struct NNSG2dPaletteData;
 struct NNSiFndHeapHead; /* NitroSystem's heap head; a pointer to it is an NNSFndHeapHandle */
@@ -196,7 +198,8 @@ struct WindowImage {
     /* 0x18 */ s16 unk18;
     /* 0x1C */ void *pixels; /* its tiles' data */
     /* 0x20 */ void *map;
-    /* 0x24 */ s32 unk24;
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ s16 unk26;
 };
 
 #define PANEL_IN_USE 1 /* in a panel's flags */
@@ -569,9 +572,16 @@ struct ItemSlot {
 struct SaveData {
     /* 0x0000 */ u8 unk0[0x1E0];
     /* 0x01E0 */ s32 unk1E0;
-    /* 0x01E4 */ struct PlayerName playerName; /* PLAYER_NAME: up to 5 characters,
-                                                * from the name entry of script
-                                                * command 0x13B */
+    union {
+        /* 0x01E4 */ struct PlayerName playerName; /* PLAYER_NAME: up to 5 characters,
+                                                    * from the name entry of script
+                                                    * command 0x13B */
+        struct {
+            /* 0x01E4 */ u16 firstChar;
+            /* 0x01E6 */ s16 secondChar;
+            /* 0x01E8 */ u8 unk1E8[8];
+        };
+    };
     /* 0x01F0 */ u32 money; /* up to 999999 (addMoney); the equipment shop
                              * shows it under "Money" */
     /* 0x01F4 */ s32 food;  /* the farms' food, 0 to 999999 (addFood); the farm
@@ -1235,6 +1245,20 @@ struct Sprite {
 /* The number of species. */
 #define SPECIES_COUNT 426
 
+/* An entry of an encounter table of /dat/ec/ (func_020a128c). */
+struct EncounterEntry {
+    /* 0x0 */ u16 weight;
+    /* 0x2 */ u16 values[5];
+};
+
+/* An encounter record of /dat/ec/, loaded by func_020a128c. */
+struct EncounterRecord {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ struct EncounterEntry entries[8];
+};
+
 /* An enemy's record of /dat/en/ (54 files of eight records each), as
  * func_020a14e8 loads it by id. The stats are where struct SpeciesData has
  * them in /dat/dm/ (the values are close). */
@@ -1250,10 +1274,16 @@ struct EnemyData {
     /* 0x14 */ s16 skillResists[8]; /* read by func_02080008 */
     /* 0x24 */ s16 abilities[4]; /* ids of struct Ability, -1 for none (copyAbilities) */
     /* 0x2C */ u16 skills[5]; /* ids of data_02113698; the fifth, 0xFFFF for none, for recovery */
-    /* 0x36 */ u8 unk36[0x2E];
+    /* 0x36 */ u8 unk36[6]; /* the first four: the skills' weights in func_ov002_02250718 */
+    /* 0x3C */ s32 values[8];
+    /* 0x5C */ u16 dropItem;
+    /* 0x5E */ s16 dropChance;
+    /* 0x60 */ u16 rareItem;
+    /* 0x62 */ s16 rareChance;
     /* 0x64 */ s16 bits; /* given when it is beaten */
     /* 0x66 */ s16 exp;
     /* 0x68 */ s16 unk68;
+    /* 0x6A */ s16 unk6A;
 };
 
 /* SkillData.kind, from the help texts of the skills of each kind */
@@ -1266,6 +1296,13 @@ enum SkillKind {
 /* The skills of data_02113698 (skill_help.sdb has as many texts). */
 #define SKILL_COUNT 435
 
+/* The two battle effects of a skill, at 0x06 and 0x0A. */
+struct SkillEffect {
+    u8 effect;
+    u8 percent;
+    s16 value;
+};
+
 /* A skill, one of the SKILL_COUNT of data_02113698, which func_020a1268
  * returns. */
 struct SkillData {
@@ -1273,7 +1310,13 @@ struct SkillData {
     /* 0x02 */ s16 mpCost; /* compared with the unit's MP to disable the skill */
     /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 kind; /* enum SkillKind */
-    /* 0x06 */ u8 unk06[0xA];
+    /* 0x06 */ union {
+        u8 unk06[0xA];
+        struct {
+            struct SkillEffect effects[2];
+            u8 unk0E[2];
+        };
+    };
     /* 0x10 */ union {
         u32 flags;   /* bit 31: a fixed range */
         u8 bytes[4]; /* bytes[3] & 0x1F: the zones it reaches, 0x10 the first */
@@ -1466,11 +1509,11 @@ struct Actor {
     /* 0x84 */ u16 vramBlock; /* where its graphics are in the sprite VRAM */
     /* 0x86 */ u16 unk86;
     /* 0x88 */ u16 palette; /* the palette slot of its colors */
-    /* 0x8A */ u16 unk8A;
+    /* 0x8A */ s16 unk8A;
     /* 0x8C */ void *graphics; /* the character's graphics file, /dat/mchr/%xc */
     /* 0x90 */ struct MapAnimFile *animFile;
     /* 0x94 */ struct MapAnimFrame *animFrame; /* the frame showing */
-    /* 0x98 */ void *unk98;
+    /* 0x98 */ struct MapPaletteFile *unk98;
     /* 0x9C */ u8 direction; /* DIR_* of its velocity */
     /* 0x9D */ u8 unk9D[3];
     /* 0xA0 */ struct ActorExtra extra;
@@ -1672,14 +1715,28 @@ struct MapState {
     /* 0x24 */ union Fixed16 layerY[3];
     /* 0x30 */ u16 layerWidth[3];
     /* 0x36 */ u16 layerHeight[3];
-    /* 0x3C */ s32 distanceX; /* left to scroll, 0 once it stops */
-    /* 0x40 */ s32 distanceY;
+    /* 0x3C */ union {
+        s32 distanceX; /* left to scroll, 0 once it stops */
+        struct {
+            u16 distanceXFrac;
+            s16 distanceXWhole;
+        };
+    };
+    /* 0x40 */ union {
+        s32 distanceY;
+        struct {
+            u16 distanceYFrac;
+            s16 distanceYWhole;
+        };
+    };
     /* 0x44 */ s32 stepX; /* scrolled each frame */
     /* 0x48 */ s32 stepY;
     /* 0x4C */ s16 directionX; /* -1 to scroll right, 1 to scroll left */
     /* 0x4E */ s16 directionY;
     /* 0x50 */ s16 unk50[16];
-    /* 0x70 */ u8 unk70[8];
+    /* 0x70 */ u32 unk70;
+    /* 0x74 */ u16 unk74;
+    /* 0x76 */ u16 unk76;
     /* 0x78 */ u16 color; /* a BGR555 colour, given to loadSubPalette */
     /* 0x7A */ u8 unk7A[2];
     /* 0x7C */ s32 taskId;
@@ -1880,8 +1937,8 @@ extern struct Sprite SUB_SPRITES[SPRITE_COUNT];
 extern struct Sprite MAIN_SPRITES[SPRITE_COUNT];
 extern u8 TOUCH_SCROLL_ENABLED;
 extern u16 SYSTEM_FLAGS[];
-extern void *data_021ab7a8;
-extern void *data_021ab7b0;
+extern struct MapFileData *data_021ab7a8;
+extern struct MapFileData *data_021ab7b0;
 extern struct BgScreenTask *BG_SCREEN_TASK;
 extern s32 BG_SCREEN_TASK_ID;
 extern struct MapScroll BATTLE_MAP_SCROLL;
@@ -1978,7 +2035,13 @@ extern s32 data_021df5f8;
 extern s32 data_021df9f8;
 extern u16 GAME_FLAGS[];
 extern struct LinkRecords data_021e0af8;
-extern s32 data_021e0bf8;
+/* The event script state at data_021e0bf8: the script index at 0xD0 kept for
+ * func_ov000_021fbd40. */
+struct EventScriptState {
+    /* 0x00 */ u8 unk0[0xD0];
+    /* 0xD0 */ u16 eventScript;
+};
+extern struct EventScriptState data_021e0bf8;
 extern s8 data_021e33b8;
 extern s8 data_021e33bc;
 extern s8 data_021e33c0;

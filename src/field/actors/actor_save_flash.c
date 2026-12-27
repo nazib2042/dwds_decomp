@@ -6,7 +6,6 @@
 #include "engine/ui/captions.h"
 #include "field/actors/actor_files.h"
 #include "field/actors/route_commands.h"
-#include "m2c_macros.h"
 
 /* Adds to the main screen's actor's route: set its animation. */
 void func_020c3088(s32 animation) {
@@ -160,7 +159,7 @@ void func_020c2d0c(s32 index, u16 step) {
     addResource((struct Resource *) actor->updates, (s32) updateMainActorFlash, &added, (void **) &flash,
                 sizeof(struct ActorFlash), NULL);
     flash->actor = actor;
-    func_02030f78(flash->palette, M2C_FIELD(actor->unk98, void **, 4), sizeof(flash->palette));
+    func_02030f78(flash->palette, actor->unk98->file, sizeof(flash->palette));
     flash->step   = step;
     flash->offset = step;
     flash->level  = 0;
@@ -178,7 +177,7 @@ void func_020c2c74(s32 index, u16 step) {
     addResource((struct Resource *) actor->updates, (s32) updateSubActorFlash, &added, (void **) &flash,
                 sizeof(struct ActorFlash), NULL);
     flash->actor = actor;
-    func_02030f78(flash->palette, M2C_FIELD(actor->unk98, void **, 4), sizeof(flash->palette));
+    func_02030f78(flash->palette, actor->unk98->file, sizeof(flash->palette));
     flash->step   = step;
     flash->offset = step;
     flash->level  = 0;

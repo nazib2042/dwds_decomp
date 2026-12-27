@@ -906,8 +906,8 @@ void func_02076030(struct WifiMatching *matching) {
         case 32:
             *(struct PlayerName *) matching->profile = PLAYER_NAME;
             matching->profile->visits                = data_021e0af8.visits;
-            matching->profile->score                 = *(s32 *) ((u8 *) &data_021de5f8 + 0xE38);
-            matching->profile->rank                  = *(u8 *) ((u8 *) &data_021de5f8 + 0xE34);
+            matching->profile->score                 = SAVE->unk3E38;
+            matching->profile->rank                  = SAVE->unk3E34;
             matching->profile->unk18                 = SAVE->unk1E0;
             matching->profile->magic                 = 0x8080;
             func_020b5208((s32) matching->profile, 0x34);
@@ -1171,8 +1171,8 @@ void func_02076030(struct WifiMatching *matching) {
         case 62:
             *(struct PlayerName *) matching->profile = PLAYER_NAME;
             matching->profile->visits                = data_021e0af8.visits;
-            matching->profile->score                 = *(s32 *) ((u8 *) &data_021de5f8 + 0xE38);
-            matching->profile->rank                  = *(u8 *) ((u8 *) &data_021de5f8 + 0xE34);
+            matching->profile->score                 = SAVE->unk3E38;
+            matching->profile->rank                  = SAVE->unk3E34;
             matching->profile->unk18                 = SAVE->unk1E0;
             matching->profile->magic                 = 0x8082;
             func_020b5208((s32) matching->profile, 0x34);

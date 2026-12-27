@@ -16,26 +16,6 @@ float func_0202c628(float a, float b);
 float func_0202d790(float a, float b);
 float func_0202cfd8(u32 value);
 
-/* The two effects and range of a skill, as struct BattleSkillRecord in battle_state.c. */
-struct BattleSkillEffect {
-    u8 effect;
-    u8 percent;
-    s16 value;
-};
-
-struct BattleSkillWork {
-    u16 id;
-    s16 mpCost;
-    u8 unk04;
-    u8 kind;
-    struct BattleSkillEffect effects[2];
-    union {
-        u32 flags;
-        u8 bytes[4];
-    } range;
-    u8 unk14[4];
-};
-
 /* The action the battle chose, at battle->unk3DF0. */
 struct BattleActionRequest {
     s8 unit;
@@ -71,18 +51,6 @@ struct BattleActionResults {
     s16 valuesC[5];
     s8 lists[5][6];
     struct BattleActionWork actions[5][8];
-};
-
-struct EnemyDataWork {
-    u8 unk00[0x3c];
-    s32 values[8];
-    u16 dropItem;
-    s16 dropChance;
-    u16 rareItem;
-    s16 rareChance;
-    s16 bits;
-    s16 exp;
-    s16 unk68;
 };
 
 struct BattleExpOverlay {
@@ -146,8 +114,8 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
     struct BattleStats *targetStats;
     struct BattleUnit *target;
     struct BattleUnit *enemy1;
-    struct BattleSkillWork *skill;
-    struct BattleSkillWork *subSkill;
+    struct SkillData *skill;
+    struct SkillData *subSkill;
     struct BattleActionWork *actionEntry;
     s32 i;
     s32 unitIndex;
@@ -214,7 +182,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
             func_ov002_0224cca0(battle, (u16) (action->actionId & ~0x8000));
             action->actionId = func_ov002_0224cff8(battle, action->unit);
             turn->actionId   = action->actionId;
-            skill            = (struct BattleSkillWork *) func_020a1268(action->actionId);
+            skill            = func_020a1268(action->actionId);
             action->masks[0] = skill->range.bytes[3] & 0x1F;
             if (turn->actionId == 0xEC) {
                 action->masks[0] |= 0x40;
@@ -227,14 +195,14 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
         target  = &battle->units[action->unit];
         stats   = &target->stats;
         if (stats->maxMp > 0) {
-            skill  = (struct BattleSkillWork *) func_020a1268(action->actionId);
+            skill  = func_020a1268(action->actionId);
             amount = getMpCost(battle, action->unit, skill->mpCost);
             stats->mp -= amount;
             for (i = 0; i < 7; i++) {
                 if (stats->skills[i].id == -1) {
                     continue;
                 }
-                subSkill = (struct BattleSkillWork *) func_020a1268((u16) stats->skills[i].id);
+                subSkill = func_020a1268((u16) stats->skills[i].id);
                 if (subSkill->mpCost <= stats->mp) {
                     stats->skills[i].unk2 = 0;
                 } else {
@@ -242,7 +210,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                 }
             }
         }
-        skill = (struct BattleSkillWork *) func_020a1268(action->actionId);
+        skill = func_020a1268(action->actionId);
         if (skill->kind == 0) {
             factor     = (float) (stats->statParts[0][0] + stats->statParts[0][1] + stats->statParts[0][2]);
             baseDamage = (float) (stats->statParts[2][0] + stats->statParts[2][1] + stats->statParts[2][2]);
@@ -930,7 +898,7 @@ s32 func_ov002_0224d640(struct Battle *battle) {
     s32 rate;
     s16 bonus;
     struct BattleUnit *unit;
-    struct EnemyDataWork *enemy;
+    struct EnemyData *enemy;
     s32 sum;
     struct BattleExpOverlay *exp;
 
@@ -949,7 +917,7 @@ s32 func_ov002_0224d640(struct Battle *battle) {
     unit = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1 && unit->stats.hp <= 0) {
-            enemy = (struct EnemyDataWork *) func_020a14e8(unit->stats.id);
+            enemy = func_020a14e8(unit->stats.id);
             exp   = (struct BattleExpOverlay *) battle;
             for (j = 0; j < 8; j++) {
                 exp->values[j] += enemy->values[j] * rate / 100;
@@ -989,7 +957,7 @@ void addEnemyBits(struct Battle *battle) {
     unit = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1 && unit->stats.hp <= 0) {
-            enemy = (struct EnemyData *) func_020a14e8(unit->stats.id);
+            enemy = func_020a14e8(unit->stats.id);
             battle->bits += enemy->bits * rate / 100;
         }
     }
@@ -1006,7 +974,7 @@ void func_ov002_0224d3a0(struct Battle *battle) {
     struct BattleUnit *unit;
     struct Digimon *digimon;
     struct Ability *ability;
-    struct EnemyDataWork *enemy;
+    struct EnemyData *enemy;
     BOOL success;
 
     max  = 0;
@@ -1046,7 +1014,7 @@ void func_ov002_0224d3a0(struct Battle *battle) {
             continue;
         }
         item    = 0xFFFF;
-        enemy   = (struct EnemyDataWork *) func_020a14e8(unit->stats.id);
+        enemy   = func_020a14e8(unit->stats.id);
         chance  = enemy->dropChance + max;
         success = chance > getBattleRandom(1000);
         if (success == 1) {
@@ -1138,7 +1106,7 @@ void addEnemyExp(struct Battle *battle) {
     unit = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1 && unit->stats.hp <= 0) {
-            battle->exp += ((struct EnemyData *) func_020a14e8(unit->stats.id))->exp * 100 / 100;
+            battle->exp += (func_020a14e8(unit->stats.id))->exp * 100 / 100;
         }
     }
 }

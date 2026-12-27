@@ -19,7 +19,6 @@
 #include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
 #include "engine/window/window.h"
-#include "m2c_macros.h"
 #include "nitro/gx.h"
 
 /* match depends on the old-style declaration: it promotes the s16 limit to
@@ -313,14 +312,14 @@ void *func_0209e344(void *text) {
                 i++;
                 break;
             case 0xFFEC:
-                if (M2C_FIELD(&data_021df5f8, s32 *, 0x43C) == 0) {
+                if (SAVE->unk443C == 0) {
                     arg          = getTextArg((s16) pendingIndex);
                     argCopyIndex = 0;
                     while (arg[argCopyIndex] != 0xFFFF && arg[argCopyIndex] != 0xFFFE) {
                         out[count++] = arg[argCopyIndex++];
                     }
                 } else {
-                    digimon = getDigimon(M2C_FIELD(&data_021df5f8, s32 *, 0x43C));
+                    digimon = getDigimon(SAVE->unk443C);
                     if (digimon != NULL) {
                         digimonIndex = 0;
                         while (((u16 *) digimon->name)[digimonIndex] != 0xFFFF && digimonIndex < 8) {
@@ -413,16 +412,16 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadMainPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
-    task                         = createTask(func_0209dad0, 0x401);
-    task->x.part.whole           = x;
-    task->x.part.frac            = 0;
-    task->y.part.whole           = y;
-    task->y.part.frac            = 0;
-    task->unk28                  = arg4;
-    M2C_FIELD(task, u16 *, 0x2A) = arg5;
-    M2C_FIELD(task, s16 *, 0x2C) = (s16) palette;
-    chars                        = func_0209e344(text);
-    task->count                  = 0;
+    task               = createTask(func_0209dad0, 0x401);
+    task->x.part.whole = x;
+    task->x.part.frac  = 0;
+    task->y.part.whole = y;
+    task->y.part.frac  = 0;
+    task->unk28        = arg4;
+    task->unk2A        = arg5;
+    task->unk2C        = (s16) palette;
+    chars              = func_0209e344(text);
+    task->count        = 0;
     while (chars[task->count] != 0xFFFF) {
         task->count++;
     }
@@ -479,16 +478,16 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadSubPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
-    task                         = createTask(func_0209d9d8, 0x401);
-    task->x.part.whole           = x;
-    task->x.part.frac            = 0;
-    task->y.part.whole           = y;
-    task->y.part.frac            = 0;
-    task->unk28                  = arg4;
-    M2C_FIELD(task, u16 *, 0x2A) = arg5;
-    M2C_FIELD(task, s16 *, 0x2C) = (s16) palette;
-    chars                        = func_0209e344(text);
-    task->count                  = 0;
+    task               = createTask(func_0209d9d8, 0x401);
+    task->x.part.whole = x;
+    task->x.part.frac  = 0;
+    task->y.part.whole = y;
+    task->y.part.frac  = 0;
+    task->unk28        = arg4;
+    task->unk2A        = arg5;
+    task->unk2C        = (s16) palette;
+    chars              = func_0209e344(text);
+    task->count        = 0;
     while (chars[task->count] != 0xFFFF) {
         task->count++;
     }

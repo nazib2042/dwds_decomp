@@ -43,7 +43,7 @@ void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId) {
     BOOL fullRange;
 
     action = (u8 *) battle->unk3DF0;
-    skill  = (struct SkillData *) func_020a1268(skillId);
+    skill  = func_020a1268(skillId);
     reach  = skill->range.bytes[3] & 0x1F;
     count  = 0;
     for (i = 0; i < 5; i++) {

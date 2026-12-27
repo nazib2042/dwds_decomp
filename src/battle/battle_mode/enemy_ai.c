@@ -14,7 +14,7 @@ void chooseEnemyAction(struct Battle *battle, s32 unit) {
     s32 index;
 
     /* func_020a14e8 returns the record as bytes. */
-    enemy = (struct EnemyData *) func_020a14e8(battle->units[unit].unk04);
+    enemy = func_020a14e8(battle->units[unit].unk04);
     index = findRecoverySkill(enemy);
     if (index > 0 && func_ov002_022509bc(battle, unit, enemy->skills[index]) == 1) {
         return;
@@ -23,7 +23,7 @@ void chooseEnemyAction(struct Battle *battle, s32 unit) {
         return;
     }
     index = func_ov002_02250718(battle, unit);
-    switch (((struct SkillData *) func_020a1268(enemy->skills[index]))->kind) {
+    switch ((func_020a1268(enemy->skills[index]))->kind) {
         case SKILL_ATTACK:
             func_ov002_0225018c(battle, unit, enemy->skills[index]);
             break;
@@ -141,7 +141,7 @@ s32 func_ov002_022509bc(struct Battle *battle, s32 unit, s32 skillId) {
     if (func_ov002_02250de4(0x96, 0xDC, 0x96, 0xDC) == 1) {
         target     = &battle->units[bestUnit];
         targetMask = target->unk01;
-        skill      = (struct SkillData *) func_020a1268(skillId);
+        skill      = func_020a1268(skillId);
         reach      = skill->range.bytes[3] & 0x1F;
         mask       = reach;
         bits       = 0;
@@ -237,10 +237,8 @@ s32 func_ov002_02250934(struct Battle *battle, s32 unit) {
     target = &battle->units[unit];
     stats  = &target->stats;
     if (stats->hp <= stats->maxHp / 2) {
-        enemy = (struct EnemyData *) func_020a14e8(target->unk04);
-        /* The original reads offset 0x6A as s16; struct EnemyData in the
-         * shared header ends at 0x68 and still needs that field. */
-        if (getRandom(100) < *(s16 *) ((u8 *) enemy + 0x6A)) {
+        enemy = func_020a14e8(target->unk04);
+        if (getRandom(100) < enemy->unk6A) {
             action                = battle->unk3DF0;
             action[0]             = unit;
             *(u16 *) (action + 6) = 0xFFFF;
@@ -269,7 +267,7 @@ s32 func_ov002_02250718(struct Battle *battle, s32 unit) {
     u32 flags;
     s32 hit;
 
-    enemy = (struct EnemyData *) func_020a14e8(battle->units[unit].unk04);
+    enemy = func_020a14e8(battle->units[unit].unk04);
     total = 0;
     count = 0;
     for (i = 0; i < 4; i++) {
@@ -279,7 +277,7 @@ s32 func_ov002_02250718(struct Battle *battle, s32 unit) {
         if (enemy->unk36[i] < 1 || enemy->unk36[i] > 100) {
             continue;
         }
-        skill = (struct SkillData *) func_020a1268(enemy->skills[i]);
+        skill = func_020a1268(enemy->skills[i]);
         hit   = 0;
         flags = skill->range.flags;
         reach = skill->range.bytes[3] & 0x1F;
@@ -372,7 +370,7 @@ void func_ov002_0225018c(struct Battle *battle, s32 unit, s32 skillId) {
     struct BattleUnit *target;
 
     action = (u8 *) battle->unk3DF0;
-    skill  = (struct SkillData *) func_020a1268(skillId);
+    skill  = func_020a1268(skillId);
     reach  = skill->range.bytes[3] & 0x1F;
     count  = 0;
     for (i = 0; i < 5; i++) {

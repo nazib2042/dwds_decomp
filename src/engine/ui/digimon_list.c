@@ -497,16 +497,16 @@ void tickDigimonList(void) {
                                                 0, (s16) (priority << 6), priority, 0);
                 }
 
-                data_ov005_022a1e00.flags                 = 3;
-                data_ov005_022a1e00.bg                    = 4;
-                data_ov005_022a1e00.tiles                 = window->unkC;
-                data_ov005_022a1e00.file                  = 4;
-                data_ov005_022a1e00.width                 = 4;
-                data_ov005_022a1e00.height                = 1;
-                data_ov005_022a1e00.pixels                = (void *) -1;
-                data_ov005_022a1e00.map                   = (void *) -1;
-                *(s16 *) &data_ov005_022a1e00.unk24       = 0x7E;
-                *((s16 *) &data_ov005_022a1e00.unk24 + 1) = priority;
+                data_ov005_022a1e00.flags  = 3;
+                data_ov005_022a1e00.bg     = 4;
+                data_ov005_022a1e00.tiles  = window->unkC;
+                data_ov005_022a1e00.file   = 4;
+                data_ov005_022a1e00.width  = 4;
+                data_ov005_022a1e00.height = 1;
+                data_ov005_022a1e00.pixels = (void *) -1;
+                data_ov005_022a1e00.map    = (void *) -1;
+                data_ov005_022a1e00.unk24  = 0x7E;
+                data_ov005_022a1e00.unk26  = priority;
                 func_020a6b10(&data_ov005_022a1e00);
                 formatNumber(list->count, 2, text, 0);
                 text[2] = 0xB;

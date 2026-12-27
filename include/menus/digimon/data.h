@@ -141,7 +141,9 @@ struct DigimonMenuWork {
     /* 0x364 */ u32 unk364;
     /* 0x368 */ u32 unk368;
     /* 0x36C */ s16 unk36C;
-    /* 0x36E */ u8 unk36E[0x4AA];
+    /* 0x36E */ u8 unk36E[2];
+    /* 0x370 */ s32 unk370;
+    /* 0x374 */ u8 unk374[0x4A4];
     /* 0x818 */ struct EquipSlot *equipment[82]; /* the list's, the row's at its scroll plus the row; NULL for none */
     /* 0x960 */ u32 rowSprites[6];               /* one for each row of the list, -1 for none */
 };

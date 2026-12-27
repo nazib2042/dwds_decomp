@@ -9,7 +9,6 @@
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "items/inventory.h"
-#include "m2c_macros.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/digimon_menu_pages.h"
 #include "menus/widgets/item_displays.h"
@@ -157,16 +156,16 @@ void func_ov006_0228498c(s16 button, s16 cursor, struct ButtonGroup *group) {
                 menu->tab->cursor  = menu->equipSlots->cursor;
                 switch (menu->equipSlots->cursor) {
                     case 0:
-                        slot                                = findEquippedWeapon(menu->work->digimon->id);
-                        M2C_FIELD(menu->work, s32 *, 0x370) = (s32) slot;
+                        slot               = findEquippedWeapon(menu->work->digimon->id);
+                        menu->work->unk370 = (s32) slot;
                         break;
                     case 1:
-                        slot                                = findEquippedArmor(menu->work->digimon->id);
-                        M2C_FIELD(menu->work, s32 *, 0x370) = (s32) slot;
+                        slot               = findEquippedArmor(menu->work->digimon->id);
+                        menu->work->unk370 = (s32) slot;
                         break;
                     case 2:
-                        slot                                = findEquippedAccessory(menu->work->digimon->id);
-                        M2C_FIELD(menu->work, s32 *, 0x370) = (s32) slot;
+                        slot               = findEquippedAccessory(menu->work->digimon->id);
+                        menu->work->unk370 = (s32) slot;
                         break;
                 }
                 menu->state = 0x8C5;

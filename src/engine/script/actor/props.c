@@ -20,7 +20,6 @@
 #include "field/actors/actor_files.h"
 #include "field/map/ov000_021fbb2c.h"
 #include "items/inventory.h"
-#include "m2c_macros.h"
 
 /* Command 0x7E: sets flag 0x20000 of a sub actor and its unk28. */
 s32 func_02090f9c(struct ScriptThread *thread) {
@@ -74,10 +73,10 @@ s32 func_02090e50(struct ScriptThread *thread) {
  * MAIN_MAP_STATE's halfword at 0x78 (data_021ab9e0) and loads it with
  * loadMainPalette. */
 s32 func_02090dd0(struct ScriptThread *thread) {
-    u16 red                                 = resolveOperand(thread, thread->pc[0]);
-    u16 green                               = resolveOperand(thread, thread->pc[1]);
-    u16 blue                                = resolveOperand(thread, thread->pc[2]);
-    M2C_FIELD(&MAIN_MAP_STATE, u16 *, 0x78) = red | (green << 5) | (blue << 10);
+    u16 red              = resolveOperand(thread, thread->pc[0]);
+    u16 green            = resolveOperand(thread, thread->pc[1]);
+    u16 blue             = resolveOperand(thread, thread->pc[2]);
+    MAIN_MAP_STATE.color = red | (green << 5) | (blue << 10);
     loadMainPalette(0x4000, 1, (s32) data_021ab9e0);
     thread->pc += 3;
     return 1;
@@ -90,10 +89,10 @@ s32 func_02090d38(struct ScriptThread *thread) {
     u16 blue;
 
     if (getGameFlag(0x3E9) == 0) {
-        red                                    = resolveOperand(thread, thread->pc[0]);
-        green                                  = resolveOperand(thread, thread->pc[1]);
-        blue                                   = resolveOperand(thread, thread->pc[2]);
-        M2C_FIELD(&SUB_MAP_STATE, u16 *, 0x78) = red | (green << 5) | (blue << 10);
+        red                 = resolveOperand(thread, thread->pc[0]);
+        green               = resolveOperand(thread, thread->pc[1]);
+        blue                = resolveOperand(thread, thread->pc[2]);
+        SUB_MAP_STATE.color = red | (green << 5) | (blue << 10);
         loadSubPalette(0x4000, 1, (s32) &SUB_MAP_STATE.color);
     }
     thread->pc += 3;

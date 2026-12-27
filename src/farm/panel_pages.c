@@ -255,10 +255,10 @@ void func_ov005_02281080(void) {
             pages->image.height = 1;
             pages->image.pixels = (void *) -1;
             pages->image.map    = (void *) -1;
-            /* match depends on splitting unk24's zero into two s16 stores:
-             * the binary writes it with two strh. */
-            *(s16 *) &pages->image.unk24       = 0;
-            *((s16 *) &pages->image.unk24 + 1) = 0;
+            /* match depends on storing unk24 and unk26 separately: the binary
+             * writes it with two strh. */
+            pages->image.unk24 = 0;
+            pages->image.unk26 = 0;
             func_020a6b10(&pages->image);
             formatNumber(func_020b4c34(pages->owner), 1, text, 0);
             text[1] = 0;
@@ -327,10 +327,10 @@ void func_ov005_02281080(void) {
             pages->image.height = 1;
             pages->image.pixels = (void *) -1;
             pages->image.map    = (void *) -1;
-            /* match depends on splitting unk24's zero into two s16 stores:
-             * the binary writes it with two strh. */
-            *(s16 *) &pages->image.unk24       = 0;
-            *((s16 *) &pages->image.unk24 + 1) = 0;
+            /* match depends on storing unk24 and unk26 separately: the binary
+             * writes it with two strh. */
+            pages->image.unk24 = 0;
+            pages->image.unk26 = 0;
             func_020a6b10(&pages->image);
             formatNumber(countFarmGoods(farm->id), 1, text, 0);
             text[1] = 0;

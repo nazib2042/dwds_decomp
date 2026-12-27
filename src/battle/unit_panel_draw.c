@@ -123,7 +123,7 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
     u16 speciesSprite;
     u16 text[10];
     struct Digimon *digimon;
-    u8 *enemy;
+    struct EnemyData *enemy;
     s32 offsetX;
     s32 offsetY;
 
@@ -167,7 +167,7 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
         enemy = func_020a14e8(status->unk14);
         /* The enemy record's id at 0 is a halfword. */
         speciesSprite = func_020a31c4(*(u16 *) enemy);
-        animation     = enemy[3];
+        animation     = enemy->unk03;
         oneNumber     = TRUE;
     } else {
         spriteId      = 0x152;
@@ -580,7 +580,7 @@ void func_0207d0fc(s8 unit) {
     struct UnitPanel *panel   = &UNIT_PANELS[findUnitPanel(unit)];
     struct UnitStatus *status = &UNIT_STATUS[panel->unit];
     struct Digimon *digimon;
-    u8 *enemy;
+    struct EnemyData *enemy;
     u16 text[10];
     u8 animation;
 
@@ -618,7 +618,7 @@ void func_0207d0fc(s8 unit) {
         animation = digimon->unk1A;
     } else if (!(getBattleFlags() & BATTLE_FLAG_LINK)) {
         enemy     = func_020a14e8(status->unk14);
-        animation = enemy[3];
+        animation = enemy->unk03;
     } else {
         digimon   = findLinkPartyDigimon(status->unk14);
         animation = digimon->unk1A;

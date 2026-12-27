@@ -16,7 +16,6 @@
 #include "field/map/map.h"
 #include "field/map/map_character.h"
 #include "field/map/map_files.h"
-#include "m2c_macros.h"
 #include "nitro/gx.h"
 
 /* Updates the sub screen's map each frame: clamps its scroll and its layers'
@@ -60,7 +59,7 @@ void tickSubMap(void) {
     if (*pAbf2 > SUB_MAP_STATE.height * 8 - 0xC0) {
         *pAbf2 = SUB_MAP_STATE.height * 8 - 0xC0;
     }
-    if (M2C_FIELD(data_021ab7a8, u16 *, 6) != 0) {
+    if (data_021ab7a8->layers[0].unk6 != 0) {
         if (*pX0 < 0) {
             *pX0 = SUB_MAP_STATE.layerWidth[0] * 8;
         }
@@ -87,7 +86,7 @@ void tickSubMap(void) {
             *pY0 = SUB_MAP_STATE.layerHeight[0] * 8 - 0xC0;
         }
     }
-    if (M2C_FIELD(data_021ab7a8, u16 *, 0x12) != 0) {
+    if (data_021ab7a8->layers[1].unk6 != 0) {
         if (*pX1 < 0) {
             *pX1 = SUB_MAP_STATE.layerWidth[1] * 8;
         }
@@ -114,7 +113,7 @@ void tickSubMap(void) {
             *pY1 = SUB_MAP_STATE.layerHeight[1] * 8 - 0xC0;
         }
     }
-    if (M2C_FIELD(data_021ab7a8, u16 *, 0x1E) != 0) {
+    if (data_021ab7a8->layers[2].unk6 != 0) {
         if (*pX2 < 0) {
             *pX2 = SUB_MAP_STATE.layerWidth[2] * 8;
         }
@@ -183,19 +182,19 @@ void func_ov000_021fc028(void) {
     s16 start;
     u16 character;
     s32 i;
-    u8 *entry;
+    struct MapScrollEffect *entry;
 
     if (data_021ab7b0 == NULL) {
         return;
     }
-    entry = (u8 *) data_021ab7b0 + 0x2A;
-    for (i = 0; i < 8; i++, entry += 0xC) {
-        character = M2C_FIELD(entry, u16 *, 0);
+    entry = data_021ab7b0->effects;
+    for (i = 0; i < 8; i++, entry++) {
+        character = entry->character;
         if (character == 0xFFFF) {
             continue;
         }
-        start  = M2C_FIELD(entry, s16 *, 2);
-        end    = M2C_FIELD(entry, s16 *, 4);
+        start  = entry->start;
+        end    = entry->end;
         step   = 0x2710;
         length = end - start;
         if (length < 0) {
@@ -203,18 +202,18 @@ void func_ov000_021fc028(void) {
             length *= -1;
             step *= -1;
         }
-        kind = M2C_FIELD(entry, u16 *, 8);
+        kind = entry->kind;
         switch (kind) {
             case 0:
                 if (data_021ab808[i] == -1) {
-                    data_021ab808[i] = func_02083ea8((s16) (start + (character << 4)), (s16) (length + 1),
-                                                     M2C_FIELD(entry, s16 *, 0xA), M2C_FIELD(entry, s16 *, 6), step);
+                    data_021ab808[i] =
+                        func_02083ea8((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
                 }
                 break;
             case 1:
                 if (data_021ab808[i] == -1) {
-                    data_021ab808[i] = func_02083b6c((s16) (start + (character << 4)), (s16) (length + 1),
-                                                     M2C_FIELD(entry, s16 *, 0xA), M2C_FIELD(entry, s16 *, 6), step);
+                    data_021ab808[i] =
+                        func_02083b6c((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
                 }
                 break;
         }
@@ -230,19 +229,19 @@ void func_ov000_021fbef8(void) {
     s16 start;
     u16 character;
     s32 i;
-    u8 *entry;
+    struct MapScrollEffect *entry;
 
     if (data_021ab7a8 == NULL) {
         return;
     }
-    entry = (u8 *) data_021ab7a8 + 0x2A;
-    for (i = 0; i < 8; i++, entry += 0xC) {
-        character = M2C_FIELD(entry, u16 *, 0);
+    entry = data_021ab7a8->effects;
+    for (i = 0; i < 8; i++, entry++) {
+        character = entry->character;
         if (character == 0xFFFF) {
             continue;
         }
-        start  = M2C_FIELD(entry, s16 *, 2);
-        end    = M2C_FIELD(entry, s16 *, 4);
+        start  = entry->start;
+        end    = entry->end;
         step   = 0x2710;
         length = end - start;
         if (length < 0) {
@@ -250,18 +249,18 @@ void func_ov000_021fbef8(void) {
             length *= -1;
             step *= -1;
         }
-        kind = M2C_FIELD(entry, u16 *, 8);
+        kind = entry->kind;
         switch (kind) {
             case 0:
                 if (data_021ab848[i] == -1) {
-                    data_021ab848[i] = func_02083e78((s16) (start + (character << 4)), (s16) (length + 1),
-                                                     M2C_FIELD(entry, s16 *, 0xA), M2C_FIELD(entry, s16 *, 6), step);
+                    data_021ab848[i] =
+                        func_02083e78((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
                 }
                 break;
             case 1:
                 if (data_021ab848[i] == -1) {
-                    data_021ab848[i] = func_02083b3c((s16) (start + (character << 4)), (s16) (length + 1),
-                                                     M2C_FIELD(entry, s16 *, 0xA), M2C_FIELD(entry, s16 *, 6), step);
+                    data_021ab848[i] =
+                        func_02083b3c((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
                 }
                 break;
         }
@@ -310,7 +309,7 @@ void stopSubMap(void) {
 /* Keeps an event script's offset (a script command's argument) at 0xD0 of
  * data_021e0bf8, for func_ov000_021fbd40. */
 void func_ov000_021fbe30(s32 offset) {
-    M2C_FIELD(&data_021e0bf8, s16 *, 0xD0) = findEventScript(offset);
+    data_021e0bf8.eventScript = findEventScript(offset);
 }
 
 /* Restores the sub screen's map state from the save data and saves its
@@ -348,7 +347,7 @@ void func_ov000_021fbd40(struct ScriptThread *thread) {
     s32 offset;
 
     restoreSubMap();
-    offset     = getEventScriptOffset(M2C_FIELD(&data_021e0bf8, u16 *, 0xD0));
+    offset     = getEventScriptOffset(data_021e0bf8.eventScript);
     thread->pc = (u16 *) (offset + (s32) EVENT_SCRIPTS);
 }
 
@@ -382,17 +381,17 @@ void func_ov000_021fbb2c(s16 x, s16 y, s32 value) {
     MAIN_MAP_STATE.targetX.part.whole = x;
     MAIN_MAP_STATE.targetY.part.whole = y;
     if (value != -1) {
-        if (M2C_FIELD(data_021ab7b0, u16 *, 0x6) == 0) {
+        if (data_021ab7b0->layers[0].unk6 == 0) {
             dx.part.whole = x - MAIN_MAP_STATE.layerX[0].part.whole;
             dy.part.whole = y - MAIN_MAP_STATE.layerY[0].part.whole;
             length = func_0202d600((x - MAIN_MAP_STATE.layerX[0].part.whole) * (x - MAIN_MAP_STATE.layerX[0].part.whole) +
                                    (y - MAIN_MAP_STATE.layerY[0].part.whole) * (y - MAIN_MAP_STATE.layerY[0].part.whole));
-        } else if (M2C_FIELD(data_021ab7b0, u16 *, 0x12) == 0) {
+        } else if (data_021ab7b0->layers[1].unk6 == 0) {
             dx.part.whole = x - MAIN_MAP_STATE.layerX[1].part.whole;
             dy.part.whole = y - MAIN_MAP_STATE.layerY[1].part.whole;
             length = func_0202d600((x - MAIN_MAP_STATE.layerX[1].part.whole) * (x - MAIN_MAP_STATE.layerX[1].part.whole) +
                                    (y - MAIN_MAP_STATE.layerY[1].part.whole) * (y - MAIN_MAP_STATE.layerY[1].part.whole));
-        } else if (M2C_FIELD(data_021ab7b0, u16 *, 0x1E) == 0) {
+        } else if (data_021ab7b0->layers[2].unk6 == 0) {
             dx.part.whole = x - MAIN_MAP_STATE.layerX[2].part.whole;
             dy.part.whole = y - MAIN_MAP_STATE.layerY[2].part.whole;
             length = func_0202d600((x - MAIN_MAP_STATE.layerX[2].part.whole) * (x - MAIN_MAP_STATE.layerX[2].part.whole) +

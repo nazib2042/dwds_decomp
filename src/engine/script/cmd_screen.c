@@ -28,7 +28,6 @@
 #include "field/map/map.h"
 #include "field/map/map_character.h"
 #include "field/map/ov000_021fbb2c.h"
-#include "m2c_macros.h"
 
 /* Fades both screens out, runs program index of data_02136684 and
  * data_02136694 and fades back in. */
@@ -841,7 +840,7 @@ s32 func_02087b14(struct ScriptThread *thread) {
     s16 flag = readOperand(thread);
 
     readOperand(thread);
-    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = -244;
+    SAVE->unk443C = -244;
     setGameFlag(flag);
     func_020a0278(func_020a020c());
     return 1;
@@ -851,7 +850,7 @@ s32 func_02087b14(struct ScriptThread *thread) {
  * and event flag 360. */
 s32 func_02087adc(struct ScriptThread *thread) {
     if (func_020a020c() == 59) {
-        M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
+        SAVE->unk443C = 0;
         clearGameFlag(360);
     }
     return 1;

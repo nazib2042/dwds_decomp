@@ -14,33 +14,6 @@ struct ItemRecord {
     /* 0x14 */ u32 unk14;
 };
 
-/* A skill's record with the two battle effects at 0x06 and 0x0A. */
-struct BattleSkillRecord {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ s16 mpCost;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 kind; /* enum SkillKind */
-    /* 0x06 */ struct {
-        u8 effect;
-        u8 percent;
-        s16 value;
-    } effects[2];
-    /* 0x10 */ u32 range;
-    /* 0x14 */ u8 unk14[4];
-};
-
-/* An entry of the encounter tables of /dat/ec/ (func_020a128c). */
-struct EncounterEntry {
-    /* 0x0 */ u16 weight;
-    /* 0x2 */ u16 values[5];
-};
-
-struct EncounterRecord {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u8 unk2[4];
-    /* 0x06 */ struct EncounterEntry entries[8];
-};
-
 /* The item the link partner's Digimon with the id equips in its second slot,
  * or NO_ITEM. */
 u16 getLinkPartyItem1(s32 id) {
@@ -127,7 +100,7 @@ void func_02080f2c(u16 id) {
     u16 total;
 
     data_021bb8b4 = 1;
-    record        = (struct EncounterRecord *) func_020a128c(id);
+    record        = func_020a128c(id);
     setBattleFlags(0);
     func_02080ec4((u8) record->unk0);
     func_02080ea4(0x10);
@@ -216,7 +189,7 @@ u8 func_02080de8(u32 id) {
 /* Applies one of a recovery skill's two effects to target and returns what it
  * gave; -1 if it is not a recovery skill or uses more MP than user has. */
 s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
-    struct BattleSkillRecord *skill = func_020a1268(skillId);
+    struct SkillData *skill = func_020a1268(skillId);
     s16 amount;
     s32 i;
 

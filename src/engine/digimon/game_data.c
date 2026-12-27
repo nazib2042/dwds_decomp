@@ -214,7 +214,7 @@ struct SpeciesData *loadSpeciesData(s32 id) {
 
 /* Loads the record of an id from "/dat/en/<id / 8>", whose 8 records follow
  * a table of their offsets; the last file loaded stays in data_021db278. */
-u8 *func_020a14e8(s32 id) {
+struct EnemyData *func_020a14e8(s32 id) {
     char name[9];
     char path[0x1B];
     s32 file  = id / 8;
@@ -228,7 +228,7 @@ u8 *func_020a14e8(s32 id) {
         }
         data_021da77c = file;
     }
-    return data_021db278 + ((s32 *) data_021db278)[index];
+    return (struct EnemyData *) (data_021db278 + ((s32 *) data_021db278)[index]);
 }
 
 /* Loads the record of an equipment item (0x32 to 0x1AC) from
@@ -304,7 +304,7 @@ s32 func_020a1318(u32 item) {
 
 /* Loads the record of an id from "/dat/ec/<id / 8>"; it hangs when the file
  * can't be read. */
-u8 *func_020a128c(u32 id) {
+struct EncounterRecord *func_020a128c(u32 id) {
     char name[9];
     char path[0x43];
     u32 file  = id / 8;
@@ -319,15 +319,15 @@ u8 *func_020a128c(u32 id) {
         }
         data_021da780 = file;
     }
-    return data_021daf28 + ((s32 *) data_021daf28)[index];
+    return (struct EncounterRecord *) (data_021daf28 + ((s32 *) data_021daf28)[index]);
 }
 
 /* Returns one of the 0x1B3 records of data_02113698, or NULL. */
-void *func_020a1268(u32 index) {
+struct SkillData *func_020a1268(u32 index) {
     if (index >= 0x1B3) {
         return NULL;
     }
-    return data_02113698[index];
+    return (struct SkillData *) data_02113698[index];
 }
 
 /* Returns one of the 0xB1 records of data_0210c11c, or NULL. */

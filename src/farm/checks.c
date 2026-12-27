@@ -34,7 +34,6 @@
 #include "field/actors/actor_walk.h"
 #include "field/map/map.h"
 #include "items/inventory.h"
-#include "m2c_macros.h"
 #include "menus/digiconvert/digiconvert_open.h"
 #include "nitro/pad.h"
 #include "title/title_menu.h"
@@ -94,7 +93,7 @@ void func_ov005_022920f0(void) {
             actor->frameTime = 0;
             actor->animation = 0x10;
             setTextArg(0, getDigimonName(task->digimon));
-            if ((func_020a2ca8(task->digimon) & 8) != 0 || M2C_FIELD(&data_021df5f8, s32 *, 0x43C) == 0) {
+            if ((func_020a2ca8(task->digimon) & 8) != 0 || SAVE->unk443C == 0) {
                 task->thread = startEventScript(0x1a9);
                 func_02094e14(task->thread, 0, findDigimonIndex(task->digimon));
                 func_02094e14(task->thread, 1, task->actor);
@@ -115,32 +114,32 @@ void func_ov005_022920f0(void) {
                     break;
                 case 1:
                     func_020a2d48(task->digimon, 8);
-                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = task->digimon;
+                    SAVE->unk443C = task->digimon;
                     func_020a0278(func_020a020c());
                     task->state = 10000;
                     break;
                 case 2:
                     func_020a2d1c(task->digimon, 8);
-                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
-                    task->state                             = 10000;
+                    SAVE->unk443C = 0;
+                    task->state   = 10000;
                     break;
                 case 3: {
-                    void *entry;
+                    struct QuestRecord *entry;
 
                     func_020a2d1c(task->digimon, 8);
                     entry = func_020a0258(task->quest);
-                    func_020a0864(M2C_FIELD(entry, u16 *, 0x18));
+                    func_020a0864(entry->points);
                     func_020a0908(task->digimon, 0x32);
-                    addItem(M2C_FIELD(entry, u16 *, 0x1a), 1);
-                    addMoney(M2C_FIELD(entry, u16 *, 0x1c));
-                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
-                    task->state                             = 10000;
+                    addItem(entry->item, 1);
+                    addMoney(entry->money);
+                    SAVE->unk443C = 0;
+                    task->state   = 10000;
                     break;
                 }
                 case 4:
                     func_020a2d1c(task->digimon, 8);
-                    M2C_FIELD(&data_021df5f8, s32 *, 0x43C) = 0;
-                    task->state                             = 10000;
+                    SAVE->unk443C = 0;
+                    task->state   = 10000;
                     break;
                 case 5:
                     task->state = 10000;

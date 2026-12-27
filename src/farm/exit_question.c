@@ -26,7 +26,6 @@
 #include "farm/panel_pick_farm.h"
 #include "field/actors/actor_tasks.h"
 #include "field/map/map.h"
-#include "m2c_macros.h"
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
@@ -253,7 +252,7 @@ void func_ov005_02292f48(void) {
             listTask        = (struct Task0228e23c *) createTask(func_ov005_0228e23c, 0x10F);
             listTask->state = 0;
             listTask->wait  = 0;
-            listTask->slot  = M2C_FIELD(&data_021de5f8, s8 *, 0xE3C);
+            listTask->slot  = SAVE->groupOrder[0];
             listTask->unk50 = 1;
             data_021e5cb4   = getTaskId(listTask);
             data_021e5ca4   = -1;

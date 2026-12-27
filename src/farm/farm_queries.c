@@ -201,8 +201,8 @@ struct FarmLayout *getFarmLayoutById(s32 id) {
 }
 
 /* The kind of the farm with an id (struct FarmKind). */
-void *getFarmKindById(s32 id) {
-    return getFarmKind(((struct Farm *) getGroupById(id))->kind);
+struct FarmKind *getFarmKindById(s32 id) {
+    return getFarmKind(getGroupById(id)->kind);
 }
 
 /* The index of the layout of the farm in a slot, its map. */

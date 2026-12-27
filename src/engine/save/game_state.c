@@ -385,8 +385,8 @@ s32 func_020a0268(s32 index) {
 }
 
 /* Returns one of the 32-byte entries of data_02127678. */
-void *func_020a0258(s32 index) {
-    return data_02127678 + (index << 5);
+struct QuestRecord *func_020a0258(s32 index) {
+    return (struct QuestRecord *) (data_02127678 + (index << 5));
 }
 
 /* Returns the first set flag of the 60 from 301, or -1. */

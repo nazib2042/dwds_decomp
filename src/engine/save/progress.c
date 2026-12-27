@@ -6,7 +6,6 @@
 #include "engine/text/text_args.h"
 #include "engine/ui/gauge.h"
 #include "farm/farm_queries.h"
-#include "m2c_macros.h"
 #include "menus/experience/experience_screen.h"
 
 /* The task that counts the play time in SAVE->playTime: state 0 starts it and
@@ -238,14 +237,14 @@ void func_0209fa00(void) {
             }
             break;
         case 0x14:
-            if (func_ov005_02294d9c(getDigimonFarmId(M2C_FIELD(&data_021df5f8, s32 *, 0x43C)), 0x3C) > 0) {
+            if (func_ov005_02294d9c(getDigimonFarmId(SAVE->unk443C), 0x3C) > 0) {
                 setGameFlag(0x24F);
             } else {
                 clearGameFlag(0x24F);
             }
             break;
         case 0x15:
-            if (func_ov005_02294d9c(getDigimonFarmId(M2C_FIELD(&data_021df5f8, s32 *, 0x43C)), 0x2A) > 0) {
+            if (func_ov005_02294d9c(getDigimonFarmId(SAVE->unk443C), 0x2A) > 0) {
                 setGameFlag(0x250);
             } else {
                 clearGameFlag(0x250);

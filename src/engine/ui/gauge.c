@@ -12,7 +12,6 @@
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "farm/farm_groups.h"
-#include "m2c_macros.h"
 
 #define NUMBER_IN_USE 1 /* NumberSprite flags */
 #define NUMBER_UNK2 2
@@ -324,20 +323,20 @@ void func_020a472c(void) {}
 /* Clears the save and starts it as a new game. */
 void func_020a4694(struct SaveData *save) {
     func_02030f18(save, 0, 0x7DC0);
-    save->unk1E0                           = func_020a4670();
-    save->lastId                           = save->unk1E0;
-    M2C_FIELD(&save->playerName, u16 *, 0) = 0;
-    M2C_FIELD(&save->playerName, s16 *, 2) = -1;
-    save->money                            = 100;
-    save->food                             = 0;
-    save->unk3E34                          = 0;
+    save->unk1E0     = func_020a4670();
+    save->lastId     = save->unk1E0;
+    save->firstChar  = 0;
+    save->secondChar = -1;
+    save->money      = 100;
+    save->food       = 0;
+    save->unk3E34    = 0;
     func_020a2f14();
     func_020a3074(save);
     func_020a2fa0(save);
     clearGroups();
     save->unk443C = 0;
     func_020e2310(0, &PLAY_TIME, 8);
-    M2C_FIELD(&PLAY_TIME, u16 *, 4) = 0xFFFF;
+    PLAY_TIME.area = 0xFFFF;
 }
 
 /* Returns the product of two random numbers below 0xFFFF. */

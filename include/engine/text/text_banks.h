@@ -31,7 +31,8 @@ struct SpriteText {
     u8 unk1C[0xA];
     /* 0x26 */ u16 tiles;   /* given back on its end */
     /* 0x28 */ u16 unk28;
-    u8 unk2A[4];
+    /* 0x2A */ u16 unk2A;
+    /* 0x2C */ s16 unk2C;
     /* 0x2E */ u16 count;   /* of its sprites */
     /* 0x30 */ union Fixed16 x;
     /* 0x34 */ union Fixed16 y;

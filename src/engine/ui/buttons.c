@@ -639,8 +639,8 @@ void func_020b1888(struct Rect *rect, s32 index) {
         bounds.height = 0x10;
     } else {
         getMainMapView(&mapX.value, &mapY.value, NULL, NULL);
-        bounds.width  = *(s16 *) (actor->animFile->unk2 + 2) * 2;
-        bounds.height = *(s16 *) (actor->animFile->unk2 + 4);
+        bounds.width  = actor->animFile->width * 2;
+        bounds.height = actor->animFile->height;
         if (bounds.height < 1) {
             bounds.height = 0x40;
         }
@@ -665,8 +665,8 @@ void func_020b17b4(struct Rect *rect, s32 index) {
         bounds.height = 0x10;
     } else {
         getSubMapView(&mapX.value, &mapY.value, NULL, NULL);
-        bounds.width  = *(s16 *) (actor->animFile->unk2 + 2) * 2;
-        bounds.height = *(s16 *) (actor->animFile->unk2 + 4);
+        bounds.width  = actor->animFile->width * 2;
+        bounds.height = actor->animFile->height;
         if (bounds.height < 1) {
             bounds.height = 0x40;
         }

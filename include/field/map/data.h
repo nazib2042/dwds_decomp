@@ -37,7 +37,10 @@ struct MapGraphics {
 /* A map character's animation file, /dat/mchr/%xa. */
 struct MapAnimFile {
     /* 0x0 */ u16 shape; /* the OAM shape and size of its cells, 0-11 */
-    /* 0x2 */ u8 unk2[8];
+    /* 0x2 */ u16 unk2;
+    /* 0x4 */ s16 width;
+    /* 0x6 */ s16 height;
+    /* 0x8 */ u16 unk8;
     /* 0xA */ struct MapAnimFrame frames[1];
 };
 
@@ -108,6 +111,35 @@ struct MapFileBlock {
     /* 0x4 */ u8 data[];
 };
 
+/* A layer of a map's file. */
+struct MapFileLayer {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ s16 unk2;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ u16 unk6;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ s16 unkA;
+};
+
+/* A scrolling palette effect of a map's file. */
+struct MapScrollEffect {
+    /* 0x0 */ u16 character;
+    /* 0x2 */ s16 start;
+    /* 0x4 */ s16 end;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ u16 kind;
+    /* 0xA */ s16 unkA;
+};
+
+/* A map's file: its three layers, blend values and eight scroll effects. */
+struct MapFileData {
+    /* 0x00 */ struct MapFileLayer layers[3];
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ u16 unk28;
+    /* 0x2A */ struct MapScrollEffect effects[8];
+};
+
 /* A map actor to make when a map loads: its character, place, animation,
  * unk8, priority and palette. */
 struct MapActorSpawn {
@@ -172,8 +204,8 @@ extern char data_ov000_0220aba8[];
 extern char data_ov000_0220abb4[];
 extern u16 SUB_MAP_CHARACTER_VRAM[615];
 extern u16 MAIN_MAP_CHARACTER_VRAM[615];
-extern void *data_ov000_0220d960;
-extern void *data_ov000_0220d964;
+extern struct MapGraphics *data_ov000_0220d960;
+extern struct MapGraphics *data_ov000_0220d964;
 extern u16 data_ov000_0220d968[16];
 extern s32 data_ov000_0220d900;
 extern s32 data_ov000_0220d904;

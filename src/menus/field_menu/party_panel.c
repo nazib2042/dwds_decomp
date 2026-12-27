@@ -63,13 +63,6 @@ struct PartyPanelFields {
     /* 0x0D0 */ struct NumberSprite numbers[2];
 };
 
-/* The part of data_021e0bf8 that func_02049fc4 reads: the id at 0xD0 that
- * func_0209fc30 turns into a text. */
-struct Data021e0bf8View {
-    /* 0x00 */ u8 unk0[0xD0];
-    /* 0xD0 */ u16 unkD0;
-};
-
 /* struct FieldMenuWork's images at its unk7C. */
 struct FieldMenuWorkImages {
     /* 0x00 */ u8 unk0[0x7C];
@@ -78,7 +71,7 @@ struct FieldMenuWorkImages {
 
 /* Opens the party panels of the first three Digimon of party slots 0 to 4
  * and of the three Digimon of slots 5 to 7 (func_02048eb4), and draws the
- * save's money and food and the text of data_021e0bf8's id at 0xD0 in the
+ * save's money and food and the text of data_021e0bf8's event script in the
  * work's three images. */
 void func_02049fc4(struct FieldMenuTask *task) {
     struct Params020499b4 params;
@@ -205,7 +198,7 @@ void func_02049fc4(struct FieldMenuTask *task) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[2]);
         func_02030f18(&((struct FieldMenuWorkImages *) task->work)->images[2], 0, sizeof(struct WindowImage));
     }
-    text          = func_0209fc30(((struct Data021e0bf8View *) &data_021e0bf8)->unkD0);
+    text          = func_0209fc30(data_021e0bf8.eventScript);
     image         = &((struct FieldMenuWorkImages *) task->work)->images[2];
     image->bg     = 2;
     image->tiles  = 0xE1;

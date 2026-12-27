@@ -431,7 +431,7 @@ void func_ov002_0224a27c(u8 unit) {
         stats->unkBC = digimon->unk72;
     } else {
         if (isLocalBattle()) {
-            enemy     = (struct EnemyData *) func_020a14e8(battleUnit->unk04);
+            enemy     = func_020a14e8(battleUnit->unk04);
             stats->id = ((struct SpeciesData *) enemy)->id;
             if (BATTLE->unk4F08[0x551] == 1) {
                 if (((struct SpeciesData *) enemy)->id == func_0207f8d0(((struct SpeciesData *) enemy)->id)) {
@@ -482,7 +482,7 @@ void func_ov002_0224a27c(u8 unit) {
             for (i = 0; i <= 4; i++) {
                 ((struct BattleStatsSkillsView *) stats)->skills[i].unk2 = 1;
                 if (enemy->skills[i] != 0xFFFF && enemy->skills[i] != -1) {
-                    skill = (struct SkillData *) func_020a1268(enemy->skills[i]);
+                    skill                                                    = func_020a1268(enemy->skills[i]);
                     ((struct BattleStatsSkillsView *) stats)->skills[i].id   = enemy->skills[i];
                     ((struct BattleStatsSkillsView *) stats)->skills[i].unk2 = 0;
                     ((struct BattleStatsSkillsView *) stats)->skills[i].unk4 = skill->range.bytes[3];
@@ -1981,7 +1981,7 @@ void refreshFirstUnitPanel(void) {
     if (panel->unit <= 5) {
         icon = ((struct Digimon *) getDigimon(status->unk14))->unk1A;
     } else if (isLocalBattle()) {
-        icon = ((struct EnemyData *) func_020a14e8(status->unk14))->unk03;
+        icon = (func_020a14e8(status->unk14))->unk03;
     } else {
         icon = ((struct Digimon *) findLinkPartyDigimon(status->unk14))->unk1A;
     }
@@ -2010,7 +2010,7 @@ void refreshUnitPanel(s32 index) {
     if (panel->unit <= 5) {
         icon = ((struct Digimon *) getDigimon(status->unk14))->unk1A;
     } else if (isLocalBattle()) {
-        icon = ((struct EnemyData *) func_020a14e8(status->unk14))->unk03;
+        icon = (func_020a14e8(status->unk14))->unk03;
     } else {
         icon = ((struct Digimon *) findLinkPartyDigimon(status->unk14))->unk1A;
     }

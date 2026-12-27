@@ -142,14 +142,12 @@ struct Farm *getGroup(s32 slot) {
     return &FARMS[slot];
 }
 
-/* The group with the given id; -2 is the one TEMP_FARM points to.
- * It returns void * because getGroupName adds the name's offset to it in
- * bytes. */
-void *getGroupById(s32 id) {
+/* The group with the given id; -2 is the one TEMP_FARM points to. */
+struct Farm *getGroupById(s32 id) {
     s32 i;
 
     if (id == -2) {
-        return (void *) TEMP_FARM;
+        return (struct Farm *) TEMP_FARM;
     }
     for (i = 0; i < 4; i++) {
         if (id == SAVE->groups[i].id) {
@@ -215,11 +213,11 @@ void func_020b4cb4(s32 key) {
  * getFarmKind entry. */
 s8 func_020b4c80(s32 id) {
     struct Farm *group;
-    s8 *kind;
+    struct FarmKind *kind;
 
     group = getGroupById(id);
     kind  = getFarmKindById(id);
-    return (kind + 0x10)[group->capacityLevel - 1];
+    return kind->capacity[group->capacityLevel - 1];
 }
 
 /* Counts the group's Digimon in use up to its first empty slot; 0 for no

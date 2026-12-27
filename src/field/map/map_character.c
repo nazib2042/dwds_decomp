@@ -6,7 +6,6 @@
 #include "field/map/data.h"
 #include "field/map/map_sprite.h"
 #include "field/map/map_sprite_draw.h"
-#include "m2c_macros.h"
 
 /* Scrolls the sub screen's map to (x, y) over value frames; -1 stops it
  * where it is. The destination is measured from the layer the map's data
@@ -21,17 +20,17 @@ void func_ov000_021fb95c(s16 x, s16 y, s16 value) {
     SUB_MAP_STATE.targetX.part.whole = x;
     SUB_MAP_STATE.targetY.part.whole = y;
     if (value != -1) {
-        if (M2C_FIELD(data_021ab7a8, u16 *, 0x6) == 0) {
+        if (data_021ab7a8->layers[0].unk6 == 0) {
             dx.part.whole = x - SUB_MAP_STATE.layerX[0].part.whole;
             dy.part.whole = y - SUB_MAP_STATE.layerY[0].part.whole;
             length        = func_0202d600((x - SUB_MAP_STATE.layerX[0].part.whole) * (x - SUB_MAP_STATE.layerX[0].part.whole) +
                                           (y - SUB_MAP_STATE.layerY[0].part.whole) * (y - SUB_MAP_STATE.layerY[0].part.whole));
-        } else if (M2C_FIELD(data_021ab7a8, u16 *, 0x12) == 0) {
+        } else if (data_021ab7a8->layers[1].unk6 == 0) {
             dx.part.whole = x - SUB_MAP_STATE.layerX[1].part.whole;
             dy.part.whole = y - SUB_MAP_STATE.layerY[1].part.whole;
             length        = func_0202d600((x - SUB_MAP_STATE.layerX[1].part.whole) * (x - SUB_MAP_STATE.layerX[1].part.whole) +
                                           (y - SUB_MAP_STATE.layerY[1].part.whole) * (y - SUB_MAP_STATE.layerY[1].part.whole));
-        } else if (M2C_FIELD(data_021ab7a8, u16 *, 0x1e) == 0) {
+        } else if (data_021ab7a8->layers[2].unk6 == 0) {
             dx.part.whole = x - SUB_MAP_STATE.layerX[2].part.whole;
             dy.part.whole = y - SUB_MAP_STATE.layerY[2].part.whole;
             length        = func_0202d600((x - SUB_MAP_STATE.layerX[2].part.whole) * (x - SUB_MAP_STATE.layerX[2].part.whole) +

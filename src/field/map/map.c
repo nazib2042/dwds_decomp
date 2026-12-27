@@ -18,7 +18,6 @@
 #include "field/map/map_task_end.h"
 #include "field/map/ov000_021fbb2c.h"
 #include "field/map/ov000_021fc674.h"
-#include "m2c_macros.h"
 
 /* Clears the main screen's map state, with no task. */
 void clearMainMapState(void) {
@@ -75,16 +74,16 @@ void func_ov000_021ff4f4(u16 map, s16 x, s16 y) {
     func_ov000_0220140c(map);
     func_ov000_02202048(map);
     MAIN_MAP_STATE.id = map;
-    if (M2C_FIELD(data_021ab7b0, u16 *, 0x6) == 0 && M2C_FIELD(data_021ab7b0, s16 *, 0x2) == 0x64 &&
-        M2C_FIELD(data_021ab7b0, s16 *, 0x4) == 0x64 && data_ov000_0220d884 != NULL) {
+    if (data_021ab7b0->layers[0].unk6 == 0 && data_021ab7b0->layers[0].unk2 == 0x64 && data_021ab7b0->layers[0].unk4 == 0x64 &&
+        data_ov000_0220d884 != NULL) {
         MAIN_MAP_STATE.width  = data_ov000_0220d884->width;
         MAIN_MAP_STATE.height = data_ov000_0220d884->height;
-    } else if (M2C_FIELD(data_021ab7b0, u16 *, 0x12) == 0 && M2C_FIELD(data_021ab7b0, s16 *, 0xE) == 0x64 &&
-               M2C_FIELD(data_021ab7b0, s16 *, 0x10) == 0x64 && data_ov000_0220d878 != NULL) {
+    } else if (data_021ab7b0->layers[1].unk6 == 0 && data_021ab7b0->layers[1].unk2 == 0x64 &&
+               data_021ab7b0->layers[1].unk4 == 0x64 && data_ov000_0220d878 != NULL) {
         MAIN_MAP_STATE.width  = data_ov000_0220d878->width;
         MAIN_MAP_STATE.height = data_ov000_0220d878->height;
-    } else if (M2C_FIELD(data_021ab7b0, u16 *, 0x1E) == 0 && M2C_FIELD(data_021ab7b0, s16 *, 0x1A) == 0x64 &&
-               M2C_FIELD(data_021ab7b0, s16 *, 0x1C) == 0x64 && data_ov000_0220d8b4 != NULL) {
+    } else if (data_021ab7b0->layers[2].unk6 == 0 && data_021ab7b0->layers[2].unk2 == 0x64 &&
+               data_021ab7b0->layers[2].unk4 == 0x64 && data_ov000_0220d8b4 != NULL) {
         MAIN_MAP_STATE.width  = data_ov000_0220d8b4->width;
         MAIN_MAP_STATE.height = data_ov000_0220d8b4->height;
     }
@@ -151,16 +150,16 @@ void loadSubMap(u16 map, s16 x, s16 y) {
     func_ov000_0220130c(map);
     func_ov000_02201fc0(map);
     SUB_MAP_STATE.id = map;
-    if (M2C_FIELD(data_021ab7a8, u16 *, 0x6) == 0 && M2C_FIELD(data_021ab7a8, s16 *, 0x2) == 0x64 &&
-        M2C_FIELD(data_021ab7a8, s16 *, 0x4) == 0x64 && data_ov000_0220d89c != NULL) {
+    if (data_021ab7a8->layers[0].unk6 == 0 && data_021ab7a8->layers[0].unk2 == 0x64 && data_021ab7a8->layers[0].unk4 == 0x64 &&
+        data_ov000_0220d89c != NULL) {
         SUB_MAP_STATE.width  = data_ov000_0220d89c->width;
         SUB_MAP_STATE.height = data_ov000_0220d89c->height;
-    } else if (M2C_FIELD(data_021ab7a8, u16 *, 0x12) == 0 && M2C_FIELD(data_021ab7a8, s16 *, 0xE) == 0x64 &&
-               M2C_FIELD(data_021ab7a8, s16 *, 0x10) == 0x64 && data_ov000_0220d8a8 != NULL) {
+    } else if (data_021ab7a8->layers[1].unk6 == 0 && data_021ab7a8->layers[1].unk2 == 0x64 &&
+               data_021ab7a8->layers[1].unk4 == 0x64 && data_ov000_0220d8a8 != NULL) {
         SUB_MAP_STATE.width  = data_ov000_0220d8a8->width;
         SUB_MAP_STATE.height = data_ov000_0220d8a8->height;
-    } else if (M2C_FIELD(data_021ab7a8, u16 *, 0x1E) == 0 && M2C_FIELD(data_021ab7a8, s16 *, 0x1A) == 0x64 &&
-               M2C_FIELD(data_021ab7a8, s16 *, 0x1C) == 0x64 && data_ov000_0220d870 != NULL) {
+    } else if (data_021ab7a8->layers[2].unk6 == 0 && data_021ab7a8->layers[2].unk2 == 0x64 &&
+               data_021ab7a8->layers[2].unk4 == 0x64 && data_ov000_0220d870 != NULL) {
         SUB_MAP_STATE.width  = data_ov000_0220d870->width;
         SUB_MAP_STATE.height = data_ov000_0220d870->height;
     }

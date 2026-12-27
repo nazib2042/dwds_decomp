@@ -215,7 +215,7 @@ s32 func_ov005_02288750(s32 *exp, s32 id) {
     for (i = 0; i < 9; i++) {
         exp[i] = 0;
     }
-    switch (*(s8 *) &kind->expType) {
+    switch (kind->expType) {
         case 1:
             exp[0] = kind->exp[farm->expLevel - 1];
             break;
@@ -1961,7 +1961,7 @@ s16 func_ov005_022853ec(s32 farm, s32 digimon) {
             break;
         }
         case 4:
-            value = ((u8 *) &data_021de5f8)[0xE34];
+            value = SAVE->unk3E34;
             if (value == 5) {
                 result = 0x1F;
             } else if (value == 4) {
@@ -2069,8 +2069,8 @@ s16 func_ov005_02285050(s32 farm, s32 digimon) {
                 }
                 break;
             case 3:
-                if (*(s32 *) ((u8 *) &data_021df5f8 + 0x438) != 0) {
-                    kind = getFarmKindById(*(s32 *) ((u8 *) &data_021df5f8 + 0x438));
+                if (SAVE->unk4438 != 0) {
+                    kind = getFarmKindById(SAVE->unk4438);
                     if (*(s16 *) (kind->unk35 + 1) == record->unk1A) {
                         result = 0x3A;
                     } else if (*(s16 *) (kind->unk35 + 3) == record->unk1A) {
@@ -2078,7 +2078,7 @@ s16 func_ov005_02285050(s32 farm, s32 digimon) {
                     } else {
                         result = 0x3C;
                     }
-                    setTextArg(0, getGroupName(*(s32 *) ((u8 *) &data_021df5f8 + 0x438)));
+                    setTextArg(0, getGroupName(SAVE->unk4438));
                     setTextArg(1, func_0209cf1c(record->unk1A));
                 }
                 break;

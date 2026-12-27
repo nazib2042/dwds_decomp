@@ -12,7 +12,7 @@ struct FarmLayout;
 
 u16 *getFarmName(s32 place);
 void *getFarmLayout(s32 index);
-void *getFarmKindById(s32 id);
+struct FarmKind *getFarmKindById(s32 id);
 s32 getFarmFoodProducedById(s32 id);
 /* Takes a digimon id; func_020a01d8 is still written calling it with no
  * arguments (its binary passes data_021df5f8 + 0x43C). */

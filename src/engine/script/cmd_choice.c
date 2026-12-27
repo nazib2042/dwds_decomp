@@ -19,7 +19,6 @@
 #include "engine/window/window_draw.h"
 #include "field/actors/actor_commands.h"
 #include "field/event_scripts/data.h"
-#include "m2c_macros.h"
 #include "menus/experience/experience_screen.h"
 #include "title/title_menu.h"
 
@@ -70,7 +69,7 @@ s32 func_0208bf2c(struct ScriptThread *thread) {
 /* Command 0x107: goes on if data_021de5f8's byte at 0xE34 is at least the
  * operand, and jumps ahead otherwise. */
 s32 func_0208bee4(struct ScriptThread *thread) {
-    if ((s32) M2C_FIELD(&data_021de5f8, u8 *, 0xE34) >= resolveOperand(thread, thread->pc[1])) {
+    if ((s32) SAVE->unk3E34 >= resolveOperand(thread, thread->pc[1])) {
         thread->pc += 2;
     } else {
         thread->pc += *thread->pc;

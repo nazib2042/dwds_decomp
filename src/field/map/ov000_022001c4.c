@@ -4,7 +4,6 @@
 #include "engine/system/system.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
-#include "m2c_macros.h"
 
 /* A screen map's collision layer, one of data_ov000_0220d910's (the sub
  * screen's) or data_ov000_0220d930's (the main screen's): its width and height

@@ -29,7 +29,6 @@
 #include "field/actors/actor_create_sub.h"
 #include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
-#include "m2c_macros.h"
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
@@ -118,16 +117,16 @@ void func_ov005_0228e23c(void) {
             window->sprites[5] =
                 createLoopingMainSprite(0x1DB, (s16) ((window->x + 0xE) * 8 + 0x100), (s16) ((window->y + 0xD) * 8 + 4), 4, 0,
                                         (s16) (unk14 << 6), (u16) unk14, 1);
-            data_ov005_022a1e00.flags                    = 3;
-            data_ov005_022a1e00.bg                       = 4;
-            data_ov005_022a1e00.tiles                    = window->unkC;
-            data_ov005_022a1e00.file                     = 4;
-            data_ov005_022a1e00.width                    = 4;
-            data_ov005_022a1e00.height                   = 1;
-            data_ov005_022a1e00.pixels                   = (void *) -1;
-            data_ov005_022a1e00.map                      = (void *) -1;
-            M2C_FIELD(&data_ov005_022a1e00, s16 *, 0x24) = 0x7E;
-            M2C_FIELD(&data_ov005_022a1e00, s16 *, 0x26) = 1;
+            data_ov005_022a1e00.flags  = 3;
+            data_ov005_022a1e00.bg     = 4;
+            data_ov005_022a1e00.tiles  = window->unkC;
+            data_ov005_022a1e00.file   = 4;
+            data_ov005_022a1e00.width  = 4;
+            data_ov005_022a1e00.height = 1;
+            data_ov005_022a1e00.pixels = (void *) -1;
+            data_ov005_022a1e00.map    = (void *) -1;
+            data_ov005_022a1e00.unk24  = 0x7E;
+            data_ov005_022a1e00.unk26  = 1;
             func_020a6b10(&data_ov005_022a1e00);
             formatNumber(task->count, 2, text, 0);
             text[2] = 0xB;

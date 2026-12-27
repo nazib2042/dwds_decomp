@@ -13,32 +13,10 @@
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "engine/window/window.h"
+#include "farm/data.h"
 #include "farm/farm_queries.h"
 #include "farm/farms.h"
-#include "m2c_macros.h"
 #include "nitro/pad.h"
-
-/* One 32-byte entry of data_02127678: the conditions command 0x108 checks.
- * Unused bytes stay unnamed. */
-struct ConditionEntry {
-    /* 0x00 */ s8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ s16 unk2;
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s16 condition;        /* func_0208b2b4's */
-    /* 0x0A */ s16 farmKindMask;     /* func_0208b23c's */
-    /* 0x0C */ s16 farmGoodsCondition; /* func_0208b1ac's */
-    /* 0x0E */ s16 countCondition;   /* func_0208b0f4's */
-    /* 0x10 */ s8 count;             /* func_0208b0f4's */
-    /* 0x11 */ s8 highestLevel;      /* SAVE->highestLevel's */
-    /* 0x12 */ s8 maxRecordCount;    /* SAVE->unk4442's */
-    /* 0x13 */ s8 eventFlagCount;    /* func_0208b0d8's */
-    /* 0x14 */ s8 flagCount;         /* func_0208b0b4's */
-    /* 0x15 */ u8 unk15;
-    /* 0x16 */ s16 playTimeHours;    /* SAVE->playTime's */
-    /* 0x18 */ u8 unk18[6];
-    /* 0x1E */ u16 typeMask;         /* func_0208b35c's */
-};
 
 /* The choice menu's button callback for a list of choices: the B button picks
  * the last choice unless the menu's unk6C has bit 0x8; the cursor sprite goes
@@ -115,16 +93,16 @@ s32 func_0208b40c(struct ScriptThread *thread) {
     s32 index;
     s16 entryIndex;
     struct Digimon *digimon;
-    struct ConditionEntry *entry;
+    struct QuestRecord *entry;
     struct SaveData *save;
 
     index      = resolveOperand(thread, thread->pc[1]);
     entryIndex = resolveOperand(thread, thread->pc[2]);
-    entry      = (struct ConditionEntry *) (data_02127678 + (entryIndex << 5));
+    entry      = (struct QuestRecord *) (data_02127678 + (entryIndex << 5));
     digimon    = (struct Digimon *) getDigimonAt(index);
     save       = SAVE;
     if ((digimon->unk108 & 0x16) == 0 && getGameFlag(0x1C9 + entryIndex) == 0 && save->unk443C == 0 &&
-        save->unk3E34 >= entry->unk0 && save->unk3E38 >= entry->unk4 && func_0208b2b4(entry->condition, digimon) &&
+        save->unk3E34 >= entry->rank && save->unk3E38 >= entry->unk4 && func_0208b2b4(entry->condition, digimon) &&
         func_0208b23c(entry->farmKindMask, digimon) && func_0208b1ac(entry->farmGoodsCondition, digimon) &&
         func_0208b0f4(entry->countCondition, entry->count) && save->highestLevel >= entry->highestLevel &&
         save->unk4442 >= entry->maxRecordCount && func_0208b0d8(entry->eventFlagCount) && func_0208b0b4(entry->flagCount) &&
@@ -189,10 +167,10 @@ s32 func_0208b2b4(s32 condition, struct Digimon *digimon) {
 s32 func_0208b23c(s32 mask, struct Digimon *digimon) {
     s32 bit;
     s8 type;
-    void *entry;
+    struct FarmKind *entry;
 
     entry = getFarmKindById(findDigimonFarm(digimon->id)->id);
-    type  = M2C_FIELD(entry, s8 *, 0x1A);
+    type  = entry->expType;
     bit   = 0;
     if (type == 1) {
         bit = 1;

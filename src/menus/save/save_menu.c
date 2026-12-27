@@ -20,18 +20,6 @@
 #include "engine/ui/buttons.h"
 #include "menus/widgets/menu_displays.h"
 
-/* The parts of data_021e0bf8 and data_021de5f8 that the save menu reads;
- * data.h still declares those globals as s32. */
-struct Data021e0bf8View {
-    /* 0x00 */ u8 unk0[0xD0];
-    /* 0xD0 */ u16 unkD0;
-};
-
-struct Data021de5f8View {
-    /* 0x000 */ u8 unk0[0xE34];
-    /* 0xE34 */ u8 unkE34;
-};
-
 /* match depends on: save_data.h declares state as s16, but the save menu reads
  * and writes it as a zero-extended u16, and keeps its two sprites in unk2C. */
 struct SaveMenuUnmapped {
@@ -134,8 +122,8 @@ void runSaveMenu(void) {
             closeBackButton();
             func_0206267c();
             playTime       = SAVE->playTime;
-            PLAY_TIME.area = ((struct Data021e0bf8View *) &data_021e0bf8)->unkD0;
-            PLAY_TIME.rank = ((struct Data021de5f8View *) &data_021de5f8)->unkE34;
+            PLAY_TIME.area = data_021e0bf8.eventScript;
+            PLAY_TIME.rank = SAVE->unk3E34;
             PLAY_TIME.time = playTime;
             SAVE_MENU_UNMAPPED(menu)->state++;
             break;

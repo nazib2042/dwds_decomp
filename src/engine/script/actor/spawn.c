@@ -11,7 +11,6 @@
 #include "field/event_scripts/data.h"
 #include "field/map/data.h"
 #include "field/map/ov000_021fbb2c.h"
-#include "m2c_macros.h"
 
 /* Command: makes an actor at a point, or at the right and bottom of a sub
  * map rectangle when both coordinates are -1, then faces it as the
@@ -148,8 +147,8 @@ s32 func_02093440(struct ScriptThread *thread) {
 /* Command 0x139: puts sub actors 1-3 at the place of the first sub actor with flag 0x10 (findMainActor), one for each of the
  * party's slots 0-2 that func_020a11e0 says is filled. */
 s32 func_0209339c(struct ScriptThread *thread) {
-    void *leader;
-    void *member;
+    struct Actor *leader;
+    struct Actor *member;
 
     leader = findMainActor(0x10);
     if (leader == NULL) {
@@ -158,28 +157,28 @@ s32 func_0209339c(struct ScriptThread *thread) {
     if (func_020a11e0(0) == 0) {
         return 1;
     }
-    member                      = getMainActor(1);
-    M2C_FIELD(member, s32 *, 0) = M2C_FIELD(leader, s32 *, 0);
-    M2C_FIELD(member, s32 *, 4) = M2C_FIELD(leader, s32 *, 4);
+    member         = getMainActor(1);
+    member->xFixed = leader->xFixed;
+    member->yFixed = leader->yFixed;
     if (func_020a11e0(1) == 0) {
         return 1;
     }
-    member                      = getMainActor(2);
-    M2C_FIELD(member, s32 *, 0) = M2C_FIELD(leader, s32 *, 0);
-    M2C_FIELD(member, s32 *, 4) = M2C_FIELD(leader, s32 *, 4);
+    member         = getMainActor(2);
+    member->xFixed = leader->xFixed;
+    member->yFixed = leader->yFixed;
     if (func_020a11e0(2) == 0) {
         return 1;
     }
-    member                      = getMainActor(3);
-    M2C_FIELD(member, s32 *, 0) = M2C_FIELD(leader, s32 *, 0);
-    M2C_FIELD(member, s32 *, 4) = M2C_FIELD(leader, s32 *, 4);
+    member         = getMainActor(3);
+    member->xFixed = leader->xFixed;
+    member->yFixed = leader->yFixed;
     return 1;
 }
 
 /* Command 0x13A: the same with main actors (findSubActor). */
 s32 func_020932f8(struct ScriptThread *thread) {
-    void *leader;
-    void *member;
+    struct Actor *leader;
+    struct Actor *member;
 
     leader = findSubActor(0x10);
     if (leader == NULL) {
@@ -188,21 +187,21 @@ s32 func_020932f8(struct ScriptThread *thread) {
     if (func_020a11e0(0) == 0) {
         return 1;
     }
-    member                      = getSubActor(1);
-    M2C_FIELD(member, s32 *, 0) = M2C_FIELD(leader, s32 *, 0);
-    M2C_FIELD(member, s32 *, 4) = M2C_FIELD(leader, s32 *, 4);
+    member         = getSubActor(1);
+    member->xFixed = leader->xFixed;
+    member->yFixed = leader->yFixed;
     if (func_020a11e0(1) == 0) {
         return 1;
     }
-    member                      = getSubActor(2);
-    M2C_FIELD(member, s32 *, 0) = M2C_FIELD(leader, s32 *, 0);
-    M2C_FIELD(member, s32 *, 4) = M2C_FIELD(leader, s32 *, 4);
+    member         = getSubActor(2);
+    member->xFixed = leader->xFixed;
+    member->yFixed = leader->yFixed;
     if (func_020a11e0(2) == 0) {
         return 1;
     }
-    member                      = getSubActor(3);
-    M2C_FIELD(member, s32 *, 0) = M2C_FIELD(leader, s32 *, 0);
-    M2C_FIELD(member, s32 *, 4) = M2C_FIELD(leader, s32 *, 4);
+    member         = getSubActor(3);
+    member->xFixed = leader->xFixed;
+    member->yFixed = leader->yFixed;
     return 1;
 }
 

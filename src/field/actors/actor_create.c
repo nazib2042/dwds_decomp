@@ -6,7 +6,6 @@
 #include "field/actors/actor_update.h"
 #include "field/actors/actor_walk.h"
 #include "field/map/data.h"
-#include "m2c_macros.h"
 
 /* Makes a main screen actor of a map character at a place, with its palette,
  * its animation frame and its second sprite. */
@@ -88,7 +87,7 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->drawnCell = -1;
     actor->palette   = palette;
     if (data_021ab7b0 != NULL) {
-        actor->unk80 = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
+        actor->unk80 = data_021ab7b0->unk28;
     } else {
         actor->unk80 = 3;
     }
@@ -96,12 +95,12 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->state = 0;
     initResources((struct Resource *) actor->updates, 3);
     actor->extra.kind = 0xFFFF;
-    if (M2C_FIELD(actor->animFile, u16 *, 2) == 0xFFFF) {
+    if (actor->animFile->unk2 == 0xFFFF) {
         return;
     }
     actor->extra.x.part.whole = x;
     actor->extra.y.part.whole = y + actor->halfHeight;
-    actor->extra.kind         = 0x26F + M2C_FIELD(actor->animFile, u16 *, 2);
+    actor->extra.kind         = 0x26F + actor->animFile->unk2;
     actor->extra.animation    = 0;
     actor->extra.frameTime    = 0;
     vram                      = func_020c6ecc(actor->extra.kind, 0x2F);
@@ -160,7 +159,7 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->extra.drawnCell = -1;
     actor->extra.palette   = 0x2F;
     if (data_021ab7b0 != NULL) {
-        actor->extra.priority = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
+        actor->extra.priority = data_021ab7b0->unk28;
     } else {
         actor->extra.priority = 3;
     }
@@ -247,7 +246,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->drawnCell = -1;
     actor->palette   = palette;
     if (data_021ab7a8 != NULL) {
-        actor->unk80 = M2C_FIELD(data_021ab7a8, u16 *, 0x28);
+        actor->unk80 = data_021ab7a8->unk28;
     } else {
         actor->unk80 = 3;
     }
@@ -255,12 +254,12 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->state = 0;
     initResources((struct Resource *) actor->updates, 3);
     actor->extra.kind = 0xFFFF;
-    if (M2C_FIELD(actor->animFile, u16 *, 2) == 0xFFFF) {
+    if (actor->animFile->unk2 == 0xFFFF) {
         return;
     }
     actor->extra.x.part.whole = x;
     actor->extra.y.part.whole = y + actor->halfHeight;
-    actor->extra.kind         = 0x26F + M2C_FIELD(actor->animFile, u16 *, 2);
+    actor->extra.kind         = 0x26F + actor->animFile->unk2;
     actor->extra.animation    = 0;
     actor->extra.frameTime    = 0;
     vram                      = func_020c6de0(actor->extra.kind, 0x2F);
@@ -319,7 +318,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->extra.drawnCell = -1;
     actor->extra.palette   = 0x2F;
     if (data_021ab7a8 != NULL) {
-        actor->extra.priority = M2C_FIELD(data_021ab7a8, u16 *, 0x28);
+        actor->extra.priority = data_021ab7a8->unk28;
     } else {
         actor->extra.priority = 3;
     }

@@ -14,7 +14,6 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
-#include "m2c_macros.h"
 #include "menus/save/save_menu.h"
 #include "menus/widgets/menu_displays.h"
 #include "menus/widgets/text_list.h"
@@ -269,17 +268,17 @@ void runSaveTask(void) {
                     SAVE_TASK_RESULT = -1;
                 }
                 func_020e2310(0, &PLAY_TIME, 8);
-                M2C_FIELD(&PLAY_TIME, u16 *, 4) = 0xFFFF;
-                task->state                     = 0x384;
+                PLAY_TIME.area = 0xFFFF;
+                task->state    = 0x384;
                 break;
             }
             if (isSaveWriterIdle() != 0) {
                 s32 playTime = SAVE->playTime;
 
-                M2C_FIELD(&PLAY_TIME, u16 *, 4) = M2C_FIELD(&data_021e0bf8, u16 *, 0xD0);
-                M2C_FIELD(&PLAY_TIME, u8 *, 6)  = M2C_FIELD(&data_021de5f8, u8 *, 0xE34);
-                M2C_FIELD(&PLAY_TIME, s32 *, 0) = playTime;
-                task->state                     = 0x384;
+                PLAY_TIME.area = data_021e0bf8.eventScript;
+                PLAY_TIME.rank = SAVE->unk3E34;
+                PLAY_TIME.time = playTime;
+                task->state    = 0x384;
             }
             break;
         case 0x384:

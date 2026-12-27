@@ -5,8 +5,8 @@
 #include "engine/system/display_modes.h"
 #include "field/actors/actor_create.h"
 #include "field/actors/actor_files.h"
+#include "field/map/data.h"
 #include "field/map/ov000_021ff94c.h"
-#include "m2c_macros.h"
 
 /* Restores the sub screen's actors from the snapshot data_021e0ccc: brings
  * back every record that isn't empty and whose actor is gone, reconstitutes
@@ -181,23 +181,23 @@ void func_020c2440(s32 index, s32 value) {
  * of the main screen's map scroll, MAIN_MAP_STATE. */
 void func_020c2404(s32 index) {
     clearMainActorFlags(index, 2);
-    M2C_FIELD(&MAIN_MAP_STATE, s32 *, 0x3C) = 0;
-    M2C_FIELD(&MAIN_MAP_STATE, s32 *, 0x40) = 0;
-    M2C_FIELD(&MAIN_MAP_STATE, s32 *, 0x44) = 0;
-    M2C_FIELD(&MAIN_MAP_STATE, s32 *, 0x48) = 0;
-    M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x4C) = 0;
-    M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x4E) = 0;
+    MAIN_MAP_STATE.distanceX  = 0;
+    MAIN_MAP_STATE.distanceY  = 0;
+    MAIN_MAP_STATE.stepX      = 0;
+    MAIN_MAP_STATE.stepY      = 0;
+    MAIN_MAP_STATE.directionX = 0;
+    MAIN_MAP_STATE.directionY = 0;
 }
 
 /* The same for the sub screen's actor and SUB_MAP_STATE. */
 void func_020c23c8(s32 index) {
     clearSubActorFlags(index, 2);
-    M2C_FIELD(&SUB_MAP_STATE, s32 *, 0x3C) = 0;
-    M2C_FIELD(&SUB_MAP_STATE, s32 *, 0x40) = 0;
-    M2C_FIELD(&SUB_MAP_STATE, s32 *, 0x44) = 0;
-    M2C_FIELD(&SUB_MAP_STATE, s32 *, 0x48) = 0;
-    M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x4C) = 0;
-    M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x4E) = 0;
+    SUB_MAP_STATE.distanceX  = 0;
+    SUB_MAP_STATE.distanceY  = 0;
+    SUB_MAP_STATE.stepX      = 0;
+    SUB_MAP_STATE.stepY      = 0;
+    SUB_MAP_STATE.directionX = 0;
+    SUB_MAP_STATE.directionY = 0;
 }
 
 /* Lets the main screen's actor turn to where it moves again. */
@@ -347,16 +347,16 @@ void func_020c2158(s32 index, u16 priority) {
     if (data_021ab7b0 != NULL) {
         switch (priority) {
             case 4:
-                actor->unk80          = M2C_FIELD(data_021ab7b0, u16 *, 0x28) + 1;
-                actor->extra.priority = M2C_FIELD(data_021ab7b0, u16 *, 0x28) + 1;
+                actor->unk80          = data_021ab7b0->unk28 + 1;
+                actor->extra.priority = data_021ab7b0->unk28 + 1;
                 break;
             case 3:
-                actor->unk80          = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
-                actor->extra.priority = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
+                actor->unk80          = data_021ab7b0->unk28;
+                actor->extra.priority = data_021ab7b0->unk28;
                 break;
             case 2:
-                actor->unk80          = M2C_FIELD(data_021ab7b0, u16 *, 0x28) - 1;
-                actor->extra.priority = M2C_FIELD(data_021ab7b0, u16 *, 0x28) - 1;
+                actor->unk80          = data_021ab7b0->unk28 - 1;
+                actor->extra.priority = data_021ab7b0->unk28 - 1;
                 break;
         }
     } else {
@@ -382,16 +382,16 @@ void setSubActorPriority(s32 index, u16 priority) {
     if (data_021ab7a8 != NULL) {
         switch (priority) {
             case 4:
-                actor->unk80          = M2C_FIELD(data_021ab7a8, u16 *, 0x28) + 1;
-                actor->extra.priority = M2C_FIELD(data_021ab7a8, u16 *, 0x28) + 1;
+                actor->unk80          = data_021ab7a8->unk28 + 1;
+                actor->extra.priority = data_021ab7a8->unk28 + 1;
                 break;
             case 3:
-                actor->unk80          = M2C_FIELD(data_021ab7a8, u16 *, 0x28);
-                actor->extra.priority = M2C_FIELD(data_021ab7a8, u16 *, 0x28);
+                actor->unk80          = data_021ab7a8->unk28;
+                actor->extra.priority = data_021ab7a8->unk28;
                 break;
             case 2:
-                actor->unk80          = M2C_FIELD(data_021ab7a8, u16 *, 0x28) - 1;
-                actor->extra.priority = M2C_FIELD(data_021ab7a8, u16 *, 0x28) - 1;
+                actor->unk80          = data_021ab7a8->unk28 - 1;
+                actor->extra.priority = data_021ab7a8->unk28 - 1;
                 break;
         }
     } else {

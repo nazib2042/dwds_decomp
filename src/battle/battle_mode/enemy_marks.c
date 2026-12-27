@@ -883,9 +883,8 @@ void func_ov002_0223b64c(struct BattleTask *task) {
                             BATTLE_UI->repeatFrames                = 0;
                         } else {
                             BATTLE_UI->kind = 0;
-                            skill =
-                                (struct SkillData *) func_020a1268((u16) BATTLE_SKILLS(stats)->skills[BATTLE_UI->selected].id);
-                            color = *(u16 *) ((u8 *) skill + 0x10);
+                            skill           = func_020a1268((u16) BATTLE_SKILLS(stats)->skills[BATTLE_UI->selected].id);
+                            color           = *(u16 *) ((u8 *) skill + 0x10);
                             if (color == 0) {
                                 BATTLE_UI->masks[BATTLE_UI->maskIndex] = maskValue_3;
                             } else if (color == 1) {

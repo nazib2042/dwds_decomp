@@ -16,7 +16,6 @@
 #include "field/map/ov000_021fbb2c.h"
 #include "field/map/ov000_021ff94c.h"
 #include "field/map/ov000_022001c4.h"
-#include "m2c_macros.h"
 #include "nitro/g2.h"
 #include "nitro/gx.h"
 
@@ -24,22 +23,6 @@ struct MapFileNames {
     char *palette;
     char *chars;
     char *screen;
-};
-
-struct MapFileLayer {
-    u8 unk0[2];
-    s16 unk2;
-    s16 unk4;
-    u16 unk6;
-    s16 unk8;
-    s16 unkA;
-};
-
-struct MapFileData {
-    struct MapFileLayer layers[3];
-    s16 unk24;
-    s16 unk26;
-    u16 unk28;
 };
 
 extern char *data_ov000_02209ba0[];

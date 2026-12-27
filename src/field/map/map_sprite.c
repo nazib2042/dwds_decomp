@@ -7,7 +7,6 @@
 #include "engine/system/system.h"
 #include "field/map/data.h"
 #include "field/map/map_sprite_draw.h"
-#include "m2c_macros.h"
 
 /* Makes a main screen map sprite of map character `character` at x, y with
  * palette, animation 8, its files and shape, in the first free slot. Returns
@@ -108,7 +107,7 @@ s32 func_ov000_021fafac(s32 character, s32 x, s32 y, s32 palette) {
     sprite->drawnCell = -1;
     sprite->unk42     = pal;
     if (data_021ab7b0 != NULL) {
-        sprite->priority = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
+        sprite->priority = data_021ab7b0->unk28;
     } else {
         sprite->priority = 3;
     }
@@ -213,7 +212,7 @@ s32 func_ov000_021faccc(s32 character, s32 x, s32 y, s32 palette) {
     sprite->drawnCell = -1;
     sprite->unk42     = pal;
     if (data_021ab7a8 != NULL) {
-        sprite->priority = M2C_FIELD(data_021ab7a8, u16 *, 0x28);
+        sprite->priority = data_021ab7a8->unk28;
     } else {
         sprite->priority = 3;
     }

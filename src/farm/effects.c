@@ -26,7 +26,6 @@
 #include "farm/farms.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
-#include "m2c_macros.h"
 #include "nitro/pad.h"
 
 /* The task startFarmEventTask starts: shows an event's effect on the digimon of
@@ -76,7 +75,7 @@ void tickFarmEventTask(void) {
                     break;
                 case 2:
                     x = (s16) (rect.x + rect.width / 2);
-                    y = (s16) (rect.y + rect.height - M2C_FIELD(animFile, s16 *, 6));
+                    y = (s16) (rect.y + rect.height - animFile->height);
                     break;
             }
             task->sprite    = 0xFFFF;
@@ -151,7 +150,7 @@ void tickFarmEventTask(void) {
                 func_020a5bbc(&image, 2, 4, data_021e5c90);
                 freeWindowImage(&image);
                 playSound(data_ov005_022a1c3a[task->event * 2]);
-                if (M2C_FIELD(&data_021df5f8, s32 *, 0x43C) == data_ov005_022a1d9c[task->slot]) {
+                if (SAVE->unk443C == data_ov005_022a1d9c[task->slot]) {
                     func_0209f9c4(0x14A);
                 }
                 task->wait = 0x78;

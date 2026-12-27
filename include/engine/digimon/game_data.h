@@ -3,6 +3,9 @@
 
 #include "types.h"
 
+struct EnemyData;
+struct EncounterRecord;
+struct SkillData;
 struct SpeciesData;
 
 s32 *func_020a1238(void);
@@ -15,12 +18,12 @@ void *getDigimon(s32 id);
 s32 func_020a1bac();
 s32 findFreeDigimonIndex(void);
 void *func_020a1250(u32 index);
-void *func_020a1268(u32 index);
+struct SkillData *func_020a1268(u32 index);
 s32 findDigimonIndex(s32 id);
 s32 func_020a11e0(s16 index);
-u8 *func_020a128c(u32 id);
+struct EncounterRecord *func_020a128c(u32 id);
 u8 *func_020a137c(s32 id);
 u8 *func_020a142c(u32 id);
-u8 *func_020a14e8(s32 id);
+struct EnemyData *func_020a14e8(s32 id);
 
 #endif /* ENGINE_DIGIMON_GAME_DATA_H */

@@ -39,7 +39,7 @@ void copyAbilities(s32 kind, s32 id, struct Digimon *digimon, s16 *abilities) {
             abilities[i] = digimon->unk22[i];
         }
     } else if (kind == DIGIMON_KIND_ENEMY) {
-        enemy = (struct EnemyData *) func_020a14e8(id);
+        enemy = func_020a14e8(id);
         for (i = 0; i < 4; i++) {
             abilities[i] = enemy->abilities[i];
         }
@@ -123,7 +123,7 @@ s32 computeAttackBonus(s32 kind, s32 id, struct Digimon *digimon) {
     if (kind != DIGIMON_KIND_ENEMY) {
         base = digimon->unk48;
     } else {
-        base = ((struct EnemyData *) func_020a14e8(id))->attack;
+        base = (func_020a14e8(id))->attack;
     }
     copyAbilities(kind, id, digimon, abilities);
     bonus = getAbilityBonus(ABILITY_ATTACK, base, abilities);
@@ -158,7 +158,7 @@ s32 computeDefenseBonus(s32 kind, s32 id, struct Digimon *digimon) {
     if (kind != DIGIMON_KIND_ENEMY) {
         base = digimon->unk4A;
     } else {
-        base = ((struct EnemyData *) func_020a14e8(id))->defense;
+        base = (func_020a14e8(id))->defense;
     }
     copyAbilities(kind, id, digimon, abilities);
     bonus = getAbilityBonus(ABILITY_DEFENSE, base, abilities);
@@ -193,7 +193,7 @@ s32 computeSpiritBonus(s32 kind, s32 id, struct Digimon *digimon) {
     if (kind != DIGIMON_KIND_ENEMY) {
         base = digimon->unk4C;
     } else {
-        base = ((struct EnemyData *) func_020a14e8(id))->spirit;
+        base = (func_020a14e8(id))->spirit;
     }
     copyAbilities(kind, id, digimon, abilities);
     bonus = getAbilityBonus(ABILITY_SPIRIT, base, abilities);
@@ -228,7 +228,7 @@ s32 computeSpeedBonus(s32 kind, s32 id, struct Digimon *digimon) {
     if (kind != DIGIMON_KIND_ENEMY) {
         base = digimon->unk4E;
     } else {
-        base = ((struct EnemyData *) func_020a14e8(id))->speed;
+        base = (func_020a14e8(id))->speed;
     }
     copyAbilities(kind, id, digimon, abilities);
     bonus = getAbilityBonus(ABILITY_SPEED, base, abilities);
@@ -265,7 +265,7 @@ s32 func_020802bc(s32 kind, s32 id) {
         digimon = getDigimon(id);
         base    = digimon->unk50;
     } else if (kind == DIGIMON_KIND_ENEMY) {
-        base = ((struct EnemyData *) func_020a14e8(id))->unk12;
+        base = (func_020a14e8(id))->unk12;
     } else {
         digimon = findLinkPartyDigimon(id);
         base    = digimon->unk50;
@@ -371,7 +371,7 @@ s32 func_02080008(s32 kind, s32 id, s32 status) {
         digimon = getDigimon(id);
         base    = ((s16 *) &digimon->history.unk50)[status];
     } else if (kind == DIGIMON_KIND_ENEMY) {
-        base = ((struct EnemyData *) func_020a14e8(id))->skillResists[status];
+        base = (func_020a14e8(id))->skillResists[status];
     } else {
         digimon = findLinkPartyDigimon(id);
         base    = ((s16 *) &digimon->history.unk50)[status];

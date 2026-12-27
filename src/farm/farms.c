@@ -15,7 +15,6 @@
 #include "farm/farm_task.h"
 #include "items/inventory.h"
 #include "link/farm_visit.h"
-#include "m2c_macros.h"
 
 /* Makes a farm of a kind in the first free slot and puts it last in the
  * order. Returns the slot, or -1 when the four are in use. */
@@ -47,7 +46,7 @@ s32 createFarm(s8 kind) {
     /* data_021df5f8 is the save block plus 0x4000, inside the goods; at 0x438
      * past it the save keeps the id of the farm made last, 0 after one is
      * deleted. */
-    M2C_FIELD(&data_021df5f8, s32 *, 0x438) = farm->id;
+    SAVE->unk4438 = farm->id;
     setAllDigimonFlags(0x10);
     for (place = 0;; place++) {
         if (SAVE->groupOrder[place] == -1) {
@@ -86,7 +85,7 @@ s32 deleteFarm(s8 slot) {
         SAVE->groupOrder[place + 1] = SAVE->groupOrder[place];
         SAVE->groupOrder[place]     = next;
     }
-    M2C_FIELD(&data_021df5f8, s32 *, 0x438) = 0;
+    SAVE->unk4438 = 0;
     clearAllDigimonFlags(0x10);
     return 1;
 }

@@ -162,7 +162,7 @@ void func_ov002_02246ca4(s16 x, s16 y) {
         oneNumber     = 0;
     } else if (isLocalBattle()) {
         spriteId      = 0x14E;
-        enemy         = (struct EnemyData *) func_020a14e8(status->unk14);
+        enemy         = func_020a14e8(status->unk14);
         name          = (u16 *) getSpeciesShortName((s16) status->unk14);
         p             = name;
         speciesSprite = func_020a31c4(*(u16 *) enemy);
@@ -296,7 +296,7 @@ void func_ov002_022468c4(u8 index, s16 x, s16 y) {
         icon          = digimon->unk1A;
     } else if (isLocalBattle()) {
         spriteId      = 0x150;
-        enemy         = (struct EnemyData *) func_020a14e8(status->unk14);
+        enemy         = func_020a14e8(status->unk14);
         text          = (u16 *) getSpeciesShortName((s16) status->unk14);
         p             = text;
         speciesSprite = func_020a31c4(*(u16 *) enemy);

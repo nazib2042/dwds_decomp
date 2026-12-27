@@ -33,15 +33,6 @@
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
 
-/* One 32-byte entry of data_02127678: the rank the quest needs at 0 and a
- * number at 0x18. */
-struct QuestEntry {
-    /* 0x00 */ s8 rank;
-    /* 0x01 */ u8 unk1[0x17];
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u8 unk1A[6];
-};
-
 /* Opens the quest window's windows and sprites, then draws its quest. */
 void runQuestWindow(void) {
     struct QuestWindow *questWindow;
@@ -123,14 +114,14 @@ void runQuestWindow(void) {
  * the progress, rank and number it shows. */
 void drawQuest(u8 windowIndex, s32 quest, u16 unk24) {
     struct Window *window;
-    struct QuestEntry *entry;
+    struct QuestRecord *entry;
     u16 text[0x20];
     void *name;
     u8 rank;
 
     loadTextBank(0x54);
     window = getWindow(windowIndex);
-    entry  = (struct QuestEntry *) data_02127678 + quest;
+    entry  = (struct QuestRecord *) data_02127678 + quest;
     rank   = func_020a0854();
     func_020a8a98(windowIndex, -1, -1, -1, -1, 0xFFFF);
     if (func_020a0268(quest) != 0) {
@@ -181,7 +172,7 @@ void drawQuest(u8 windowIndex, s32 quest, u16 unk24) {
     }
     func_020a6990(windowIndex, 0x15, 6, 8, 2, name, 0xBC, 2, 0x88);
     func_020a6990(windowIndex, 0x15, 0xA, 8, 2, getTamerRankName((u16) entry->rank), 0xD0, 2, 0x88);
-    func_0209d0ec(entry->unk18, 5, text);
+    func_0209d0ec(entry->points, 5, text);
     func_020a6990(windowIndex, 0x17, 0xD, 6, 2, text, 0xE0, 2, 0x88);
 }
 

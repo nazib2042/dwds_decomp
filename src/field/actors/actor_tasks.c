@@ -8,7 +8,6 @@
 #include "field/actors/actor_files.h"
 #include "field/actors/actor_update.h"
 #include "field/map/data.h"
-#include "m2c_macros.h"
 
 /* Clears the actors, their files and their records. */
 void func_020c8b6c(void) {
@@ -202,25 +201,25 @@ s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
     actor->drawnCell = -1;
     actor->palette   = palette;
     if (data_021ab7b0 != NULL) {
-        actor->unk80 = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
+        actor->unk80 = data_021ab7b0->unk28;
     } else {
         actor->unk80 = 3;
     }
     actor->unk82 = 0x40;
     initResources((struct Resource *) actor->updates, 3);
     actor->extra.kind = 0xFFFF;
-    if (M2C_FIELD(actor->animFile, u16 *, 2) != 0xFFFF) {
+    if (actor->animFile->unk2 != 0xFFFF) {
         actor->extra.x.part.whole = x;
         actor->extra.y.part.whole = y + actor->halfHeight;
-        actor->extra.kind         = 0x26F + M2C_FIELD(actor->animFile, u16 *, 2);
+        actor->extra.kind         = 0x26F + actor->animFile->unk2;
         actor->extra.animation    = 0;
         actor->extra.frameTime    = 0;
         vram                      = func_020c6ecc(actor->extra.kind, 0x2F);
         actor->extra.unk2E        = 0;
         actor->extra.vramBlock    = vram;
-        func_020c6d50((u16) (0x26F + M2C_FIELD(actor->animFile, u16 *, 2)));
-        func_020c6c88((u16) (0x26F + M2C_FIELD(actor->animFile, u16 *, 2)), 0x2F);
-        func_020c6b3c((u16) (0x26F + M2C_FIELD(actor->animFile, u16 *, 2)));
+        func_020c6d50((u16) (0x26F + actor->animFile->unk2));
+        func_020c6c88((u16) (0x26F + actor->animFile->unk2), 0x2F);
+        func_020c6b3c((u16) (0x26F + actor->animFile->unk2));
         actor->extra.graphics  = data_021ebe58[data_02107f34[actor->extra.kind].graphics];
         actor->extra.animFile  = data_021eb4bc[data_02107f36[actor->extra.kind][0]];
         actor->extra.animFrame = actor->extra.animFile->frames;
@@ -271,7 +270,7 @@ s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
         actor->extra.drawnCell = -1;
         actor->extra.palette   = 0x2F;
         if (data_021ab7b0 != NULL) {
-            actor->extra.priority = M2C_FIELD(data_021ab7b0, u16 *, 0x28);
+            actor->extra.priority = data_021ab7b0->unk28;
         } else {
             actor->extra.priority = 3;
         }

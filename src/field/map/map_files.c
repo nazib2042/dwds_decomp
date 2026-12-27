@@ -11,7 +11,6 @@
 #include "field/map/map_character.h"
 #include "field/map/map_sprite.h"
 #include "field/map/ov000_022001c4.h"
-#include "m2c_macros.h"
 
 void func_02080f2c(u16 id);
 
@@ -112,8 +111,8 @@ void func_ov000_02201bc4(struct Actor *actor) {
     if (y < 0) {
         return;
     }
-    width  = M2C_FIELD(data_ov000_0220d964, u32 *, 0);
-    height = M2C_FIELD(data_ov000_0220d964, u32 *, 4);
+    width  = data_ov000_0220d964->width;
+    height = data_ov000_0220d964->height;
     tileX  = x >> 3;
     tileY  = y >> 3;
     if ((u32) tileX >= width) {
@@ -147,23 +146,23 @@ void func_ov000_02201bc4(struct Actor *actor) {
         }
     }
     if (actor->animation < 8) {
-        M2C_FIELD(actor, s16 *, 0x8A) = 0;
+        actor->unk8A = 0;
         return;
     }
-    M2C_FIELD(actor, s16 *, 0x8A) = M2C_FIELD(actor, s16 *, 0x8A) + 1;
-    timer                         = M2C_FIELD(actor, s16 *, 0x8A);
+    actor->unk8A = actor->unk8A + 1;
+    timer        = actor->unk8A;
     if (timer % 8 != 0) {
         return;
     }
     if (timer >= 8) {
-        M2C_FIELD(actor, s16 *, 0x8A) = 0;
+        actor->unk8A = 0;
     }
-    tile      = M2C_FIELD((u8 *) data_ov000_0220d964 + tileX + tileY * width, u8 *, 8);
+    tile      = *(data_ov000_0220d964->pixels + tileX + tileY * width);
     character = data_ov000_0220d968[tile];
     if (character == 0xFFFF) {
         return;
     }
-    field = M2C_FIELD(actor->animFile, u16 *, 8);
+    field = actor->animFile->unk8;
     switch (field) {
         case 0:
             sprite            = getMainMapSprite(func_ov000_021fafac(character, x, y, tile));
@@ -209,8 +208,8 @@ void func_ov000_022018e4(struct Actor *actor) {
     if (y < 0) {
         return;
     }
-    width  = M2C_FIELD(data_ov000_0220d960, u32 *, 0);
-    height = M2C_FIELD(data_ov000_0220d960, u32 *, 4);
+    width  = data_ov000_0220d960->width;
+    height = data_ov000_0220d960->height;
     tileX  = x >> 3;
     tileY  = y >> 3;
     if ((u32) tileX >= width) {
@@ -243,28 +242,28 @@ void func_ov000_022018e4(struct Actor *actor) {
             data_ov000_0220d958 = 0xFFFF;
         }
     }
-    tile = M2C_FIELD((u8 *) data_ov000_0220d960 + tileX + tileY * width, u8 *, 8);
+    tile = *(data_ov000_0220d960->pixels + tileX + tileY * width);
     if (data_ov000_0220d954 == 1 && (actor->flags & 0xF0) == 0x10 && getGameFlag(0x3EA) == 0 &&
         (actor->xFixed != actor->prevX.value || actor->yFixed != actor->prevY.value)) {
         func_ov000_02201594(tile);
     }
     if (actor->animation < 8) {
-        M2C_FIELD(actor, s16 *, 0x8A) = 0;
+        actor->unk8A = 0;
         return;
     }
-    M2C_FIELD(actor, s16 *, 0x8A) = M2C_FIELD(actor, s16 *, 0x8A) + 1;
-    timer                         = M2C_FIELD(actor, s16 *, 0x8A);
+    actor->unk8A = actor->unk8A + 1;
+    timer        = actor->unk8A;
     if (timer % 8 != 0) {
         return;
     }
     if (timer >= 8) {
-        M2C_FIELD(actor, s16 *, 0x8A) = 0;
+        actor->unk8A = 0;
     }
     character = SUB_MAP_CHARACTER_SLOTS[tile];
     if (character == 0xFFFF) {
         return;
     }
-    field = M2C_FIELD(actor->animFile, u16 *, 8);
+    field = actor->animFile->unk8;
     switch (field) {
         case 0:
             sprite            = getSubMapSprite(func_ov000_021faccc(character, x, y, tile));
@@ -365,7 +364,7 @@ void func_ov000_0220168c(void) {
 void func_ov000_02201594(s16 index) {
     struct MapState *state;
     u16 character;
-    u8 *data;
+    struct EncounterRecord *data;
     s16 value;
 
     state = &SUB_MAP_STATE;
@@ -378,21 +377,21 @@ void func_ov000_02201594(s16 index) {
     }
     character = (u16) value;
     data      = func_020a128c(character);
-    if (M2C_FIELD(state, u16 *, 0x74) == 0) {
-        M2C_FIELD(state, u16 *, 0x76) = getRandom((u16) (M2C_FIELD(data, s16 *, 4) - M2C_FIELD(data, s16 *, 2)));
-        M2C_FIELD(state, u16 *, 0x76) = (u16) (M2C_FIELD(state, u16 *, 0x76) + M2C_FIELD(data, s16 *, 2));
+    if (state->unk74 == 0) {
+        state->unk76 = getRandom((u16) (data->unk4 - data->unk2));
+        state->unk76 = (u16) (state->unk76 + data->unk2);
     }
-    M2C_FIELD(state, u16 *, 0x74) = (u16) (M2C_FIELD(state, u16 *, 0x74) + 1);
-    if ((u32) M2C_FIELD(state, u16 *, 0x74) >= 0x1E) {
-        M2C_FIELD(state, u16 *, 0x74) = 0;
+    state->unk74 = (u16) (state->unk74 + 1);
+    if ((u32) state->unk74 >= 0x1E) {
+        state->unk74 = 0;
     }
-    if ((u32) M2C_FIELD(state, u32 *, 0x70) >= 0xC350) {
-        M2C_FIELD(state, u32 *, 0x70) = 0;
+    if ((u32) state->unk70 >= 0xC350) {
+        state->unk70 = 0;
         func_02080f2c(character);
         setScriptGlobal(0xFFFF8012, 0x13);
         setScriptGlobal(0xFFFF8024, 1);
     }
-    M2C_FIELD(state, u32 *, 0x70) = M2C_FIELD(state, u32 *, 0x70) + M2C_FIELD(state, u16 *, 0x76);
+    state->unk70 = state->unk70 + state->unk76;
 }
 
 /* Keeps the sub screen map's rectangles in the save data, at 0x25B0. */

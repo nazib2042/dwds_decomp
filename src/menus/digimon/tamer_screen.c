@@ -20,7 +20,6 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
-#include "m2c_macros.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide_close.h"
 #include "menus/digimon/guide_open.h"
@@ -255,10 +254,10 @@ void func_ov006_0227c19c(struct TamerScreen *screen) {
         CLEAR(&text, sizeof(text));
     }
 
-    setTextArg(0, getTamerRankName(M2C_FIELD(&data_021de5f8, u8 *, 0xE34)));
-    setTextArg(1, func_0209fc30(M2C_FIELD(&data_021e0bf8, u16 *, 0xD0)));
+    setTextArg(0, getTamerRankName(SAVE->unk3E34));
+    setTextArg(1, func_0209fc30(data_021e0bf8.eventScript));
     buffer = (u16 *) allocVramTransferData(0xE);
-    formatNumber(M2C_FIELD(&data_021de5f8, s32 *, 0xE38), 6, buffer, 0);
+    formatNumber(SAVE->unk3E38, 6, buffer, 0);
     setTextArg(2, buffer);
     format = func_0209cd08(0x4A);
     format = func_0209e344(format);

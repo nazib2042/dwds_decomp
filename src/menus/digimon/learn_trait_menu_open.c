@@ -20,7 +20,6 @@
 #include "engine/ui/gauge.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
-#include "m2c_macros.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/learn_trait_menu.h"
 #include "menus/widgets/menu_displays.h"

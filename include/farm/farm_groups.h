@@ -35,7 +35,7 @@ struct DigimonItem *getDigimonItem(s32 index);
 s8 func_020b4c80(s32 id);
 s32 func_020b4c34(s32 id);
 void func_020b4cb4(s32 key);
-void *getGroupById(s32 id);
+struct Farm *getGroupById(s32 id);
 void clearDigimonItems(void);
 u8 *getGroupInOrder(s32 index);
 void clearGroups(void);

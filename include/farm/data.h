@@ -331,7 +331,8 @@ struct FarmKind {
     /* 0x00 */ u16 unk0[8];
     /* 0x10 */ s8 capacity[5];      /* how many digimon it holds, by capacityLevel */
     /* 0x15 */ s8 goodsCapacity[5]; /* how many goods, by goodsLevel */
-    /* 0x1A */ u16 expType; /* 1 to 9: the type its EXP goes to (func_ov005_02288750) */
+    /* 0x1A */ s8 expType; /* 1 to 9: the type its EXP goes to (func_ov005_02288750) */
+    /* 0x1B */ u8 unk1B;
     /* 0x1C */ s16 exp[5];  /* the species EXP it gives a day, by expLevel */
     /* 0x26 */ s16 food[5]; /* the food it gathers a day, by foodLevel */
     /* 0x30 */ s8 layouts[5]; /* its entry of FARM_LAYOUTS, by layoutLevel */
