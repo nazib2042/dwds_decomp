@@ -43,16 +43,16 @@ void *getFarmText(s32 index) {
     return func_0209d470(FARM_TEXTS, index);
 }
 
-/* Empties the save's groups, their order and their items. */
-void clearGroups(void) {
+/* Empties the save's farms, their order and their player goods. */
+void clearFarms(void) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
-        SAVE->items[i].id = 0;
+        SAVE->playerGoods[i].id = 0;
     }
     for (i = 0; i < 4; i++) {
-        SAVE->groupOrder[i] = -1;
-        SAVE->groups[i].id  = 0;
+        SAVE->farmOrder[i] = -1;
+        SAVE->farms[i].id  = 0;
     }
 }
 
@@ -134,23 +134,23 @@ void func_020b4e10(void) {
     setGameFlag(0x62);
 }
 
-/* The group in the slot, NULL past the 4 slots. */
-struct Farm *getGroup(s32 slot) {
+/* The farm in the slot, NULL past the 4 slots. */
+struct Farm *getFarm(s32 slot) {
     if (slot < 0 || slot >= 4) {
         return NULL;
     }
     return &FARMS[slot];
 }
 
-/* The group with the given id; -2 is the one TEMP_FARM points to. */
-struct Farm *getGroupById(s32 id) {
+/* The farm with the given id; -2 is the one TEMP_FARM points to. */
+struct Farm *getFarmById(s32 id) {
     s32 i;
 
     if (id == -2) {
         return (struct Farm *) TEMP_FARM;
     }
     for (i = 0; i < 4; i++) {
-        if (id == SAVE->groups[i].id) {
+        if (id == SAVE->farms[i].id) {
             break;
         }
     }
@@ -160,10 +160,10 @@ struct Farm *getGroupById(s32 id) {
     return &FARMS[i];
 }
 
-/* The group at a place in FARM_ORDER's order, if that place and its slot are
+/* The farm at a place in FARM_ORDER's order, if that place and its slot are
  * in use. It returns u8 * because func_02089188 adds the name's offset to it
  * in bytes. */
-u8 *getGroupInOrder(s32 index) {
+u8 *getFarmInOrder(s32 index) {
     s8 slot;
     struct Farm *group;
 
@@ -209,24 +209,24 @@ void func_020b4cb4(s32 key) {
     getFarmText(value);
 }
 
-/* The value for the group's capacityLevel in the s8 row at 0x10 of its kind's
+/* The value for the farm's capacityLevel in the s8 row at 0x10 of its kind's
  * getFarmKind entry. */
 s8 func_020b4c80(s32 id) {
     struct Farm *group;
     struct FarmKind *kind;
 
-    group = getGroupById(id);
+    group = getFarmById(id);
     kind  = getFarmKindById(id);
     return kind->capacity[group->capacityLevel - 1];
 }
 
-/* Counts the group's Digimon in use up to its first empty slot; 0 for no
- * group. */
+/* Counts the farm's Digimon in use up to its first empty slot; 0 for no
+ * farm. */
 s32 func_020b4c34(s32 id) {
     struct Farm *group;
     s32 i;
 
-    group = getGroupById(id);
+    group = getFarmById(id);
     if (group == NULL) {
         return 0;
     }
@@ -237,14 +237,14 @@ s32 func_020b4c34(s32 id) {
     return i;
 }
 
-/* Counts the group's Digimon in use that are neither eggs (0x10 of unk108)
+/* Counts the farm's Digimon in use that are neither eggs (0x10 of unk108)
  * nor lent (0x4), up to its first empty slot. */
 s32 func_020b4be4(s32 id) {
     struct Farm *group;
     s32 i;
     s32 count;
 
-    group = getGroupById(id);
+    group = getFarmById(id);
     if (group == NULL) {
         return 0;
     }
@@ -259,7 +259,7 @@ s32 func_020b4be4(s32 id) {
 }
 
 /* Clears game flags 0x5E, 0x62 and 0x44C-0x456, frees the items given to
- * Digimon and clears the save's group timer. */
+ * Digimon and clears the save's farm day timer. */
 void func_020b4b80(void) {
     s32 i;
 
@@ -271,7 +271,7 @@ void func_020b4b80(void) {
         clearGameFlag(i + 0x454);
     }
     clearDigimonItems();
-    SAVE->groupTimer = 0;
+    SAVE->farmDayTimer = 0;
 }
 
 /* Whether no farm task (FARM_TASK_ID) runs. */
@@ -296,8 +296,8 @@ void clearDigimonFlags(s32 id, s32 flags) {
     digimon->flags &= ~flags;
 }
 
-/* Sets the flags on and counts the group's Digimon in use whose id differs
- * from the given one, up to the group's first empty slot. */
+/* Sets the flags on and counts the farm's Digimon in use whose id differs
+ * from the given one, up to the farm's first empty slot. */
 s32 func_020b4ab8(s32 id, s32 digimonId, s32 flags) {
     struct Farm *group;
     struct Digimon *digimon;
@@ -305,7 +305,7 @@ s32 func_020b4ab8(s32 id, s32 digimonId, s32 flags) {
     s32 count;
     s32 found;
 
-    group = getGroupById(id);
+    group = getFarmById(id);
     count = func_020b4c34(group->id);
     i     = 0;
     found = 0;
@@ -319,7 +319,7 @@ s32 func_020b4ab8(s32 id, s32 digimonId, s32 flags) {
     return found;
 }
 
-/* Clears the flags on the group's Digimon in use, up to its first empty
+/* Clears the flags on the farm's Digimon in use, up to its first empty
  * slot. */
 void func_020b4a58(s32 id, s32 flags) {
     struct Farm *group;
@@ -327,7 +327,7 @@ void func_020b4a58(s32 id, s32 flags) {
     s32 i;
     s32 count;
 
-    group = getGroupById(id);
+    group = getFarmById(id);
     count = func_020b4c34(group->id);
     for (i = 0; i < count; i++) {
         digimon = getDigimon(group->digimon[i]);
@@ -361,7 +361,7 @@ void clearAllDigimonFlags(s32 flags) {
     }
 }
 
-/* Returns a random Digimon id of the group with the id among the ones in
+/* Returns a random Digimon id of the farm with the id among the ones in
  * use that are neither eggs (0x10 of unk108) nor lent (0x4), with a flag
  * from the mask and without flag 0x1000; 0 when none. */
 s32 func_020b492c(s32 id, s32 flags) {
@@ -372,7 +372,7 @@ s32 func_020b492c(s32 id, s32 flags) {
     s32 count;
     s32 found;
 
-    group = getGroupById(id);
+    group = getFarmById(id);
     count = func_020b4c34(id);
     i     = 0;
     found = 0;
@@ -389,7 +389,7 @@ s32 func_020b492c(s32 id, s32 flags) {
     return ids[getRandom((u16) found)];
 }
 
-/* Starts func_020b3614's task on the group with the id. Its result is left in
+/* Starts func_020b3614's task on the farm with the id. Its result is left in
  * data_021e5ca4. */
 void func_020b48b4(s32 id, s16 unk50) {
     struct Task020b3614 *task;

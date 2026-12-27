@@ -282,7 +282,7 @@ struct Digimon {
     /* 0x01C */ u8 growth;   /* its row of STAT_GROWTHS */
     /* 0x01D */ u8 unk1D;
     /* 0x01E */ u8 stage; /* its stage (getSpeciesStage); its row of
-                           * FOOD_PER_STAGE, what it costs a group */
+                           * FOOD_PER_STAGE, what it costs a farm */
     /* 0x01F */ s8 eggKind; /* of an egg (flag 0x10 of unk108): its entry of DIGI_EGGS */
     /* 0x020 */ s16 eggSize; /* of an egg, by func_020994ac */
     /* 0x022 */ s16 abilities[4]; /* its abilities, ids of data_0210c11c, -1 for
@@ -443,7 +443,7 @@ struct Params02059d8c {
 };
 
 /* One of the 4 farms in the save at FARMS, 0x6C bytes:
- * getGroup returns one by slot and getGroupById by its id. Each of the
+ * getFarm returns one by slot and getFarmById by its id. Each of the
  * five levels starts at 1 and picks an entry of the kind's rows (struct
  * FarmKind); the farm upgrade shop raises them. */
 struct Farm {
@@ -523,7 +523,7 @@ struct LinkRecords {
     /* 0x4C */ s16 visits;     /* farm visits, up to 99 */
 };
 
-/* An item given to a Digimon of a group, one of the 8 of data_021df9d0. */
+/* An item given to a Digimon of a farm, one of the 8 of data_021df9d0. */
 struct DigimonItem {
     s32 owner; /* 0 for a free entry */
     s32 digimon;
@@ -588,28 +588,27 @@ struct SaveData {
     /* 0x01F0 */ u32 money; /* up to 999999 (addMoney); the equipment shop
                              * shows it under "Money" */
     /* 0x01F4 */ s32 food;  /* the farms' food, 0 to 999999 (addFood); the farm
-                            * goods shop shows it under "Food", and the groups'
+                            * goods shop shows it under "Food", and the farms'
                             * upkeep is paid from it */
     /* 0x01F8 */ s32 playTime; /* 64 a second (PLAY_TIME_TICKS): setPlayTime sets
                                 * it from hours, minutes and seconds */
-    /* 0x01FC */ u32 groupTimer; /* the frames tickFarmDayTimer counts; cleared
-                                  * with the farm's flags by func_020b4b80 */
+    /* 0x01FC */ u32 farmDayTimer; /* the frames tickFarmDayTimer counts; cleared
+                                    * with the farm's flags by func_020b4b80 */
     /* 0x0200 */ u8 unk200[4];   /* data_021db7f8 */
     /* 0x0204 */ s16 day; /* strongly inferred: 0 to 999, 1 in a new game
-                           * (initNewGame); a script command adds 1 and the group
-                           * items' "grew" flags clear (func_020a0764) */
+                           * (initNewGame); a script command adds 1 and the
+                           * player goods' "grew" flags clear (func_020a0764) */
     /* 0x0206 */ u8 unk206[2];
-    /* 0x0208 */ u32 lastId; /* the last id takeNextId gave a Digimon, a group
-                              * or a group's item */
+    /* 0x0208 */ u32 lastId; /* the last id takeNextId gave a Digimon, a farm
+                              * or a farm's goods */
     /* 0x020C */ s32 party[10]; /* data_021db804: ids of Digimon, 0 for none */
     /* 0x0234 */ struct Digimon digimon[40]; /* data_021db82c */
     /* 0x3E34 */ u8 unk3E34;
     /* 0x3E35 */ u8 unk3E35[3];
     /* 0x3E38 */ s32 unk3E38; /* up to 999999 (func_020a0864) */
-    /* 0x3E3C */ s8 groupOrder[4];           /* FARM_ORDER: slots of groups,
-                                    * -1 for none */
-    /* 0x3E40 */ struct Farm groups[4];     /* FARMS */
-    /* 0x3FF0 */ struct FarmGoods items[50]; /* PLAYER_GOODS */
+    /* 0x3E3C */ s8 farmOrder[4]; /* FARM_ORDER: slots of farms, -1 for none */
+    /* 0x3E40 */ struct Farm farms[4]; /* FARMS */
+    /* 0x3FF0 */ struct FarmGoods playerGoods[50]; /* PLAYER_GOODS */
     /* 0x43D8 */ struct DigimonItem digimonItems[8]; /* data_021df9d0 */
     /* 0x4438 */ s32 unk4438;
     /* 0x443C */ s32 unk443C; /* a Digimon id, or 0 (func_020a01d8) */
@@ -1097,7 +1096,7 @@ struct FarmTask {
     struct Task task;
     s16 state;
     s16 unk1E;
-    s16 slot; /* the slot of the first group in FARM_ORDER's order */
+    s16 slot; /* the slot of the first farm in FARM_ORDER's order */
     u16 unk22;
     u16 unk24;
     u8 unk26[2];
@@ -1110,7 +1109,7 @@ struct FarmTask {
     u16 icon;   /* the sprite of an item's icon, 0xFFFF for none */
     u16 unk38;
     u16 unk3A;
-    u16 marks[8]; /* sprites over the group's digimon, 0xFFFF for none */
+    u16 marks[8]; /* sprites over the farm's digimon, 0xFFFF for none */
     s16 unk4C;
     s16 unk4E;
     s8 gfxSlot;
@@ -1139,7 +1138,7 @@ struct Task020b3614 {
     struct Task task;
     s16 state;
     s16 wait; /* frames left to wait before the state runs */
-    s16 slot; /* findFarmSlot's slot of the group */
+    s16 slot; /* findFarmSlot's slot of the farm */
     u8 unk22[0x2E];
     s16 unk50;
     u8 unk52[6];

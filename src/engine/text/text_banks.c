@@ -220,9 +220,9 @@ void *getItemHelp(s32 item) {
     return NULL;
 }
 
-/* Returns the name of a group (getGroupById). */
-void *getGroupName(s32 id) {
-    struct Farm *group = getGroupById(id);
+/* Returns the name of a farm (getFarmById). */
+void *getFarmNameById(s32 id) {
+    struct Farm *group = getFarmById(id);
 
     return group->name;
 }

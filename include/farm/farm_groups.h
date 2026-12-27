@@ -1,7 +1,7 @@
 #ifndef FARM_FARM_GROUPS_H
 #define FARM_FARM_GROUPS_H
 
-/* The save's farms (groups), their order and goods, the Digimon flags and the farm text lookup. */
+/* The save's farms, their order and player goods, the Digimon flags and the farm text lookup. */
 
 #include "types.h"
 
@@ -18,7 +18,7 @@ void func_020b4a58(s32 id, s32 flags);
 void setAllDigimonFlags(s32 flags);
 BOOL func_020b4b64(void);
 void func_020b4b80(void);
-struct Farm *getGroup(s32 slot);
+struct Farm *getFarm(s32 slot);
 void func_020b4e10(void);
 s32 func_020b4e5c(s16 item);
 #ifdef FARM_SCREEN_SOURCE
@@ -37,10 +37,10 @@ struct DigimonItem *getDigimonItem(s32 index);
 s8 func_020b4c80(s32 id);
 s32 func_020b4c34(s32 id);
 void func_020b4cb4(s32 key);
-struct Farm *getGroupById(s32 id);
+struct Farm *getFarmById(s32 id);
 void clearDigimonItems(void);
-u8 *getGroupInOrder(s32 index);
-void clearGroups(void);
+u8 *getFarmInOrder(s32 index);
+void clearFarms(void);
 void deleteFriend(struct WifiData *wifi, s32 index);
 s32 func_020b4ab8(s32 id, s32 digimon, s32 flags);
 

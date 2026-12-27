@@ -783,14 +783,14 @@ struct Farm *func_0209a628(s32 id) {
         return (struct Farm *) TEMP_FARM;
     }
     for (i = 0; i < 4; i++) {
-        if (id == data_021da40c->groups[i].id) {
+        if (id == data_021da40c->farms[i].id) {
             break;
         }
     }
     if (i == 4) {
         return NULL;
     }
-    return &data_021da40c->groups[i];
+    return &data_021da40c->farms[i];
 }
 
 /* Returns a Digimon of the other DS by its id, or NULL. */
@@ -817,7 +817,7 @@ struct FarmGoods *func_0209a560(s32 id) {
         return TEMP_FARM_GOODS;
     }
     for (i = 0; i < 50; i++) {
-        if (id == data_021da40c->items[i].id) {
+        if (id == data_021da40c->playerGoods[i].id) {
             break;
         }
     }
@@ -830,7 +830,7 @@ struct FarmGoods *func_0209a560(s32 id) {
 /* Returns one of the 50 farm goods of the other DS, or NULL. */
 struct FarmGoods *func_0209a524(s32 index) {
     if (index >= 0 && index < 50) {
-        return &data_021da40c->items[index];
+        return &data_021da40c->playerGoods[index];
     }
     return NULL;
 }

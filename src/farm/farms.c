@@ -25,14 +25,14 @@ s32 createFarm(s8 kind) {
 
     getFarmKind(kind);
     for (slot = 0; slot < FARM_COUNT; slot++) {
-        if (SAVE->groups[slot].id == 0) {
+        if (SAVE->farms[slot].id == 0) {
             break;
         }
     }
     if (slot == FARM_COUNT) {
         return -1;
     }
-    farm = getGroup(slot);
+    farm = getFarm(slot);
     func_02030f18(farm, 0, sizeof(struct Farm));
     farm->id            = takeNextId();
     farm->unk4          = SAVE->unk1E0;
@@ -49,7 +49,7 @@ s32 createFarm(s8 kind) {
     SAVE->unk4438 = farm->id;
     setAllDigimonFlags(0x10);
     for (place = 0;; place++) {
-        if (SAVE->groupOrder[place] == -1) {
+        if (SAVE->farmOrder[place] == -1) {
             break;
         }
     }
@@ -66,7 +66,7 @@ s32 deleteFarm(s8 slot) {
     s32 i;
     s8 next;
 
-    farm  = getGroup(slot);
+    farm  = getFarm(slot);
     place = getFarmPlace(slot);
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (farm->digimon[i] != 0) {
@@ -81,9 +81,9 @@ s32 deleteFarm(s8 slot) {
     FARM_ORDER[place] = -1;
     farm->id          = 0;
     for (; place < FARM_COUNT - 1; place++) {
-        next                        = SAVE->groupOrder[place + 1];
-        SAVE->groupOrder[place + 1] = SAVE->groupOrder[place];
-        SAVE->groupOrder[place]     = next;
+        next                       = SAVE->farmOrder[place + 1];
+        SAVE->farmOrder[place + 1] = SAVE->farmOrder[place];
+        SAVE->farmOrder[place]     = next;
     }
     SAVE->unk4438 = 0;
     clearAllDigimonFlags(0x10);
@@ -114,7 +114,7 @@ s8 getFarmPlace(s8 slot) {
     s32 place;
 
     for (place = 0; place < FARM_COUNT; place++) {
-        if (slot == SAVE->groupOrder[place]) {
+        if (slot == SAVE->farmOrder[place]) {
             break;
         }
     }
@@ -130,7 +130,7 @@ s8 findFarmSlot(s32 id) {
     struct Farm *farm;
 
     for (slot = 0; slot < FARM_COUNT; slot++) {
-        farm = getGroup(slot);
+        farm = getFarm(slot);
         if (farm->id == id) {
             break;
         }
@@ -160,7 +160,7 @@ s32 raiseFarmLevel(s32 slot, u32 level) {
     s32 raised;
     s8 current;
 
-    farm   = getGroup(slot);
+    farm   = getFarm(slot);
     raised = 0;
     if (farm->id == 0) {
         return 0;
@@ -218,7 +218,7 @@ s8 getFarmLevel(s32 slot, u32 level) {
     struct Farm *farm;
     s8 value;
 
-    farm  = getGroup(slot);
+    farm  = getFarm(slot);
     value = 0;
     if (farm->id != 0) {
         getFarmKind(farm->kind);
@@ -256,7 +256,7 @@ s32 countFarmLevelValues(s32 slot, u32 level) {
     struct FarmKind *kind;
     s32 count;
 
-    farm  = getGroup(slot);
+    farm  = getFarm(slot);
     count = 0;
     if (farm->id != 0) {
         kind = getFarmKind(farm->kind);
@@ -305,14 +305,14 @@ s32 addFarmDigimon(s32 slot, s32 id) {
     s32 i;
     s32 where;
 
-    farm    = getGroup(slot);
+    farm    = getFarm(slot);
     digimon = getDigimon(id);
     if (farm == NULL || farm->id == 0 || id == 0) {
         return 0;
     }
-    /* getGroupId is defined with an s32 index, but the binary narrows the
+    /* getFarmId is defined with an s32 index, but the binary narrows the
      * slot to s8 as if its parameter were one. */
-    capacity = func_020b4c80(getGroupId((s8) slot));
+    capacity = func_020b4c80(getFarmId((s8) slot));
     for (i = 0; i < capacity; i++) {
         if (farm->digimon[i] == 0) {
             break;
@@ -357,7 +357,7 @@ s32 removeFarmDigimon(s32 id) {
     }
     removed = 0;
     for (slot = 0; slot < FARM_COUNT; slot++) {
-        farm = getGroup(slot);
+        farm = getFarm(slot);
         if (farm->id != 0) {
             for (i = 0; i < FARM_SLOT_COUNT; i++) {
                 if (id == farm->digimon[i]) {
@@ -411,7 +411,7 @@ s32 createFarmGoods(s16 dataIndex) {
 
     data = getFarmGoodsData(dataIndex);
     for (i = 0; i < FARM_GOODS_COUNT; i++) {
-        if (SAVE->items[i].id == 0) {
+        if (SAVE->playerGoods[i].id == 0) {
             break;
         }
     }
@@ -438,16 +438,16 @@ s32 deleteFarmGoods(s32 id) {
 
     func_ov005_02286010(id);
     for (i = 0; i < FARM_GOODS_COUNT; i++) {
-        if (id == SAVE->items[i].id) {
+        if (id == SAVE->playerGoods[i].id) {
             break;
         }
     }
     if (i < FARM_GOODS_COUNT) {
         PLAYER_GOODS[i].id = 0;
         for (; i < FARM_GOODS_COUNT - 1; i++) {
-            next               = SAVE->items[i + 1];
-            SAVE->items[i + 1] = SAVE->items[i];
-            SAVE->items[i]     = next;
+            next                     = SAVE->playerGoods[i + 1];
+            SAVE->playerGoods[i + 1] = SAVE->playerGoods[i];
+            SAVE->playerGoods[i]     = next;
         }
         return 1;
     }
@@ -500,7 +500,7 @@ struct FarmGoods *findFarmGoods(s32 id) {
         return TEMP_FARM_GOODS;
     }
     for (i = 0; i < FARM_GOODS_COUNT; i++) {
-        if (id == SAVE->items[i].id) {
+        if (id == SAVE->playerGoods[i].id) {
             break;
         }
     }
@@ -531,7 +531,7 @@ s32 findFarmGoodsIndex(s32 id) {
     s32 i;
 
     for (i = 0; i < FARM_GOODS_COUNT; i++) {
-        if (id == SAVE->items[i].id) {
+        if (id == SAVE->playerGoods[i].id) {
             return i;
         }
     }
@@ -540,7 +540,7 @@ s32 findFarmGoodsIndex(s32 id) {
 
 /* Where goods are in a farm's goods, or -1. */
 s32 findGoodsInFarm(s32 farmId, s32 id) {
-    struct Farm *farm = getGroupById(farmId);
+    struct Farm *farm = getFarmById(farmId);
     s32 i;
 
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
@@ -577,7 +577,7 @@ struct FarmEffect *getFarmGoodsEffect(u32 id, s32 index) {
 
 /* The id of the goods at an index of the goods of the farm in a slot. */
 s32 getFarmGoodsIdBySlot(s32 slot, s8 index) {
-    struct Farm *farm = getGroup(slot);
+    struct Farm *farm = getFarm(slot);
 
     return findFarmGoods(farm->goods[index])->id;
 }
@@ -587,7 +587,7 @@ s32 getFarmGoodsId(s32 farmId, s32 index) {
     struct Farm *farm;
     struct FarmGoods *goods;
 
-    farm = getGroupById(farmId);
+    farm = getFarmById(farmId);
     if (farm == NULL) {
         return 0;
     }

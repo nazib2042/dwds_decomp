@@ -57,7 +57,7 @@ void *getSkillHelp(s32 index);
 void *getSkillName(s32 index);
 void *getSpeciesShortName(s16 index);
 void *func_0209d470(s32 *table, s32 index);
-void *getGroupName(s32 id);
+void *getFarmNameById(s32 id);
 void *getItemHelp(s32 item);
 void *func_0209d6f8(s32 index);
 s32 loadTextBank(s32 bank);

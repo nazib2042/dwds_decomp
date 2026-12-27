@@ -405,7 +405,7 @@ void ageFarmGoods(struct Results *results) {
     struct FarmGoods *goods;
 
     for (i = 0; i < FARM_COUNT; i++) {
-        farm = (struct Farm *) getGroupInOrder(i);
+        farm = (struct Farm *) getFarmInOrder(i);
         if (farm == NULL) {
             return;
         }
@@ -436,7 +436,7 @@ void func_ov005_0227dad8(struct Results *results) {
 
     count = 0;
     for (i = 0; i < FARM_COUNT; i++) {
-        farm = (struct Farm *) getGroupInOrder(i);
+        farm = (struct Farm *) getFarmInOrder(i);
         if (farm == NULL) {
             break;
         }
@@ -480,7 +480,7 @@ void func_ov005_0227d9e8(u8 window, u8 window2, s32 owner) {
     struct GfxSlot *gfxSlot;
     u16 text[16];
 
-    farm    = getGroupById(owner);
+    farm    = getFarmById(owner);
     gfxSlot = getGfxSlot(((struct Window *) getWindow(window))->gfxSlot);
     func_020a6808(window, 0x12, 1, 9, 2, farm->name, 0, (u8) gfxSlot->palette, 3, 2, 5);
     gfxSlot = getGfxSlot(((struct Window *) getWindow(window2))->gfxSlot);

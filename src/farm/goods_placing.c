@@ -74,7 +74,7 @@ void func_ov005_0228e23c(void) {
             }
             task->state = 0x64;
         case 0x64:
-            farm = getGroup(task->slot);
+            farm = getFarm(task->slot);
             func_020aa2e4(&unk15, &unk14);
             restoreSubPalette(0xC0, 0x10);
             for (i = 0; i < 8; i++) {
@@ -348,7 +348,7 @@ void func_ov005_0228da2c(void) {
             task->unk4A = 0;
             task->spot  = -1;
             func_ov005_0228ac88();
-            group        = getGroup(farm->slot);
+            group        = getFarm(farm->slot);
             kind         = getFarmKind(group->kind);
             task->layout = kind->layouts[group->layoutLevel - 1];
             task->wait   = 0x10;

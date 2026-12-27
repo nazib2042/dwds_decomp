@@ -185,7 +185,7 @@ void func_ov005_02281080(void) {
                 func_ov005_0228c7c4(&pages->unk62[i]);
                 func_ov005_0228c7c4(&pages->unk72[i]);
             }
-            farm   = (struct Farm *) getGroupById(pages->owner);
+            farm   = (struct Farm *) getFarmById(pages->owner);
             kind   = getFarmKind(farm->kind);
             window = getWindow(pages->windows[1]);
             setTextArg(0, farm->name);
@@ -279,7 +279,7 @@ void func_ov005_02281080(void) {
                 func_ov005_0228c7c4(&pages->unk62[i]);
                 func_ov005_0228c7c4(&pages->unk72[i]);
             }
-            farm   = (struct Farm *) getGroupById(pages->owner);
+            farm   = (struct Farm *) getFarmById(pages->owner);
             kind   = getFarmKind(farm->kind);
             window = getWindow(pages->windows[1]);
             setTextArg(0, farm->name);
@@ -355,7 +355,7 @@ void func_ov005_02281080(void) {
                 func_ov005_0228c7c4(&pages->unk62[i]);
                 func_ov005_0228c7c4(&pages->unk72[i]);
             }
-            farm = (struct Farm *) getGroupById(pages->owner);
+            farm = (struct Farm *) getFarmById(pages->owner);
             getFarmKind(farm->kind);
             window = getWindow(pages->windows[1]);
             func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
@@ -414,7 +414,7 @@ void func_ov005_02281080(void) {
                 func_ov005_0228c7c4(&pages->unk62[i]);
                 func_ov005_0228c7c4(&pages->unk72[i]);
             }
-            farm = (struct Farm *) getGroupById(pages->owner);
+            farm = (struct Farm *) getFarmById(pages->owner);
             getFarmKind(farm->kind);
             window = getWindow(pages->windows[1]);
             func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
@@ -478,7 +478,7 @@ void func_ov005_02281080(void) {
                 func_ov005_0228c7c4(&pages->unk62[i]);
                 func_ov005_0228c7c4(&pages->unk72[i]);
             }
-            farm   = (struct Farm *) getGroupById(pages->owner);
+            farm   = (struct Farm *) getFarmById(pages->owner);
             window = getWindow(pages->windows[1]);
             func_020a8a98(pages->windows[1], 0, 0, window->width, window->height, window->unk4);
             setTextArg(0, farm->name);

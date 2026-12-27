@@ -65,11 +65,11 @@ s32 func_0209a38c(s32 place) {
     if (place < 0 || place >= 4) {
         return 0;
     }
-    slot = data_021da40c->groupOrder.slots[place];
+    slot = data_021da40c->farmOrder.slots[place];
     if (slot == -1) {
         return 0;
     }
-    return data_021da40c->groups[slot].id;
+    return data_021da40c->farms[slot].id;
 }
 
 /* Returns the place of a farm of the other DS in its order, or -1. */
@@ -78,9 +78,9 @@ s8 func_0209a31c(s32 id) {
     s32 place;
 
     for (slot = 0; slot < 4; slot++) {
-        if (id == data_021da40c->groups[slot].id) {
+        if (id == data_021da40c->farms[slot].id) {
             for (place = 0; place < 4; place++) {
-                if (slot == data_021da40c->groupOrder.slots[place]) {
+                if (slot == data_021da40c->farmOrder.slots[place]) {
                     return place;
                 }
             }
@@ -93,7 +93,7 @@ s8 func_0209a31c(s32 id) {
 s32 func_0209a2d8(void) {
     s32 count;
 
-    for (count = 0; count < 4 && data_021da40c->groupOrder.slots[count] != -1; count++) {
+    for (count = 0; count < 4 && data_021da40c->farmOrder.slots[count] != -1; count++) {
     }
     if (count > 4) {
         count = 0;
@@ -127,14 +127,14 @@ struct Farm *func_0209a220(s32 place) {
     s8 slot;
 
     data = data_021da40c;
-    slot = data->groupOrder.slots[place];
+    slot = data->farmOrder.slots[place];
     if (slot == -1) {
         return NULL;
     }
-    if (data->groups[slot].id == 0) {
+    if (data->farms[slot].id == 0) {
         return NULL;
     }
-    return &data->groups[slot];
+    return &data->farms[slot];
 }
 
 /* Shows the goods of a farm of the other DS through drawFarmStatus, as

@@ -894,7 +894,7 @@ void func_020d0148(struct Shop *shop) {
         if (shop->choice == 0) {
             if (entry->price > 0) {
                 if ((u32) entry->price <= money) {
-                    farm = (struct Farm *) getGroupInOrder(shop->unk2A);
+                    farm = (struct Farm *) getFarmInOrder(shop->unk2A);
                     func_0209d004();
                     setTextArg(0, farm->name);
                     formatNumber(entry->price, 6, text, 0);
@@ -933,7 +933,7 @@ void func_020d0148(struct Shop *shop) {
         } else if (shop->choice == 2) {
             if (entry->price > 0) {
                 if (func_020a01d8(getFarmIdAt((s8) (entry->unk0 - 0xF))) == 0) {
-                    farm = (struct Farm *) getGroupInOrder(entry->unk0 - 0xF);
+                    farm = (struct Farm *) getFarmInOrder(entry->unk0 - 0xF);
                     func_0209d004();
                     setTextArg(0, farm->name);
                     formatNumber(entry->price, 6, text, 0);
@@ -1027,7 +1027,7 @@ void func_020cfe28(struct Shop *shop) {
         } else {
             entryIndex = (u8) (shop->cursor + shop->scroll);
             entry      = &FARM_UPGRADES[entryIndex];
-            farm       = (struct Farm *) getGroupInOrder(shop->unk2A);
+            farm       = (struct Farm *) getFarmInOrder(shop->unk2A);
             func_0209d004();
             if (shop->choice == 0) {
                 if (shop->cursor == 0) {
@@ -1065,7 +1065,7 @@ void func_020cfe28(struct Shop *shop) {
                 setTextArg(1, text);
                 message = 0xD0;
             } else if (shop->choice == 2) {
-                farm = (struct Farm *) getGroupInOrder(entryIndex);
+                farm = (struct Farm *) getFarmInOrder(entryIndex);
                 for (i = 0; i < 8; i++) {
                     if (farm->digimon[0] == 0) {
                         break;
@@ -1276,7 +1276,7 @@ void func_020cf558(struct Shop *shop) {
         if (upgrade->unk0 <= 0xE) {
             func_0209d2d0((u16 *) func_0209ec68(upgrade->unk0 + 0x25), &text[len]);
         } else {
-            func_0209d2d0(((struct Farm *) getGroupInOrder(upgrade->unk0 - 0xF))->name, &text[len]);
+            func_0209d2d0(((struct Farm *) getFarmInOrder(upgrade->unk0 - 0xF))->name, &text[len]);
         }
         while (text[len] != TEXT_END) {
             len++;
@@ -1370,7 +1370,7 @@ u8 func_020cf374(s32 mode) {
         if (mode == 0) {
             upgrade->price = 0;
         } else if (i > 0) {
-            farm           = (struct Farm *) getGroupInOrder(i);
+            farm           = (struct Farm *) getFarmInOrder(i);
             upgrade->price = func_020cf364((u8) farm->kind);
             upgrade->price += func_020cf284(i, 0, 1);
             upgrade->price += func_020cf284(i, 1, 1);
@@ -1401,7 +1401,7 @@ s32 func_020cf284(u8 farm, s32 upgrade, s32 sum) {
     s32 i;
     s8 place;
 
-    group = (struct Farm *) getGroupInOrder(farm);
+    group = (struct Farm *) getFarmInOrder(farm);
     if (upgrade == 0) {
         costs   = data_021387cc[group->kind];
         upgrade = FARM_LEVEL_CAPACITY;

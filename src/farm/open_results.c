@@ -189,7 +189,7 @@ s16 func_ov005_0227ee88(s32 owner, s8 *entries) {
     s32 i;
     s32 count;
 
-    farm  = getGroupById(owner);
+    farm  = getFarmById(owner);
     count = 0;
     for (i = 0; i < FARM_SLOT_COUNT && farm->goods[i] != 0; i++) {
         entries[count] = findFarmGoodsIndex(farm->goods[i]);

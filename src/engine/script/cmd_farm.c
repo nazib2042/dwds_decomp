@@ -231,7 +231,7 @@ s32 func_0208d2a8(struct ScriptThread *thread) {
             }
         }
     } else {
-        farmId = getGroupId((s8) farmId);
+        farmId = getFarmId((s8) farmId);
     }
     openFarmScreen(farmId);
     sleepScriptThread(thread->index, 4);

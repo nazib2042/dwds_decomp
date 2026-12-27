@@ -237,7 +237,7 @@ void func_ov005_022833e4(void) {
                 task->state = 0x384;
                 return;
             }
-            farm = getGroupById(task->farm);
+            farm = getFarmById(task->farm);
             high = func_020b4c80(task->farm);
             low  = func_020b4c34(task->farm);
             if (low < high) {
@@ -285,7 +285,7 @@ void func_ov005_022833e4(void) {
             break;
         case 0x25A:
             setTextArg(0, (u8 *) getDigimon(task->digimon) + 8);
-            setTextArg(2, (u8 *) getGroupById(task->farm) + 8);
+            setTextArg(2, (u8 *) getFarmById(task->farm) + 8);
             func_020ac650(0x4A, 0, 2);
             task->state++;
             break;
@@ -361,8 +361,8 @@ void func_ov005_022833e4(void) {
                 setTextArg(0, (u8 *) getDigimon(task->digimon) + 8);
                 chosen = getDigimon(task->unk30);
                 setTextArg(1, (u8 *) chosen + 8);
-                setTextArg(2, (u8 *) getGroupById(task->farm) + 8);
-                farm = getGroupById(task->unk2C);
+                setTextArg(2, (u8 *) getFarmById(task->farm) + 8);
+                farm = getFarmById(task->unk2C);
                 if (farm != NULL) {
                     setTextArg(3, (u8 *) farm + 8);
                 }
@@ -499,7 +499,7 @@ void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 f
         layout  = (struct FarmLayout *) func_0209a3dc(farmId);
         digimon = func_0209a5d8(digimonId);
     } else {
-        farm    = getGroupById(farmId);
+        farm    = getFarmById(farmId);
         layout  = getFarmLayoutById(farmId);
         digimon = getDigimon(digimonId);
     }

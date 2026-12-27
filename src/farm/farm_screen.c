@@ -128,11 +128,11 @@ void func_ov005_02288d08(u16 slot, s16 x, s16 y) {
     s8 temp;
 
     data_ov005_022a1d04 = 0;
-    data_ov005_022a1d2c = getGroupId((s8) slot);
+    data_ov005_022a1d2c = getFarmId((s8) slot);
     func_ov000_021ff4f4(getFarmLayoutIndex((s16) slot), x, y);
     func_ov000_021fbb2c(x, y, -1);
     func_ov000_021fc028();
-    farm = getGroupById(data_ov005_022a1d2c);
+    farm = getFarmById(data_ov005_022a1d2c);
     kind = getFarmKindById(data_ov005_022a1d2c);
     for (i = 0; i < 8; i++) {
         data_ov005_022a1d34[i] = i;
@@ -157,11 +157,11 @@ void func_ov005_02288bf0(u16 slot, s16 x, s16 y) {
     s8 temp;
 
     data_ov005_022a1d00 = 0;
-    data_ov005_022a1d0c = getGroupId((s8) slot);
+    data_ov005_022a1d0c = getFarmId((s8) slot);
     loadSubMap((u16) getFarmLayoutIndex((s16) slot), x, y);
     func_ov000_021fb95c(x, y, -1);
     func_ov000_021fbef8();
-    farm = getGroupById(data_ov005_022a1d0c);
+    farm = getFarmById(data_ov005_022a1d0c);
     kind = getFarmKindById(data_ov005_022a1d0c);
     for (i = 0; i < 8; i++) {
         data_021e5cd0[i] = i;
@@ -182,7 +182,7 @@ void func_ov005_02288b30(s32 *exp, s32 id, s32 digimon, s32 *rates) {
     struct Digimon *record;
     s32 i;
 
-    farm = getGroupById(id);
+    farm = getFarmById(id);
     getFarmKind(farm->kind);
     record = getDigimon(digimon);
     for (i = 0; i < 9; i++) {
@@ -210,7 +210,7 @@ s32 func_ov005_02288750(s32 *exp, s32 id) {
     s32 i;
     s32 total;
 
-    farm = getGroupById(id);
+    farm = getFarmById(id);
     kind = getFarmKind(farm->kind);
     for (i = 0; i < 9; i++) {
         exp[i] = 0;
@@ -308,7 +308,7 @@ s16 rollFarmEffect(struct FarmEffect *effect) {
 
 /* Gives the digimon what the goods of its farm do. */
 void giveFarmGoodsEffects(s32 id, s32 digimon) {
-    struct Farm *farm = getGroupById(id);
+    struct Farm *farm = getFarmById(id);
     s32 i;
 
     for (i = 0; i < FARM_SLOT_COUNT && farm->goods[i] != 0; i++) {
@@ -520,7 +520,7 @@ void func_ov005_02287df0(s32 *rates, s32 id) {
     s32 i;
     s32 bonus;
 
-    farm = getGroupById(id);
+    farm = getFarmById(id);
     kind = getFarmKind(farm->kind);
     for (i = 0; i < 9; i++) {
         /* unk0 is signed in the binary; the shared struct has it unsigned. */
@@ -598,7 +598,7 @@ s32 getFarmFoodConsumed(s32 id) {
     s32 total;
     struct Digimon *digimon;
 
-    farm  = getGroupById(id);
+    farm  = getFarmById(id);
     total = 0;
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (farm->digimon[i] != 0) {
@@ -678,7 +678,7 @@ s32 rollFarmFoodProduced(s32 id) {
     struct FarmGoodsData *data;
     struct FarmEffect *effect;
 
-    farm = getGroupById(id);
+    farm = getFarmById(id);
     kind = getFarmKind(farm->kind);
     food = kind->food[farm->foodLevel - 1];
     for (i = 0; i < FARM_SLOT_COUNT && farm->goods[i] != 0; i++) {
@@ -855,14 +855,14 @@ void tickFarmDayTimer(void) {
         case 300:
             if (getGameFlag(0x5E) == 0 && getGameFlag(0x66) == 0 && getGameFlag(0x62) == 0 && getGameFlag(0x409) == 0) {
                 limit  = FARM_DAY_LENGTH;
-                frames = SAVE->groupTimer;
+                frames = SAVE->farmDayTimer;
                 if (frames < limit) {
-                    SAVE->groupTimer = ++frames;
+                    SAVE->farmDayTimer = ++frames;
                     if (frames % (limit / 8) == 0) {
                         setGameFlag(0x5E);
                     }
                 } else {
-                    SAVE->groupTimer = limit;
+                    SAVE->farmDayTimer = limit;
                     func_020b4e10();
                 }
             }
@@ -876,7 +876,7 @@ void func_ov005_022874f8(struct FarmDayTimer *timer) {
     s32 eighths;
     s32 i;
 
-    eighths = SAVE->groupTimer / (FARM_DAY_LENGTH / 8);
+    eighths = SAVE->farmDayTimer / (FARM_DAY_LENGTH / 8);
     func_020e22f4(timer->empty, timer->shown, sizeof(timer->shown));
     for (i = 0; i < eighths; i++) {
         timer->shown[8 + i] = timer->full[8 + i];
@@ -915,7 +915,7 @@ void func_ov005_022872c0(struct FarmScreen *screen) {
         case -1:
             break;
         case 0:
-            item          = pickFarmGoods(getGroupById(screen->farm));
+            item          = pickFarmGoods(getFarmById(screen->farm));
             screen->unk36 = func_ov005_022871bc(screen->farm, item, digimon, getTaskId(screen));
             break;
         case 1:
@@ -1113,7 +1113,7 @@ void func_ov005_02286888(void) {
     u8 thread;
 
     task   = (struct FarmScreenEvent *) getCurrentTask();
-    farm   = getGroupById(task->farm);
+    farm   = getFarmById(task->farm);
     layout = getFarmLayoutById(task->farm);
     goods  = findFarmGoods(task->item);
     screen = findTask(task->owner);
@@ -1286,7 +1286,7 @@ void func_ov005_022867bc(struct FarmScreen *screen) {
     }
     startMainMap();
     startMainActorTask();
-    getGroupById(screen->farm);
+    getFarmById(screen->farm);
     screen->slot  = findFarmSlot(screen->farm);
     screen->unk2C = getFarmLayoutIndex((s16) screen->slot);
     x             = getRandom(32);
@@ -1305,7 +1305,7 @@ void func_ov005_022865e0(struct FarmScreen *screen) {
     struct Rect rect;
     struct FarmDayTimer *timer;
 
-    farm            = getGroupById(screen->farm);
+    farm            = getFarmById(screen->farm);
     params.flags    = 0;
     params.x        = 0;
     params.y        = 0;
@@ -1359,7 +1359,7 @@ void drawFarmName(void) {
     if (screen->farm == 0) {
         return;
     }
-    farm = getGroupById(screen->farm);
+    farm = getFarmById(screen->farm);
     func_020a68cc(screen->window, 0x15, 0x15, 9, 2, farm->name, 0, 0xB, 3, 2, 0);
 }
 
@@ -1473,14 +1473,14 @@ void func_ov005_02286198(s32 frames) {
     step  = limit / 8;
     i     = 0;
     while (i < frames) {
-        if (SAVE->groupTimer < limit) {
-            if (SAVE->groupTimer % step == 0) {
+        if (SAVE->farmDayTimer < limit) {
+            if (SAVE->farmDayTimer % step == 0) {
                 setGameFlag(0x5E);
                 return;
             }
-            SAVE->groupTimer++;
+            SAVE->farmDayTimer++;
         } else {
-            SAVE->groupTimer = limit;
+            SAVE->farmDayTimer = limit;
             func_020b4e10();
             return;
         }
@@ -1494,7 +1494,7 @@ s32 func_ov005_022860ec(s32 slot, s32 id, s8 spot) {
     struct FarmGoods *goods;
     s32 i;
 
-    farm  = getGroup(slot);
+    farm  = getFarm(slot);
     goods = findFarmGoods(id);
     getFarmGoodsData(goods->dataIndex);
     if (farm->id == 0) {
@@ -1530,7 +1530,7 @@ s32 func_ov005_02286010(s32 id) {
 
     result = 0;
     for (i = 0; i < FARM_COUNT; i++) {
-        farm = getGroup(i);
+        farm = getFarm(i);
         if (farm->id == 0) {
             continue;
         }
@@ -1884,7 +1884,7 @@ s16 func_ov005_02285644(s32 digimon, s32 farm) {
     s16 event;
 
     record = getDigimon(digimon);
-    group  = getGroupById(farm);
+    group  = getFarmById(farm);
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         setTextArg((s16) i, getFarmText(5));
     }
@@ -1910,7 +1910,7 @@ s16 func_ov005_022853ec(s32 farm, s32 digimon) {
     s32 hours;
     s32 minutes;
 
-    getGroupById(farm);
+    getFarmById(farm);
     record      = getDigimon(digimon);
     interaction = &data_ov005_0229513c[record->unk1D];
     roll        = (s32) getRandom(((u16 *) interaction->unk4)[10]);
@@ -2037,7 +2037,7 @@ s16 func_ov005_02285050(s32 farm, s32 digimon) {
     s32 lastFarm;
     s32 flags;
 
-    group  = getGroupById(farm);
+    group  = getFarmById(farm);
     record = getDigimon(digimon);
     result = -1;
     if ((func_020a2c9c(record) & 0x10) != 0) {
@@ -2078,7 +2078,7 @@ s16 func_ov005_02285050(s32 farm, s32 digimon) {
                     } else {
                         result = 0x3C;
                     }
-                    setTextArg(0, getGroupName(SAVE->unk4438));
+                    setTextArg(0, getFarmNameById(SAVE->unk4438));
                     setTextArg(1, func_0209cf1c(record->unk1A));
                 }
                 break;

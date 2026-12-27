@@ -334,7 +334,7 @@ void func_020a4694(struct SaveData *save) {
     func_020a2f14();
     func_020a3074(save);
     func_020a2fa0(save);
-    clearGroups();
+    clearFarms();
     save->unk443C = 0;
     func_020e2310(0, &PLAY_TIME, 8);
     PLAY_TIME.area = 0xFFFF;

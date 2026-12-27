@@ -18,7 +18,7 @@ void func_020b2a04(char *dest, const u16 *src, u16 length);
 void heapFreeBlock(void *block);
 void tickFarmTask(void);
 void freeSubSpriteHandle(u16 *handle);
-s32 getGroupId(s32 slot);
+s32 getFarmId(s32 slot);
 void *heapAllocZeroed(u32 size, s32 align);
 
 #endif /* FARM_FARM_TASK_H */

@@ -585,8 +585,8 @@ s32 func_020b35cc(s32 mask) {
     return 0;
 }
 
-/* Starts the farm's main task (tickFarmTask) on the group in the slot;
- * cmdRestoreBgm starts it on the first group in the order. */
+/* Starts the farm's main task (tickFarmTask) on the farm in the slot;
+ * cmdRestoreBgm starts it on the first farm in the order. */
 void startFarmTask(s16 slot) {
     struct FarmTask *task = createTask(tickFarmTask, 0x10F);
 

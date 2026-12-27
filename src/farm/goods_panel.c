@@ -376,7 +376,7 @@ void func_ov005_0228ca20(s32 goodsId, u8 windowIndex) {
         if (goods->unk8 == 0) {
             farmName = getFarmText(0x28);
         } else {
-            farmName = (u8 *) getGroupById(goods->unk8) + 8;
+            farmName = (u8 *) getFarmById(goods->unk8) + 8;
         }
     }
     func_020a6990(windowIndex, 7, 2, 8, 2, name, 0, 2, 0);
@@ -660,7 +660,7 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                 if (goods->unk8 == 0) {
                     a[i].value.text = data_ov005_022a1bf4;
                 } else {
-                    farm            = (struct Farm *) getGroupById(goods->unk8);
+                    farm            = (struct Farm *) getFarmById(goods->unk8);
                     a[i].value.text = &names[i * 16];
                     for (j = 0; farm->name[j] != 0xFFFF; j++) {
                         names[i * 16 + j] = data_ov005_022951bc[farm->name[j]];
@@ -707,7 +707,7 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                 if (goods->unk8 == 0) {
                     a[i].value.text = data_ov005_022a1bf4;
                 } else {
-                    farm            = (struct Farm *) getGroupById(goods->unk8);
+                    farm            = (struct Farm *) getFarmById(goods->unk8);
                     a[i].value.text = &names[i * 16];
                     for (j = 0; farm->name[j] != 0xFFFF; j++) {
                         names[i * 16 + j] = data_ov005_022951bc[farm->name[j]];
@@ -737,7 +737,7 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                 if (goods->unk8 == 0) {
                     a[i].value.text = data_ov005_022a1bf4;
                 } else {
-                    farm            = (struct Farm *) getGroupById(goods->unk8);
+                    farm            = (struct Farm *) getFarmById(goods->unk8);
                     a[i].value.text = &names[i * 16];
                     for (j = 0; farm->name[j] != 0xFFFF; j++) {
                         names[i * 16 + j] = data_ov005_022951bc[farm->name[j]];
@@ -799,7 +799,7 @@ void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *or
             switch (mode) {
                 case 0:
                     if (goods->unk8 != 0) {
-                        farm = (struct Farm *) getGroupById(goods->unk8);
+                        farm = (struct Farm *) getFarmById(goods->unk8);
                         func_0209d2d0(farm->name, text);
                     }
                     break;
@@ -1036,7 +1036,7 @@ void func_ov005_0228ae74(s8 slot) {
     s32 i;
     u16 kindId;
 
-    farm   = getGroup(slot);
+    farm   = getFarm(slot);
     kind   = getFarmKind(farm->kind);
     layout = getFarmLayout(kind->layouts[farm->layoutLevel - 1]);
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
@@ -1071,7 +1071,7 @@ void func_ov005_0228ad10(s8 slot) {
     s32 i;
     u16 kindId;
 
-    farm   = getGroup(slot);
+    farm   = getFarm(slot);
     kind   = getFarmKind(farm->kind);
     layout = getFarmLayout(kind->layouts[farm->layoutLevel - 1]);
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
@@ -1131,7 +1131,7 @@ void func_ov005_0228ab04(s8 slot) {
     s32 i;
     s32 j;
 
-    farm   = getGroup(slot);
+    farm   = getFarm(slot);
     kind   = getFarmKind(farm->kind);
     layout = getFarmLayout(kind->layouts[farm->layoutLevel - 1]);
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
@@ -1175,7 +1175,7 @@ void func_ov005_0228a980(s8 slot) {
     s32 i;
     s32 j;
 
-    farm   = getGroup(slot);
+    farm   = getFarm(slot);
     kind   = getFarmKind(farm->kind);
     layout = getFarmLayout(kind->layouts[farm->layoutLevel - 1]);
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
@@ -1567,12 +1567,12 @@ void func_ov005_02289a34(void) {
 
 /* Opens the status window of the farm in a slot. */
 void openFarmStatusBySlot(s32 slot, s8 gfxSlot) {
-    openFarmStatus(0, getGroupId(slot), gfxSlot, 0, 3);
+    openFarmStatus(0, getFarmId(slot), gfxSlot, 0, 3);
 }
 
 /* The same in mode 1. */
 void func_ov005_022899cc(s32 slot, s8 gfxSlot) {
-    openFarmStatus(1, getGroupId(slot), gfxSlot, 0, 3);
+    openFarmStatus(1, getFarmId(slot), gfxSlot, 0, 3);
 }
 
 /* Opens the status window of the farm with an id. */
@@ -1623,7 +1623,7 @@ void openFarmStatus(s32 flags, s32 id, s8 gfxSlot, s32 palette, s32 unk) {
 
 /* Draws the status of the farm in a slot in its window. */
 void drawFarmStatusBySlot(s32 slot) {
-    drawFarmStatus(getGroupId(slot));
+    drawFarmStatus(getFarmId(slot));
 }
 
 /* Draws the farm status window's contents: its name, capacity, goods, EXP
@@ -1650,7 +1650,7 @@ void drawFarmStatus(s32 id) {
         return;
     }
     func_020a8e3c(data_021e5c84, 0, 0);
-    farm   = (struct Farm *) getGroupById(id);
+    farm   = (struct Farm *) getFarmById(id);
     kind   = getFarmKind(farm->kind);
     layout = (struct FarmLayout *) getFarmLayout(kind->layouts[farm->layoutLevel - 1]);
     func_020a6990(data_021e5c84, 0x10, 1, 0xA, 2, farm->name, 0, 2, 0x84);

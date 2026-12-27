@@ -8,8 +8,8 @@
 #include "types.h"
 
 /* The order of the farms, which packExchangeData copies as a whole, a byte at a
- * time: slots of groups, -1 for none (struct SaveData's groupOrder). */
-struct GroupOrder {
+ * time: slots of farms, -1 for none (struct SaveData's farmOrder). */
+struct FarmOrder {
     /* 0x0 */ s8 slots[4];
 };
 
@@ -20,9 +20,9 @@ struct ExchangeData {
     /* 0x0002 */ struct PlayerName playerName;
     /* 0x000E */ u8 unkE[2];
     /* 0x0010 */ struct Digimon digimon[40];
-    /* 0x3C10 */ struct GroupOrder groupOrder;
-    /* 0x3C14 */ struct Farm groups[4];
-    /* 0x3DC4 */ struct FarmGoods items[50];
+    /* 0x3C10 */ struct FarmOrder farmOrder;
+    /* 0x3C14 */ struct Farm farms[4];
+    /* 0x3DC4 */ struct FarmGoods playerGoods[50];
 };
 
 /* The task of an exchange (func_0209c438, func_0209c738). */

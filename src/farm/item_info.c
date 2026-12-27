@@ -100,7 +100,7 @@ s16 func_ov005_0227c1bc(s32 owner, s8 *entries) {
     s32 i;
     s32 count;
 
-    getGroupById(owner);
+    getFarmById(owner);
     for (i = 0; i < 8; i++) {
         entries[i] = -1;
     }

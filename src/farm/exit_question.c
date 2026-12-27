@@ -254,7 +254,7 @@ void func_ov005_02292f48(void) {
             listTask        = (struct Task0228e23c *) createTask(func_ov005_0228e23c, 0x10F);
             listTask->state = 0;
             listTask->wait  = 0;
-            listTask->slot  = SAVE->groupOrder[0];
+            listTask->slot  = SAVE->farmOrder[0];
             listTask->unk50 = 1;
             data_021e5cb4   = getTaskId(listTask);
             data_021e5ca4   = -1;

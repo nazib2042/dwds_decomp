@@ -151,8 +151,8 @@ void func_ov005_022920f0(void) {
             func_0209fa00();
             break;
         case 600:
-            task->event = func_ov005_02285644(task->digimon, getGroupId((s8) task->slot));
-            func_ov005_02284fd4(task->actor, task->digimon, getGroupId((s8) task->slot), task->event);
+            task->event = func_ov005_02285644(task->digimon, getFarmId((s8) task->slot));
+            func_ov005_02284fd4(task->actor, task->digimon, getFarmId((s8) task->slot), task->event);
             task->state++;
             break;
         case 601: {
@@ -170,7 +170,7 @@ void func_ov005_022920f0(void) {
                 case 0x3d:
                 case 0x3e:
                 case 0x3f:
-                    func_020b4a58(getGroupId((s8) task->slot), 0x20);
+                    func_020b4a58(getFarmId((s8) task->slot), 0x20);
                     break;
                 case 0x40:
                 case 0x41:
@@ -182,7 +182,7 @@ void func_ov005_022920f0(void) {
                 case 0x47:
                 case 0x48:
                 case 0x49:
-                    func_020b4a58(getGroupId((s8) task->slot), 0x40);
+                    func_020b4a58(getFarmId((s8) task->slot), 0x40);
                     break;
                 case 0x22:
                     setDigimonFlags(task->digimon, 0x80);

@@ -86,7 +86,7 @@ void func_ov005_02290df8(void) {
 
     task     = (struct EventMenuTask *) getCurrentTask();
     farmTask = (struct FarmTaskState *) findTask(FARM_TASK_ID);
-    farm     = getGroup(task->farmSlot);
+    farm     = getFarm(task->farmSlot);
     if (task->wait > 0) {
         task->wait--;
         return;

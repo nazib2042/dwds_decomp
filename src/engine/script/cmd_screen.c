@@ -139,7 +139,7 @@ s32 cmdEnterPlayerName(struct ScriptThread *thread) {
 /* Command 0x13C: the same for the name of the group of global variable 28 (5
  * letters). */
 s32 func_02089188(struct ScriptThread *thread) {
-    setNameEntry(2, 0, 5, getGroupInOrder(getScriptGlobal(SCRIPT_GLOBAL(28))) + 8);
+    setNameEntry(2, 0, 5, getFarmInOrder(getScriptGlobal(SCRIPT_GLOBAL(28))) + 8);
     func_02083628();
     func_0208357c(8, 0);
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);

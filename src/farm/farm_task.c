@@ -304,8 +304,8 @@ void tickFarmTask(void) {
     }
 }
 
-/* The id of the group in the slot. */
-s32 getGroupId(s32 slot) {
+/* The id of the farm in the slot. */
+s32 getFarmId(s32 slot) {
     return FARMS[slot].id;
 }
 

@@ -17,7 +17,7 @@
 #define MAX_UNK4444 9999
 #define MAX_UNK72 100
 #define SPECIES_COUNT 426
-#define GROUP_ITEMS 50
+#define PLAYER_GOODS_COUNT 50
 #define FLAG_UNK68 0x68
 #define FLAGS_UNK12D 301   /* 60 flags, func_020a020c */
 #define FLAGS_UNK1C9 0x1C9 /* 60 flags, func_020a02b0 */
@@ -142,7 +142,7 @@ s32 func_020a0764(s32 delta) {
     } else if (SAVE->day > MAX_COUNT) {
         SAVE->day = MAX_COUNT;
     }
-    for (i = 0; i < GROUP_ITEMS; i++) {
+    for (i = 0; i < PLAYER_GOODS_COUNT; i++) {
         item = getFarmGoodsAt((s8) i);
         if (item->id == 0) {
             break;

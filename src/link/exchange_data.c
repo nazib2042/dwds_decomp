@@ -203,9 +203,9 @@ void packExchangeData(struct ExchangeData *data) {
      * come out with other registers. */
     *(struct PlayerName *) (s32) &data->playerName = PLAYER_NAME;
     func_02030f78(data->digimon, data_021db82c, sizeof(data->digimon));
-    *(struct GroupOrder *) (s32) &data->groupOrder = *(struct GroupOrder *) (s32) FARM_ORDER;
-    func_02030f78(data->groups, FARMS, sizeof(data->groups));
-    func_02030f78(data->items, PLAYER_GOODS, sizeof(data->items));
+    *(struct FarmOrder *) (s32) &data->farmOrder = *(struct FarmOrder *) (s32) FARM_ORDER;
+    func_02030f78(data->farms, FARMS, sizeof(data->farms));
+    func_02030f78(data->playerGoods, PLAYER_GOODS, sizeof(data->playerGoods));
     for (i = 0; i < 40; i++) {
         if (data->digimon[i].id != 0) {
             data->digimon[i].unk108 |= 0x20;

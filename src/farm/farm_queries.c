@@ -16,7 +16,7 @@ struct FarmKind *getFarmKind(s32 kind) {
 s32 countFarms(void) {
     s32 i;
 
-    for (i = 0; i < FARM_COUNT && SAVE->groupOrder[i] != -1; i++) {
+    for (i = 0; i < FARM_COUNT && SAVE->farmOrder[i] != -1; i++) {
     }
     if (i > FARM_COUNT) {
         i = 0;
@@ -26,7 +26,7 @@ s32 countFarms(void) {
 
 /* How many goods the farm with an id has. */
 s32 countFarmGoods(s32 id) {
-    struct Farm *farm = getGroupById(id);
+    struct Farm *farm = getFarmById(id);
     s32 i;
 
     for (i = 0; i < FARM_SLOT_COUNT && farm->goods[i] != 0; i++) {
@@ -39,7 +39,7 @@ s16 getFarmGoodsCapacity(s32 id) {
     struct Farm *farm;
     struct FarmKind *kind;
 
-    farm = getGroupById(id);
+    farm = getFarmById(id);
     kind = getFarmKindById(id);
     return kind->goodsCapacity[farm->goodsLevel - 1];
 }
@@ -47,7 +47,7 @@ s16 getFarmGoodsCapacity(s32 id) {
 /* Counts the digimon of the farm with an id by their stage, leaving
  * out the ones with bit 4 of unk108; stages 3 and 5 count together. */
 void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk) {
-    struct Farm *farm = getGroupById(id);
+    struct Farm *farm = getFarmById(id);
     struct Digimon *digimon;
     s32 i;
 
@@ -66,7 +66,7 @@ void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk) {
 
 /* How many digimon of the farm with an id have value in their species. */
 s32 func_ov005_02294d9c(s32 id, s32 value) {
-    struct Farm *farm = getGroupById(id);
+    struct Farm *farm = getFarmById(id);
     s32 member;
     s32 i;
     s32 count;
@@ -86,7 +86,7 @@ s32 func_ov005_02294d9c(s32 id, s32 value) {
 
 /* How many digimon of the farm with an id have bit 1 of func_020a2ca8. */
 s32 func_ov005_02294d4c(s32 id) {
-    struct Farm *farm = getGroupById(id);
+    struct Farm *farm = getFarmById(id);
     s32 member;
     s32 i;
     s32 count;
@@ -113,7 +113,7 @@ s32 getDigimonFarmId(s32 id) {
         return 0;
     }
     for (place = 0; place < FARM_COUNT; place++) {
-        farm = (struct Farm *) getGroupInOrder(place);
+        farm = (struct Farm *) getFarmInOrder(place);
         if (farm == NULL) {
             return 0;
         }
@@ -137,7 +137,7 @@ s32 getDigimonFarmPlace(s32 id) {
         return 0;
     }
     for (place = 0; place < FARM_COUNT; place++) {
-        farm = (struct Farm *) getGroupInOrder(place);
+        farm = (struct Farm *) getFarmInOrder(place);
         if (farm == NULL) {
             return -1;
         }
@@ -161,7 +161,7 @@ struct Farm *findDigimonFarm(s32 id) {
         return NULL;
     }
     for (place = 0; place < FARM_COUNT; place++) {
-        farm = (struct Farm *) getGroupInOrder(place);
+        farm = (struct Farm *) getFarmInOrder(place);
         if (farm == NULL) {
             return NULL;
         }
@@ -188,7 +188,7 @@ s32 getFarmFoodProducedById(s32 id) {
 struct FarmLayout *getFarmLayoutBySlot(s32 slot) {
     struct Farm *farm;
 
-    farm = getGroup(slot);
+    farm = getFarm(slot);
     return getFarmLayout(getFarmKind(farm->kind)->layouts[farm->layoutLevel - 1]);
 }
 
@@ -196,13 +196,13 @@ struct FarmLayout *getFarmLayoutBySlot(s32 slot) {
 struct FarmLayout *getFarmLayoutById(s32 id) {
     struct Farm *farm;
 
-    farm = getGroupById(id);
+    farm = getFarmById(id);
     return getFarmLayout(getFarmKind(farm->kind)->layouts[farm->layoutLevel - 1]);
 }
 
 /* The kind of the farm with an id (struct FarmKind). */
 struct FarmKind *getFarmKindById(s32 id) {
-    return getFarmKind(getGroupById(id)->kind);
+    return getFarmKind(getFarmById(id)->kind);
 }
 
 /* The index of the layout of the farm in a slot, its map. */
@@ -221,7 +221,7 @@ void *getFarmLayout(s32 index) {
 
 /* Copies a name into the farm with an id. */
 void setFarmName(s32 id, u16 *name) {
-    struct Farm *farm = getGroupById(id);
+    struct Farm *farm = getFarmById(id);
     s32 i;
 
     for (i = 0; name[i] != 0xFFFF; i++) {
@@ -232,10 +232,10 @@ void setFarmName(s32 id, u16 *name) {
 
 /* The name of the farm at a place in the order. */
 u16 *getFarmName(s32 place) {
-    return ((struct Farm *) getGroupInOrder(place))->name;
+    return ((struct Farm *) getFarmInOrder(place))->name;
 }
 
-/* Makes the farm with id -2 in a buffer of the caller's: getGroupById finds
+/* Makes the farm with id -2 in a buffer of the caller's: getFarmById finds
  * it through TEMP_FARM. */
 s32 makeTempFarm(s8 kind, struct Farm *farm) {
     TEMP_FARM = (s32) farm;

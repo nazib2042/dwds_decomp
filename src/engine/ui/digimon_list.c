@@ -398,7 +398,7 @@ void tickDigimonList(void) {
     switch (list->state) {
         case 0:
             for (i = 0; i < 4; i++) {
-                if (SAVE->groupOrder[i] == -1) {
+                if (SAVE->farmOrder[i] == -1) {
                     break;
                 }
                 list->tabPages[i + 1] = i;
@@ -944,7 +944,7 @@ void drawDigimonList(struct DigimonList *list) {
             if (location == NULL) {
                 farmId = getDigimonFarmId(digimon->id);
                 if (farmId != 0) {
-                    location = ((struct Farm *) getGroupById(farmId))->name;
+                    location = ((struct Farm *) getFarmById(farmId))->name;
                 }
             }
             if (location == NULL) {
@@ -1061,7 +1061,7 @@ s32 getDigimonListIds(s16 page, s32 *ids) {
         case 2:
         case 3:
         case 4:
-            farm = (struct Farm *) getGroupInOrder(page - 1);
+            farm = (struct Farm *) getFarmInOrder(page - 1);
             if (farm != NULL) {
                 for (i = 0; i < 8 && farm->digimon[i] != 0; i++) {
                     ids[count++] = farm->digimon[i];

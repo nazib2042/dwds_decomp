@@ -89,7 +89,7 @@ void drawFarmFoodInfo(u8 window, u8 consumedWindow, s32 owner) {
     s32 amount;
     s32 i;
 
-    setTextArg(0, ((struct Farm *) getGroupById(owner))->name);
+    setTextArg(0, ((struct Farm *) getFarmById(owner))->name);
     func_020a6990(window, 3, 0, 0x13, 2, getFarmText(0xCC), 0, 2, 4);
     func_0209d0ec(getFarmFoodProduced(owner), 6, text);
     setTextArg(0, text);
