@@ -263,7 +263,7 @@ struct DigimonHistory {
 /* A parent or a grandparent of a Digimon, as its family tree (func_020985d0)
  * shows it. */
 struct DigimonAncestor {
-    /* 0x0 */ s16 species;      /* as a Digimon's unk4 */
+    /* 0x0 */ s16 species;      /* as a Digimon's species */
     /* 0x2 */ u8 tamerName[6]; /* of the tamer who raised it */
     /* 0x8 */ u8 name[10];
 };
@@ -274,34 +274,34 @@ struct DigimonAncestor {
  * from a known field of struct SpeciesData say so below. */
 struct Digimon {
     /* 0x000 */ s32 id; /* 0 for an empty record */
-    /* 0x004 */ s32 unk4; /* its species, the id loadSpeciesData takes */
+    /* 0x004 */ s32 species; /* its species, the id loadSpeciesData takes */
     /* 0x008 */ u8 name[0x12]; /* the species' name at first, 0xFFFF-ended */
     /* 0x01A */ u8 unk1A; /* the species' unk3; also the animation of its icon
                            * on its battle panel */
     /* 0x01B */ u8 expCurve; /* its row of EXP_CURVES */
     /* 0x01C */ u8 growth;   /* its row of STAT_GROWTHS */
     /* 0x01D */ u8 unk1D;
-    /* 0x01E */ u8 unk1E; /* its stage (getSpeciesStage); its row of
+    /* 0x01E */ u8 stage; /* its stage (getSpeciesStage); its row of
                            * FOOD_PER_STAGE, what it costs a group */
     /* 0x01F */ s8 eggKind; /* of an egg (flag 0x10 of unk108): its entry of DIGI_EGGS */
     /* 0x020 */ s16 eggSize; /* of an egg, by func_020994ac */
-    /* 0x022 */ s16 unk22[4]; /* its abilities, ids of data_0210c11c, -1 for
-                               * none; the species' ability first */
+    /* 0x022 */ s16 abilities[4]; /* its abilities, ids of data_0210c11c, -1 for
+                                   * none; the species' ability first */
     /* 0x02A */ u8 unk2A[2];
-    /* 0x02C */ s32 unk2C[4]; /* one for each of unk22: the unk4 it was set with */
+    /* 0x02C */ s32 unk2C[4]; /* one for each of abilities: the species it was set with */
     /* 0x03C */ s32 hp;
     /* 0x040 */ s32 maxHp;
     /* 0x044 */ s16 mp;
     /* 0x046 */ s16 maxMp;
-    /* 0x048 */ s16 unk48; /* attack: the species' at first; stat 1 of battle/ability_bonus.c */
-    /* 0x04A */ s16 unk4A; /* defense */
-    /* 0x04C */ s16 unk4C; /* spirit */
-    /* 0x04E */ s16 unk4E; /* speed */
+    /* 0x048 */ s16 attack; /* attack: the species' at first; stat 1 of battle/ability_bonus.c */
+    /* 0x04A */ s16 defense; /* defense */
+    /* 0x04C */ s16 spirit; /* spirit */
+    /* 0x04E */ s16 speed; /* speed */
     /* 0x050 */ s16 unk50; /* the species' unk12 */
     /* 0x052 */ s16 maxLevel; /* the species' aptitude */
-    /* 0x054 */ u16 unk54[7]; /* its skills, ids of data_02113698 (func_020a1268);
-                               * 0xFFFF, or any id from 0x1B3, ends them; the
-                               * species' four first */
+    /* 0x054 */ u16 skills[7]; /* its skills, ids of data_02113698 (func_020a1268);
+                                * 0xFFFF, or any id from 0x1B3, ends them; the
+                                * species' four first */
     /* 0x062 */ u16 unk62[7]; /* the equipment that taught each skill, or NO_ITEM */
     /* 0x070 */ s16 unk70;
     /* 0x072 */ s16 unk72;
@@ -1349,14 +1349,14 @@ struct SpeciesData {
                                     * and dark; 500 in most records */
     /* 0x26 */ u8 unk26; /* func_020a2f3c makes a Digimon's unk1D of it */
     /* 0x27 */ u8 ability; /* an id of data_0210c11c, the abilities (abi_help.sdb
-                            * has as many texts), a Digimon's first unk22 */
+                            * has as many texts), the first of a Digimon's abilities */
     /* 0x28 */ u8 unk28;   /* another ability, offered after the Digimon's own */
     /* 0x29 */ u8 expCurve;
     /* 0x2A */ u8 growth;
     /* 0x2B */ u8 unk2B;
     /* 0x2C */ u16 skills[4]; /* ids of data_02113698, the skills (as many as
-                               * their names), a Digimon's first unk54 */
-    /* 0x34 */ u8 unk34; /* func_ov006_02287af4 shows the Digimon's unk54[0] from
+                               * their names), the first of a Digimon's skills */
+    /* 0x34 */ u8 unk34; /* func_ov006_02287af4 shows the Digimon's skills[0] from
                           * this level on */
     /* 0x35 */ u8 unk35[6];
     /* 0x3B */ u8 listed; /* 0 for a species that counts as another (func_020a3224

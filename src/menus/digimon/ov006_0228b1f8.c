@@ -265,7 +265,7 @@ void func_ov006_0228b8bc(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
 }
 
-/* Opens a button for each entry of the Digimon's unk54 list, up to seven, the
+/* Opens a button for each entry of the Digimon's skills list, up to seven, the
  * first one chosen: its color, one of the six from 0x31, is brightened. */
 void openStatusTechniqueButtons(struct StatusScreen *screen) {
     s32 count;
@@ -273,7 +273,7 @@ void openStatusTechniqueButtons(struct StatusScreen *screen) {
 
     func_020a29c4(screen->species, &screen->work->digimon);
     for (count = 0; count < 7; count++) {
-        if (screen->work->digimon.unk54[count] == 0xFFFF) {
+        if (screen->work->digimon.skills[count] == 0xFFFF) {
             break;
         }
     }
@@ -354,47 +354,47 @@ void func_ov006_0228b468(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (screen->cursor) {
             case 0:
                 func_020a29c4(screen->species, &screen->work->digimon);
-                species = loadSpeciesData(screen->work->digimon.unk4);
+                species = loadSpeciesData(screen->work->digimon.species);
                 if (screen->work->digimon.level >= species->unk34) {
-                    func_02056788(0, screen->work->digimon.unk54[0]);
+                    func_02056788(0, screen->work->digimon.skills[0]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 1:
                 func_020a29c4(screen->species, &screen->work->digimon);
-                species = loadSpeciesData(screen->work->digimon.unk4);
+                species = loadSpeciesData(screen->work->digimon.species);
                 if (screen->work->digimon.level >= species->unk35[0]) {
-                    func_02056788(0, screen->work->digimon.unk54[1]);
+                    func_02056788(0, screen->work->digimon.skills[1]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 2:
                 func_020a29c4(screen->species, &screen->work->digimon);
-                species = loadSpeciesData(screen->work->digimon.unk4);
+                species = loadSpeciesData(screen->work->digimon.species);
                 if (screen->work->digimon.level >= species->unk35[1]) {
-                    func_02056788(0, screen->work->digimon.unk54[2]);
+                    func_02056788(0, screen->work->digimon.skills[2]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 3:
                 func_020a29c4(screen->species, &screen->work->digimon);
-                species = loadSpeciesData(screen->work->digimon.unk4);
+                species = loadSpeciesData(screen->work->digimon.species);
                 if (screen->work->digimon.level >= species->unk35[2]) {
-                    func_02056788(0, screen->work->digimon.unk54[3]);
+                    func_02056788(0, screen->work->digimon.skills[3]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 4:
                 func_020a29c4(screen->species, &screen->work->digimon);
-                func_02056788(0, screen->work->digimon.unk54[4]);
+                func_02056788(0, screen->work->digimon.skills[4]);
                 break;
             case 5:
                 func_020a29c4(screen->species, &screen->work->digimon);
-                func_02056788(0, screen->work->digimon.unk54[5]);
+                func_02056788(0, screen->work->digimon.skills[5]);
                 break;
         }
     }

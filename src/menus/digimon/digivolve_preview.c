@@ -86,7 +86,7 @@ void func_ov006_02292ff8(struct DigivolveScreen *screen) {
     screen->work->unk144 = createSubSprite(0x20C, 0, 0, 0xC, 0);
     addSubSpriteFlags(screen->work->unk144, SPRITE_HIDDEN);
     screen->work->unk148      = createSubSprite(0x20B, 0, 0, 0xC, 0);
-    screen->work->actor       = func_020c7ed8((u16) func_020a3224(screen->digimon->unk4), 0, 0, 0);
+    screen->work->actor       = func_020c7ed8((u16) func_020a3224(screen->digimon->species), 0, 0, 0);
     screen->work->targetActor = func_020c7ed8((u16) func_020a3224(screen->species), 0, 0, 1);
     screen->work->unk154      = createSubSprite(0x1FC, 0, 0, 0xA, 0);
     addSubSpriteFlags(screen->work->unk154, SPRITE_HIDDEN);
@@ -231,30 +231,30 @@ void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
         params.digimon = &screen->work->preview;
     }
     params.unk16 = 0xB;
-    if (params.digimon->unk48 > screen->digimon->unk48) {
+    if (params.digimon->attack > screen->digimon->attack) {
         params.modes[0] = 1;
-    } else if (params.digimon->unk48 < screen->digimon->unk48) {
+    } else if (params.digimon->attack < screen->digimon->attack) {
         params.modes[0] = 2;
     } else {
         params.modes[0] = 0;
     }
-    if (params.digimon->unk4A > screen->digimon->unk4A) {
+    if (params.digimon->defense > screen->digimon->defense) {
         params.modes[1] = 1;
-    } else if (params.digimon->unk4A < screen->digimon->unk4A) {
+    } else if (params.digimon->defense < screen->digimon->defense) {
         params.modes[1] = 2;
     } else {
         params.modes[1] = 0;
     }
-    if (params.digimon->unk4C > screen->digimon->unk4C) {
+    if (params.digimon->spirit > screen->digimon->spirit) {
         params.modes[2] = 1;
-    } else if (params.digimon->unk4C < screen->digimon->unk4C) {
+    } else if (params.digimon->spirit < screen->digimon->spirit) {
         params.modes[2] = 2;
     } else {
         params.modes[2] = 0;
     }
-    if (params.digimon->unk4E > screen->digimon->unk4E) {
+    if (params.digimon->speed > screen->digimon->speed) {
         params.modes[3] = 1;
-    } else if (params.digimon->unk4E < screen->digimon->unk4E) {
+    } else if (params.digimon->speed < screen->digimon->speed) {
         params.modes[3] = 2;
     } else {
         params.modes[3] = 0;

@@ -94,7 +94,7 @@ void func_ov006_0228c780(struct StatusScreen *screen) {
     screen->work->digimon.expCurve = 0xFF;
     screen->work->digimon.unk1D    = 0xFF;
     params.digimon                 = &screen->work->digimon;
-    species                        = loadSpeciesData(params.digimon->unk4);
+    species                        = loadSpeciesData(params.digimon->species);
     params.window                  = screen->windows[8];
     params.x                       = 1;
     params.y                       = 0;
@@ -114,7 +114,7 @@ void func_ov006_0228c780(struct StatusScreen *screen) {
     params.unk26                   = 0;
     func_02054e00(0, &params);
     if (params.digimon->level >= species->unk34) {
-        skill.item = params.digimon->unk54[0];
+        skill.item = params.digimon->skills[0];
     } else {
         skill.item = 0xFFFF;
     }
@@ -180,7 +180,7 @@ void func_ov006_0228c660(struct StatusScreen *screen) {
     params.unk12                   = 2;
     params.unk14                   = 0;
     func_02053200(0, &params);
-    ability.unkA   = params.digimon->unk22[0];
+    ability.unkA   = params.digimon->abilities[0];
     ability.unkC   = params.digimon->unk2C[0];
     ability.window = screen->windows[5];
     ability.x      = 1;

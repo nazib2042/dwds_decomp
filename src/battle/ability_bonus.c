@@ -28,7 +28,7 @@ void getAbilities(s32 kind, s32 id, s16 *abilities) {
     copyAbilities(kind, id, digimon, abilities);
 }
 
-/* Copies the 4 abilities of the Digimon with the id (its unk22), or of the
+/* Copies the 4 abilities of the Digimon with the id (its abilities), or of the
  * enemy record when kind says enemy, into abilities. */
 void copyAbilities(s32 kind, s32 id, struct Digimon *digimon, s16 *abilities) {
     s32 i;
@@ -36,7 +36,7 @@ void copyAbilities(s32 kind, s32 id, struct Digimon *digimon, s16 *abilities) {
 
     if (kind != DIGIMON_KIND_ENEMY) {
         for (i = 0; i < 4; i++) {
-            abilities[i] = digimon->unk22[i];
+            abilities[i] = digimon->abilities[i];
         }
     } else if (kind == DIGIMON_KIND_ENEMY) {
         enemy = func_020a14e8(id);
@@ -121,7 +121,7 @@ s32 computeAttackBonus(s32 kind, s32 id, struct Digimon *digimon) {
     s32 digimonId;
 
     if (kind != DIGIMON_KIND_ENEMY) {
-        base = digimon->unk48;
+        base = digimon->attack;
     } else {
         base = (func_020a14e8(id))->attack;
     }
@@ -156,7 +156,7 @@ s32 computeDefenseBonus(s32 kind, s32 id, struct Digimon *digimon) {
     s32 digimonId;
 
     if (kind != DIGIMON_KIND_ENEMY) {
-        base = digimon->unk4A;
+        base = digimon->defense;
     } else {
         base = (func_020a14e8(id))->defense;
     }
@@ -191,7 +191,7 @@ s32 computeSpiritBonus(s32 kind, s32 id, struct Digimon *digimon) {
     s32 digimonId;
 
     if (kind != DIGIMON_KIND_ENEMY) {
-        base = digimon->unk4C;
+        base = digimon->spirit;
     } else {
         base = (func_020a14e8(id))->spirit;
     }
@@ -226,7 +226,7 @@ s32 computeSpeedBonus(s32 kind, s32 id, struct Digimon *digimon) {
     s32 digimonId;
 
     if (kind != DIGIMON_KIND_ENEMY) {
-        base = digimon->unk4E;
+        base = digimon->speed;
     } else {
         base = (func_020a14e8(id))->speed;
     }

@@ -314,7 +314,7 @@ s32 func_0208e3b0(struct ScriptThread *thread) {
     task->flags    = 1;
     task->text     = text;
     task->nameText = digimon - SCRIPT_DIGIMON_FIRST + MESSAGE_ID_DIGIMON_NAME;
-    task->unk2A    = func_020a31c4(speaker->unk4);
+    task->unk2A    = func_020a31c4(speaker->species);
     task->window   = window->window;
     task->unk30    = window->unk2E;
     task->unk64    = window->unk26;
@@ -345,7 +345,7 @@ s32 func_0208e2d8(struct ScriptThread *thread) {
     task->flags    = 1;
     task->text     = text;
     task->nameText = digimon - SCRIPT_DIGIMON_FIRST + MESSAGE_ID_DIGIMON_NAME;
-    task->unk2A    = func_020a31c4(speaker->unk4);
+    task->unk2A    = func_020a31c4(speaker->species);
     task->window   = window->window;
     task->unk30    = window->unk2E;
     task->unk64    = window->unk26;

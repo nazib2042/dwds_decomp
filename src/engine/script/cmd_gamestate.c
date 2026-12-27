@@ -133,7 +133,7 @@ s32 func_0208b2b4(s32 condition, struct Digimon *digimon) {
         return 1;
     }
     if (condition < CONDITION_UNK1D) {
-        if (digimon->unk4 == condition) {
+        if (digimon->species == condition) {
             fits = 1;
         } else {
             fits = 0;
@@ -156,7 +156,7 @@ s32 func_0208b2b4(s32 condition, struct Digimon *digimon) {
         }
         return fits;
     }
-    if (digimon->unk1E == condition - CONDITION_UNK1E) {
+    if (digimon->stage == condition - CONDITION_UNK1E) {
         return 1;
     }
     return 0;

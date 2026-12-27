@@ -211,7 +211,7 @@ void func_02057770(void) {
                 func_02030f18(&status->images[1], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
-            formatNumber(status->digimon->unk48, 3, buffer, 0);
+            formatNumber(status->digimon->attack, 3, buffer, 0);
             width         = func_0204c77c(buffer);
             image         = &status->images[1];
             image->bg     = status->unk30;
@@ -232,7 +232,7 @@ void func_02057770(void) {
                 func_02030f18(&status->images[2], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
-            formatNumber(status->digimon->unk4A, 3, buffer, 0);
+            formatNumber(status->digimon->defense, 3, buffer, 0);
             width         = func_0204c77c(buffer);
             image         = &status->images[2];
             image->bg     = status->unk30;
@@ -253,7 +253,7 @@ void func_02057770(void) {
                 func_02030f18(&status->images[3], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
-            formatNumber(status->digimon->unk4C, 3, buffer, 0);
+            formatNumber(status->digimon->spirit, 3, buffer, 0);
             width         = func_0204c77c(buffer);
             image         = &status->images[3];
             image->bg     = status->unk30;
@@ -274,7 +274,7 @@ void func_02057770(void) {
                 func_02030f18(&status->images[4], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
-            formatNumber(status->digimon->unk4E, 3, buffer, 0);
+            formatNumber(status->digimon->speed, 3, buffer, 0);
             width         = func_0204c77c(buffer);
             image         = &status->images[4];
             image->bg     = status->unk30;

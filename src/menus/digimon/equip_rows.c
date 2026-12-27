@@ -78,70 +78,70 @@ void func_ov006_02285424(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->techniques->cursor) {
             case 0:
                 if (menu->work->digimon->unk62[0] == 0xFFFF) {
-                    species = loadSpeciesData(menu->work->digimon->unk4);
+                    species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk34) {
-                        func_02056788(0, menu->work->digimon->unk54[0]);
+                        func_02056788(0, menu->work->digimon->skills[0]);
                     } else {
                         func_02056788(0, 0xFFFF);
                     }
-                } else if (menu->work->digimon->unk54[0] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->unk54[0]);
+                } else if (menu->work->digimon->skills[0] != 0xFFFF) {
+                    func_02056788(0, menu->work->digimon->skills[0]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 1:
                 if (menu->work->digimon->unk62[1] == 0xFFFF) {
-                    species = loadSpeciesData(menu->work->digimon->unk4);
+                    species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk35[0]) {
-                        func_02056788(0, menu->work->digimon->unk54[1]);
+                        func_02056788(0, menu->work->digimon->skills[1]);
                     } else {
                         func_02056788(0, 0xFFFF);
                     }
-                } else if (menu->work->digimon->unk54[1] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->unk54[1]);
+                } else if (menu->work->digimon->skills[1] != 0xFFFF) {
+                    func_02056788(0, menu->work->digimon->skills[1]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 2:
                 if (menu->work->digimon->unk62[2] == 0xFFFF) {
-                    species = loadSpeciesData(menu->work->digimon->unk4);
+                    species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk35[1]) {
-                        func_02056788(0, menu->work->digimon->unk54[2]);
+                        func_02056788(0, menu->work->digimon->skills[2]);
                     } else {
                         func_02056788(0, 0xFFFF);
                     }
-                } else if (menu->work->digimon->unk54[2] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->unk54[2]);
+                } else if (menu->work->digimon->skills[2] != 0xFFFF) {
+                    func_02056788(0, menu->work->digimon->skills[2]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 3:
                 if (menu->work->digimon->unk62[3] == 0xFFFF) {
-                    species = loadSpeciesData(menu->work->digimon->unk4);
+                    species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk35[2]) {
-                        func_02056788(0, menu->work->digimon->unk54[3]);
+                        func_02056788(0, menu->work->digimon->skills[3]);
                     } else {
                         func_02056788(0, 0xFFFF);
                     }
-                } else if (menu->work->digimon->unk54[3] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->unk54[3]);
+                } else if (menu->work->digimon->skills[3] != 0xFFFF) {
+                    func_02056788(0, menu->work->digimon->skills[3]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 4:
-                if (menu->work->digimon->unk54[4] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->unk54[4]);
+                if (menu->work->digimon->skills[4] != 0xFFFF) {
+                    func_02056788(0, menu->work->digimon->skills[4]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 5:
-                if (menu->work->digimon->unk54[5] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->unk54[5]);
+                if (menu->work->digimon->skills[5] != 0xFFFF) {
+                    func_02056788(0, menu->work->digimon->skills[5]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
@@ -187,7 +187,7 @@ void closeTraitRows(struct DigimonMenu *menu) {
 }
 
 /* The callback of the traits' rows: a touch moves the cursor and shows the
- * row's trait, one of the four the Digimon has learned (unk22) or, last, its
+ * row's trait, one of the four the Digimon has learned (abilities) or, last, its
  * species' (unk28). B or a touch of the rect at (16, 168) leaves for state
  * 0x23FA. */
 void func_ov006_02285154(s16 button, s16 cursor, struct ButtonGroup *group) {
@@ -211,22 +211,22 @@ void func_ov006_02285154(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->traits->cursor) {
             case 0:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->unk22[0], digimon->unk2C[0]);
+                func_02053868(0, digimon->abilities[0], digimon->unk2C[0]);
                 break;
             case 1:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->unk22[1], digimon->unk2C[1]);
+                func_02053868(0, digimon->abilities[1], digimon->unk2C[1]);
                 break;
             case 2:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->unk22[2], digimon->unk2C[2]);
+                func_02053868(0, digimon->abilities[2], digimon->unk2C[2]);
                 break;
             case 3:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->unk22[3], digimon->unk2C[3]);
+                func_02053868(0, digimon->abilities[3], digimon->unk2C[3]);
                 break;
             case 4:
-                species = loadSpeciesData(menu->work->digimon->unk4);
+                species = loadSpeciesData(menu->work->digimon->species);
                 func_02053868(0, species->unk28, -1);
                 break;
         }

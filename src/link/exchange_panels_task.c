@@ -115,12 +115,12 @@ void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group) {
             changed            = 1;
         }
     }
-    if (exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->unk4 != -1) {
+    if (exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->species != -1) {
         if (work[0] == 0) {
             func_02067a50(1, (struct Digimon *) exchange->unk28, 7, 0xC, 0x14, 2, 1);
             work[0] = 1;
         }
-    } else if (((struct Digimon *) exchange->unk28)->unk4 == -1 && work[0] == 1) {
+    } else if (((struct Digimon *) exchange->unk28)->species == -1 && work[0] == 1) {
         func_020678bc(1);
         work[0] = 0;
     }
@@ -133,7 +133,7 @@ void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 func_020423f0(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
                 break;
             case 1:
-                if (exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->unk4 != -1) {
+                if (exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->species != -1) {
                     func_ov005_0227fdd8((struct Digimon *) exchange->unk28);
                 }
                 func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x20, 0x18, 4, 0x40, 0x40);
@@ -155,7 +155,7 @@ void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group) {
             func_02042e7c(0x10, 0xA, 0xC, 2);
             return;
         }
-        if (exchange->unk4C[0] == 2 && exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->unk4 != -1) {
+        if (exchange->unk4C[0] == 2 && exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->species != -1) {
             func_02068638(exchange);
             exchange->subState++;
         }

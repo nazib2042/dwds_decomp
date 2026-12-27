@@ -157,7 +157,7 @@ void func_ov002_02246ca4(s16 x, s16 y) {
         digimon       = (struct Digimon *) getDigimon(status->unk14);
         name          = (u16 *) getDigimonName(status->unk14);
         p             = name;
-        speciesSprite = func_020a31c4(digimon->unk4);
+        speciesSprite = func_020a31c4(digimon->species);
         icon          = digimon->unk1A;
         oneNumber     = 0;
     } else if (isLocalBattle()) {
@@ -173,7 +173,7 @@ void func_ov002_02246ca4(s16 x, s16 y) {
         digimon       = findLinkPartyDigimon(status->unk14);
         name          = (u16 *) digimon->name;
         p             = name;
-        speciesSprite = func_020a31c4(digimon->unk4);
+        speciesSprite = func_020a31c4(digimon->species);
         icon          = digimon->unk1A;
         oneNumber     = 1;
     }
@@ -292,7 +292,7 @@ void func_ov002_022468c4(u8 index, s16 x, s16 y) {
         digimon       = (struct Digimon *) getDigimon(status->unk14);
         text          = (u16 *) getDigimonName(status->unk14);
         p             = text;
-        speciesSprite = func_020a31c4(digimon->unk4);
+        speciesSprite = func_020a31c4(digimon->species);
         icon          = digimon->unk1A;
     } else if (isLocalBattle()) {
         spriteId      = 0x150;
@@ -306,7 +306,7 @@ void func_ov002_022468c4(u8 index, s16 x, s16 y) {
         digimon       = findLinkPartyDigimon(status->unk14);
         text          = (u16 *) digimon->name;
         p             = text;
-        speciesSprite = func_020a31c4(digimon->unk4);
+        speciesSprite = func_020a31c4(digimon->species);
         icon          = digimon->unk1A;
     }
     createSlotSprite((u16) spriteId, panel->pos.x.part.whole, panel->pos.y.part.whole, 7, 0, panel->sprites[0]);

@@ -236,7 +236,7 @@ void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon) {
     params.unk2A   = 0;
     params.unk2C   = 1;
     drawStatusWindow(0, &params);
-    chr    = (u16) func_020a31d8(digimon->unk4);
+    chr    = (u16) func_020a31d8(digimon->species);
     offset = getSpriteOffset(chr);
     placeMainBattleChr(chr, (s16) (offset->x + 0xC0), (s16) (offset->y + offset->y / 2 + 0xA0), 0, 0, 0, 0, 0);
     setMainBattleChrPriority(0, 3);

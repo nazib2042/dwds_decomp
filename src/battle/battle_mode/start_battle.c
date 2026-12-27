@@ -136,14 +136,14 @@ s32 func_ov002_0224ce70(struct Battle *battle, s32 unit, s32 kind, s32 value) {
 void func_ov002_0224cda4(struct BattleStats *stats, struct Digimon *digimon) {
     s32 i;
 
-    digimon->hp    = stats->hp;
-    digimon->maxHp = stats->maxHp;
-    digimon->mp    = stats->mp;
-    digimon->maxMp = stats->maxMp;
-    digimon->unk48 = stats->statParts[0][0] + stats->statParts[0][1] + stats->statParts[0][2];
-    digimon->unk4A = stats->statParts[1][0] + stats->statParts[1][1] + stats->statParts[1][2];
-    digimon->unk4C = stats->statParts[2][0] + stats->statParts[2][1] + stats->statParts[2][2];
-    digimon->unk4E = stats->statParts[3][0] + stats->statParts[3][1] + stats->statParts[3][2];
+    digimon->hp      = stats->hp;
+    digimon->maxHp   = stats->maxHp;
+    digimon->mp      = stats->mp;
+    digimon->maxMp   = stats->maxMp;
+    digimon->attack  = stats->statParts[0][0] + stats->statParts[0][1] + stats->statParts[0][2];
+    digimon->defense = stats->statParts[1][0] + stats->statParts[1][1] + stats->statParts[1][2];
+    digimon->spirit  = stats->statParts[2][0] + stats->statParts[2][1] + stats->statParts[2][2];
+    digimon->speed   = stats->statParts[3][0] + stats->statParts[3][1] + stats->statParts[3][2];
     if (stats->unk58 == 0xFF) {
         digimon->unk100 = 0xFFFF;
     } else {
@@ -151,7 +151,7 @@ void func_ov002_0224cda4(struct BattleStats *stats, struct Digimon *digimon) {
     }
     digimon->unk72 = stats->unkBC;
     for (i = 0; i < 4; i++) {
-        digimon->unk22[i] = stats->abilities[i];
+        digimon->abilities[i] = stats->abilities[i];
     }
 }
 

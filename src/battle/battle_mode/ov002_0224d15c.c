@@ -992,10 +992,10 @@ void func_ov002_0224d3a0(struct Battle *battle) {
             digimon = (struct Digimon *) getDigimon(unit->unk04);
             bonus   = 0;
             for (j = 0; j < 4; j++) {
-                if (digimon->unk22[j] == -1) {
+                if (digimon->abilities[j] == -1) {
                     continue;
                 }
-                ability = (struct Ability *) func_020a1250((u16) digimon->unk22[j]);
+                ability = (struct Ability *) func_020a1250((u16) digimon->abilities[j]);
                 if (ability->effect != 0x1a) {
                     continue;
                 }
@@ -1073,10 +1073,10 @@ void func_ov002_0224d1ec(struct Battle *battle) {
             digimon = (struct Digimon *) getDigimon(unit->unk04);
             bonus   = 0;
             for (j = 0; j < 4; j++) {
-                if (digimon->unk22[j] == -1) {
+                if (digimon->abilities[j] == -1) {
                     continue;
                 }
-                ability = (struct Ability *) func_020a1250((u16) digimon->unk22[j]);
+                ability = (struct Ability *) func_020a1250((u16) digimon->abilities[j]);
                 if (ability->effect != 0x2e) {
                     continue;
                 }

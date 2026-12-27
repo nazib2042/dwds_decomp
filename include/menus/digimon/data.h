@@ -211,7 +211,7 @@ struct StatusScreen {
     /* 0x24 */ u32 unk24;
     /* 0x28 */ u32 unk28;
     /* 0x2C */ u8 unk2C[4];
-    /* 0x30 */ s32 species;  /* func_020a29c4's id, the record's unk4 */
+    /* 0x30 */ s32 species;  /* func_020a29c4's id, the record's species */
     /* 0x34 */ u8 windows[9]; /* 0xFF for none */
     /* 0x3D */ u8 unk3D[3];
     /* 0x40 */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
@@ -231,7 +231,7 @@ struct LearnTraitGraphics {
 };
 
 /* The menu a Digimon whose four traits are set learns a new one in: it puts
- * the trait id into the slot of the Digimon's unk22 the cursor is on, or lets
+ * the trait id into the slot of the Digimon's abilities the cursor is on, or lets
  * it go (cursor 4). Its messages are FARM_TEXTS's 0x74 to 0x77 ("Unable to
  * learn more traits. Delete a trait?", "Unable to learn <id>. Is this OK?",
  * "Delete <slot> and learn <id>?", "Cancel learning <id>?"). Its task,

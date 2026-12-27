@@ -33,7 +33,7 @@ void func_020a3074(struct SaveData *save) {
     s32 i;
 
     for (i = 0; i < 40; i++) {
-        digimon[i].unk4 = -1;
+        digimon[i].species = -1;
     }
 }
 
@@ -289,9 +289,9 @@ void func_020a29c4(s32 species, struct Digimon *digimon) {
     u8 *name;
     s32 i;
 
-    speciesData   = loadSpeciesData(species);
-    name          = getSpeciesShortName(species);
-    digimon->unk4 = species;
+    speciesData      = loadSpeciesData(species);
+    name             = getSpeciesShortName(species);
+    digimon->species = species;
     /* match depends on copying the name as a 16-byte struct: it gives the
      * original's two-byte copy loop. */
     *(struct ShortName *) digimon->name = *(struct ShortName *) name;
@@ -300,22 +300,22 @@ void func_020a29c4(s32 species, struct Digimon *digimon) {
     digimon->expCurve                   = speciesData->expCurve;
     digimon->growth                     = speciesData->growth;
     digimon->unk1D                      = func_020a2f3c(speciesData->unk26);
-    digimon->unk1E                      = getSpeciesStage(species);
-    digimon->unk22[0]                   = speciesData->ability;
-    digimon->unk22[1]                   = -1;
-    digimon->unk22[2]                   = -1;
-    digimon->unk22[3]                   = -1;
+    digimon->stage                      = getSpeciesStage(species);
+    digimon->abilities[0]               = speciesData->ability;
+    digimon->abilities[1]               = -1;
+    digimon->abilities[2]               = -1;
+    digimon->abilities[3]               = -1;
     digimon->unk2C[0]                   = species;
     digimon->unk2C[1]                   = -1;
     digimon->unk2C[2]                   = -1;
     digimon->unk2C[3]                   = -1;
-    digimon->unk54[0]                   = speciesData->skills[0];
-    digimon->unk54[1]                   = speciesData->skills[1];
-    digimon->unk54[2]                   = speciesData->skills[2];
-    digimon->unk54[3]                   = speciesData->skills[3];
-    digimon->unk54[4]                   = 0xFFFF;
-    digimon->unk54[5]                   = 0xFFFF;
-    digimon->unk54[6]                   = 0xFFFF;
+    digimon->skills[0]                  = speciesData->skills[0];
+    digimon->skills[1]                  = speciesData->skills[1];
+    digimon->skills[2]                  = speciesData->skills[2];
+    digimon->skills[3]                  = speciesData->skills[3];
+    digimon->skills[4]                  = 0xFFFF;
+    digimon->skills[5]                  = 0xFFFF;
+    digimon->skills[6]                  = 0xFFFF;
     digimon->unk62[0]                   = 0xFFFF;
     digimon->unk62[1]                   = 0xFFFF;
     digimon->unk62[2]                   = 0xFFFF;
@@ -335,10 +335,10 @@ void func_020a29c4(s32 species, struct Digimon *digimon) {
     digimon->maxHp                      = speciesData->hp;
     digimon->mp                         = speciesData->mp;
     digimon->maxMp                      = speciesData->mp;
-    digimon->unk48                      = speciesData->attack;
-    digimon->unk4A                      = speciesData->defense;
-    digimon->unk4C                      = speciesData->spirit;
-    digimon->unk4E                      = speciesData->speed;
+    digimon->attack                     = speciesData->attack;
+    digimon->defense                    = speciesData->defense;
+    digimon->spirit                     = speciesData->spirit;
+    digimon->speed                      = speciesData->speed;
     digimon->unk50                      = speciesData->unk12;
     digimon->maxLevel                   = speciesData->aptitude;
     digimon->unk70                      = 0x21;

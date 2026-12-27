@@ -242,17 +242,17 @@ void func_02099d70(struct Digimon *digimon, s32 rate) {
         digimon->maxMp = 9999;
     }
     digimon->mp = digimon->maxMp;
-    digimon->unk48 += digimon->unk48 * rate * 4 / 100000;
-    if (digimon->unk48 > 999) {
-        digimon->unk48 = 999;
+    digimon->attack += digimon->attack * rate * 4 / 100000;
+    if (digimon->attack > 999) {
+        digimon->attack = 999;
     }
-    digimon->unk4A += digimon->unk4A * rate * 4 / 100000;
-    if (digimon->unk4A > 999) {
-        digimon->unk4A = 999;
+    digimon->defense += digimon->defense * rate * 4 / 100000;
+    if (digimon->defense > 999) {
+        digimon->defense = 999;
     }
-    digimon->unk4C += digimon->unk4C * rate * 4 / 100000;
-    if (digimon->unk4C > 999) {
-        digimon->unk4C = 999;
+    digimon->spirit += digimon->spirit * rate * 4 / 100000;
+    if (digimon->spirit > 999) {
+        digimon->spirit = 999;
     }
     digimon->maxLevel += digimon->maxLevel * rate * 4 / 100000;
     if (digimon->maxLevel > 99) {

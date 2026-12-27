@@ -527,7 +527,7 @@ void func_02081cd8(struct NameEntry *entry) {
                         break;
                     case 1:
                         digimon = (struct Digimon *) getDigimon(getNameEntryDigimon());
-                        setTextArg(1, getSpeciesShortName((s16) digimon->unk4));
+                        setTextArg(1, getSpeciesShortName((s16) digimon->species));
                         textId = 0xF1;
                         break;
                     case 2:

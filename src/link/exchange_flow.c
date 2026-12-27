@@ -23,7 +23,7 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             func_02030f18(exchange->unk2C, 0, sizeof(struct Digimon));
-            ((struct Digimon *) exchange->unk2C)->unk4 = -1;
+            ((struct Digimon *) exchange->unk2C)->species = -1;
             if (isLinkTransferBusy() != 0) {
                 return;
             }
@@ -136,7 +136,7 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             func_02030f18(exchange->unk2C, 0, sizeof(struct Digimon));
-            ((struct Digimon *) exchange->unk2C)->unk4 = -1;
+            ((struct Digimon *) exchange->unk2C)->species = -1;
             if (isLinkTransferBusy() != 0) {
                 return;
             }
@@ -249,7 +249,7 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             func_02030f18(exchange->unk2C, 0, sizeof(struct Digimon));
-            ((struct Digimon *) exchange->unk2C)->unk4 = -1;
+            ((struct Digimon *) exchange->unk2C)->species = -1;
             if (isLinkTransferBusy() != 0) {
                 return;
             }

@@ -11,7 +11,7 @@ struct Digimon;
 struct ScriptThread;
 
 /* The condition values of func_0208b2b4 and func_0208b0f4: below 2000 a
- * Digimon's unk4, then ranges of 100 for its unk1D, unk1A and unk1E; 9999
+ * Digimon's species, then ranges of 100 for its unk1D, unk1A and stage; 9999
  * fits any Digimon. */
 #define CONDITION_UNK1D 2000
 #define CONDITION_UNK1A 2100

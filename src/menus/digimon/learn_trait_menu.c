@@ -54,7 +54,7 @@ void tickLearnTraitMenu(void) {
             *(u32 *) &menu->graphics->unk30[4] = createSubSprite(0x3A9, 0, 0, 5, 0);
             *(u32 *) &menu->graphics->unk30[0] = createMainSprite(0x1F7, 0x10, 0xA8, 0xE, 0);
             *(u32 *) &menu->graphics->unk30[8] = createMainSprite(0x223, 0xA4, 0xB0, 0xF, 0);
-            chr                                = func_020a31d8(menu->digimon->unk4);
+            chr                                = func_020a31d8(menu->digimon->species);
             offset                             = getSpriteOffset(chr);
             placeSubBattleChr(chr, offset->x + 0xB8, offset->y + offset->y / 2 + 0xA8, 0, 0, 0, 0, 0);
             clearSubBattleChrFlags(0, 0x10);
@@ -273,8 +273,8 @@ void tickLearnTraitMenu(void) {
         case 0xC8:
             /* match depends on reading the trait id as unsigned: the ROM
              * loads it with ldrh. */
-            menu->digimon->unk22[menu->list->cursor] = *(u16 *) &menu->id;
-            menu->digimon->unk2C[menu->list->cursor] = menu->digimon->unk4;
+            menu->digimon->abilities[menu->list->cursor] = *(u16 *) &menu->id;
+            menu->digimon->unk2C[menu->list->cursor]     = menu->digimon->species;
             closeBackButton();
             menu->state = 0x384;
             break;
@@ -446,7 +446,7 @@ void func_ov006_0228ec38(struct LearnTraitMenu *menu) {
     params.unk14   = 0;
     func_02053200(0, &params);
 
-    ability.unkA   = menu->digimon->unk22[0];
+    ability.unkA   = menu->digimon->abilities[0];
     ability.unkC   = menu->digimon->unk2C[0];
     ability.window = menu->windows[3];
     ability.x      = 1;
@@ -551,7 +551,7 @@ void func_ov006_0228e900(struct LearnTraitMenu *menu) {
     s16 slot = menu->list->cursor;
 
     if (slot < 4) {
-        func_02053868(0, menu->digimon->unk22[slot], menu->digimon->unk2C[slot]);
+        func_02053868(0, menu->digimon->abilities[slot], menu->digimon->unk2C[slot]);
     } else {
         func_02053868(0, menu->id, -1);
     }

@@ -1052,7 +1052,7 @@ void func_ov005_0228ae74(s8 slot) {
     for (i = 0; i < count; i++) {
         digimon = (struct Digimon *) getDigimon(data_ov005_022a1d7c[i]);
         data_ov005_022a1d4c[i] =
-            (u16) func_020c8410((u16) func_020a3224(digimon->unk4), layout->digimonPos[data_ov005_022a1d34[i]][0],
+            (u16) func_020c8410((u16) func_020a3224(digimon->species), layout->digimonPos[data_ov005_022a1d34[i]][0],
                                 layout->digimonPos[data_ov005_022a1d34[i]][1], (u16) (0x20 + i));
         setMainActorFlags(data_ov005_022a1d4c[i], 0x100);
         if ((digimon->unk108 & 0x10) == 0) {
@@ -1087,7 +1087,7 @@ void func_ov005_0228ad10(s8 slot) {
     for (i = 0; i < count; i++) {
         digimon = (struct Digimon *) getDigimon(data_ov005_022a1d9c[i]);
         FARM_DIGIMON_ACTORS[i] =
-            (u16) func_020c7ed8((u16) func_020a3224(digimon->unk4), layout->digimonPos[data_021e5cd0[i]][0],
+            (u16) func_020c7ed8((u16) func_020a3224(digimon->species), layout->digimonPos[data_021e5cd0[i]][0],
                                 layout->digimonPos[data_021e5cd0[i]][1], (u16) (0x20 + i));
         setSubActorFlags(FARM_DIGIMON_ACTORS[i], 0x100);
         if ((digimon->unk108 & 0x10) == 0) {

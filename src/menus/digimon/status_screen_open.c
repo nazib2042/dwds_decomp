@@ -55,16 +55,16 @@ void func_ov006_0228e6c4(s16 touched, s16 cursor, struct ButtonGroup *group) {
         func_020846bc((s16) (menu->list->cursor + 0x37), 1, 8);
         switch (menu->list->cursor) {
             case 0:
-                func_02053868(0, menu->digimon->unk22[0], menu->digimon->unk2C[0]);
+                func_02053868(0, menu->digimon->abilities[0], menu->digimon->unk2C[0]);
                 break;
             case 1:
-                func_02053868(0, menu->digimon->unk22[1], menu->digimon->unk2C[1]);
+                func_02053868(0, menu->digimon->abilities[1], menu->digimon->unk2C[1]);
                 break;
             case 2:
-                func_02053868(0, menu->digimon->unk22[2], menu->digimon->unk2C[2]);
+                func_02053868(0, menu->digimon->abilities[2], menu->digimon->unk2C[2]);
                 break;
             case 3:
-                func_02053868(0, menu->digimon->unk22[3], menu->digimon->unk2C[3]);
+                func_02053868(0, menu->digimon->abilities[3], menu->digimon->unk2C[3]);
                 break;
             case 4:
                 func_02053868(0, menu->id, -1);
@@ -74,28 +74,28 @@ void func_ov006_0228e6c4(s16 touched, s16 cursor, struct ButtonGroup *group) {
     if ((getPadPressed() & PAD_BUTTON_A) != 0 || takeButtonGroupTap(taskId) != 0) {
         switch (menu->list->cursor) {
             case 0:
-                if (menu->digimon->unk22[0] != -1) {
+                if (menu->digimon->abilities[0] != -1) {
                     func_ov006_0228e9bc(menu);
                     menu->state = 0x44C;
                     closeBackButton();
                 }
                 break;
             case 1:
-                if (menu->digimon->unk22[1] != -1) {
+                if (menu->digimon->abilities[1] != -1) {
                     func_ov006_0228e9bc(menu);
                     menu->state = 0x44C;
                     closeBackButton();
                 }
                 break;
             case 2:
-                if (menu->digimon->unk22[2] != -1) {
+                if (menu->digimon->abilities[2] != -1) {
                     func_ov006_0228e9bc(menu);
                     menu->state = 0x44C;
                     closeBackButton();
                 }
                 break;
             case 3:
-                if (menu->digimon->unk22[3] != -1) {
+                if (menu->digimon->abilities[3] != -1) {
                     func_ov006_0228e9bc(menu);
                     menu->state = 0x44C;
                     closeBackButton();
@@ -123,7 +123,7 @@ void func_ov006_0228e648(struct LearnTraitMenu *menu) {
  * cursor is on. */
 void func_ov006_0228e5d8(struct LearnTraitMenu *menu) {
     setTextArg(0, getAbilityName(menu->id));
-    setTextArg(1, getAbilityName(menu->digimon->unk22[menu->list->cursor]));
+    setTextArg(1, getAbilityName(menu->digimon->abilities[menu->list->cursor]));
     openFarmMessage(0x76, 1, 8, 0xB, 0xD, 4);
 }
 

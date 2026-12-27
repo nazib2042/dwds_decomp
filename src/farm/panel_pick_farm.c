@@ -131,9 +131,10 @@ void func_ov005_022833e4(void) {
             if (!(task->flags & 1)) {
                 window->sprites[0] = createLoopingMainSprite(0x1E7, (s16) ((window->x + 0x15) * 8),
                                                              (s16) ((window->y + 0x11) * 8), 0, 0, 0x40, 1, 0);
-                task->actor = func_020c7ed8((u16) func_020a3224(digimon->unk4), (s16) (viewX.part.whole + (window->x + 3) * 8),
-                                            (s16) (viewY.part.whole + (window->y + 0x13) * 8), 0x28);
-                actor       = getSubActor(task->actor);
+                task->actor =
+                    func_020c7ed8((u16) func_020a3224(digimon->species), (s16) (viewX.part.whole + (window->x + 3) * 8),
+                                  (s16) (viewY.part.whole + (window->y + 0x13) * 8), 0x28);
+                actor              = getSubActor(task->actor);
                 actor->unk80       = 1;
                 actor->unk82       = 0x40;
                 window->sprites[5] = createLoopingMainSprite(0x157, (s16) ((window->x + 0xE) * 8),

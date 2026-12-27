@@ -198,7 +198,7 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
         panels->actors[index] = -1;
     }
     panels->actors[index] =
-        func_020c7ed8((u16) func_020a3224(digimon->unk4), (s16) (x * 8), (s16) (y * 8 + 0x18), actorPalette);
+        func_020c7ed8((u16) func_020a3224(digimon->species), (s16) (x * 8), (s16) (y * 8 + 0x18), actorPalette);
     setSubActorPriority(panels->actors[index], 0);
     addSubActorFlags(panels->actors[index], 0x40000);
 }

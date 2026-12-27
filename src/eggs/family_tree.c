@@ -219,7 +219,7 @@ void func_020985d0(u8 window, struct Digimon *digimon, s32 index) {
                 tamer = (u16 *) PLAYER_NAME.text;
             }
             displayName = (u16 *) digimon->name;
-            species     = (u16) digimon->unk4;
+            species     = (u16) digimon->species;
             break;
         case 1:
             ancestor = &digimon->parents[0];

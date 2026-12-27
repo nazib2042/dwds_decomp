@@ -18,7 +18,7 @@ void func_0205c064(s32 id, u16 item) {
     }
     digimon = getDigimon(id);
     for (i = 0; i < 7; i++) {
-        if (digimon->unk54[i] >= SKILL_COUNT) {
+        if (digimon->skills[i] >= SKILL_COUNT) {
             break;
         }
     }
@@ -30,8 +30,8 @@ void func_0205c064(s32 id, u16 item) {
         return;
     }
     if (data->skill != NO_ITEM) {
-        digimon->unk54[i] = data->skill;
-        digimon->unk62[i] = item;
+        digimon->skills[i] = data->skill;
+        digimon->unk62[i]  = item;
     }
 }
 
@@ -51,13 +51,13 @@ void func_0205bfdc(s32 id) {
     digimon = getDigimon(id);
     for (i = 0; i < 7; i++) {
         for (j = 6; j > i; j--) {
-            if (digimon->unk54[j - 1] >= SKILL_COUNT) {
-                tmp                   = digimon->unk54[j];
-                digimon->unk54[j]     = digimon->unk54[j - 1];
-                digimon->unk54[j - 1] = tmp;
-                tmp                   = digimon->unk62[j];
-                digimon->unk62[j]     = digimon->unk62[j - 1];
-                digimon->unk62[j - 1] = tmp;
+            if (digimon->skills[j - 1] >= SKILL_COUNT) {
+                tmp                    = digimon->skills[j];
+                digimon->skills[j]     = digimon->skills[j - 1];
+                digimon->skills[j - 1] = tmp;
+                tmp                    = digimon->unk62[j];
+                digimon->unk62[j]      = digimon->unk62[j - 1];
+                digimon->unk62[j - 1]  = tmp;
             }
         }
     }
@@ -91,8 +91,8 @@ void func_0205bf38(s32 id, u16 item) {
     if (data->skill == NO_ITEM) {
         return;
     }
-    digimon->unk54[i] = NO_ITEM;
-    digimon->unk62[i] = NO_ITEM;
+    digimon->skills[i] = NO_ITEM;
+    digimon->unk62[i]  = NO_ITEM;
     func_0205bfdc(id);
 }
 

@@ -326,21 +326,21 @@ void func_ov002_0224a27c(u8 unit) {
     stats->unk04 = 0;
     if (unit <= LAST_ALLY_UNIT) {
         digimon                = (struct Digimon *) getDigimon(battleUnit->unk04);
-        species                = loadSpeciesData(digimon->unk4);
-        stats->id              = digimon->unk4;
+        species                = loadSpeciesData(digimon->species);
+        stats->id              = digimon->species;
         stats->unk05           = digimon->unk1A;
         stats->unk06[0]        = digimon->level;
         stats->hp              = digimon->hp;
         stats->maxHp           = digimon->maxHp;
         stats->mp              = digimon->mp;
         stats->maxMp           = digimon->maxMp;
-        stats->statParts[0][0] = digimon->unk48;
+        stats->statParts[0][0] = digimon->attack;
         stats->statParts[0][0] += getAttackBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
-        stats->statParts[1][0] = digimon->unk4A;
+        stats->statParts[1][0] = digimon->defense;
         stats->statParts[1][0] += getDefenseBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
-        stats->statParts[2][0] = digimon->unk4C;
+        stats->statParts[2][0] = digimon->spirit;
         stats->statParts[2][0] += getSpiritBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
-        stats->statParts[3][0] = digimon->unk4E;
+        stats->statParts[3][0] = digimon->speed;
         stats->statParts[3][0] += getSpeedBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
         if (isLinkBattle()) {
             value = func_02081014(0);
@@ -386,7 +386,7 @@ void func_ov002_0224a27c(u8 unit) {
         }
         count = 0;
         for (i = 0; i < 7; i++) {
-            skill = func_020a1268(digimon->unk54[i]);
+            skill = func_020a1268(digimon->skills[i]);
             if (skill == NULL) {
                 continue;
             }
@@ -401,7 +401,7 @@ void func_ov002_0224a27c(u8 unit) {
                 continue;
             }
         addAllySkill:
-            ((struct BattleStatsSkillsView *) stats)->skills[count].id = digimon->unk54[i];
+            ((struct BattleStatsSkillsView *) stats)->skills[count].id = digimon->skills[i];
             if (skill->mpCost <= stats->mp) {
                 ((struct BattleStatsSkillsView *) stats)->skills[count].unk2 = 0;
             } else {
@@ -426,7 +426,7 @@ void func_ov002_0224a27c(u8 unit) {
         stats->statKind = 0xFF;
         stats->statUnk  = 0;
         for (i = 0; i < 4; i++) {
-            stats->abilities[i] = digimon->unk22[i];
+            stats->abilities[i] = digimon->abilities[i];
         }
         stats->unkBC = digimon->unk72;
     } else {
@@ -503,21 +503,21 @@ void func_ov002_0224a27c(u8 unit) {
             }
         } else {
             linkDigimon            = getLinkPartyDigimon((s8) (unit - FIRST_ENEMY_UNIT));
-            linkSpecies            = loadSpeciesData(linkDigimon->unk4);
-            stats->id              = linkDigimon->unk4;
+            linkSpecies            = loadSpeciesData(linkDigimon->species);
+            stats->id              = linkDigimon->species;
             stats->unk05           = linkDigimon->unk1A;
             stats->unk06[0]        = linkDigimon->level;
             stats->hp              = linkDigimon->hp;
             stats->maxHp           = linkDigimon->maxHp;
             stats->mp              = linkDigimon->mp;
             stats->maxMp           = linkDigimon->maxMp;
-            stats->statParts[0][0] = linkDigimon->unk48;
+            stats->statParts[0][0] = linkDigimon->attack;
             stats->statParts[0][0] += getAttackBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
-            stats->statParts[1][0] = linkDigimon->unk4A;
+            stats->statParts[1][0] = linkDigimon->defense;
             stats->statParts[1][0] += getDefenseBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
-            stats->statParts[2][0] = linkDigimon->unk4C;
+            stats->statParts[2][0] = linkDigimon->spirit;
             stats->statParts[2][0] += getSpiritBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
-            stats->statParts[3][0] = linkDigimon->unk4E;
+            stats->statParts[3][0] = linkDigimon->speed;
             stats->statParts[3][0] += getSpeedBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
             value = func_02081014(1);
             if (value >= 1) {
@@ -559,7 +559,7 @@ void func_ov002_0224a27c(u8 unit) {
             }
             linkCount = 0;
             for (i = 0; i < 7; i++) {
-                skill = func_020a1268(linkDigimon->unk54[i]);
+                skill = func_020a1268(linkDigimon->skills[i]);
                 if (skill == NULL) {
                     continue;
                 }
@@ -572,7 +572,7 @@ void func_ov002_0224a27c(u8 unit) {
                     continue;
                 }
             addLinkSkill:
-                ((struct BattleStatsSkillsView *) stats)->skills[linkCount].id = linkDigimon->unk54[i];
+                ((struct BattleStatsSkillsView *) stats)->skills[linkCount].id = linkDigimon->skills[i];
                 if (skill->mpCost <= stats->mp) {
                     ((struct BattleStatsSkillsView *) stats)->skills[linkCount].unk2 = 0;
                 } else {
@@ -597,7 +597,7 @@ void func_ov002_0224a27c(u8 unit) {
             stats->statKind = 0xFF;
             stats->statUnk  = 0;
             for (i = 0; i < 4; i++) {
-                stats->abilities[i] = linkDigimon->unk22[i];
+                stats->abilities[i] = linkDigimon->abilities[i];
             }
             stats->unkBC = linkDigimon->unk72;
         }

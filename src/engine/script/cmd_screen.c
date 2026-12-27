@@ -714,7 +714,7 @@ s32 func_02087e74(struct ScriptThread *thread) {
     return 1;
 }
 
-/* Command 0x158: goes on if one of the party's members has the unk4 given, else
+/* Command 0x158: goes on if one of the party's members has the species given, else
  * jumps. */
 s32 func_02087e04(struct ScriptThread *thread) {
     s16 id = resolveOperand(thread, thread->pc[1]);
@@ -727,7 +727,7 @@ s32 func_02087e04(struct ScriptThread *thread) {
         member = func_020a2d98(i);
         if (member != 0) {
             digimon = getDigimon(member);
-            value   = digimon->unk4;
+            value   = digimon->species;
             if (value == id) {
                 thread->pc += 2;
                 return 1;

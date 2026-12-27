@@ -44,7 +44,7 @@ void openDigivolveScreen(struct Digimon *digimon) {
     screen->task.onEnd        = onDigivolveScreenEnd;
     screen->digimon           = digimon;
     screen->state             = 0;
-    screen->species           = digimon->unk4;
+    screen->species           = digimon->species;
     screen->selected          = 0xFFFF;
     screen->chosen            = 0xFFFF;
     screen->subPaletteEffect  = -1;
@@ -96,7 +96,7 @@ void func_ov006_02297714(void) {
     screen             = DIGIVOLVE_SCREEN;
     screen->task.onEnd = onDigivolveScreenEnd;
     screen->state      = 0;
-    screen->species    = screen->digimon->unk4;
+    screen->species    = screen->digimon->species;
     screen->selected   = 0xFFFF;
     screen->chosen     = 0xFFFF;
     screen->work       = heapAlloc(sizeof(struct DigivolveWork), 4);

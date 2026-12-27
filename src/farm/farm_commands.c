@@ -348,7 +348,7 @@ void func_020b3614(void) {
             digimon = (struct Digimon *) getDigimon(task->digimon);
             status  = func_020a2c9c(digimon);
             if ((status & 0x16) == 0) {
-                func_020a04c0(digimon->unk4, 0x64);
+                func_020a04c0(digimon->species, 0x64);
             }
             if (status & 6) {
                 func_020a2b94(func_020b35cc(2));

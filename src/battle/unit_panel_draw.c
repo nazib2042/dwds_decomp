@@ -140,7 +140,7 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
     if (panel->unit <= 5) {
         spriteId      = 0x151;
         digimon       = getDigimon(status->unk14);
-        speciesSprite = func_020a31c4(digimon->unk4);
+        speciesSprite = func_020a31c4(digimon->species);
         animation     = digimon->unk1A;
         kind          = 1;
         digits        = 4;
@@ -172,7 +172,7 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
     } else {
         spriteId      = 0x152;
         digimon       = findLinkPartyDigimon(status->unk14);
-        speciesSprite = func_020a31c4(digimon->unk4);
+        speciesSprite = func_020a31c4(digimon->species);
         animation     = digimon->unk1A;
         kind          = 1;
         oneNumber     = TRUE;

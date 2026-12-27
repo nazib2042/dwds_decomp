@@ -326,34 +326,34 @@ void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct Fa
             }
             break;
         case FARM_EFFECT_ATTACK:
-            *before = digimon->unk48;
-            if (digimon->unk48 < max) {
-                digimon->unk48 += value;
-                if (digimon->unk48 > max) {
-                    digimon->unk48 = max;
+            *before = digimon->attack;
+            if (digimon->attack < max) {
+                digimon->attack += value;
+                if (digimon->attack > max) {
+                    digimon->attack = max;
                 }
             }
-            *after = digimon->unk48;
+            *after = digimon->attack;
             break;
         case FARM_EFFECT_DEFENSE:
-            *before = digimon->unk4A;
-            if (digimon->unk4A < max) {
-                digimon->unk4A += value;
-                if (digimon->unk4A > max) {
-                    digimon->unk4A = max;
+            *before = digimon->defense;
+            if (digimon->defense < max) {
+                digimon->defense += value;
+                if (digimon->defense > max) {
+                    digimon->defense = max;
                 }
             }
-            *after = digimon->unk4A;
+            *after = digimon->defense;
             break;
         case FARM_EFFECT_SPIRIT:
-            *before = digimon->unk4C;
-            if (digimon->unk4C < max) {
-                digimon->unk4C += value;
-                if (digimon->unk4C > max) {
-                    digimon->unk4C = max;
+            *before = digimon->spirit;
+            if (digimon->spirit < max) {
+                digimon->spirit += value;
+                if (digimon->spirit > max) {
+                    digimon->spirit = max;
                 }
             }
-            *after = digimon->unk4C;
+            *after = digimon->spirit;
             break;
         case 15:
             *before = digimon->maxLevel;
@@ -366,14 +366,14 @@ void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct Fa
             *after = digimon->maxLevel;
             break;
         case FARM_EFFECT_SPEED:
-            *before = digimon->unk4E;
-            if (digimon->unk4E < max) {
-                digimon->unk4E += value;
-                if (digimon->unk4E > max) {
-                    digimon->unk4E = max;
+            *before = digimon->speed;
+            if (digimon->speed < max) {
+                digimon->speed += value;
+                if (digimon->speed > max) {
+                    digimon->speed = max;
                 }
             }
-            *after = digimon->unk4E;
+            *after = digimon->speed;
             break;
         case FARM_EFFECT_STRESS:
             *before = func_020a09c0(digimon->id, 0);
@@ -391,10 +391,10 @@ void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct Fa
             digimon->hp = digimon->maxHp;
             digimon->maxMp -= digimon->maxMp * value / 100;
             digimon->mp = digimon->maxMp;
-            digimon->unk48 -= digimon->unk48 * value / 100;
-            digimon->unk4A -= digimon->unk4A * value / 100;
-            digimon->unk4C -= digimon->unk4C * value / 100;
-            digimon->unk4E -= digimon->unk4E * value / 100;
+            digimon->attack -= digimon->attack * value / 100;
+            digimon->defense -= digimon->defense * value / 100;
+            digimon->spirit -= digimon->spirit * value / 100;
+            digimon->speed -= digimon->speed * value / 100;
             break;
         case FARM_EFFECT_FOOD:
             addFood(value);

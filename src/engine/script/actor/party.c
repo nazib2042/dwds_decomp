@@ -71,7 +71,7 @@ s32 func_02093f14(struct ScriptThread *thread) {
 }
 
 /* Command 0x22: makes a sub actor (func_020c8410) of a kind at x, y and z and sets its flags (addMainActorFlags) to a 32-bit
- * operand; from SCRIPT_DIGIMON_FIRST on, the kind is the unk4 of that party Digimon (getDigimonAt). */
+ * operand; from SCRIPT_DIGIMON_FIRST on, the kind is the species of that party Digimon (getDigimonAt). */
 s32 func_02093e44(struct ScriptThread *thread) {
     u16 id;
     u16 z;
@@ -85,7 +85,7 @@ s32 func_02093e44(struct ScriptThread *thread) {
     z     = resolveOperand(thread, thread->pc[3]);
     flags = peekScriptWord(thread, 4);
     if (id >= SCRIPT_DIGIMON_FIRST) {
-        id = ((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->unk4;
+        id = ((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->species;
     }
     addMainActorFlags(func_020c8410(id, x, y, z), flags);
     thread->pc += 6;
@@ -107,7 +107,7 @@ s32 func_02093d5c(struct ScriptThread *thread) {
         z     = resolveOperand(thread, thread->pc[3]);
         flags = peekScriptWord(thread, 4);
         if (id >= SCRIPT_DIGIMON_FIRST) {
-            id = ((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->unk4;
+            id = ((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->species;
         }
         addSubActorFlags(func_020c7ed8(id, x, y, z), flags);
     }
@@ -117,7 +117,7 @@ s32 func_02093d5c(struct ScriptThread *thread) {
 
 /* Command: makes a main actor (func_020c79fc) of a kind at x, y and z and
  * sets its flags; from SCRIPT_DIGIMON_FIRST on, the kind is func_020a3224's
- * for that party Digimon's unk4. */
+ * for that party Digimon's species. */
 s32 func_02093c68(struct ScriptThread *thread) {
     u16 id;
     u16 z;
@@ -133,7 +133,7 @@ s32 func_02093c68(struct ScriptThread *thread) {
     flags = peekScriptWord(thread, 4);
     slot  = resolveOperand(thread, thread->pc[6]);
     if (id >= SCRIPT_DIGIMON_FIRST) {
-        id = func_020a3224(((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->unk4);
+        id = func_020a3224(((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->species);
     }
     func_020c79fc(id, x, y, z, slot);
     addMainActorFlags(slot, flags);
@@ -142,7 +142,7 @@ s32 func_02093c68(struct ScriptThread *thread) {
 }
 
 /* Command 0x25: makes main actor slot (func_020c7520) of a kind at x, y and z and sets its flags; from SCRIPT_DIGIMON_FIRST
- * on, the kind is func_020a3224's for that party Digimon's unk4. */
+ * on, the kind is func_020a3224's for that party Digimon's species. */
 s32 func_02093b5c(struct ScriptThread *thread) {
     u16 id;
     u16 z;
@@ -159,7 +159,7 @@ s32 func_02093b5c(struct ScriptThread *thread) {
         flags = peekScriptWord(thread, 4);
         slot  = resolveOperand(thread, thread->pc[6]);
         if (id >= SCRIPT_DIGIMON_FIRST) {
-            id = func_020a3224(((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->unk4);
+            id = func_020a3224(((struct Digimon *) getDigimonAt(id - SCRIPT_DIGIMON_FIRST))->species);
         }
         func_020c7520(id, x, y, z, slot);
         addSubActorFlags(slot, flags);

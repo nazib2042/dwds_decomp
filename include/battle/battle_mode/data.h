@@ -327,7 +327,7 @@ struct LinkSetupTask {
     /* 0x3C */ u8 showStep;    /* of showing the Digimon under the cursor, 0 when done */
     /* 0x3D */ u8 statusShown; /* the status of the Digimon under the cursor is drawn */
     /* 0x3E */ s16 showWait;   /* frames before its picture */
-    /* 0x40 */ s32 unk40;      /* the Digimon's unk4, for func_020a31d8 */
+    /* 0x40 */ s32 unk40;      /* the Digimon's species, for func_020a31d8 */
     /* 0x44 */ u8 cursor;
     /* 0x45 */ u8 held; /* the slot of the Digimon picked up to be moved, LINK_NOT_HELD for none */
     /* 0x46 */ u8 holding;

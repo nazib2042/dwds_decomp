@@ -323,7 +323,7 @@ void func_020ca1a8(s16 touched, s16 cursor, struct ButtonGroup *group) {
     }
 }
 
-/* Opens buttons for the Digimon's skills (unk54, which an id from 0x1B3 on
+/* Opens buttons for the Digimon's skills (which an id from 0x1B3 on
  * ends), the first lit. */
 /* match depends on count being read uninitialised, as the original does: it
  * starts from the caller's r10 before the loop increments it. */
@@ -332,7 +332,7 @@ void func_020ca0a8(struct StatsScreen *screen) {
     s32 count;
 
     for (i = 0; i < 7; i++) {
-        if (screen->digimon->unk54[count] >= 0x1B3) {
+        if (screen->digimon->skills[count] >= 0x1B3) {
             break;
         }
         count++;
@@ -414,42 +414,42 @@ void func_020c9de8(s16 touched, s16 cursor, struct ButtonGroup *group) {
         func_020846bc((s16) (screen->page + MENU_TAB_COLORS), 1, TAB_LIGHT);
         switch (screen->page) {
             case 0:
-                species = loadSpeciesData(screen->digimon->unk4);
+                species = loadSpeciesData(screen->digimon->species);
                 if (screen->digimon->level >= species->unk34) {
-                    func_02056788(0, screen->digimon->unk54[0]);
+                    func_02056788(0, screen->digimon->skills[0]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 1:
-                species = loadSpeciesData(screen->digimon->unk4);
+                species = loadSpeciesData(screen->digimon->species);
                 if (screen->digimon->level >= species->unk35[0]) {
-                    func_02056788(0, screen->digimon->unk54[1]);
+                    func_02056788(0, screen->digimon->skills[1]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 2:
-                species = loadSpeciesData(screen->digimon->unk4);
+                species = loadSpeciesData(screen->digimon->species);
                 if (screen->digimon->level >= species->unk35[1]) {
-                    func_02056788(0, screen->digimon->unk54[2]);
+                    func_02056788(0, screen->digimon->skills[2]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 3:
-                species = loadSpeciesData(screen->digimon->unk4);
+                species = loadSpeciesData(screen->digimon->species);
                 if (screen->digimon->level >= species->unk35[2]) {
-                    func_02056788(0, screen->digimon->unk54[3]);
+                    func_02056788(0, screen->digimon->skills[3]);
                 } else {
                     func_02056788(0, 0xFFFF);
                 }
                 break;
             case 4:
-                func_02056788(0, screen->digimon->unk54[4]);
+                func_02056788(0, screen->digimon->skills[4]);
                 break;
             case 5:
-                func_02056788(0, screen->digimon->unk54[5]);
+                func_02056788(0, screen->digimon->skills[5]);
                 break;
         }
     }
@@ -484,7 +484,7 @@ void closeAbilityPages(struct StatsScreen *screen) {
 }
 
 /* The ability pages' button group callback: a touched tab turns to its page,
- * which shows one of the Digimon's four abilities (unk22, with its unk2C) or, on the
+ * which shows one of the Digimon's four abilities (with its unk2C) or, on the
  * last, its species' (unk28). B or the Back button at (16, 168) closes them. */
 void func_020c9b88(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct StatsScreen *screen;
@@ -507,22 +507,22 @@ void func_020c9b88(s16 touched, s16 cursor, struct ButtonGroup *group) {
         switch (screen->page) {
             case 0:
                 digimon = screen->digimon;
-                func_02053868(0, digimon->unk22[0], digimon->unk2C[0]);
+                func_02053868(0, digimon->abilities[0], digimon->unk2C[0]);
                 break;
             case 1:
                 digimon = screen->digimon;
-                func_02053868(0, digimon->unk22[1], digimon->unk2C[1]);
+                func_02053868(0, digimon->abilities[1], digimon->unk2C[1]);
                 break;
             case 2:
                 digimon = screen->digimon;
-                func_02053868(0, digimon->unk22[2], digimon->unk2C[2]);
+                func_02053868(0, digimon->abilities[2], digimon->unk2C[2]);
                 break;
             case 3:
                 digimon = screen->digimon;
-                func_02053868(0, digimon->unk22[3], digimon->unk2C[3]);
+                func_02053868(0, digimon->abilities[3], digimon->unk2C[3]);
                 break;
             case 4:
-                species = loadSpeciesData(screen->digimon->unk4);
+                species = loadSpeciesData(screen->digimon->species);
                 func_02053868(0, species->unk28, -1);
                 break;
         }

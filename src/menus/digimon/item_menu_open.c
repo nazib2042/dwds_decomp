@@ -82,7 +82,7 @@ void func_ov006_02281cd8(struct DigimonMenu *menu) {
     if (menu->redraw == 1) {
         menu->redraw = 0;
         if (menu->work->digimon != NULL) {
-            chr    = func_020a31d8(menu->work->digimon->unk4);
+            chr    = func_020a31d8(menu->work->digimon->species);
             offset = getSpriteOffset(chr);
             placeSubBattleChr(chr, offset->x + 0xB8, offset->y + offset->y / 2 + 0xA8, 0, 0, 0, 0, 0);
             clearSubBattleChrFlags(0, 0x10);

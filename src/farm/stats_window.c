@@ -187,22 +187,22 @@ void showStatsCompare(s32 digimon) {
         func_020a869c(compare->afterWindow, 8, 999, 999);
         return;
     }
-    if (after->unk48 > before->unk48) {
+    if (after->attack > before->attack) {
         setMainSpritePos(window->sprites[1], (window->x + 10) * 8, (window->y + 6) * 8 - 2);
     } else {
         setMainSpritePos(window->sprites[1], 999, 999);
     }
-    if (after->unk4A > before->unk4A) {
+    if (after->defense > before->defense) {
         setMainSpritePos(window->sprites[2], (window->x + 10) * 8, (window->y + 8) * 8 - 2);
     } else {
         setMainSpritePos(window->sprites[2], 999, 999);
     }
-    if (after->unk4C > before->unk4C) {
+    if (after->spirit > before->spirit) {
         setMainSpritePos(window->sprites[3], (window->x + 10) * 8, (window->y + 10) * 8 - 2);
     } else {
         setMainSpritePos(window->sprites[3], 999, 999);
     }
-    if (after->unk4E > before->unk4E) {
+    if (after->speed > before->speed) {
         setMainSpritePos(window->sprites[4], (window->x + 10) * 8, (window->y + 12) * 8 - 2);
     } else {
         setMainSpritePos(window->sprites[4], 999, 999);

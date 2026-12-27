@@ -357,35 +357,35 @@ void func_ov005_022883e0(s32 digimon, s32 id, s32 item) {
             }
             break;
         case FARM_EFFECT_ATTACK:
-            if (record->unk48 < effect->max) {
-                record->unk48 += effect->value;
-                if (record->unk48 > effect->max) {
-                    record->unk48 = effect->max;
+            if (record->attack < effect->max) {
+                record->attack += effect->value;
+                if (record->attack > effect->max) {
+                    record->attack = effect->max;
                 }
-                if (record->unk48 < 1) {
-                    record->unk48 = 1;
+                if (record->attack < 1) {
+                    record->attack = 1;
                 }
             }
             break;
         case FARM_EFFECT_DEFENSE:
-            if (record->unk4A < effect->max) {
-                record->unk4A += effect->value;
-                if (record->unk4A > effect->max) {
-                    record->unk4A = effect->max;
+            if (record->defense < effect->max) {
+                record->defense += effect->value;
+                if (record->defense > effect->max) {
+                    record->defense = effect->max;
                 }
-                if (record->unk4A < 1) {
-                    record->unk4A = 1;
+                if (record->defense < 1) {
+                    record->defense = 1;
                 }
             }
             break;
         case FARM_EFFECT_SPIRIT:
-            if (record->unk4C < effect->max) {
-                record->unk4C += effect->value;
-                if (record->unk4C > effect->max) {
-                    record->unk4C = effect->max;
+            if (record->spirit < effect->max) {
+                record->spirit += effect->value;
+                if (record->spirit > effect->max) {
+                    record->spirit = effect->max;
                 }
-                if (record->unk4C < 1) {
-                    record->unk4C = 1;
+                if (record->spirit < 1) {
+                    record->spirit = 1;
                 }
             }
             break;
@@ -401,13 +401,13 @@ void func_ov005_022883e0(s32 digimon, s32 id, s32 item) {
             }
             break;
         case FARM_EFFECT_SPEED:
-            if (record->unk4E < effect->max) {
-                record->unk4E += effect->value;
-                if (record->unk4E > effect->max) {
-                    record->unk4E = effect->max;
+            if (record->speed < effect->max) {
+                record->speed += effect->value;
+                if (record->speed > effect->max) {
+                    record->speed = effect->max;
                 }
-                if (record->unk4E < 1) {
-                    record->unk4E = 1;
+                if (record->speed < 1) {
+                    record->speed = 1;
                 }
             }
             break;
@@ -604,7 +604,7 @@ s32 getFarmFoodConsumed(s32 id) {
         if (farm->digimon[i] != 0) {
             digimon = getDigimon(farm->digimon[i]);
             if (!(func_020a2c9c(digimon) & 0x14)) {
-                total += FOOD_PER_STAGE[digimon->unk1E];
+                total += FOOD_PER_STAGE[digimon->stage];
             }
         }
     }
@@ -1889,7 +1889,7 @@ s16 func_ov005_02285644(s32 digimon, s32 farm) {
         setTextArg((s16) i, getFarmText(5));
     }
     setTextArg(0, func_0209cf1c(record->unk1A));
-    setTextArg(1, getSpeciesShortName(record->unk4));
+    setTextArg(1, getSpeciesShortName(record->species));
     setTextArg(2, getDigimonName(digimon));
     event = func_ov005_02285050(farm, digimon);
     if (event != -1) {
@@ -1990,7 +1990,7 @@ s16 func_ov005_022853ec(s32 farm, s32 digimon) {
             result = 0x22;
             break;
         case 8:
-            switch (record->unk1E) {
+            switch (record->stage) {
                 case 2:
                     result = 0x24;
                     break;

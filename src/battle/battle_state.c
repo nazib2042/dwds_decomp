@@ -211,7 +211,7 @@ s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
         if (user->mp < skill->mpCost) {
             return -1;
         }
-        user->mp -= getAbilityBonus(0x1B, skill->mpCost, user->unk22);
+        user->mp -= getAbilityBonus(0x1B, skill->mpCost, user->abilities);
     }
     for (i = 0; i < 2; i++) {
         if (skill->effects[i].effect == 0x10) {
@@ -220,7 +220,7 @@ s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
             } else {
                 amount = (s16) (target->maxHp * skill->effects[i].value / 100);
             }
-            amount += getAbilityBonus(0x2C, amount, user->unk22);
+            amount += getAbilityBonus(0x2C, amount, user->abilities);
             /* match depends on writing both updates out rather than with +=:
              * that keeps the truncated amount in r4 for the return. */
             target->hp = target->hp + amount;
@@ -235,7 +235,7 @@ s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
             } else {
                 amount = (s16) (target->maxMp * skill->effects[i].value / 100);
             }
-            amount += getAbilityBonus(0x2C, amount, user->unk22);
+            amount += getAbilityBonus(0x2C, amount, user->abilities);
             target->mp = target->mp + amount;
             if (target->mp > 9999) {
                 target->mp = 9999;

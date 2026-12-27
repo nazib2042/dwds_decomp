@@ -70,7 +70,7 @@ void func_ov005_0227febc(void) {
                         view->actorKind = 0xFFFF;
                     }
                 } else {
-                    kind = (u16) func_020a3224(digimon->unk4);
+                    kind = (u16) func_020a3224(digimon->species);
                     if (view->actorKind != kind) {
                         if (view->actor != 0xFFFF) {
                             func_020c7060(view->actor);

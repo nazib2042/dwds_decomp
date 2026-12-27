@@ -32,7 +32,7 @@ void func_ov006_02287af4(struct DigimonMenu *menu) {
     struct SpeciesData *species;
     struct Digimon *digimon;
 
-    species        = loadSpeciesData(menu->work->digimon->unk4);
+    species        = loadSpeciesData(menu->work->digimon->species);
     first.digimon  = menu->work->digimon;
     first.window   = menu->windows[3];
     first.unk10    = 3;
@@ -54,7 +54,7 @@ void func_ov006_02287af4(struct DigimonMenu *menu) {
     func_02054e00(0, &first);
     digimon = menu->work->digimon;
     if (digimon->level >= species->unk34) {
-        second.item = digimon->unk54[0];
+        second.item = digimon->skills[0];
     } else {
         second.item = 0xFFFF;
     }
@@ -149,7 +149,7 @@ void func_ov006_022877cc(struct DigimonMenu *menu) {
     struct StatusParams status;
     struct SpeciesData *species;
 
-    species       = loadSpeciesData(menu->work->digimon->unk4);
+    species       = loadSpeciesData(menu->work->digimon->species);
     first.digimon = menu->work->digimon;
     first.window  = menu->windows[4];
     first.x       = 0;
@@ -160,7 +160,7 @@ void func_ov006_022877cc(struct DigimonMenu *menu) {
     first.unk12   = 2;
     first.unk14   = 0;
     func_02053200(0, &first);
-    second.unkA   = menu->work->digimon->unk22[0];
+    second.unkA   = menu->work->digimon->abilities[0];
     second.unkC   = menu->work->digimon->unk2C[0];
     second.window = menu->windows[3];
     second.x      = 1;

@@ -634,7 +634,7 @@ void func_ov002_02252d48(struct LinkSetupTask *task) {
             break;
         case 2:
             digimon     = getDigimon(task->party[task->cursor]);
-            task->unk40 = digimon->unk4;
+            task->unk40 = digimon->species;
             if (task->statusShown == 0) {
                 params.window   = task->unk29;
                 params.x        = 1;

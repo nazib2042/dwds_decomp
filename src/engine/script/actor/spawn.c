@@ -87,7 +87,7 @@ s32 func_020935b0(struct ScriptThread *thread) {
     if (id == 0) {
         return 1;
     }
-    func_020c79fc((u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4), leader->x, (s16) (leader->y - 1), 1, 1);
+    func_020c79fc((u16) func_020a3224(((struct Digimon *) getDigimon(id))->species), leader->x, (s16) (leader->y - 1), 1, 1);
     addMainActorFlags(1, 0x120);
     actor = getMainActor(1);
     setActorAnimation(actor, animation);
@@ -95,14 +95,14 @@ s32 func_020935b0(struct ScriptThread *thread) {
     if (id == 0) {
         return 1;
     }
-    func_020c79fc((u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4), leader->x, (s16) (leader->y - 1), 2, 2);
+    func_020c79fc((u16) func_020a3224(((struct Digimon *) getDigimon(id))->species), leader->x, (s16) (leader->y - 1), 2, 2);
     addMainActorFlags(2, 0x130);
     setActorAnimation(getMainActor(2), animation);
     id = func_020a11e0(2);
     if (id == 0) {
         return 1;
     }
-    func_020c79fc((u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4), leader->x, (s16) (leader->y - 1), 3, 3);
+    func_020c79fc((u16) func_020a3224(((struct Digimon *) getDigimon(id))->species), leader->x, (s16) (leader->y - 1), 3, 3);
     addMainActorFlags(3, 0x2140);
     setActorAnimation(getMainActor(3), animation);
     return 1;
@@ -123,21 +123,24 @@ s32 func_02093440(struct ScriptThread *thread) {
         if (id == 0) {
             return 1;
         }
-        func_020c7520((u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4), leader->x, (s16) (leader->y - 1), 1, 1);
+        func_020c7520((u16) func_020a3224(((struct Digimon *) getDigimon(id))->species), leader->x, (s16) (leader->y - 1), 1,
+                      1);
         addSubActorFlags(1, 0x120);
         setActorAnimation(getSubActor(1), animation);
         id = func_020a11e0(1);
         if (id == 0) {
             return 1;
         }
-        func_020c7520((u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4), leader->x, (s16) (leader->y - 1), 2, 2);
+        func_020c7520((u16) func_020a3224(((struct Digimon *) getDigimon(id))->species), leader->x, (s16) (leader->y - 1), 2,
+                      2);
         addSubActorFlags(2, 0x130);
         setActorAnimation(getSubActor(2), animation);
         id = func_020a11e0(2);
         if (id == 0) {
             return 1;
         }
-        func_020c7520((u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4), leader->x, (s16) (leader->y - 1), 3, 3);
+        func_020c7520((u16) func_020a3224(((struct Digimon *) getDigimon(id))->species), leader->x, (s16) (leader->y - 1), 3,
+                      3);
         addSubActorFlags(3, 0x2140);
         setActorAnimation(getSubActor(3), animation);
     }

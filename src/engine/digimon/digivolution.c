@@ -30,7 +30,7 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
         return FALSE;
     }
     history  = &digimon->history;
-    stage    = getSpeciesStage(digimon->unk4);
+    stage    = getSpeciesStage(digimon->species);
     newStage = getSpeciesStage(species);
     slot     = 0;
     switch (stage) {
@@ -92,20 +92,20 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
     speciesData          = loadSpeciesData(species);
     next                 = (struct Digimon *) allocVramTransferData(sizeof(struct Digimon));
     func_02030f78(next, digimon, sizeof(struct Digimon));
-    next->unk4                   = species;
+    next->species                = species;
     next->unk1A                  = speciesData->unk3;
     next->expCurve               = speciesData->expCurve;
     next->growth                 = speciesData->growth;
-    next->unk1E                  = getSpeciesStage(species);
+    next->stage                  = getSpeciesStage(species);
     added                        = func_020a1c1c(next, speciesData->ability);
     *ability                     = speciesData->ability;
-    next->unk54[0]               = speciesData->skills[0];
-    next->unk54[1]               = speciesData->skills[1];
-    next->unk54[2]               = speciesData->skills[2];
-    next->unk54[3]               = speciesData->skills[3];
-    next->unk54[4]               = 0xFFFF;
-    next->unk54[5]               = 0xFFFF;
-    next->unk54[6]               = 0xFFFF;
+    next->skills[0]              = speciesData->skills[0];
+    next->skills[1]              = speciesData->skills[1];
+    next->skills[2]              = speciesData->skills[2];
+    next->skills[3]              = speciesData->skills[3];
+    next->skills[4]              = 0xFFFF;
+    next->skills[5]              = 0xFFFF;
+    next->skills[6]              = 0xFFFF;
     next->unk62[0]               = 0xFFFF;
     next->unk62[1]               = 0xFFFF;
     next->unk62[2]               = 0xFFFF;
@@ -125,44 +125,44 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
     next->maxHp                  = speciesData->hp;
     next->mp                     = speciesData->mp;
     next->maxMp                  = speciesData->mp;
-    next->unk48                  = speciesData->attack;
-    next->unk4A                  = speciesData->defense;
-    next->unk4C                  = speciesData->spirit;
-    next->unk4E                  = speciesData->speed;
+    next->attack                 = speciesData->attack;
+    next->defense                = speciesData->defense;
+    next->spirit                 = speciesData->spirit;
+    next->speed                  = speciesData->speed;
     next->unk50                  = speciesData->unk12;
     next->maxLevel               = speciesData->aptitude;
     next->unk72                  = 0;
     next->level                  = speciesData->level;
 
     row   = data_0210ae20[next->growth];
-    value = digimon->unk48 * row[0] / 100;
+    value = digimon->attack * row[0] / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk48 = value;
-    value       = digimon->unk4A * row[1] / 100;
+    next->attack = value;
+    value        = digimon->defense * row[1] / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk4A = value;
-    value       = digimon->unk4C * row[2] / 100;
+    next->defense = value;
+    value         = digimon->spirit * row[2] / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk4C = value;
-    value       = digimon->unk4E * row[3] / 100;
+    next->spirit = value;
+    value        = digimon->speed * row[3] / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk4E = value;
+    next->speed = value;
     value       = digimon->maxHp * row[4] / 100;
     if (value <= 0) {
         value = 1;
@@ -213,7 +213,7 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
         return FALSE;
     }
     history  = &digimon->history;
-    stage    = getSpeciesStage(digimon->unk4);
+    stage    = getSpeciesStage(digimon->species);
     newStage = getSpeciesStage(species);
     oldRank  = func_020a30d4(stage);
     newRank  = func_020a30d4(newStage);
@@ -245,20 +245,20 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
     speciesData = loadSpeciesData(species);
     next        = (struct Digimon *) allocVramTransferData(sizeof(struct Digimon));
     func_02030f78(next, digimon, sizeof(struct Digimon));
-    next->unk4                   = species;
+    next->species                = species;
     next->unk1A                  = speciesData->unk3;
     next->expCurve               = speciesData->expCurve;
     next->growth                 = speciesData->growth;
-    next->unk1E                  = getSpeciesStage(species);
+    next->stage                  = getSpeciesStage(species);
     added                        = func_020a1c1c(next, speciesData->ability);
     *ability                     = speciesData->ability;
-    next->unk54[0]               = speciesData->skills[0];
-    next->unk54[1]               = speciesData->skills[1];
-    next->unk54[2]               = speciesData->skills[2];
-    next->unk54[3]               = speciesData->skills[3];
-    next->unk54[4]               = 0xFFFF;
-    next->unk54[5]               = 0xFFFF;
-    next->unk54[6]               = 0xFFFF;
+    next->skills[0]              = speciesData->skills[0];
+    next->skills[1]              = speciesData->skills[1];
+    next->skills[2]              = speciesData->skills[2];
+    next->skills[3]              = speciesData->skills[3];
+    next->skills[4]              = 0xFFFF;
+    next->skills[5]              = 0xFFFF;
+    next->skills[6]              = 0xFFFF;
     next->unk62[0]               = 0xFFFF;
     next->unk62[1]               = 0xFFFF;
     next->unk62[2]               = 0xFFFF;
@@ -278,10 +278,10 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
     next->maxHp                  = speciesData->hp;
     next->mp                     = speciesData->mp;
     next->maxMp                  = speciesData->mp;
-    next->unk48                  = speciesData->attack;
-    next->unk4A                  = speciesData->defense;
-    next->unk4C                  = speciesData->spirit;
-    next->unk4E                  = speciesData->speed;
+    next->attack                 = speciesData->attack;
+    next->defense                = speciesData->defense;
+    next->spirit                 = speciesData->spirit;
+    next->speed                  = speciesData->speed;
     next->unk50                  = speciesData->unk12;
     next->maxLevel               = speciesData->aptitude;
     next->unk72                  = 0;
@@ -291,34 +291,34 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
     /* match depends on the (s16) cast: it makes the stage index a smlabb. */
     adjust = data_0210ae04[(s16) func_020a30d4(stage)][func_020a30d4(newStage)];
     delta  = (oldRank - newRank - 1) * 10;
-    value  = digimon->unk48 * (row[0] - delta) / 100;
+    value  = digimon->attack * (row[0] - delta) / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk48 = value;
-    value       = digimon->unk4A * (row[1] - delta) / 100;
+    next->attack = value;
+    value        = digimon->defense * (row[1] - delta) / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk4A = value;
-    value       = digimon->unk4C * (row[2] - delta) / 100;
+    next->defense = value;
+    value         = digimon->spirit * (row[2] - delta) / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk4C = value;
-    value       = digimon->unk4E * (row[3] - delta) / 100;
+    next->spirit = value;
+    value        = digimon->speed * (row[3] - delta) / 100;
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    next->unk4E = value;
+    next->speed = value;
     value       = digimon->maxHp * (row[4] - delta) / 100;
     if (value <= 0) {
         value = 1;
@@ -364,42 +364,42 @@ void func_020a1c70(struct Digimon *digimon, s32 species) {
     }
     func_020a29c4(species, digimon);
     row   = data_0210aec8[digimon->growth];
-    count = func_020a04c0(digimon->unk4, 0);
+    count = func_020a04c0(digimon->species, 0);
     /* match depends on reusing value for the conversion factor and the
      * result, and on the s16 casts: they truncate before clamping and
      * sign-extend maxHp when it is stored. */
     value = count * row[0] + 100000;
-    value = (s16) (digimon->unk48 * value / 100000);
+    value = (s16) (digimon->attack * value / 100000);
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    digimon->unk48 = value;
-    value          = count * row[1] + 100000;
-    value          = (s16) (digimon->unk4A * value / 100000);
+    digimon->attack = value;
+    value           = count * row[1] + 100000;
+    value           = (s16) (digimon->defense * value / 100000);
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    digimon->unk4A = value;
-    value          = count * row[2] + 100000;
-    value          = (s16) (digimon->unk4C * value / 100000);
+    digimon->defense = value;
+    value            = count * row[2] + 100000;
+    value            = (s16) (digimon->spirit * value / 100000);
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    digimon->unk4C = value;
-    value          = count * row[3] + 100000;
-    value          = (s16) (digimon->unk4E * value / 100000);
+    digimon->spirit = value;
+    value           = count * row[3] + 100000;
+    value           = (s16) (digimon->speed * value / 100000);
     if (value <= 0) {
         value = 1;
     } else if (value > 999) {
         value = 999;
     }
-    digimon->unk4E = value;
+    digimon->speed = value;
     value          = count * row[4] + 100000;
     value          = (s16) (digimon->maxHp * value / 100000);
     if (value <= 0) {
@@ -438,9 +438,9 @@ BOOL func_020a1c1c(struct Digimon *digimon, s16 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (id == digimon->unk22[i] || digimon->unk22[i] == -1) {
-            digimon->unk22[i] = id;
-            digimon->unk2C[i] = digimon->unk4;
+        if (id == digimon->abilities[i] || digimon->abilities[i] == -1) {
+            digimon->abilities[i] = id;
+            digimon->unk2C[i]     = digimon->species;
             break;
         }
     }

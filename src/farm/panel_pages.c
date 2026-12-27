@@ -431,7 +431,7 @@ void func_ov005_02281080(void) {
                 struct Digimon *digimon = getDigimon(farm->digimon[i]);
 
                 if ((func_020a2c9c(digimon) & 0x10) == 0) {
-                    counts[digimon->unk1E]++;
+                    counts[digimon->stage]++;
                 }
             }
             counts[3] += counts[5];

@@ -44,7 +44,7 @@ s16 getFarmGoodsCapacity(s32 id) {
     return kind->goodsCapacity[farm->goodsLevel - 1];
 }
 
-/* Counts the digimon of the farm with an id by their stage (unk1E), leaving
+/* Counts the digimon of the farm with an id by their stage, leaving
  * out the ones with bit 4 of unk108; stages 3 and 5 count together. */
 void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk) {
     struct Farm *farm = getGroupById(id);
@@ -57,14 +57,14 @@ void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk) {
     for (i = 0; i < FARM_SLOT_COUNT && farm->digimon[i] != 0; i++) {
         digimon = getDigimon(farm->digimon[i]);
         if (!(digimon->unk108 & 0x10)) {
-            counts[digimon->unk1E]++;
+            counts[digimon->stage]++;
         }
     }
     counts[3] += counts[5];
     counts[5] = counts[3];
 }
 
-/* How many digimon of the farm with an id have value in their unk4. */
+/* How many digimon of the farm with an id have value in their species. */
 s32 func_ov005_02294d9c(s32 id, s32 value) {
     struct Farm *farm = getGroupById(id);
     s32 member;
@@ -76,7 +76,7 @@ s32 func_ov005_02294d9c(s32 id, s32 value) {
         return 0;
     }
     for (i = 0, count = 0; i < FARM_SLOT_COUNT && (member = farm->digimon[i]) != 0; i++) {
-        field = ((struct Digimon *) getDigimon(member))->unk4;
+        field = ((struct Digimon *) getDigimon(member))->species;
         if (field == value) {
             count++;
         }

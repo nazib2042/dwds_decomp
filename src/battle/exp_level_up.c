@@ -146,7 +146,7 @@ void rollLevelUpStats(struct Digimon *digimon, s16 *stats) {
     if (gain < 0) {
         gain = 0;
     }
-    stats[2] = digimon->unk48 + gain;
+    stats[2] = digimon->attack + gain;
     if (stats[2] > STAT_CAP) {
         stats[2] = STAT_CAP;
     }
@@ -155,7 +155,7 @@ void rollLevelUpStats(struct Digimon *digimon, s16 *stats) {
     if (gain < 0) {
         gain = 0;
     }
-    stats[3] = digimon->unk4A + gain;
+    stats[3] = digimon->defense + gain;
     if (stats[3] > STAT_CAP) {
         stats[3] = STAT_CAP;
     }
@@ -164,7 +164,7 @@ void rollLevelUpStats(struct Digimon *digimon, s16 *stats) {
     if (gain < 0) {
         gain = 0;
     }
-    stats[4] = digimon->unk4C + gain;
+    stats[4] = digimon->spirit + gain;
     if (stats[4] > STAT_CAP) {
         stats[4] = STAT_CAP;
     }
@@ -173,7 +173,7 @@ void rollLevelUpStats(struct Digimon *digimon, s16 *stats) {
     if (gain < 0) {
         gain = 0;
     }
-    stats[5] = digimon->unk4E + gain;
+    stats[5] = digimon->speed + gain;
     if (stats[5] > STAT_CAP) {
         stats[5] = STAT_CAP;
     }
@@ -187,10 +187,10 @@ void addLevelUpStatGains(s32 id, s16 *stats) {
     rollLevelUpStats(digimon, next);
     stats[0] += next[0] - digimon->maxHp;
     stats[1] += next[1] - digimon->maxMp;
-    stats[2] += next[2] - digimon->unk48;
-    stats[3] += next[3] - digimon->unk4A;
-    stats[4] += next[4] - digimon->unk4C;
-    stats[5] += next[5] - digimon->unk4E;
+    stats[2] += next[2] - digimon->attack;
+    stats[3] += next[3] - digimon->defense;
+    stats[4] += next[4] - digimon->spirit;
+    stats[5] += next[5] - digimon->speed;
 }
 
 /* Gives the Digimon the experience, and the stats of each level it gains,
@@ -212,10 +212,10 @@ s32 gainExp(struct Digimon *digimon, const s32 *exp) {
             rollLevelUpStats(digimon, stats);
             digimon->hp = digimon->maxHp = stats[0];
             digimon->mp = digimon->maxMp = stats[1];
-            digimon->unk48               = stats[2];
-            digimon->unk4A               = stats[3];
-            digimon->unk4C               = stats[4];
-            digimon->unk4E               = stats[5];
+            digimon->attack              = stats[2];
+            digimon->defense             = stats[3];
+            digimon->spirit              = stats[4];
+            digimon->speed               = stats[5];
         }
     }
     return levels;

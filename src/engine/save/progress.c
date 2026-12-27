@@ -181,10 +181,10 @@ void func_0209fdf0(struct DigimonAncestor *ancestors) {
 
 /* Records an egg's two parents and four grandparents. */
 void func_0209fcb8(struct Digimon *egg, struct Digimon *parentA, u16 *tamerA, struct Digimon *parentB, u16 *tamerB) {
-    egg->parents[0].species = parentA->unk4;
+    egg->parents[0].species = parentA->species;
     func_0209fc80(egg->parents[0].tamerName, tamerA);
     func_0209fc80(egg->parents[0].name, (u16 *) parentA->name);
-    egg->parents[1].species = parentB->unk4;
+    egg->parents[1].species = parentB->species;
     func_0209fc80(egg->parents[1].tamerName, tamerB);
     func_0209fc80(egg->parents[1].name, (u16 *) parentB->name);
     egg->grandparents[0] = parentA->parents[0];

@@ -282,11 +282,11 @@ void tickBattleTask(void) {
                             slot = 0;
                         }
                     } while (1);
-                    party[slot]       = digimon->id;
-                    digimon->unk22[3] = -1;
-                    digimon->unk22[2] = digimon->unk22[3];
-                    digimon->unk22[1] = digimon->unk22[2];
-                    digimon->unk22[0] = digimon->unk22[1];
+                    party[slot]           = digimon->id;
+                    digimon->abilities[3] = -1;
+                    digimon->abilities[2] = digimon->abilities[3];
+                    digimon->abilities[1] = digimon->abilities[2];
+                    digimon->abilities[0] = digimon->abilities[1];
                 }
                 func_020a1160(party);
                 BATTLE->unk3614Id    = 0x31;

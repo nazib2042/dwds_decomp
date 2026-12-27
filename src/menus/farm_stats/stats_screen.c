@@ -427,7 +427,7 @@ void func_020cbde8(void) {
             params.y      = 0xf;
             params.speed  = 1;
             startWindowSlide(&params);
-            species = loadSpeciesData(screen->digimon->unk4);
+            species = loadSpeciesData(screen->digimon->species);
             func_020c9a28(species->unk28, screen->windows[9], 1, 1, screen->unk64, 2, 0);
             screen->state++;
             break;
@@ -813,7 +813,7 @@ void func_020cb538(struct StatsScreen *screen) {
 
     if (screen->flags & STATS_SHOW_MODEL) {
         screen->flags &= ~STATS_SHOW_MODEL;
-        chr    = func_020a31d8(screen->digimon->unk4);
+        chr    = func_020a31d8(screen->digimon->species);
         offset = getSpriteOffset(chr);
         startSubBattleChrPlaceTask(chr, offset->x + 0xC0, offset->y + offset->y / 2 + 0xA6, 0, 0, 0, 0, 0, 5,
                                    screen->task.priority, 1);

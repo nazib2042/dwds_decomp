@@ -552,7 +552,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
     s32 j;
     u16 *text;
 
-    species = loadSpeciesData(params->digimon->unk4);
+    species = loadSpeciesData(params->digimon->species);
     if (display->flags & PANEL_IN_USE) {
         return;
     }
@@ -578,7 +578,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
         window = getWindow(display->window);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->unk54[i]);
+                skill = func_020a1268(display->digimon->skills[i]);
                 if (skill != NULL) {
                     display->icons[i] = func_020a0d10(skill->unk04, (s16) ((window->x + (display->x + 2)) * TILE_SIZE),
                                                       (s16) ((window->y + (display->y + 3)) * TILE_SIZE + i * 0x10),
@@ -603,7 +603,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
                                                (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), display->palette6, 0);
         } else {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->unk54[i]);
+                skill = func_020a1268(display->digimon->skills[i]);
                 if (skill != NULL) {
                     display->icons[i] = func_020a0d88(skill->unk04, (s16) ((window->x + (display->x + 2)) * TILE_SIZE),
                                                       (s16) ((window->y + (display->y + 3)) * TILE_SIZE + i * 0x10),
@@ -630,7 +630,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
     } else {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->unk54[i]);
+                skill = func_020a1268(display->digimon->skills[i]);
                 if (skill != NULL) {
                     display->icons[i] =
                         func_020a0d10(skill->unk04, (s16) ((display->x + 2) * TILE_SIZE),
@@ -655,7 +655,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
                                                (s16) ((display->y + 0xE) * TILE_SIZE), display->palette6, 0);
         } else {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->unk54[i]);
+                skill = func_020a1268(display->digimon->skills[i]);
                 if (skill != NULL) {
                     display->icons[i] =
                         func_020a0d88(skill->unk04, (s16) ((display->x + 2) * TILE_SIZE),
@@ -681,11 +681,11 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
         }
     }
     for (i = 0; i < 6; i++) {
-        skill = func_020a1268(display->digimon->unk54[i]);
+        skill = func_020a1268(display->digimon->skills[i]);
         if (skill != NULL) {
             if (display->digimon->unk62[i] == NO_ITEM) {
                 if (display->digimon->level >= *((u8 *) ((u32) species + i) + 0x34)) {
-                    display->names[i]     = getSkillName((s16) display->digimon->unk54[i]);
+                    display->names[i]     = getSkillName((s16) display->digimon->skills[i]);
                     display->nameRows[i]  = i;
                     display->costTexts[i] = (u16 *) allocVramTransferData(6);
                     display->costRows[i]  = i;
@@ -713,7 +713,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
                 display->levelTexts[i][1] = 0x5B;
                 display->levelTexts[i][2] = 0x65;
             } else {
-                display->names[i]     = getSkillName((s16) display->digimon->unk54[i]);
+                display->names[i]     = getSkillName((s16) display->digimon->skills[i]);
                 display->nameRows[i]  = i;
                 display->costTexts[i] = (u16 *) allocVramTransferData(6);
                 display->costRows[i]  = i;
@@ -878,13 +878,13 @@ void func_020549a8(s16 index, struct Digimon *digimon) {
     }
     display->flags |= PANEL_CHANGED;
     display->digimon = digimon;
-    species          = loadSpeciesData(digimon->unk4);
+    species          = loadSpeciesData(digimon->species);
     for (i = 0; i < 6; i++) {
-        skill = func_020a1268(display->digimon->unk54[i]);
+        skill = func_020a1268(display->digimon->skills[i]);
         if (skill != NULL) {
             if (display->digimon->unk62[i] == NO_ITEM) {
                 if (display->digimon->level >= *((u8 *) ((u32) species + i) + 0x34)) {
-                    display->names[i]     = getSkillName((s16) display->digimon->unk54[i]);
+                    display->names[i]     = getSkillName((s16) display->digimon->skills[i]);
                     display->nameRows[i]  = i;
                     display->costTexts[i] = (u16 *) allocVramTransferData(6);
                     display->costRows[i]  = i;
@@ -912,7 +912,7 @@ void func_020549a8(s16 index, struct Digimon *digimon) {
                 display->levelTexts[i][1] = 0x5B;
                 display->levelTexts[i][2] = 0x65;
             } else {
-                display->names[i]     = getSkillName((s16) display->digimon->unk54[i]);
+                display->names[i]     = getSkillName((s16) display->digimon->skills[i]);
                 display->nameRows[i]  = i;
                 display->costTexts[i] = (u16 *) allocVramTransferData(6);
                 display->costRows[i]  = i;
@@ -999,7 +999,7 @@ void func_02053bf4(void) {
     if (!(display->flags & PANEL_IN_USE)) {
         return;
     }
-    species = loadSpeciesData(display->digimon->unk4);
+    species = loadSpeciesData(display->digimon->species);
     if (display->window == 0xFF) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             for (i = 0; i < 6; i++) {
@@ -1046,7 +1046,7 @@ void func_02053bf4(void) {
             }
         } else {
             for (i = 0; i < 6; i++) {
-                func_020a1268(display->digimon->unk54[i]);
+                func_020a1268(display->digimon->skills[i]);
                 sprite = getMainSprite(display->icons[i]);
                 if (sprite != NULL) {
                     sprite->x = (display->x + 2) * TILE_SIZE;
@@ -1187,7 +1187,7 @@ void func_02053bf4(void) {
         for (i = 0; i < 6; i++) {
             u16 *color;
             u16 *base;
-            skill = func_020a1268(display->digimon->unk54[i]);
+            skill = func_020a1268(display->digimon->skills[i]);
             color = getSubPaletteColor((s16) (display->palettes[i] * 0x10 + 0x900));
             /* The game takes the main palette base on the sub screen too. */
             base = getMainPaletteBase((s16) (display->palettes[i] * 0x10 + 0x900));
@@ -1215,7 +1215,7 @@ void func_02053bf4(void) {
         for (i = 0; i < 6; i++) {
             u16 *color;
             u16 *base;
-            skill = func_020a1268(display->digimon->unk54[i]);
+            skill = func_020a1268(display->digimon->skills[i]);
             color = getMainPaletteColor((s16) (display->palettes[i] * 0x10 + 0x900));
             base  = getMainPaletteBase((s16) (display->palettes[i] * 0x10 + 0x900));
             func_020e22f4(base, color, 0x20);
@@ -1494,8 +1494,8 @@ void func_02053200(s16 index, struct Params02053200 *params) {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (func_020a1250((u16) display->digimon->unk22[i]) != NULL) {
-            display->names[i]     = getAbilityName(display->digimon->unk22[i]);
+        if (func_020a1250((u16) display->digimon->abilities[i]) != NULL) {
+            display->names[i]     = getAbilityName(display->digimon->abilities[i]);
             display->namesRows[i] = i;
         } else {
             display->namesRows[i] = -1;
@@ -1559,8 +1559,8 @@ void func_020530ec(s16 index, struct Digimon *digimon) {
     display->flags |= PANEL_CHANGED;
     display->digimon = digimon;
     for (i = 0; i < 4; i++) {
-        if (func_020a1250((u16) display->digimon->unk22[i]) != NULL) {
-            display->names[i]     = getAbilityName(display->digimon->unk22[i]);
+        if (func_020a1250((u16) display->digimon->abilities[i]) != NULL) {
+            display->names[i]     = getAbilityName(display->digimon->abilities[i]);
             display->namesRows[i] = i;
         } else {
             display->namesRows[i] = -1;

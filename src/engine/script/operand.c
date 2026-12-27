@@ -81,7 +81,7 @@ s32 func_0208c658(struct ScriptThread *thread) {
     text           = readOperand(thread);
     digimon        = getDigimonAt(index);
     task->nameText = index + MESSAGE_ID_DIGIMON_NAME;
-    task->unk2A    = func_020a31c4(digimon->unk4);
+    task->unk2A    = func_020a31c4(digimon->species);
     task->state    = 0;
     task->wait     = 0;
     task->flags    = 0;
@@ -108,7 +108,7 @@ s32 func_0208c5a0(struct ScriptThread *thread) {
     text           = readOperand(thread);
     digimon        = getDigimonAt(index);
     task->nameText = index + MESSAGE_ID_DIGIMON_NAME;
-    task->unk2A    = func_020a31c4(digimon->unk4);
+    task->unk2A    = func_020a31c4(digimon->species);
     task->state    = 0;
     task->wait     = 0;
     task->flags    = 0;

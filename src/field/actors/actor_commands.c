@@ -36,7 +36,7 @@ void func_020c26f8(void) {
             if (id == 0) {
                 continue;
             }
-            kind         = (u16) func_020a3224(((struct Digimon *) getDigimon(id))->unk4);
+            kind         = (u16) func_020a3224(((struct Digimon *) getDigimon(id))->species);
             record->kind = kind;
             func_020c7520(kind, record->x, record->y, record->palette, record->index);
         } else {

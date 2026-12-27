@@ -1060,42 +1060,42 @@ void func_ov002_0222dcc0(s8 unitIndex) {
     }
     BATTLE_STATUS->digimon[1].maxMp = BATTLE_STAT(1);
     BATTLE_STATUS->digimon[1].mp    = BATTLE_STATUS->digimon[1].maxMp;
-    BATTLE_STAT(2) += BATTLE_STATUS->digimon[0].unk48;
+    BATTLE_STAT(2) += BATTLE_STATUS->digimon[0].attack;
     if (BATTLE_STAT(2) > 0x3E7) {
         BATTLE_STAT(2) = 0x3E7;
     }
-    if (BATTLE_STATUS->digimon[1].unk48 < BATTLE_STAT(2)) {
+    if (BATTLE_STATUS->digimon[1].attack < BATTLE_STAT(2)) {
         queueSlotSprite(0x3D0, 0xD0, 0x50, 2, 0, 0x12);
         showSlotSprite(0x12);
     }
-    BATTLE_STATUS->digimon[1].unk48 = BATTLE_STAT(2);
-    BATTLE_STAT(3) += BATTLE_STATUS->digimon[0].unk4A;
+    BATTLE_STATUS->digimon[1].attack = BATTLE_STAT(2);
+    BATTLE_STAT(3) += BATTLE_STATUS->digimon[0].defense;
     if (BATTLE_STAT(3) > 0x3E7) {
         BATTLE_STAT(3) = 0x3E7;
     }
-    if (BATTLE_STATUS->digimon[1].unk4A < BATTLE_STAT(3)) {
+    if (BATTLE_STATUS->digimon[1].defense < BATTLE_STAT(3)) {
         queueSlotSprite(0x3D0, 0xD0, 0x60, 2, 0, 0x13);
         showSlotSprite(0x13);
     }
-    BATTLE_STATUS->digimon[1].unk4A = BATTLE_STAT(3);
-    BATTLE_STAT(4) += BATTLE_STATUS->digimon[0].unk4C;
+    BATTLE_STATUS->digimon[1].defense = BATTLE_STAT(3);
+    BATTLE_STAT(4) += BATTLE_STATUS->digimon[0].spirit;
     if (BATTLE_STAT(4) > 0x3E7) {
         BATTLE_STAT(4) = 0x3E7;
     }
-    if (BATTLE_STATUS->digimon[1].unk4C < BATTLE_STAT(4)) {
+    if (BATTLE_STATUS->digimon[1].spirit < BATTLE_STAT(4)) {
         queueSlotSprite(0x3D0, 0xD0, 0x70, 2, 0, 0x14);
         showSlotSprite(0x14);
     }
-    BATTLE_STATUS->digimon[1].unk4C = BATTLE_STAT(4);
-    BATTLE_STAT(5) += BATTLE_STATUS->digimon[0].unk4E;
+    BATTLE_STATUS->digimon[1].spirit = BATTLE_STAT(4);
+    BATTLE_STAT(5) += BATTLE_STATUS->digimon[0].speed;
     if (BATTLE_STAT(5) > 0x3E7) {
         BATTLE_STAT(5) = 0x3E7;
     }
-    if (BATTLE_STATUS->digimon[1].unk4E < BATTLE_STAT(5)) {
+    if (BATTLE_STATUS->digimon[1].speed < BATTLE_STAT(5)) {
         queueSlotSprite(0x3D0, 0xD0, 0x80, 2, 0, 0x15);
         showSlotSprite(0x15);
     }
-    BATTLE_STATUS->digimon[1].unk4E = BATTLE_STAT(5);
+    BATTLE_STATUS->digimon[1].speed = BATTLE_STAT(5);
     queueSlotSprite(0x20E, 0x78, 0x60, 2, 0, 0xF);
     showSlotSprite(0xF);
     if (BATTLE_STATUS->statusShown == 0) {
@@ -1197,19 +1197,19 @@ void func_ov002_0222d8f8(void) {
             }
             digimon->mp = (s16) stats->mp;
             if (digimon->level < stats->unk06[0]) {
-                digimon->maxHp = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].maxHp;
-                digimon->hp    = digimon->maxHp;
-                digimon->maxMp = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].maxMp;
-                digimon->mp    = digimon->maxMp;
-                digimon->unk48 = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].attack;
-                digimon->unk4A = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].defense;
-                digimon->unk4C = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].spirit;
-                digimon->unk4E = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].speed;
-                species        = (struct SpeciesData *) loadSpeciesData(stats->id);
+                digimon->maxHp   = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].maxHp;
+                digimon->hp      = digimon->maxHp;
+                digimon->maxMp   = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].maxMp;
+                digimon->mp      = digimon->maxMp;
+                digimon->attack  = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].attack;
+                digimon->defense = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].defense;
+                digimon->spirit  = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].spirit;
+                digimon->speed   = ((struct BattleLevelStatsTable *) BATTLE)->stats[i].speed;
+                species          = (struct SpeciesData *) loadSpeciesData(stats->id);
                 for (j = 0; j < 4; j++) {
                     u8 level = ((u8 *) &species->unk34)[j];
                     if (digimon->level < level && level <= stats->unk06[0]) {
-                        digimon->unk54[j] = species->skills[j];
+                        digimon->skills[j] = species->skills[j];
                     }
                 }
                 func_0207f9b8(digimon->level, stats->unk06[0]);

@@ -315,7 +315,7 @@ void tickDigivolveScreen(void) {
             screen->state++;
             return;
         case 0x481:
-            startMenuDigivolve(screen->digimon->unk4, screen->species);
+            startMenuDigivolve(screen->digimon->species, screen->species);
             screen->state++;
             return;
         case 0x482:
@@ -467,7 +467,7 @@ void tickDigivolveScreen(void) {
             screen->state++;
             return;
         case 0x4B3:
-            func_0204801c(screen->digimon->unk4, screen->species);
+            func_0204801c(screen->digimon->species, screen->species);
             screen->state++;
             return;
         case 0x4B4:
@@ -935,7 +935,7 @@ void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group) {
 /* Asks FARM_TEXTS's 0x72, "Digivolve <digimon's form> into <form
  * selected>?". */
 void askDigivolve(struct DigivolveScreen *screen) {
-    setTextArg(0, getSpeciesShortName(screen->digimon->unk4));
+    setTextArg(0, getSpeciesShortName(screen->digimon->species));
     setTextArg(1, getSpeciesShortName(screen->species));
     openFarmMessage(0x72, 1, 11, 12, 6, 4);
 }
@@ -957,7 +957,7 @@ void func_ov006_022949ac(struct DigivolveScreen *screen) {
 
 /* Asks 0x73, "Degenerate <digimon's form> into <form selected>?". */
 void askDegenerate(struct DigivolveScreen *screen) {
-    setTextArg(0, getSpeciesShortName(screen->digimon->unk4));
+    setTextArg(0, getSpeciesShortName(screen->digimon->species));
     setTextArg(1, getSpeciesShortName(screen->species));
     openFarmMessage(0x73, 1, 11, 12, 6, 4);
 }
@@ -1029,7 +1029,7 @@ void func_ov006_02294690(struct DigivolveScreen *screen) {
 
     relation = func_ov006_0229376c(screen);
     stage    = func_020a30d4(getSpeciesStage(screen->species));
-    ownStage = func_020a30d4(getSpeciesStage(screen->digimon->unk4));
+    ownStage = func_020a30d4(getSpeciesStage(screen->digimon->species));
     if (relation == 0) {
         func_02030f18(screen->work->next, -1, sizeof(screen->work->next));
     } else if (relation == 1) {

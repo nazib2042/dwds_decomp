@@ -32,7 +32,7 @@ s32 func_020a1bac(struct Digimon *digimon, s32 species, s32 index) {
     s32 i;
     struct DigivolutionRecord *record;
 
-    record = (struct DigivolutionRecord *) func_020a137c(digimon->unk4);
+    record = (struct DigivolutionRecord *) func_020a137c(digimon->species);
     for (i = 0; i < 3; i++) {
         if (record->nextSpecies[i] == species) {
             if (func_020a170c(digimon, &record->conditions[i][index])) {
@@ -51,7 +51,7 @@ s32 func_020a1aec(struct Digimon *digimon) {
     s32 i;
     s32 j;
 
-    record = (struct DigivolutionRecord *) func_020a137c(digimon->unk4);
+    record = (struct DigivolutionRecord *) func_020a137c(digimon->species);
     for (i = 0; i < 3; i++) {
         if (record->nextSpecies[i] == -1) {
             continue;
@@ -106,11 +106,11 @@ u8 func_020a170c(struct Digimon *digimon, struct DigimonCondition *condition) {
             }
             return sum >= condition->value * 10;
         case 11:
-            return digimon->unk48 >= condition->value;
+            return digimon->attack >= condition->value;
         case 12:
-            return digimon->unk4A >= condition->value;
+            return digimon->defense >= condition->value;
         case 13:
-            return digimon->unk4C >= condition->value;
+            return digimon->spirit >= condition->value;
         case 14:
             return digimon->maxLevel >= condition->value;
         case 15:

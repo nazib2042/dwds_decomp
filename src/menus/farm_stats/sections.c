@@ -113,7 +113,7 @@ void func_020cb19c(struct StatsScreen *screen) {
     struct SpeciesData *species;
 
     params.digimon  = screen->digimon;
-    species         = loadSpeciesData(params.digimon->unk4);
+    species         = loadSpeciesData(params.digimon->species);
     params.window   = screen->windows[8];
     params.x        = 1;
     params.y        = 0;
@@ -133,7 +133,7 @@ void func_020cb19c(struct StatsScreen *screen) {
     params.unk26    = 0;
     func_02054e00(0, &params);
     if (params.digimon->level >= species->unk34) {
-        skill.item = params.digimon->unk54[0];
+        skill.item = params.digimon->skills[0];
     } else {
         skill.item = 0xFFFF;
     }
@@ -196,7 +196,7 @@ void func_020cb0a4(struct StatsScreen *screen) {
     params.unk12   = 2;
     params.unk14   = 0;
     func_02053200(0, &params);
-    ability.unkA   = params.digimon->unk22[0];
+    ability.unkA   = params.digimon->abilities[0];
     ability.unkC   = params.digimon->unk2C[0];
     ability.window = screen->windows[5];
     ability.x      = 1;

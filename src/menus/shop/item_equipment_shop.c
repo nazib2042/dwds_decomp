@@ -381,7 +381,7 @@ void func_020d4c18(struct Shop *shop) {
         if (id != 0) {
             data_021f5cf0[count]  = id;
             digimon               = getDigimon(id);
-            kind                  = (u16) func_020a3224(digimon->unk4);
+            kind                  = (u16) func_020a3224(digimon->species);
             shop->actors[count]   = func_020c8410(kind, data_021383f0[count][0], data_021383f0[count][1], (u16) (count + 2));
             actor                 = getMainActor(shop->actors[count]);
             actor->unk80          = 1;

@@ -257,7 +257,7 @@ u8 func_ov006_02293484(struct DigivolveScreen *screen) {
     s32 stage;
     s32 targetStage;
 
-    stage       = func_020a30d4(getSpeciesStage(screen->digimon->unk4));
+    stage       = func_020a30d4(getSpeciesStage(screen->digimon->species));
     targetStage = func_020a30d4(getSpeciesStage(screen->species));
     /* Allocated and never used. */
     allocVramTransferData(12);
@@ -297,7 +297,7 @@ s32 func_ov006_0229336c(struct DigivolveScreen *screen) {
     if (getGameFlag(0x84) == 0) {
         return 0;
     }
-    stage = func_020a30d4(getSpeciesStage(screen->digimon->unk4));
+    stage = func_020a30d4(getSpeciesStage(screen->digimon->species));
     if (stage <= func_020a30d4(getSpeciesStage(screen->species))) {
         return 0;
     }

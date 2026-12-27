@@ -187,11 +187,11 @@ void func_ov005_0228478c(void) {
             digimon     = getDigimon(task->digimon);
             actor       = getSubActor(task->actor);
             task->unk4E = startEventScript(0x1CB);
-            func_02094e14(task->unk4E, 0, (s16) func_020a3224(digimon->unk4));
+            func_02094e14(task->unk4E, 0, (s16) func_020a3224(digimon->species));
             func_02094e14(task->unk4E, 2, actor->x);
             func_02094e14(task->unk4E, 3, actor->y);
             func_02099eec(getDigimon(task->digimon));
-            func_02094e14(task->unk4E, 1, (s16) func_020a3224(((struct Digimon *) getDigimon(task->digimon))->unk4));
+            func_02094e14(task->unk4E, 1, (s16) func_020a3224(((struct Digimon *) getDigimon(task->digimon))->species));
             func_ov005_0228ac88();
             task->state++;
             return;
@@ -339,7 +339,7 @@ void func_ov005_022844c8(struct DigimonNameWindow *task) {
     window  = getWindow(task->window);
     digimon = getDigimon(task->digimon);
     task->icon =
-        createSubSprite(func_020a31c4(digimon->unk4), (s16) ((window->x + 1) * 8), (s16) ((window->y + 2) * 8), 0xC, 0);
+        createSubSprite(func_020a31c4(digimon->species), (s16) ((window->x + 1) * 8), (s16) ((window->y + 2) * 8), 0xC, 0);
     setSubSpriteBgPriority(task->icon, 0);
 }
 

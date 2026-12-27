@@ -28,7 +28,7 @@ void func_ov006_02294440(struct DigivolveScreen *screen) {
     s32 i;
     s32 stage;
 
-    stage = func_020a30d4(getSpeciesStage(screen->digimon->unk4));
+    stage = func_020a30d4(getSpeciesStage(screen->digimon->species));
     for (i = 0; i < 5; i++) {
         if (stage == i) {
             screen->work->stageSprites[i] = createMainSprite(0x1FA, 0, 0, 11, 0);

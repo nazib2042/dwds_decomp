@@ -59,33 +59,33 @@ void func_02064714(struct Exchange *exchange, s32 unk) {
                 ((s32 *) exchange->work->unk11C)[i] =
                     createSubSprite(0x3D0, data_0213572c[i * 2], data_0213572c[i * 2 + 1], 0xC, 0);
                 if (i == 0) {
-                    if (((struct Digimon *) exchange->unk38)->unk48 > ((struct Digimon *) exchange->unk34)->unk48) {
+                    if (((struct Digimon *) exchange->unk38)->attack > ((struct Digimon *) exchange->unk34)->attack) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 0, -1);
-                    } else if (((struct Digimon *) exchange->unk38)->unk48 < ((struct Digimon *) exchange->unk34)->unk48) {
+                    } else if (((struct Digimon *) exchange->unk38)->attack < ((struct Digimon *) exchange->unk34)->attack) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 1, -1);
                     } else {
                         addSubSpriteFlags(((s32 *) exchange->work->unk11C)[i], 0x10);
                     }
                 } else if (i == 1) {
-                    if (((struct Digimon *) exchange->unk38)->unk4A > ((struct Digimon *) exchange->unk34)->unk4A) {
+                    if (((struct Digimon *) exchange->unk38)->defense > ((struct Digimon *) exchange->unk34)->defense) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 0, -1);
-                    } else if (((struct Digimon *) exchange->unk38)->unk4A < ((struct Digimon *) exchange->unk34)->unk4A) {
+                    } else if (((struct Digimon *) exchange->unk38)->defense < ((struct Digimon *) exchange->unk34)->defense) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 1, -1);
                     } else {
                         addSubSpriteFlags(((s32 *) exchange->work->unk11C)[i], 0x10);
                     }
                 } else if (i == 2) {
-                    if (((struct Digimon *) exchange->unk38)->unk4C > ((struct Digimon *) exchange->unk34)->unk4C) {
+                    if (((struct Digimon *) exchange->unk38)->spirit > ((struct Digimon *) exchange->unk34)->spirit) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 0, -1);
-                    } else if (((struct Digimon *) exchange->unk38)->unk4C < ((struct Digimon *) exchange->unk34)->unk4C) {
+                    } else if (((struct Digimon *) exchange->unk38)->spirit < ((struct Digimon *) exchange->unk34)->spirit) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 1, -1);
                     } else {
                         addSubSpriteFlags(((s32 *) exchange->work->unk11C)[i], 0x10);
                     }
                 } else if (i == 3) {
-                    if (((struct Digimon *) exchange->unk38)->unk4E > ((struct Digimon *) exchange->unk34)->unk4E) {
+                    if (((struct Digimon *) exchange->unk38)->speed > ((struct Digimon *) exchange->unk34)->speed) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 0, -1);
-                    } else if (((struct Digimon *) exchange->unk38)->unk4E < ((struct Digimon *) exchange->unk34)->unk4E) {
+                    } else if (((struct Digimon *) exchange->unk38)->speed < ((struct Digimon *) exchange->unk34)->speed) {
                         setSubSpriteAnim(((s32 *) exchange->work->unk11C)[i], 1, -1);
                     } else {
                         addSubSpriteFlags(((s32 *) exchange->work->unk11C)[i], 0x10);
@@ -126,7 +126,7 @@ void func_02064714(struct Exchange *exchange, s32 unk) {
                 }
             }
             *(s32 *) exchange->unk3C =
-                func_020c7ed8((u16) func_020a3224(((struct Digimon *) exchange->unk38)->unk4), 0x80, 0x24, 1);
+                func_020c7ed8((u16) func_020a3224(((struct Digimon *) exchange->unk38)->species), 0x80, 0x24, 1);
             setSubActorPriority(*(s32 *) exchange->unk3C, 0);
             addSubActorFlags(*(s32 *) exchange->unk3C, 0x40000);
             exchange->subState++;

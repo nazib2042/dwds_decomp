@@ -346,8 +346,8 @@ void func_0209b11c(void) {
         case 1205:
             getSubMapView(&viewX.value, &viewY.value, NULL, NULL);
             task->thread = startEventScript(0x1ca);
-            func_02094e14(task->thread, 0, (s16) func_020a3224(task->digimon->unk4));
-            func_02094e14(task->thread, 1, (s16) func_020a3224(task->partner->unk4));
+            func_02094e14(task->thread, 0, (s16) func_020a3224(task->digimon->species));
+            func_02094e14(task->thread, 1, (s16) func_020a3224(task->partner->species));
             func_02094e14(task->thread, 2, task->actorX);
             func_02094e14(task->thread, 3, task->actorY);
             func_02094e14(task->thread, 4, viewX.part.whole);
@@ -629,7 +629,7 @@ void func_0209ac04(s32 id) {
     }
     for (i = 0; i < count; i++) {
         digimon                = func_0209a5d8(data_ov005_022a1d9c[i]);
-        FARM_DIGIMON_ACTORS[i] = func_020c7ed8((u16) func_020a3224(digimon->unk4), layout->digimonPos[data_021e5cd0[i]][0],
+        FARM_DIGIMON_ACTORS[i] = func_020c7ed8((u16) func_020a3224(digimon->species), layout->digimonPos[data_021e5cd0[i]][0],
                                                layout->digimonPos[data_021e5cd0[i]][1], (u16) (0x20 + i));
         setSubActorFlags(FARM_DIGIMON_ACTORS[i], 0x100);
         if (!(digimon->unk108 & 0x10)) {

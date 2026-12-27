@@ -164,7 +164,7 @@ void func_02059028(void) {
                 func_0205b8ac(display->sprites2[0], display->sprites2[1], display->sprites2[2], (u16) display->digimon->unk70,
                               0);
             }
-            stage = display->digimon->unk1E;
+            stage = display->digimon->stage;
             func_020a4bf4((struct NumberSprite *) &display->gauge, (s16) (display->x + 7), (s16) (display->y + 0xC),
                           display->window);
             func_0204c5e0(display->values[0]);

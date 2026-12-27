@@ -108,22 +108,22 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             }
             break;
         case 13:
-            if (digimon->unk48 >= value) {
+            if (digimon->attack >= value) {
                 result = 1;
             }
             break;
         case 14:
-            if (digimon->unk4A >= value) {
+            if (digimon->defense >= value) {
                 result = 1;
             }
             break;
         case 15:
-            if (digimon->unk4C >= value) {
+            if (digimon->spirit >= value) {
                 result = 1;
             }
             break;
         case 16:
-            if (digimon->unk4E >= value) {
+            if (digimon->speed >= value) {
                 result = 1;
             }
             break;
@@ -310,7 +310,7 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if ((digimon->unk4 == 0xF2 && other->unk4 == 0xF4) || (digimon->unk4 == 0xF4 && other->unk4 == 0xF2)) {
+            if ((digimon->species == 0xF2 && other->species == 0xF4) || (digimon->species == 0xF4 && other->species == 0xF2)) {
                 result = 1;
             }
             break;
@@ -318,7 +318,8 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if ((digimon->unk4 == 0x124 && other->unk4 == 0x10C) || (digimon->unk4 == 0x10C && other->unk4 == 0x124)) {
+            if ((digimon->species == 0x124 && other->species == 0x10C) ||
+                (digimon->species == 0x10C && other->species == 0x124)) {
                 result = 1;
             }
             break;
@@ -326,7 +327,7 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if ((digimon->unk4 == 0x59 && other->unk4 == 0x5A) || (digimon->unk4 == 0x5A && other->unk4 == 0x59)) {
+            if ((digimon->species == 0x59 && other->species == 0x5A) || (digimon->species == 0x5A && other->species == 0x59)) {
                 result = 1;
             }
             break;
@@ -334,7 +335,7 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if ((digimon->unk4 == 0xEE && other->unk4 == 0xEF) || (digimon->unk4 == 0xEF && other->unk4 == 0xEE)) {
+            if ((digimon->species == 0xEE && other->species == 0xEF) || (digimon->species == 0xEF && other->species == 0xEE)) {
                 result = 1;
             }
             break;
@@ -342,7 +343,7 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if ((digimon->unk4 == 0xAC && other->unk4 == 0x9D) || (digimon->unk4 == 0x9D && other->unk4 == 0xAC)) {
+            if ((digimon->species == 0xAC && other->species == 0x9D) || (digimon->species == 0x9D && other->species == 0xAC)) {
                 result = 1;
             }
             break;
@@ -377,7 +378,7 @@ s16 func_020994ac(struct Digimon *parentA, struct Digimon *parentB) {
 }
 
 /* Grades a parent for its egg's size, 7 to 21: 1 to 3 points for each of its
- * max HP, max MP, unk48-unk4E and unk70. */
+ * max HP, max MP, attack, defense, spirit and speed, and unk70. */
 s32 func_020993dc(struct Digimon *digimon) {
     s32 grade = 0;
 
@@ -395,30 +396,30 @@ s32 func_020993dc(struct Digimon *digimon) {
     } else {
         grade += 1;
     }
-    if (digimon->unk48 >= 300) {
+    if (digimon->attack >= 300) {
         grade += 3;
-    } else if (digimon->unk48 >= 90) {
+    } else if (digimon->attack >= 90) {
         grade += 2;
     } else {
         grade += 1;
     }
-    if (digimon->unk4A >= 300) {
+    if (digimon->defense >= 300) {
         grade += 3;
-    } else if (digimon->unk4A >= 90) {
+    } else if (digimon->defense >= 90) {
         grade += 2;
     } else {
         grade += 1;
     }
-    if (digimon->unk4C >= 300) {
+    if (digimon->spirit >= 300) {
         grade += 3;
-    } else if (digimon->unk4C >= 90) {
+    } else if (digimon->spirit >= 90) {
         grade += 2;
     } else {
         grade += 1;
     }
-    if (digimon->unk4E >= 300) {
+    if (digimon->speed >= 300) {
         grade += 3;
-    } else if (digimon->unk4E >= 90) {
+    } else if (digimon->speed >= 90) {
         grade += 2;
     } else {
         grade += 1;
@@ -454,7 +455,7 @@ s32 createEgg(s8 kind, s16 size, struct Digimon *parentA, u16 *tamerA, struct Di
         return 0;
     }
     egg->eggKind = kind;
-    egg->unk1E   = 0;
+    egg->stage   = 0;
     egg->eggSize = size;
     func_020a2d34(egg, 0x10);
     func_0209fcb8(egg, parentA, tamerA, parentB, tamerB);
@@ -465,8 +466,8 @@ s32 createEgg(s8 kind, s16 size, struct Digimon *parentA, u16 *tamerA, struct Di
     }
     if (record->bestSize < size) {
         record->bestSize = size;
-        record->parentA  = parentA->unk4;
-        record->parentB  = parentB->unk4;
+        record->parentA  = parentA->species;
+        record->parentB  = parentB->species;
     }
     func_020b4cf8(egg);
     return egg->id;

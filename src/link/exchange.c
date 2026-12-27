@@ -481,21 +481,21 @@ void func_02068bd8(struct Digimon *digimon, void *copy) {
             digimon->maxMp = 9999;
         }
         digimon->mp = digimon->maxMp;
-        digimon->unk48 += (s16) (digimon->unk48 / 10);
-        if (digimon->unk48 >= 999) {
-            digimon->unk48 = 999;
+        digimon->attack += (s16) (digimon->attack / 10);
+        if (digimon->attack >= 999) {
+            digimon->attack = 999;
         }
-        digimon->unk4A += (s16) (digimon->unk4A / 10);
-        if (digimon->unk4A >= 999) {
-            digimon->unk4A = 999;
+        digimon->defense += (s16) (digimon->defense / 10);
+        if (digimon->defense >= 999) {
+            digimon->defense = 999;
         }
-        digimon->unk4C += (s16) (digimon->unk4C / 10);
-        if (digimon->unk4C >= 999) {
-            digimon->unk4C = 999;
+        digimon->spirit += (s16) (digimon->spirit / 10);
+        if (digimon->spirit >= 999) {
+            digimon->spirit = 999;
         }
-        digimon->unk4E += (s16) (digimon->unk4E / 10);
-        if (digimon->unk4E >= 999) {
-            digimon->unk4E = 999;
+        digimon->speed += (s16) (digimon->speed / 10);
+        if (digimon->speed >= 999) {
+            digimon->speed = 999;
         }
         digimon->maxLevel += (s16) (digimon->maxLevel / 10);
         if (digimon->maxLevel >= 99) {
@@ -503,8 +503,8 @@ void func_02068bd8(struct Digimon *digimon, void *copy) {
         }
     }
     func_020a2d34(digimon, 0x80);
-    func_020a0ee0(digimon->unk4);
-    func_020a0fd8(digimon->unk4);
+    func_020a0ee0(digimon->species);
+    func_020a0fd8(digimon->species);
 }
 
 /* Takes in another player's Digimon for training in a new record, and marks
@@ -513,8 +513,8 @@ void receiveTrainingGuest(struct Digimon *lent, struct Digimon *guest) {
     struct Digimon *record;
     s32 id;
 
-    func_020a0ee0(guest->unk4);
-    record = getDigimonAt(addDigimon(guest->unk4));
+    func_020a0ee0(guest->species);
+    record = getDigimonAt(addDigimon(guest->species));
     id     = record->id;
     func_02030f78(record, guest, sizeof(struct Digimon));
     record->id     = id;

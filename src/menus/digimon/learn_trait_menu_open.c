@@ -374,7 +374,7 @@ void func_ov006_022905dc(void) {
             func_02030f18(&panel->texts[0], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
-        formatNumber(panel->digimon->unk48, 3, buffer, 0);
+        formatNumber(panel->digimon->attack, 3, buffer, 0);
         text         = &panel->texts[0];
         text->unk4   = panel->bg;
         text->unkA   = panel->tile + 1;
@@ -394,7 +394,7 @@ void func_ov006_022905dc(void) {
             func_02030f18(&panel->texts[1], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
-        formatNumber(panel->digimon->unk4A, 3, buffer, 0);
+        formatNumber(panel->digimon->defense, 3, buffer, 0);
         text         = &panel->texts[1];
         text->unk4   = panel->bg;
         text->unkA   = panel->tile + 7;
@@ -414,7 +414,7 @@ void func_ov006_022905dc(void) {
             func_02030f18(&panel->texts[2], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
-        formatNumber(panel->digimon->unk4C, 3, buffer, 0);
+        formatNumber(panel->digimon->spirit, 3, buffer, 0);
         text         = &panel->texts[2];
         text->unk4   = panel->bg;
         text->unkA   = panel->tile + 13;
@@ -434,7 +434,7 @@ void func_ov006_022905dc(void) {
             func_02030f18(&panel->texts[3], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
-        formatNumber(panel->digimon->unk4E, 3, buffer, 0);
+        formatNumber(panel->digimon->speed, 3, buffer, 0);
         text         = &panel->texts[3];
         text->unk4   = panel->bg;
         text->unkA   = panel->tile + 19;
@@ -587,7 +587,7 @@ void func_ov006_02290300(s32 mode) {
 }
 
 /* Opens the menu where the Digimon learns trait id in place of one of the
- * four of its unk22, or gives it up. */
+ * four of its abilities, or gives it up. */
 void openLearnTraitMenu(struct Digimon *digimon, s16 id) {
     struct LearnTraitMenu *menu;
 

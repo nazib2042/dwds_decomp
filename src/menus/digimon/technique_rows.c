@@ -337,7 +337,7 @@ void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Makes the touch buttons of the techniques' rows, one for each of the
- * Digimon's techniques (unk54, which an id from SKILL_COUNT on ends), with the
+ * Digimon's skills (which an id from SKILL_COUNT on ends), with the
  * cursor on the first, and lights the row of the cursor. */
 void openTechniqueRows(struct DigimonMenu *menu) {
     s32 i;
@@ -346,7 +346,7 @@ void openTechniqueRows(struct DigimonMenu *menu) {
 
     digimon = menu->work->digimon;
     for (i = 0, count = 0; i < 7; i++, count++) {
-        if (digimon->unk54[count] >= SKILL_COUNT) {
+        if (digimon->skills[count] >= SKILL_COUNT) {
             break;
         }
     }

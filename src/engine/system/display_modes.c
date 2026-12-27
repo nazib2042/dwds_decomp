@@ -385,7 +385,7 @@ s32 func_020a331c(s32 species) {
 
     for (i = 0; i < 40; i++) {
         digimon = getDigimonAt(i);
-        if (digimon->id != 0 && digimon->unk4 == species) {
+        if (digimon->id != 0 && digimon->species == species) {
             count++;
         }
     }
@@ -434,7 +434,7 @@ s32 countDigimonAtStage(u8 stage) {
     }
     for (count = 0, i = 0; i < 40; i++) {
         digimon      = getDigimonAt(i);
-        digimonStage = digimon->unk1E;
+        digimonStage = digimon->stage;
         if (digimonStage == STAGE_ARMOR) {
             digimonStage = STAGE_ULTIMATE;
         }

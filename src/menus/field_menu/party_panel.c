@@ -314,7 +314,7 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
                                        (s16) ((window->y + (panel->y + 2)) * TILE_SIZE), panel->sprite1Palette, 0xFFFF);
         setSubSpriteBgPriority(panel->sprite1, panel->priority);
         addSubSpriteFlags(panel->sprite1, 0x10);
-        panel->sprite2 = createSubSprite(func_020a31c4(panel->digimon->unk4), (s16) ((window->x + panel->x) * TILE_SIZE),
+        panel->sprite2 = createSubSprite(func_020a31c4(panel->digimon->species), (s16) ((window->x + panel->x) * TILE_SIZE),
                                          (s16) ((window->y + panel->y) * TILE_SIZE), panel->iconPalette, 0);
         /* match depends on setting sprite1's priority and flags again here:
          * the original does, not sprite2's. */
@@ -329,7 +329,7 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
                                        (s16) ((window->y + (panel->y + 2)) * TILE_SIZE), panel->sprite1Palette, 0xFFFF);
         setMainSpriteBgPriority(panel->sprite1, panel->priority);
         addMainSpriteFlags(panel->sprite1, 0x10);
-        panel->sprite2 = createSubSprite(func_020a31c4(panel->digimon->unk4), (s16) ((window->x + panel->x) * TILE_SIZE),
+        panel->sprite2 = createSubSprite(func_020a31c4(panel->digimon->species), (s16) ((window->x + panel->x) * TILE_SIZE),
                                          (s16) ((window->y + panel->y) * TILE_SIZE), panel->iconPalette, 0);
         /* match depends on the original setting sprite1's priority and flags
          * through the Sub helpers in this branch too. */

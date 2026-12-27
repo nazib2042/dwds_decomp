@@ -33,7 +33,7 @@ void func_02097f0c(u8 window, struct Digimon *digimon, u16 *sprites, s8 unk2D) {
     win             = getWindow(window);
     x               = (s16) (mapX.part.whole + win->x * 8);
     y               = (s16) (mapY.part.whole + win->y * 8);
-    sprites[0]      = func_020c7ed8((u16) func_020a3224(digimon->unk4), (s16) (x + 0xE7), (s16) (y + 0x68), 0x20);
+    sprites[0]      = func_020c7ed8((u16) func_020a3224(digimon->species), (s16) (x + 0xE7), (s16) (y + 0x68), 0x20);
     palette         = (u16) unk2D;
     win->sprites[0] = createLoopingMainSprite(0x157, (s16) (win->x * 8 + 0xCF), (s16) (win->y * 8 + 0x6C), palette, 0, 0x40, 1,
                                               digimon->unk1A);
