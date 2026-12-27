@@ -35,4 +35,7 @@ void func_ov002_02246ca4(s16 x, s16 y);
 void closeUnitPanel(s32 index);
 void closeFirstUnitPanel(void);
 
+extern struct UnitPanel data_ov002_0225a9e8[5]; /* the panels after the first */
+extern struct UnitPanel data_ov002_0225a7c8; /* the first unit's panel */
+
 #endif /* BATTLE_BATTLE_MODE_PANELS_H */

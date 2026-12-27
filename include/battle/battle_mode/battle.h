@@ -16,4 +16,8 @@ void loadBattleBgGraphics(s32 index, struct BgGraphics *gfx);
 void applyBattleDispSelect(void);
 s32 getBattleRandom(s32 range);
 
+extern struct Battle *BATTLE;
+extern struct Battle data_ov002_0225b488;
+extern char data_ov002_0225a580[];
+
 #endif /* BATTLE_BATTLE_MODE_BATTLE_H */

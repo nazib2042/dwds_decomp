@@ -11,6 +11,7 @@
 #define queueSlotSprite queueSlotSprite_s16
 #include "battle/sprite_slots.h"
 #undef queueSlotSprite
+#include "battle/battle_mode/panels.h"
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
 #include "engine/bg/bg_affine.h"

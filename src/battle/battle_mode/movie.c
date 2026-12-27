@@ -4,6 +4,7 @@
 #include "engine/data.h"
 #include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
+#include "engine/movie/movie_player.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "nitro/g2.h"

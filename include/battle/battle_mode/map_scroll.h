@@ -19,4 +19,6 @@ u16 func_ov002_0222b488(struct BattleMapLayerAnim *anim, u16 frame);
 void func_ov002_0222b288(void);
 void func_ov002_0222b240(union Fixed16 dx, union Fixed16 dy);
 
+extern s32 data_ov002_0225a770;
+
 #endif /* BATTLE_BATTLE_MODE_MAP_SCROLL_H */

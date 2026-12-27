@@ -12,4 +12,6 @@ void tickLinkWaitTask(void);
 void startLinkSetupTask(void);
 void startLinkWaitTask(void);
 
+extern u8 LINK_WAIT_RESULT;
+
 #endif /* BATTLE_BATTLE_MODE_LINK_WAIT_H */

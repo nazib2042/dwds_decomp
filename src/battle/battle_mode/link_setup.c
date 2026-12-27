@@ -1,6 +1,7 @@
 #include "battle/battle_mode/link_setup.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/data.h"
+#include "battle/battle_mode/movie.h"
 #include "battle/battle_state.h"
 #include "battle/characters/chr.h"
 #include "battle/characters/chr_draw.h"

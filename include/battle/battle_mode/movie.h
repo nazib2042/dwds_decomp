@@ -24,4 +24,15 @@ void startNextBattleMovieRange(u16 first, u16 last, s16 loops);
 void queueNextBattleMovieRange(u16 first, u16 last, s16 loops);
 void switchBattleMovie(u16 movie, s32 first, s32 last, s16 loops);
 
+extern struct FSFile data_ov002_02262488;
+extern struct BgGraphics BATTLE_MOVIE_GRAPHICS;
+extern s32 data_ov002_02262460;
+extern s32 data_ov002_02262464;
+extern s32 data_ov002_02262468;
+extern u16 *data_ov002_0226246c;
+extern char data_ov002_0225a590[];
+extern char data_ov002_0225a59c[];
+extern char data_ov002_0225a5a8[];
+extern char data_ov002_0225a5b4[];
+
 #endif /* BATTLE_BATTLE_MODE_MOVIE_H */

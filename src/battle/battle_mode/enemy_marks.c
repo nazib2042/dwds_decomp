@@ -139,8 +139,9 @@ extern s16 data_ov002_02259b8c[];
  * func_020a1268's index u32, while the calls here need s32 returns, two
  * arguments, and u16 conversions. */
 #define func_ov002_022466d4 func_ov002_022466d4_hdr
-#include "battle/battle_mode/map_scroll.h"
+#include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_special_actions.h"
+#include "battle/battle_mode/map_scroll.h"
 #include "battle/battle_mode/panels.h"
 #include "engine/input/touch.h"
 #include "engine/text/font.h"

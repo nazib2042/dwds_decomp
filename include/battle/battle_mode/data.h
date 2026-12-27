@@ -455,42 +455,6 @@ struct Battle {
     /* 0x6FD4 */ s16 losses; /* addLinkLosses's, probably the losses */
 };
 
-extern struct Battle *BATTLE;
-extern struct UnitPanel data_ov002_0225a9e8[5]; /* the panels after the first */
-extern struct Battle data_ov002_0225b488;
-extern struct FSFile data_ov002_02262488;
-extern struct BattleBg data_ov002_022624d8;
-extern struct LinkBg data_ov002_022626f4[4];
-extern struct LinkBg data_ov002_02262f74[4];
-extern struct LinkBgSource data_ov002_0225a5d4[2]; /* the party screen's, sub screen */
-extern struct LinkBgSource data_ov002_0225a5ec[2]; /* the options screen's, main screen */
-extern struct LinkBgSource data_ov002_0225a604[2]; /* the options screen's, sub screen */
-extern struct LinkBgSource data_ov002_0225a63c[3]; /* the party screen's, main screen */
-extern u8 data_ov002_0225a5c0; /* frames before the X button works again */
-extern struct TouchRect data_ov002_0225a5c4[1];  /* the party screen's OK button */
-extern struct TouchRect data_ov002_0225a710[10]; /* the party slots, the last two unused */
-extern u8 LINK_SETUP_RESULT;
-extern u8 LINK_WAIT_RESULT;
-extern struct UnitPanel data_ov002_0225a7c8; /* the first unit's panel */
-extern struct TouchRect data_ov002_0225a5cc[1];
-extern struct TouchRect data_ov002_0225a61c[4];
-extern struct WindowLayout data_ov002_0225a660;
-extern struct WindowLayout data_ov002_0225a68c;
-extern struct WindowLayout data_ov002_0225a6b8;
-extern struct WindowLayout data_ov002_0225a6e4;
-extern struct BgGraphics BATTLE_MOVIE_GRAPHICS;
-extern s32 data_ov002_02262460;
-extern s32 data_ov002_02262464;
-extern s32 data_ov002_02262468;
-extern u16 *data_ov002_0226246c;
-extern char data_ov002_0225a580[];
-extern char data_ov002_0225a590[];
-extern char data_ov002_0225a59c[];
-extern char data_ov002_0225a5a8[];
-extern char data_ov002_0225a5b4[];
-extern u16 data_0212e068[];
-extern struct MovieFrame *data_0212e074[];
-
 /* A battle map's two layers' files: the palette, the characters and the
  * screen data, as named in /dat/btmap/ ("%sap", "%sac", "%sas"). */
 struct BattleMapFiles {
@@ -533,34 +497,6 @@ struct BattleMapLayer {
     /* 0xe */ u16 frame; /* step showing, 0xFFFF for none */
 };
 
-extern struct BattleMapFiles *data_ov002_022587b0[]; /* the layers' "%sa..." files */
-extern struct BattleMapFiles *data_ov002_022588c4[]; /* the second layers' "%sb..." files */
-extern struct BattleMapLayerFile *data_ov002_02258588[]; /* the layers' file names */
-extern struct BattleMapLayerFile *data_ov002_0225869c[]; /* the second layers' file names */
 /* The "/dat/btmap/" path prefix, one copy for each of the map files' paths. */
-extern char data_ov002_02256f80[];
-extern char data_ov002_02256f8c[];
-extern char data_ov002_02256f98[];
-extern char data_ov002_02256fa4[];
-extern char data_ov002_02256fb0[];
-extern char data_ov002_02256fbc[];
-extern char data_ov002_02256fc8[];
-extern char data_ov002_02256fd4[];
-extern char data_ov002_02256fe0[];
-extern char data_ov002_02256fec[];
-extern struct BattleMapLayer data_021ab8e8[8];
-extern struct BattleMapLayer data_021ab868[8];
-extern u16 data_ov002_02256f60[]; /* the 16 white colors of the map palette's top row */
-extern u16 data_ov002_0225a760;   /* frames the layers have animated */
-extern struct CharacterData *data_ov002_0225a764;
-extern struct ScreenData *data_ov002_0225a768;
-extern struct NNSG2dPaletteData *data_ov002_0225a76c;
-extern s32 data_ov002_0225a770;
-extern struct ScreenData *data_ov002_0225a774;
-extern struct NNSG2dPaletteData *data_ov002_0225a778;
-extern struct CharacterData *data_ov002_0225a77c;
-extern struct BgGraphics data_ov002_0225a780;
-extern struct BgGraphics data_ov002_0225a798;
-extern u16 data_021b2d68[];
 
 #endif /* BATTLE_BATTLE_MODE_DATA_H */
