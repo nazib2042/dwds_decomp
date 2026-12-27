@@ -1,40 +1,378 @@
 #include "menus/digimon/guide.h"
 #include "battle/characters/chr.h"
 #include "battle/characters/chr_draw.h"
+#include "battle/characters/chr_system.h"
 #include "battle/characters/data.h"
 #include "engine/bg/bg_affine.h"
 #include "engine/bg/bg_layers.h"
+#include "engine/bg/bg_load.h"
 #include "engine/bg/bg_screen.h"
 #include "engine/data.h"
+#include "engine/digimon/game_data.h"
 #include "engine/digimon/species_flags.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/input/touch.h"
 #include "engine/libs.h"
+#include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/palette/palette_upload.h"
+#include "engine/save/game_state.h"
+#include "engine/save/save_data.h"
 #include "engine/sprite/sprite.h"
+#include "engine/sprite/sprite_create.h"
 #include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/setup.h"
 #include "engine/system/system.h"
+#include "engine/text/font.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_banks.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/dial.h"
 #include "engine/window/window.h"
+#include "engine/window/window_draw.h"
+#include "field/actors/actor_commands.h"
+#include "field/actors/actor_create.h"
+#include "field/actors/actor_facing.h"
+#include "field/actors/actor_files.h"
+#include "field/actors/actor_tasks.h"
+#include "field/actors/actor_walk.h"
+#include "field/actors/route_run.h"
 #include "menus/digimon/data.h"
-#include "menus/digimon/guide_close.h"
-#include "menus/digimon/guide_data.h"
-#include "menus/digimon/guide_graphics.h"
-#include "menus/digimon/guide_list.h"
-#include "menus/digimon/guide_open.h"
-#include "menus/digimon/guide_orders.h"
 #include "menus/digimon/guide_slides.h"
-#include "menus/digimon/guide_tabs.h"
-#include "menus/digimon/guide_window_texts.h"
-#include "menus/digimon/guide_windows.h"
 #include "menus/widgets/menu_displays.h"
 #include "menus/widgets/scroll_bar.h"
 #include "menus/widgets/text_list.h"
 #include "menus/widgets/window_anim.h"
 #include "nitro/g2.h"
+#include "nitro/g2d.h"
+#include "nitro/mi.h"
+#include "nitro/mmap.h"
+#include "nitro/pad.h"
+#include "title/title_menu.h"
+
+/* Whether the guide has closed. */
+u8 isDigimonGuideClosed(void) {
+    return DIGIMON_GUIDE == NULL;
+}
+
+/* Frees all the guide made but its task, as it closes. */
+void closeDigimonGuide(struct DigimonGuide *guide) {
+    void *block;
+
+    block = guide->work;
+    heapFree(block);
+    guide->work = NULL;
+    if (guide->unk70 != NULL) {
+        block = guide->unk70;
+        heapFree(block);
+        guide->unk70 = NULL;
+    }
+    if (guide->unk74 != NULL) {
+        block = guide->unk74;
+        heapFree(block);
+        guide->unk74 = NULL;
+    }
+    stopSubPaletteEffectsButFades(GUIDE_SUB_PALETTE_EFFECT);
+    stopMainPaletteEffectsButFades(GUIDE_MAIN_PALETTE_EFFECT);
+    freeMainSprites();
+    freeSubSprites();
+    removeAllMainBattleChrs();
+    removeAllSubBattleChrs();
+    endBattleChrs();
+    deleteSubActors();
+    endSubActorTask();
+    func_ov006_0229b75c(guide);
+    func_ov006_0229c4d4();
+    func_ov006_0229c04c();
+    func_ov006_0229be68();
+    func_ov006_0229b814(guide);
+    if (guide->listWindow != 0xFF) {
+        closeWindow(guide->listWindow);
+        guide->listWindow = 0xFF;
+    }
+    if (guide->unk5F != 0xFF) {
+        closeWindow(guide->unk5F);
+        guide->unk5F = 0xFF;
+    }
+    if (guide->unk61 != 0xFF) {
+        closeWindow(guide->unk61);
+        guide->unk61 = 0xFF;
+    }
+    if (guide->nameWindow != 0xFF) {
+        closeWindow(guide->nameWindow);
+        guide->nameWindow = 0xFF;
+    }
+    if (guide->tabWindow != 0xFF) {
+        closeWindow(guide->tabWindow);
+        guide->tabWindow = 0xFF;
+    }
+    if (guide->pageButtons != -1) {
+        closeButtonGroup(guide->pageButtons);
+        guide->pageButtons = -1;
+    }
+    if (guide->arrowButtons != -1) {
+        closeButtonGroup(guide->arrowButtons);
+        guide->arrowButtons = -1;
+    }
+    if (guide->rowButtons != -1) {
+        closeButtonGroup(guide->rowButtons);
+        guide->rowButtons = -1;
+    }
+    if (guide->tabButtons != -1) {
+        closeButtonGroup(guide->tabButtons);
+        guide->tabButtons = -1;
+    }
+    if (guide->unk40 != -1) {
+        closeButtonGroup(guide->unk40);
+        guide->unk40 = -1;
+    }
+    if (guide->chrButton != -1) {
+        closeButtonGroup(guide->chrButton);
+        guide->chrButton = -1;
+    }
+    func_ov006_0229b29c(guide);
+    func_ov006_02299548();
+    func_ov006_02299364();
+    freeGuideTexts();
+    func_ov006_0229914c();
+    func_ov006_02298fb8();
+    func_ov006_02298cc4();
+    func_ov006_02298640();
+    func_020a95c0();
+}
+
+/* Opens the Digimon guide: loads its overlays, clears its state, starts its task and creates its
+ * work and lists. */
+void openDigimonGuide(void) {
+    struct DigimonGuide *guide;
+
+    loadOverlay(OVERLAY_MODE_BATTLE_CHARS);
+    loadOverlay(OVERLAY_MODE_DIGIMON_MENU);
+    CLEAR(&data_ov006_0229f570, sizeof(data_ov006_0229f570));
+    data_ov006_0229f540 = -1;
+    CLEAR(&data_ov006_0229f770, sizeof(data_ov006_0229f770));
+    CLEAR(&data_ov006_0229f6a8, sizeof(struct TextWindow));
+    CLEAR(&data_ov006_0229f680, sizeof(struct TextWindow));
+    CLEAR(&data_ov006_0229f658, sizeof(struct TextWindow));
+    CLEAR(&data_ov006_0229f630, sizeof(struct TextWindow));
+    CLEAR(&data_ov006_0229f720, sizeof(struct TextWindow));
+    CLEAR(&data_ov006_0229f6d0, sizeof(struct TextWindow));
+    CLEAR(data_ov006_0229f810, sizeof(data_ov006_0229f810));
+    func_020a3454(8);
+    startSubActorTaskWithVram(0x40);
+    initMainBattleChrs(0x200);
+    initSubBattleChrs(0x200);
+    guide             = createTask(tickDigimonGuide, 0x11A);
+    DIGIMON_GUIDE     = guide;
+    guide->task.onEnd = NULL;
+    guide->work       = heapAlloc(sizeof(struct DigimonGuideWork), 4);
+    func_02030f18(guide->work, 0, sizeof(struct DigimonGuideWork));
+    func_ov006_022997bc(guide);
+    data_ov006_0229f548 = (u16 *) guide->work;
+    func_ov006_02299a90(guide->work->lists[0]);
+    func_ov006_022999f8(guide->work->lists[1]);
+    func_ov006_0229992c(guide->work->lists[2]);
+    func_ov006_02299854(guide->work->lists[3]);
+    func_ov006_02299840(guide->work->lists[4]);
+    guide->orderDial    = -1;
+    guide->dialAngle    = 0;
+    guide->listWindow   = 0xFF;
+    guide->cursor       = 0;
+    guide->rows         = 8;
+    guide->scroll       = 0;
+    guide->prevScroll   = -1;
+    guide->maxScroll    = 0x17F - guide->rows;
+    guide->chrChanged   = 0;
+    guide->actorState   = 0;
+    guide->order        = 0;
+    guide->dialTurn     = 0;
+    guide->slide        = 0;
+    guide->seenCount    = func_020a101c();
+    guide->unk80        = func_020a0f58();
+    guide->scrollBar    = -1;
+    guide->list         = -1;
+    guide->rowButtons   = -1;
+    guide->arrowButtons = -1;
+    guide->pageButtons  = -1;
+    guide->tabButtons   = -1;
+    guide->unk40        = -1;
+    guide->chrButton    = -1;
+    guide->orderDial    = -1;
+    guide->listWindow   = 0xFF;
+    guide->unk5F        = 0xFF;
+    guide->unk61        = 0xFF;
+    guide->nameWindow   = 0xFF;
+    guide->tabWindow    = 0xFF;
+    guide->unk70        = NULL;
+    guide->unk74        = NULL;
+    func_ov006_0229c638();
+    func_ov006_0229c214();
+    data_ov006_0229f530 = 0;
+    data_ov006_0229f534 = 0;
+    data_ov006_0229f528 = 0;
+    data_ov006_0229f538 = 0;
+    data_ov006_0229f52c = 0;
+    data_ov006_0229f524 = 0;
+    loadGuideFonts();
+    func_ov006_0229c104();
+    func_ov006_0229bf20();
+    data_ov006_0229f52c = -0xD0;
+    scrollMainBg3(-0xD0, data_ov006_0229f524);
+    createMainSpriteAt(0x22B, 0xA4, 0xB0, 0xC, 0, 0x10);
+    setMainSpriteBgPriority(0x10, 0);
+    createMainSpriteAt(0x3AA, 0, 0, 0, 0, 0);
+    createSubSpriteAt(0x3AA, 0, 0x120, 0, 0, 0);
+    createMainSpriteAt(0x3B8, 0x48, -0x90, 5, 0, 5);
+    setMainSpriteBgPriority(5, 1);
+    createSubSpriteAt(0x3B8, 0x48, 0x90, 1, 0, 1);
+    setSubSpriteBgPriority(5, 0);
+    guide->orderSprites[0] = createMainSprite(0x3A3, 0, 0, 2, 0);
+    guide->orderSprites[1] = createMainSprite(0x3A4, 0, 0, 2, 0);
+    guide->orderSprites[2] = createMainSprite(0x3A5, 0, 0, 2, 0);
+    guide->orderSprites[3] = createMainSprite(0x3A6, 0, 0, 2, 0);
+    createMainSpriteAt(0x3BC, 0x4E, 0x5C, 7, 0, 0xA);
+    createMainSpriteAt(0x3AB, 0x44, 0x3A, 8, 0, 0xB);
+    addMainSpriteFlags(0xB, 0x10);
+    setMainSpriteBgPriority(0xB, 1);
+    func_ov006_02298390();
+    createMainSpriteAt(0x1F7, 0x14, 0xA8, 0xA, 0, 0xE);
+}
+
+/* Opens the guide: loads its overlays and clears its state, makes its task
+ * and work, loads its fonts and graphics, and places its sprites. */
+/* Rebuilds what func_ov006_0229e2d0 freed, with the guide's sprites and BG3
+ * scroll. */
+void restoreDigimonGuide(void) {
+    struct DigimonGuide *guide;
+
+    func_020a3454(8);
+    initMainBattleChrs(0x200);
+    initSubBattleChrs(0x200);
+    startSubActorTaskWithVram(0x40);
+    guide = DIGIMON_GUIDE;
+    func_ov006_0229c638();
+    func_ov006_0229c214();
+    loadGuideFonts();
+    func_ov006_0229c104();
+    func_ov006_0229bf20();
+    data_ov006_0229f52c = -0xD0;
+    scrollMainBg3(-0xD0, data_ov006_0229f524);
+    createMainSpriteAt(0x22B, 0xA4, 0xB0, 0xC, 0, 0x10);
+    setMainSpriteBgPriority(0x10, 0);
+    createMainSpriteAt(0x3AA, 0, 0, 0, 0, 0);
+    createSubSpriteAt(0x3AA, 0, 0x120, 0, 0, 0);
+    createMainSpriteAt(0x3B8, 0x48, -0x90, 5, 0, 5);
+    setMainSpriteBgPriority(5, 1);
+    createSubSpriteAt(0x3B8, (s16) (data_ov006_0229f530 + 0x48), (s16) (data_ov006_0229f534 + 0x90), 1, 0, 1);
+    setSubSpriteBgPriority(5, 0);
+    guide->orderSprites[0] = createMainSprite(0x3A3, 0, 0, 2, 0);
+    guide->orderSprites[1] = createMainSprite(0x3A4, 0, 0, 2, 0);
+    guide->orderSprites[2] = createMainSprite(0x3A5, 0, 0, 2, 0);
+    guide->orderSprites[3] = createMainSprite(0x3A6, 0, 0, 2, 0);
+    createMainSpriteAt(0x3BC, 0x4E, 0x5C, 7, 0, 0xA);
+    createMainSpriteAt(0x3AB, 0x44, 0x3A, 8, 0, 0xB);
+    addMainSpriteFlags(0xB, 0x10);
+    setMainSpriteBgPriority(0xB, 1);
+    func_ov006_02298390();
+    func_ov006_02298598();
+    getMainSprite(6)->x = 0x98;
+    getMainSprite(7)->x = 0x98;
+    getMainSprite(8)->x = 0x98;
+    getMainSprite(9)->x = 0x98;
+    createMainSpriteAt(0x1F7, 0x14, 0xA8, 0xA, 0, 0xE);
+    func_ov006_0229ca1c();
+    guide->state++;
+}
+
+/* Frees what the guide shows, but not its task or its work, and clears both
+ * screens, before openStatusScreen takes them over with the Digimon of the
+ * cursor's row; restoreDigimonGuide makes it all again. */
+void func_ov006_0229e2d0(struct DigimonGuide *guide) {
+    void *block;
+
+    block = guide->unk70;
+    if (block != NULL) {
+        heapFree(block);
+        guide->unk70 = NULL;
+    }
+    block = guide->unk74;
+    if (block != NULL) {
+        heapFree(block);
+        guide->unk74 = NULL;
+    }
+    stopSubPaletteEffectsButFades(GUIDE_SUB_PALETTE_EFFECT);
+    stopMainPaletteEffectsButFades(GUIDE_MAIN_PALETTE_EFFECT);
+    freeMainSprites();
+    freeSubSprites();
+    removeAllMainBattleChrs();
+    removeAllSubBattleChrs();
+    endBattleChrs();
+    deleteSubActors();
+    endSubActorTask();
+    func_ov006_0229c4d4();
+    func_ov006_0229c04c();
+    func_ov006_0229be68();
+    func_ov006_0229b814(guide);
+    if (guide->listWindow != 0xFF) {
+        closeWindow(guide->listWindow);
+        guide->listWindow = 0xFF;
+    }
+    if (guide->unk5F != 0xFF) {
+        closeWindow(guide->unk5F);
+        guide->unk5F = 0xFF;
+    }
+    if (guide->unk61 != 0xFF) {
+        closeWindow(guide->unk61);
+        guide->unk61 = 0xFF;
+    }
+    if (guide->nameWindow != 0xFF) {
+        closeWindow(guide->nameWindow);
+        guide->nameWindow = 0xFF;
+    }
+    if (guide->tabWindow != 0xFF) {
+        closeWindow(guide->tabWindow);
+        guide->tabWindow = 0xFF;
+    }
+    if (guide->pageButtons != -1) {
+        closeButtonGroup(guide->pageButtons);
+        guide->pageButtons = -1;
+    }
+    if (guide->arrowButtons != -1) {
+        closeButtonGroup(guide->arrowButtons);
+        guide->arrowButtons = -1;
+    }
+    if (guide->rowButtons != -1) {
+        closeButtonGroup(guide->rowButtons);
+        guide->rowButtons = -1;
+    }
+    if (guide->tabButtons != -1) {
+        closeButtonGroup(guide->tabButtons);
+        guide->tabButtons = -1;
+    }
+    if (guide->unk40 != -1) {
+        closeButtonGroup(guide->unk40);
+        guide->unk40 = -1;
+    }
+    if (guide->chrButton != -1) {
+        closeButtonGroup(guide->chrButton);
+        guide->chrButton = -1;
+    }
+    func_ov006_0229972c();
+    func_ov006_02299548();
+    func_ov006_02299364();
+    freeGuideTexts();
+    func_ov006_0229914c();
+    func_ov006_02298640();
+    func_ov006_02298fb8();
+    func_ov006_02298cc4();
+    func_020a95c0();
+    func_ov006_0229c164();
+}
 
 /* Runs the Digimon guide's task: its state machine, then redraws its
  * backgrounds and sprites every frame. */
@@ -705,4 +1043,2078 @@ void func_ov006_0229c9fc(void) {
     if (DIGIMON_GUIDE != NULL) {
         DIGIMON_GUIDE->actorState = 1001;
     }
+}
+
+/* Walks the cursor's Digimon in from the left as sub screen actor 0 (made by
+ * func_020c7520), or walks it back out and deletes it, waiting for each walk.
+ * The cast is that of func_020c7520's u16 id, which its header doesn't give
+ * yet. */
+void func_ov006_0229c7bc(struct DigimonGuide *guide) {
+    struct Actor *actor;
+
+    switch (guide->actorState) {
+        case 0:
+            break;
+        case 1:
+            if (data_ov006_0229f548[guide->scroll + guide->cursor] == 0xFFFE ||
+                data_ov006_0229f548[guide->scroll + guide->cursor] == 0xFFFF) {
+                guide->actorState = 0;
+                return;
+            }
+            guide->actorState++;
+            func_020c7520((u16) func_020a3224(data_ov006_0229f548[guide->scroll + guide->cursor]), -0x20, 0x38, 0x10, 0);
+            setSubActorPriority(0, 0);
+            walkSubActorTo(0, 0, 0xE0, 0x38, 2);
+            break;
+        case 2:
+            if (getSubActor(0) == NULL) {
+                guide->actorState = 0;
+                return;
+            }
+            if (isSubActorWalkDone(0) != 0) {
+                guide->actorState++;
+            }
+            break;
+        case 3:
+            actor = getSubActor(0);
+            if (actor == NULL) {
+                guide->actorState = 0;
+                return;
+            }
+            fixSubActorFacing(0);
+            setActorAnimation(actor, 0x11);
+            guide->actorState = 0;
+            break;
+        case 1001:
+            stopSubActorWalk(0);
+            freeSubActorFacing(0);
+            walkSubActorTo(0, 0, -0x20, 0x38, 3);
+            guide->actorState++;
+            break;
+        case 1002:
+            if (getSubActor(0) == NULL) {
+                guide->actorState = 0;
+                return;
+            }
+            if (isSubActorWalkDone(0) != 0) {
+                guide->actorState++;
+            }
+            break;
+        case 1003:
+            func_020c6fb8(0);
+            guide->actorState = 0;
+            break;
+    }
+}
+
+/* Places sprite 0 of each screen by the scroll, and the rows' sprites at the
+ * left of the rows. */
+void func_ov006_0229c6f4(struct DigimonGuide *guide) {
+    s32 i;
+    struct Sprite *subSprite;
+    struct Sprite *mainSprite;
+    struct Window *window;
+    s32 row;
+
+    subSprite  = getSubSprite(0);
+    mainSprite = getMainSprite(0);
+    if (subSprite != NULL && mainSprite != NULL) {
+        subSprite->x  = data_ov006_0229f528;
+        subSprite->y  = data_ov006_0229f538 + 0x120;
+        mainSprite->x = data_ov006_0229f528;
+        mainSprite->y = data_ov006_0229f538;
+    }
+    window = getWindow(guide->listWindow);
+    if (window == NULL) {
+        return;
+    }
+    for (i = 0, row = 1; i < 8; i++, row += 2) {
+        mainSprite    = getMainSprite(data_ov006_0229f610[i]);
+        mainSprite->x = window->x * 8 + 8;
+        mainSprite->y = (window->y + row) * 8;
+    }
+}
+
+/* Loads the window frames (func_ov006_0229bdd4) and the graphics of two
+ * backgrounds, entries 0xF and 4 of data_0213537c (/dat/bg/m_bg02 and
+ * md_flame00). */
+void func_ov006_0229c638(void) {
+    const char **files;
+
+    func_ov006_0229bdd4();
+    files                           = func_0204871c(0xF);
+    data_ov006_0229f5a0.paletteFile = loadPaletteFile(&data_ov006_0229f5a0.palette, files[0]);
+    data_ov006_0229f5a0.charFile    = loadCharFile(&data_ov006_0229f5a0.chars, files[1]);
+    data_ov006_0229f5a0.screenFile  = loadScreenFile(&data_ov006_0229f5a0.screen, files[2]);
+    files                           = func_0204871c(4);
+    data_ov006_0229f5b8.paletteFile = loadPaletteFile(&data_ov006_0229f5b8.palette, files[0]);
+    data_ov006_0229f5b8.charFile    = loadCharFile(&data_ov006_0229f5b8.chars, files[1]);
+    data_ov006_0229f5b8.screenFile  = loadScreenFile(&data_ov006_0229f5b8.screen, files[2]);
+}
+
+/* Frees the files func_ov006_0229c638 loaded. */
+void func_ov006_0229c4d4(void) {
+    void *file;
+
+    file = data_ov006_0229f5a0.paletteFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f5a0.paletteFile = NULL;
+    }
+    file = data_ov006_0229f5a0.charFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f5a0.charFile = NULL;
+    }
+    file = data_ov006_0229f5a0.screenFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f5a0.screenFile = NULL;
+    }
+    file = data_ov006_0229f5b8.paletteFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f5b8.paletteFile = NULL;
+    }
+    file = data_ov006_0229f5b8.charFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f5b8.charFile = NULL;
+    }
+    file = data_ov006_0229f5b8.screenFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f5b8.screenFile = NULL;
+    }
+}
+
+/* Loads the guide's two background graphics, their palettes and effects,
+ * copies their backgrounds and sets the background offsets. */
+void func_ov006_0229c214(void) {
+    struct VramCopy copy     = {0};
+    struct ScreenCopy screen = {0};
+    struct CharacterData *chars;
+    struct NNSG2dPaletteData *palette;
+    struct ScreenData *screenData;
+    s32 size;
+
+    chars     = data_ov006_0229f5a0.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db56c();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f5a0.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f5a0.paletteFile, palette);
+    loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
+    GUIDE_MAIN_PALETTE_EFFECT = func_02083ea8(2, 0xE, 6, 1, 10000);
+    screenData                = data_ov006_0229f5a0.screen;
+    *(u8 *) &screen.bg        = 0;
+    screen.src                = screenData->data;
+    screen.width              = 0x20;
+    screen.height             = 0x20;
+    screen.srcWidth           = 0x20;
+    screen.srcHeight          = 0x20;
+    screen.unk2               = 0;
+    screen.unk4               = 0;
+    screen.x                  = 0;
+    screen.y                  = 0;
+    screen.srcX               = 0;
+    screen.srcY               = 0;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+    chars     = data_ov006_0229f5b8.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f5b8.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f5b8.paletteFile, palette);
+    loadMainPalette(0xD0, (u16) (size >> 1), (s32) palette->pRawData);
+    screen.bg        = 2;
+    screen.unk2      = 0x380;
+    screen.unk4      = 0xD;
+    screen.x         = 0;
+    screen.y         = 0;
+    screen.srcX      = 0;
+    screen.srcY      = 0;
+    screen.width     = 0x20;
+    screen.height    = 0x20;
+    screen.src       = data_ov006_0229f5b8.screen->data;
+    screen.srcWidth  = 0x20;
+    screen.srcHeight = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+    chars     = data_ov006_0229f5a0.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db54c();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f5a0.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f5a0.paletteFile, palette);
+    loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
+    GUIDE_SUB_PALETTE_EFFECT = func_02083e78(2, 0xE, 6, 1, 10000);
+    screen.bg                = 0;
+    screen.unk2              = 0;
+    screen.unk4              = 0;
+    screen.x                 = 0;
+    screen.y                 = 0;
+    screen.srcX              = 0;
+    screen.srcY              = 0;
+    screen.width             = 0x20;
+    screen.height            = 0x20;
+    screen.src               = data_ov006_0229f5a0.screen->data;
+    screen.srcWidth          = 0x20;
+    screen.srcHeight         = 0x20;
+    copySubBgScreenAndFlush((u8 *) &screen);
+    setMainBgOffset(0, 0, 0);
+    setMainBgOffset(1, 0, 0);
+    setMainBgOffset(2, 0, 0);
+}
+
+/* Clears both screens' backgrounds and sprites and switches their blending
+ * off, as clearScreens does. */
+void func_ov006_0229c164(void) {
+    MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
+    MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
+    MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
+    func_020da564();
+    func_020da550();
+    func_020da52c();
+    func_020da508();
+    G2_BlendNone();
+    MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
+    MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
+    MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
+    func_020da4b8();
+    func_020da4a4();
+    func_020da47c();
+    func_020da454();
+    G2S_BlendNone();
+}
+
+/* Loads the graphics of entry 0xE of data_0213537c, /dat/bg/m_kaiten
+ * (probably the order dial's: "kaiten" is Japanese for turning). */
+void func_ov006_0229c104(void) {
+    const char **files;
+
+    files                           = func_0204871c(0xE);
+    data_ov006_0229f588.paletteFile = loadPaletteFile(&data_ov006_0229f588.palette, files[0]);
+    data_ov006_0229f588.charFile    = loadCharFile(&data_ov006_0229f588.chars, files[1]);
+    data_ov006_0229f588.screenFile  = loadScreenFile(&data_ov006_0229f588.screen, files[2]);
+}
+
+/* Frees the graphics func_ov006_0229c104 loaded. */
+void func_ov006_0229c04c(void) {
+    void *file;
+
+    file = data_ov006_0229f588.paletteFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f588.paletteFile = NULL;
+    }
+    file = data_ov006_0229f588.charFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f588.charFile = NULL;
+    }
+    file = data_ov006_0229f588.screenFile;
+    if (file != NULL) {
+        heapFree(file);
+        data_ov006_0229f588.screenFile = NULL;
+    }
+}
+
+/* Loads the main screen background data_ov006_0229f588 into graphics slot 2,
+ * sets up its BG3, and scrolls it to (-0x60, 0x2e) with a 100 degree center. */
+void func_ov006_0229bf20(void) {
+    struct VramCopy copy     = {0};
+    struct ScreenCopy screen = {0};
+    struct CharacterData *chars;
+    struct NNSG2dPaletteData *palette;
+    s32 size;
+
+    chars     = data_ov006_0229f588.chars;
+    copy.src  = chars->data;
+    copy.dest = (void *) func_020db3f8();
+    copy.size = chars->size;
+    queueVramTransfer(&copy);
+    palette = data_ov006_0229f588.palette;
+    size    = getPaletteSize((s32) data_ov006_0229f588.paletteFile, palette);
+    loadMainPalette(0x100, (u16) (size >> 1), (s32) palette->pRawData);
+    screen.bg        = 3;
+    screen.unk2      = 0;
+    screen.unk4      = 0;
+    screen.x         = 0;
+    screen.y         = 0;
+    screen.srcX      = 0;
+    screen.srcY      = 0;
+    screen.width     = 0x20;
+    screen.height    = 0x20;
+    screen.src       = data_ov006_0229f588.screen->data;
+    screen.srcWidth  = 0x20;
+    screen.srcHeight = 0x20;
+    copyMainBgScreenAndFlush((u8 *) &screen);
+    data_ov006_0229f52c = -0x60;
+    data_ov006_0229f524 = 0x2e;
+    scrollMainBg3(-0x60, 0x2e);
+    setMainBg3Center(0x64, 0x64);
+    rotateMainBg3(0);
+}
+
+/* Frees the cursor Digimon's sub screen sprite, then makes a new one from
+ * the species' entry in data_ov006_0229f36c at offset 0x39 of its record. */
+void func_ov006_0229be94(struct DigimonGuide *guide) {
+    struct SpeciesData *species;
+
+    func_ov006_0229be68();
+    freeSubSprite(data_ov006_0229f540);
+    data_ov006_0229f540 = -1;
+    species             = func_ov006_02299818(data_ov006_0229f548[guide->scroll + guide->cursor]);
+    data_ov006_0229f540 = createSubSprite(data_ov006_0229f36c[species->unk35[4]], 0x18, 0x38, 7, 0);
+}
+
+/* Frees the sub screen sprite func_ov006_0229be94 makes for the cursor's
+ * Digimon. */
+void func_ov006_0229be68(void) {
+    freeSubSprite(data_ov006_0229f540);
+    data_ov006_0229f540 = -1;
+}
+
+/* Does nothing; the callbacks of the tab buttons and of sprites 12 and 13
+ * call it. */
+void func_ov006_0229be64(void) {}
+
+/* The same as func_ov006_0229be68. */
+void func_ov006_0229be38(void) {
+    freeSubSprite(data_ov006_0229f540);
+    data_ov006_0229f540 = -1;
+}
+
+/* Loads the window frame of /dat/bg/m_listbg00 (entry 0xD of data_0213537c)
+ * into graphics slot 0 of the main screen and slot 1 of the sub screen,
+ * emptying them first. */
+void func_ov006_0229bdd4(void) {
+    void *files = func_0204871c(0xD);
+
+    func_020aa340(2, 1);
+    func_020a9610(0);
+    func_020aa2c0(files, 0, -1, 2);
+    func_020aa308(2, 1);
+    func_020a9610(1);
+    func_020aa29c(files, 1, -1, 2);
+}
+
+/* The windows below are made off their screen, then slid in or out a tile a
+ * frame by the functions after them, which return 1 once there (or once the
+ * window is gone). */
+
+/* The window of the list's rows. */
+void func_ov006_0229bd64(struct DigimonGuide *guide) {
+    struct WindowParams params;
+
+    params.flags      = 0;
+    params.x          = 32;
+    params.y          = 1;
+    params.gfxSlot    = 0;
+    params.unk8       = 0;
+    params.unkA       = 0;
+    params.width      = 18;
+    params.height     = 18;
+    params.unk10      = 0;
+    params.unk12      = 0;
+    params.unk14      = 0xFFFF;
+    params.unk16      = 0xFFFF;
+    params.unk18      = 0xFFFF;
+    params.callback   = NULL;
+    guide->listWindow = func_020a91c4(&params);
+}
+
+/* Closes the list's window. */
+void func_ov006_0229bd40(struct DigimonGuide *guide) {
+    if (guide->listWindow != 0xFF) {
+        closeWindow(guide->listWindow);
+        guide->listWindow = 0xFF;
+    }
+}
+
+/* Slides the list's window left, to x 14. */
+s32 func_ov006_0229bce4(struct DigimonGuide *guide) {
+    s32 done = 0;
+    struct Window *window;
+    s16 x;
+    s16 y;
+
+    window = getWindow(guide->listWindow);
+    if (window == NULL) {
+        return 1;
+    }
+    x = window->x - 1;
+    y = window->y;
+    if (x <= 14) {
+        x    = 14;
+        done = 1;
+    }
+    func_020a8e3c(guide->listWindow, x, y);
+    return done;
+}
+
+/* Slides the list's window right, out to x 32. */
+s32 func_ov006_0229bc88(struct DigimonGuide *guide) {
+    s32 done = 0;
+    struct Window *window;
+    s16 x;
+    s16 y;
+
+    window = getWindow(guide->listWindow);
+    if (window == NULL) {
+        return 1;
+    }
+    x = window->x + 1;
+    y = window->y;
+    if (x >= 32) {
+        x    = 32;
+        done = 1;
+    }
+    func_020a8e3c(guide->listWindow, x, y);
+    return done;
+}
+
+/* Window unk5F, 15 by 18 tiles, at x 32. */
+void func_ov006_0229bc10(struct DigimonGuide *guide) {
+    struct WindowParams params;
+
+    params.flags    = 1;
+    params.x        = 32;
+    params.y        = 4;
+    params.gfxSlot  = 1;
+    params.unk8     = 18;
+    params.unkA     = 0;
+    params.width    = 15;
+    params.height   = 18;
+    params.unk10    = 0;
+    params.unk12    = 0;
+    params.unk14    = 0xFFFF;
+    params.unk16    = 0xFFFF;
+    params.unk18    = 0xFFFF;
+    params.callback = NULL;
+    guide->unk5F    = func_020a91c4(&params);
+}
+
+/* Closes window unk5F. */
+void func_ov006_0229bbec(struct DigimonGuide *guide) {
+    if (guide->unk5F != 0xFF) {
+        closeWindow(guide->unk5F);
+        guide->unk5F = 0xFF;
+    }
+}
+
+/* Slides window unk5F left, to x 17. */
+s32 func_ov006_0229bb90(struct DigimonGuide *guide) {
+    s32 done = 0;
+    struct Window *window;
+    s16 x;
+    s16 y;
+
+    window = getWindow(guide->unk5F);
+    if (window == NULL) {
+        return 1;
+    }
+    x = window->x - 1;
+    y = window->y;
+    if (x <= 17) {
+        x    = 17;
+        done = 1;
+    }
+    func_020a8e3c(guide->unk5F, x, y);
+    return done;
+}
+
+/* Window unk61, 17 by 14 tiles, at y -14. */
+void func_ov006_0229bb14(struct DigimonGuide *guide) {
+    struct WindowParams params;
+
+    params.flags    = 1;
+    params.x        = 16;
+    params.y        = -14;
+    params.gfxSlot  = 1;
+    params.unk8     = 0;
+    params.unkA     = 18;
+    params.width    = 17;
+    params.height   = 14;
+    params.unk10    = 0;
+    params.unk12    = 0;
+    params.unk14    = 0xFFFF;
+    params.unk16    = 0xFFFF;
+    params.unk18    = 0xFFFF;
+    params.callback = NULL;
+    guide->unk61    = func_020a91c4(&params);
+}
+
+/* Closes window unk61. */
+void func_ov006_0229baf0(struct DigimonGuide *guide) {
+    if (guide->unk61 != 0xFF) {
+        closeWindow(guide->unk61);
+        guide->unk61 = 0xFF;
+    }
+}
+
+/* Slides window unk61 down, to y 33. */
+s32 func_ov006_0229ba94(struct DigimonGuide *guide) {
+    s32 done = 0;
+    struct Window *window;
+    s16 x;
+    s16 y;
+
+    window = getWindow(guide->unk61);
+    if (window == NULL) {
+        return 1;
+    }
+    x = window->x;
+    y = window->y + 1;
+    if (y >= 33) {
+        y    = 33;
+        done = 1;
+    }
+    func_020a8e3c(guide->unk61, x, y);
+    return done;
+}
+
+/* The name window, 17 by 14 tiles, at y -44. */
+void func_ov006_0229ba18(struct DigimonGuide *guide) {
+    struct WindowParams params;
+
+    params.flags      = 0;
+    params.x          = 16;
+    params.y          = -44;
+    params.gfxSlot    = 1;
+    params.unk8       = 0;
+    params.unkA       = 18;
+    params.width      = 17;
+    params.height     = 14;
+    params.unk10      = 0;
+    params.unk12      = 0;
+    params.unk14      = 0xFFFF;
+    params.unk16      = 0xFFFF;
+    params.unk18      = 0xFFFF;
+    params.callback   = NULL;
+    guide->nameWindow = func_020a91c4(&params);
+}
+
+/* Slides the name window down, to y 3. */
+s32 func_ov006_0229b9bc(struct DigimonGuide *guide) {
+    s32 done = 0;
+    struct Window *window;
+    s16 x;
+    s16 y;
+
+    window = getWindow(guide->nameWindow);
+    if (window == NULL) {
+        return 1;
+    }
+    x = window->x;
+    y = window->y + 1;
+    if (y >= 3) {
+        y    = 3;
+        done = 1;
+    }
+    func_020a8e3c(guide->nameWindow, x, y);
+    return done;
+}
+
+/* The tab window, 31 by 19 tiles, at x -32. */
+void func_ov006_0229b940(struct DigimonGuide *guide) {
+    struct WindowParams params;
+
+    params.flags     = 1;
+    params.x         = -32;
+    params.y         = 4;
+    params.gfxSlot   = 1;
+    params.unk8      = 33;
+    params.unkA      = 0;
+    params.width     = 31;
+    params.height    = 19;
+    params.unk10     = 0;
+    params.unk12     = 0;
+    params.unk14     = 0xFFFF;
+    params.unk16     = 0xFFFF;
+    params.unk18     = 0xFFFF;
+    params.callback  = NULL;
+    guide->tabWindow = func_020a91c4(&params);
+}
+
+/* Slides the tab window right, two tiles a frame, to x 1, blending it over
+ * the screen behind it. */
+s32 func_ov006_0229b8c4(struct DigimonGuide *guide) {
+    s32 done = 0;
+    struct Window *window;
+    s16 x;
+    s16 y;
+
+    window = getWindow(guide->tabWindow);
+    if (window == NULL) {
+        return 1;
+    }
+    x = window->x + 2;
+    y = window->y;
+    if (x >= 1) {
+        x    = 1;
+        done = 1;
+    }
+    func_020a8e3c(guide->tabWindow, x, y);
+    G2S_SetBlendAlpha(2, 0x3D, 10, 6);
+    return done;
+}
+
+/* Clears the inside of the tab window, 30 by 20 tiles from tile (2, 3). */
+void func_ov006_0229b884(struct DigimonGuide *guide) {
+    func_020a8a98(guide->tabWindow, 2, 3, 30, 20, 0);
+    redrawWindow(guide->tabWindow);
+}
+
+/* The dial that picks the order of the list, set to the current one. */
+void func_ov006_0229b830(struct DigimonGuide *guide) {
+    struct {
+        s16 unk0;
+        s16 unk2;
+        s16 unk4;
+        s16 unk6;
+        s16 unk8;
+        s16 count; /* of positions */
+        s16 value;
+    } params;
+
+    params.unk0      = 4;
+    params.unk2      = 0x92;
+    params.unk4      = 0x64;
+    params.unk6      = 0x20;
+    params.count     = 4;
+    params.unk8      = 0x30;
+    params.value     = guide->order;
+    guide->orderDial = openDial((struct DialParams *) &params);
+}
+
+/* Closes the order dial. */
+void func_ov006_0229b814(struct DigimonGuide *guide) {
+    closeDial(guide->orderDial);
+    guide->orderDial = -1;
+}
+
+/* The scroll bar of the list, and its sprite. */
+void func_ov006_0229b780(struct DigimonGuide *guide) {
+    struct {
+        s16 value;
+        s16 rows;  /* shown */
+        s16 count; /* the bar's range is count less rows */
+        s16 x;
+        s16 y;
+        s16 width;
+        s16 height;
+        u32 sprite;
+        s16 spriteX; /* the sprite's offset */
+        s16 spriteY;
+    } params;
+
+    guide->scrollBarSprite = createMainSprite(0x3A1, 0, 0, 1, 0);
+    params.value           = guide->scroll;
+    params.rows            = guide->rows;
+    params.count           = guide->maxScroll + guide->rows;
+    params.x               = 0xE8;
+    params.y               = 0x10;
+    params.width           = 0x10;
+    params.height          = 0x80;
+    params.sprite          = guide->scrollBarSprite;
+    params.spriteX         = 0;
+    params.spriteY         = -8;
+    guide->scrollBar       = createScrollBar(0, &params);
+}
+
+/* Frees the scroll bar's sprite and closes the scroll bar. */
+void func_ov006_0229b75c(struct DigimonGuide *guide) {
+    freeMainSprite(guide->scrollBarSprite);
+    closeScrollBar(guide->scrollBar);
+    guide->scrollBar = -1;
+}
+
+/* Creates the guide's list for the current order: makes the guide's order
+ * names and lists if needed, fills the text list parameters and the eight
+ * window images with their sprites, then creates the text list. */
+void func_ov006_0229b2ec(struct DigimonGuide *guide) {
+    struct TextListParams params;
+    struct Window *window;
+    s32 i;
+    s32 number;
+
+    func_020a9610(2);
+    func_020a9c40(1, 2, 0xE);
+    if (guide->unk70 == NULL) {
+        guide->unk70 = func_0204bef8();
+        guide->unk74 = func_0204be5c(guide->unk70);
+    }
+    switch (guide->order + 1) {
+        case 1:
+            data_ov006_0229f548 = guide->work->lists[0];
+            break;
+        case 4:
+            data_ov006_0229f548 = guide->work->lists[1];
+            break;
+        case 3:
+            data_ov006_0229f548 = guide->work->lists[2];
+            break;
+        case 2:
+            data_ov006_0229f548 = guide->work->lists[3];
+            break;
+        case 0:
+            data_ov006_0229f548 = guide->work->lists[4];
+            break;
+    }
+    params.unk8      = 2;
+    guide->rows      = 8;
+    guide->maxScroll = func_ov006_02299b24() - guide->rows;
+    params.unk9      = 9;
+    params.unkA      = 1;
+    params.unkC      = 1;
+    params.unk0      = guide->unk70;
+    params.unk4      = data_ov006_0229f548;
+    params.unkE      = -1;
+    params.unk10     = guide->rows;
+    params.unk12     = guide->maxScroll + guide->rows;
+    params.unk14     = data_ov006_0229f32c;
+    params.unk1C     = guide->scroll;
+    params.unk24     = guide->listWindow;
+    params.unk18     = 0;
+    params.unk1A     = 0;
+    window           = getWindow(guide->listWindow);
+    for (i = 0; i < params.unk10; i++) {
+        data_ov006_0229f810[i].bg     = params.unk8;
+        data_ov006_0229f810[i].tiles  = params.unkA;
+        data_ov006_0229f810[i].file   = 1;
+        data_ov006_0229f810[i].width  = params.unk9;
+        data_ov006_0229f810[i].height = 2;
+        data_ov006_0229f810[i].pixels = heapAlloc(params.unk9 * 64, -8);
+        data_ov006_0229f810[i].map    = heapAlloc(params.unk9 * 4, -8);
+        freeLater(data_ov006_0229f810[i].pixels);
+        freeLater(data_ov006_0229f810[i].map);
+        data_ov006_0229f810[i].flags = 0;
+        data_ov006_0229f610[i] =
+            createMainSprite(0x3A2, (s16) (window->x * 8 + 8), (s16) ((window->y + (i * 2 + 1)) * 8), 4, 0);
+        if (data_ov006_0229f548[guide->scroll + i] == 0xFFFE || data_ov006_0229f548[guide->scroll + i] == 0xFFFF ||
+            func_020a0f98(data_ov006_0229f548[guide->scroll + i]) == 0) {
+            addMainSpriteFlags(data_ov006_0229f610[i], 0x10);
+        }
+        if (data_ov006_0229f548[guide->scroll + i] != 0xFFFE && data_ov006_0229f548[guide->scroll + i] != 0xFFFF) {
+            if (guide->order == 0) {
+                number = guide->scroll + i;
+            } else if ((u16) (s16) (guide->order - 1) <= 2) {
+                for (number = 0; number < SPECIES_COUNT; number++) {
+                    if (guide->work->lists[0][number] == data_ov006_0229f548[guide->scroll + i]) {
+                        break;
+                    }
+                }
+            }
+            number++;
+        } else {
+            number = data_ov006_0229f548[guide->scroll + i];
+        }
+        func_ov006_02297d74((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
+    }
+    params.unk20 = data_ov006_0229f810;
+    for (i = 0; i < 8; i++) {
+        params.unk25[i] = 0;
+    }
+    guide->list = createTextList(&params);
+}
+
+/* Frees the rows of the list and their sprites. */
+void func_ov006_0229b29c(struct DigimonGuide *guide) {
+    s32 i;
+
+    func_020a9610(2);
+    closeTextList(guide->list);
+    for (i = 0; i < 8; i++) {
+        freeMainSprite(data_ov006_0229f610[i]);
+        data_ov006_0229f610[i] = -1;
+    }
+    guide->list = -1;
+}
+
+/* Makes the two page buttons (data_ov006_0229f2ec), run by
+ * func_ov006_0229afb4. */
+void func_ov006_0229b1f0(struct DigimonGuide *guide) {
+    s32 i;
+    struct ButtonGroup *group;
+
+    guide->pageButtons = createButtonGroup(0x32, 0, func_ov006_0229afb4);
+    for (i = 0; i < 2; i++) {
+        addRectButton(data_ov006_0229f2ec[i * 4], data_ov006_0229f2ec[i * 4 + 1], data_ov006_0229f2ec[i * 4 + 2],
+                      data_ov006_0229f2ec[i * 4 + 3], 0, guide->pageButtons);
+    }
+    group          = findTask(guide->pageButtons);
+    group->work[0] = 32;
+    group->work[1] = 32;
+}
+
+/* Closes the page buttons. */
+void func_ov006_0229b1c8(struct DigimonGuide *guide) {
+    if (guide->pageButtons != -1) {
+        closeButtonGroup(guide->pageButtons);
+        guide->pageButtons = -1;
+    }
+}
+
+/* The page buttons' callback: while one is held, scrolls the list by seven
+ * rows after 32 frames, then 8 frames sooner each time, down to every 4 frames
+ * (work[0] counts the frames, work[1] is the wait). While neither is touched,
+ * left and right scroll by seven rows at the pad's repeat, unless the screen
+ * is touched. */
+void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
+    struct DigimonGuide *guide = DIGIMON_GUIDE;
+
+    if (func_ov006_02299b64(data_ov006_0229f2ec, 2) == 0) {
+        if (getTouchHeld() != 0) {
+            return;
+        }
+        if (!(getPadRepeat() & PAD_KEY_LEFT) && !(getPadRepeat() & PAD_KEY_RIGHT)) {
+            return;
+        }
+        if (getPadRepeat() & PAD_KEY_LEFT) {
+            if (guide->scroll > 0) {
+                guide->scroll -= 7;
+                if (guide->scroll < 0) {
+                    guide->scroll = 0;
+                }
+                setScrollBarPos(guide->scrollBar, guide->scroll);
+                func_ov006_0229ccc0();
+                playSound(0);
+            }
+        } else if (getPadRepeat() & PAD_KEY_RIGHT) {
+            if (guide->scroll < guide->maxScroll) {
+                guide->scroll += 7;
+                if (guide->scroll > guide->maxScroll) {
+                    guide->scroll = guide->maxScroll;
+                }
+                setScrollBarPos(guide->scrollBar, guide->scroll);
+                func_ov006_0229ccc0();
+                playSound(0);
+            }
+        }
+        return;
+    }
+    if (button == -1) {
+        group->work[0] = 32;
+        group->work[1] = 32;
+    }
+    switch (button) {
+        case 0:
+            if (guide->scroll > 0) {
+                group->work[0]++;
+                if (group->work[0] >= group->work[1]) {
+                    guide->scroll -= 7;
+                    if (guide->scroll < 0) {
+                        guide->scroll = 0;
+                    }
+                    setScrollBarPos(guide->scrollBar, guide->scroll);
+                    func_ov006_0229ccc0();
+                    group->work[0] = 0;
+                    group->work[1] -= 8;
+                    if (group->work[1] < 4) {
+                        group->work[1] = 4;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (guide->scroll < guide->maxScroll) {
+                group->work[0]++;
+                if (group->work[0] >= group->work[1]) {
+                    guide->scroll += 7;
+                    if (guide->scroll > guide->maxScroll) {
+                        guide->scroll = guide->maxScroll;
+                    }
+                    setScrollBarPos(guide->scrollBar, guide->scroll);
+                    func_ov006_0229ccc0();
+                    group->work[0] = 0;
+                    group->work[1] -= 8;
+                    if (group->work[1] < 4) {
+                        group->work[1] = 4;
+                    }
+                }
+            }
+            break;
+    }
+}
+
+/* Makes the arrows' touch buttons, and the arrows as sprites 3 and 4. */
+void func_ov006_0229aec4(struct DigimonGuide *guide) {
+    s32 i;
+    struct ButtonGroup *group;
+
+    guide->arrowButtons = createButtonGroup(0x32, 0, func_ov006_0229ad58);
+    for (i = 0; i < 2; i++) {
+        addRectButton(data_ov006_0229f2fc[i * 4], data_ov006_0229f2fc[i * 4 + 1], data_ov006_0229f2fc[i * 4 + 2],
+                      data_ov006_0229f2fc[i * 4 + 3], 0, guide->arrowButtons);
+    }
+    group          = findTask(guide->arrowButtons);
+    group->work[0] = 32;
+    group->work[1] = 32;
+    createMainSpriteAt(0x3A7, 0xA8, 0, 4, 0, 3);
+    createMainSpriteAt(0x3A8, 0xA8, 0x90, 4, 0, 4);
+}
+
+/* Closes the arrows' buttons and frees their sprites. */
+void func_ov006_0229ae8c(struct DigimonGuide *guide) {
+    if (guide->arrowButtons != -1) {
+        closeButtonGroup(guide->arrowButtons);
+        guide->arrowButtons = -1;
+    }
+    freeMainSprite(3);
+    freeMainSprite(4);
+}
+
+/* The arrows' callback: as the page buttons', by one row. */
+void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group) {
+    struct DigimonGuide *guide = DIGIMON_GUIDE;
+
+    if (func_ov006_02299b64(data_ov006_0229f2fc, 2) == 0) {
+        return;
+    }
+    if (button == -1) {
+        group->work[0] = 32;
+        group->work[1] = 32;
+    }
+    switch (button) {
+        case 0:
+            if (guide->scroll > 0) {
+                group->work[0]++;
+                if (group->work[0] >= group->work[1]) {
+                    guide->scroll--;
+                    setScrollBarPos(guide->scrollBar, guide->scroll);
+                    func_ov006_0229ccc0();
+                    group->work[0] = 0;
+                    group->work[1] -= 8;
+                    if (group->work[1] < 4) {
+                        group->work[1] = 4;
+                    }
+                }
+            }
+            break;
+        case 1:
+            if (guide->scroll < guide->maxScroll) {
+                group->work[0]++;
+                if (group->work[0] >= group->work[1]) {
+                    guide->scroll++;
+                    setScrollBarPos(guide->scrollBar, guide->scroll);
+                    func_ov006_0229ccc0();
+                    group->work[0] = 0;
+                    group->work[1] -= 8;
+                    if (group->work[1] < 4) {
+                        group->work[1] = 4;
+                    }
+                }
+            }
+            break;
+    }
+}
+
+/* Makes the touch buttons of the eight rows, with the cursor on its row. */
+void func_ov006_0229ac94(struct DigimonGuide *guide) {
+    s32 i;
+    struct ButtonGroup *group;
+
+    guide->rowButtons = createButtonGroup(0x32, guide->cursor, func_ov006_0229a6d4);
+    for (i = 0; i < 8; i++) {
+        addRectButton(data_ov006_0229f3ac[i * 4], data_ov006_0229f3ac[i * 4 + 1], data_ov006_0229f3ac[i * 4 + 2],
+                      data_ov006_0229f3ac[i * 4 + 3], 0, guide->rowButtons);
+    }
+    group          = findTask(guide->rowButtons);
+    group->work[0] = 32;
+    group->work[1] = 32;
+    group->work[5] = 0x40;
+    group->work[6] = -4;
+    group->work[7] = 0;
+}
+
+/* Closes the rows' buttons. */
+void func_ov006_0229ac6c(struct DigimonGuide *guide) {
+    if (guide->rowButtons != -1) {
+        closeButtonGroup(guide->rowButtons);
+        guide->rowButtons = -1;
+    }
+}
+
+/* The rows' callback: chooses the row with A or a tap, leaves with B or the
+ * back button, scrolls with Up and Down from the first and last rows, moves
+ * the cursor to a touched row and brightens the row of the cursor. */
+void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
+    s32 i;
+    s32 moved;
+    s32 selected;
+    s32 taskId;
+    struct DigimonGuide *guide = DIGIMON_GUIDE;
+
+    taskId   = getTaskId(group);
+    moved    = 0;
+    selected = 0;
+    if ((getPadPressed() & PAD_BUTTON_A) != 0 && getTouchHeld() == 0) {
+        if (data_ov006_0229f548[guide->scroll + guide->cursor] != 0xFFFE &&
+            data_ov006_0229f548[guide->scroll + guide->cursor] != 0xFFFF) {
+            guide->state++;
+            selected = 1;
+            closeBackButton();
+            func_ov006_0229ac6c(guide);
+        }
+    } else if (isButtonGroupTapped(taskId) != 0) {
+        if (data_ov006_0229f548[guide->scroll + guide->cursor] != 0xFFFE &&
+            data_ov006_0229f548[guide->scroll + guide->cursor] != 0xFFFF) {
+            guide->state++;
+            selected = 1;
+            closeBackButton();
+            func_ov006_0229ac6c(guide);
+        }
+    } else if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+        playSound(3);
+        guide->state = 0x384;
+        func_ov006_0229ac6c(guide);
+    }
+    if (getTouchHeld() != 0 || getTouchReleased() != 0) {
+        getTouchX();
+        getTouchY();
+        if (getTouchReleased() != 0) {
+            group->work[7] = 0;
+        }
+    }
+    if (func_ov006_02299b64(data_ov006_0229f3ac, 8) == 0) {
+        if (getTouchPressed() != 0) {
+            group->work[7] = 1;
+        }
+    }
+    if (group->work[7] == 1) {
+        return;
+    }
+    if (touched == -1) {
+        group->work[0] = 0x20;
+        group->work[1] = 0x20;
+    }
+    if (guide->scroll <= 0) {
+        addMainSpriteFlags(3, 0x10);
+    } else {
+        clearMainSpriteFlags(3, 0x10);
+    }
+    if (guide->scroll >= guide->maxScroll) {
+        addMainSpriteFlags(4, 0x10);
+    } else {
+        clearMainSpriteFlags(4, 0x10);
+    }
+    switch (guide->cursor) {
+        case 0:
+            if (guide->scroll > 0 && (getPadRepeat() & PAD_KEY_UP) != 0 && func_ov006_02299b64(data_ov006_0229f3ac, 8) != 1) {
+                guide->scroll--;
+                setScrollBarPos(guide->scrollBar, guide->scroll);
+                func_ov006_0229ccc0();
+                playSound(0);
+                moved = 1;
+            }
+            break;
+        case 7:
+            if (guide->scroll < guide->maxScroll && (getPadRepeat() & PAD_KEY_DOWN) != 0 &&
+                func_ov006_02299b64(data_ov006_0229f3ac, 8) != 1) {
+                guide->scroll++;
+                setScrollBarPos(guide->scrollBar, guide->scroll);
+                func_ov006_0229ccc0();
+                playSound(0);
+                moved = 1;
+            }
+            break;
+    }
+    if (selected != 1) {
+        switch (touched) {
+            case 0:
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 1:
+                group->work[0] = 0x20;
+                group->work[1] = 0x20;
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 2:
+                group->work[0] = 0x20;
+                group->work[1] = 0x20;
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 3:
+                group->work[0] = 0x20;
+                group->work[1] = 0x20;
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 4:
+                group->work[0] = 0x20;
+                group->work[1] = 0x20;
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 5:
+                group->work[0] = 0x20;
+                group->work[1] = 0x20;
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 6:
+                group->work[0] = 0x20;
+                group->work[1] = 0x20;
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+            case 7:
+                if (guide->cursor != touched) {
+                    guide->cursor = touched;
+                    func_ov006_0229ccc0();
+                    moved = 1;
+                }
+                break;
+        }
+    }
+    if (selected == 1) {
+        for (i = 0; i < 8; i++) {
+            func_020846bc((s16) (i + 0x31), 1, 0);
+        }
+        markMainPalettesDirty();
+        playSound(1);
+        return;
+    }
+    if (moved == 1) {
+        group->work[5] = 0x40;
+        group->work[6] = -4;
+        for (i = 0; i < 8; i++) {
+            if (guide->cursor == i) {
+                func_020846bc((s16) (i + 0x31), 1, 8);
+            } else {
+                func_020846bc((s16) (i + 0x31), 1, 0);
+            }
+        }
+        markMainPalettesDirty();
+        return;
+    }
+    group->work[5] += group->work[6];
+    if (group->work[5] < 0) {
+        group->work[5] = 0;
+        group->work[6] *= -1;
+    } else if (group->work[5] > 0x40) {
+        group->work[5] = 0x40;
+        group->work[6] *= -1;
+    }
+    func_020846bc((s16) (guide->cursor + 0x31), 1, group->work[5] / 8);
+    markMainPalettesDirty();
+}
+
+/* Makes the four tab buttons, over the sprites of data_ov006_0229f31c, with
+ * tab 0 picked (its sprite plays animation 1). */
+void func_ov006_0229a600(struct DigimonGuide *guide) {
+    s32 i;
+    struct ButtonGroup *group;
+
+    guide->tabButtons = createButtonGroup(0x32, 0, func_ov006_0229a3b0);
+    for (i = 0; i < 4; i++) {
+        addRectButton(data_ov006_0229f34c[i * 4], data_ov006_0229f34c[i * 4 + 1], data_ov006_0229f34c[i * 4 + 2],
+                      data_ov006_0229f34c[i * 4 + 3], 0, guide->tabButtons);
+    }
+    guide->prevTab = guide->tab = 0;
+    group                       = findTask(guide->tabButtons);
+    group->work[7]              = 0;
+    setMainSpriteAnim(data_ov006_0229f31c[guide->tab], 1, -1);
+}
+
+/* Closes the tab buttons. */
+void func_ov006_0229a5d8(struct DigimonGuide *guide) {
+    if (guide->tabButtons == -1) {
+        return;
+    }
+    closeButtonGroup(guide->tabButtons);
+    guide->tabButtons = -1;
+}
+
+/* The tab buttons' callback: picks the tab touched, plays its sprite's
+ * animation 1 and the others' 0, and switches the panels with A or a tap. */
+void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group) {
+    s32 taskId;
+    s32 changed;
+    s32 i;
+    struct DigimonGuide *guide = DIGIMON_GUIDE;
+
+    taskId  = getTaskId(group);
+    changed = 0;
+    if (getTouchHeld() != 0 || getTouchReleased() != 0) {
+        getTouchX();
+        getTouchY();
+        if (getTouchReleased() != 0) {
+            group->work[7] = 0;
+        }
+    }
+    if (func_ov006_02299b64(data_ov006_0229f34c, 4) == 0) {
+        if (getTouchPressed() != 0) {
+            group->work[7] = 1;
+        }
+    }
+    if (group->work[7] == 1) {
+        return;
+    }
+    switch (touched) {
+        case 0:
+            if (guide->tab != touched) {
+                guide->tab = touched;
+                changed    = 1;
+            }
+            break;
+        case 1:
+            if (guide->tab != touched) {
+                guide->tab = touched;
+                changed    = 1;
+            }
+            break;
+        case 2:
+            if (guide->tab != touched) {
+                guide->tab = touched;
+                changed    = 1;
+            }
+            break;
+        case 3:
+            if (guide->tab != touched) {
+                guide->tab = touched;
+                changed    = 1;
+            }
+            break;
+    }
+    if (changed == 1) {
+        for (i = 0; i < 4; i++) {
+            if (guide->tab == i) {
+                setMainSpriteAnim(data_ov006_0229f31c[guide->tab], 1, -1);
+            } else {
+                setMainSpriteAnim(data_ov006_0229f31c[i], 0, -1);
+            }
+        }
+    }
+    if (((getPadPressed() & PAD_BUTTON_A) != 0 && getTouchHeld() == 0) || isButtonGroupTapped(taskId) != 0) {
+        func_ov006_02298298();
+        playSound(1);
+        switch (guide->tab) {
+            case 0:
+                func_ov006_0229be38();
+                func_ov006_0229b884(guide);
+                func_ov006_022991a8(guide);
+                break;
+            case 1:
+                func_ov006_0229b884(guide);
+                func_ov006_0229be94(guide);
+                func_ov006_0229be64();
+                func_ov006_02298180(guide);
+                func_ov006_02298314();
+                func_ov006_02298768(guide);
+                break;
+            case 2:
+                guide->state                   = 0x7EE;
+                *(u16 *) &guide->work->unk747C = 0;
+                closeBackButton();
+                break;
+            case 3:
+                closeBackButton();
+                guide->state = 0x406;
+                break;
+        }
+        guide->prevTab = guide->tab;
+    }
+}
+
+/* Makes two buttons, with main screen sprites 12 and 13 (0x3BA and 0x3B9),
+ * which work[0] and work[1] time the holding of; both start disabled. */
+void func_ov006_0229a260(struct DigimonGuide *guide) {
+    s32 i;
+    struct ButtonGroup *group;
+    s32 id;
+
+    guide->unk40 = createButtonGroup(0x34, 0, func_ov006_02299d3c);
+    createMainSpriteAt(0x3BA, 0, 0x4E, 9, 0, 12);
+    setMainSpriteBgPriority(12, 2);
+    createMainSpriteAt(0x3B9, 0x72, 0x5C, 9, 0, 13);
+    setMainSpriteBgPriority(12, 2);
+    addMainSpriteFlags(12, SPRITE_HIDDEN);
+    addMainSpriteFlags(13, SPRITE_HIDDEN);
+    for (i = 0; i < 2; i++) {
+        addRectButton(data_ov006_0229f30c[i * 4], data_ov006_0229f30c[i * 4 + 1], data_ov006_0229f30c[i * 4 + 2],
+                      data_ov006_0229f30c[i * 4 + 3], 0, guide->unk40);
+    }
+    group          = findTask(guide->unk40);
+    group->work[0] = 32;
+    group->work[1] = 32;
+    group->work[7] = 0;
+    id             = getTaskId(group);
+    disableButton(0, id);
+    disableButton(1, id);
+}
+
+/* Closes the buttons of sprites 12 and 13 and frees the sprites. */
+void func_ov006_0229a228(struct DigimonGuide *guide) {
+    if (guide->unk40 != -1) {
+        closeButtonGroup(guide->unk40);
+        guide->unk40 = -1;
+    }
+    freeMainSprite(12);
+    freeMainSprite(13);
+}
+
+/* The callback of the buttons of sprites 12 and 13: moves the cursor up or
+ * down a row, scrolling past the top or bottom and skipping entries that are
+ * 0xFFFE or 0xFFFF, and enables the buttons for the entries each can reach. */
+void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
+    s32 taskId;
+    s32 changed;
+    struct DigimonGuide *guide = DIGIMON_GUIDE;
+    u16 oldCursor;
+    u16 oldScroll;
+    s32 success;
+    s32 index;
+    s32 i;
+    s32 valid;
+
+    taskId  = getTaskId(group);
+    changed = 0;
+    if (getTouchHeld() != 0 || getTouchReleased() != 0) {
+        getTouchX();
+        getTouchY();
+        if (getTouchReleased() != 0) {
+            group->work[7] = 0;
+        }
+    }
+    if (func_ov006_02299b64(data_ov006_0229f30c, 2) == 0) {
+        if ((getPadHeld() & PAD_KEY_LEFT) != 0) {
+            touched = 0;
+        } else if ((getPadHeld() & PAD_KEY_RIGHT) != 0) {
+            touched = 1;
+        } else if (getTouchPressed() != 0) {
+            group->work[7] = 1;
+        }
+    }
+    if (group->work[7] == 1) {
+        return;
+    }
+    if (touched == -1) {
+        group->work[0] = 0x20;
+        group->work[1] = 0x20;
+    }
+    switch (touched) {
+        case 0:
+            group->work[0]++;
+            if (group->work[0] >= group->work[1]) {
+                oldCursor = guide->cursor;
+                oldScroll = guide->scroll;
+                success   = 1;
+                while (1) {
+                    guide->cursor--;
+                    if (guide->cursor < 0) {
+                        guide->cursor = 0;
+                        guide->scroll--;
+                        if (guide->scroll < 0) {
+                            guide->scroll = 0;
+                            success       = 0;
+                        }
+                        if (guide->scroll != guide->prevScroll) {
+                            guide->prevScroll = guide->scroll;
+                        }
+                    }
+                    index = guide->scroll + guide->cursor;
+                    if ((u16) (data_ov006_0229f548[index] + 2) > 1) {
+                        break;
+                    }
+                    if (index <= 0) {
+                        addMainSpriteFlags(12, 0x10);
+                        guide->cursor = oldCursor;
+                        guide->scroll = oldScroll;
+                        success       = 0;
+                        break;
+                    }
+                }
+                if (success != 0) {
+                    clearMainSpriteFlags(12, 0x10);
+                    func_ov006_0229ccc0();
+                    func_ov006_0229ca1c();
+                }
+                group->work[0] = 0;
+                group->work[1] -= 8;
+                if (group->work[1] < 4) {
+                    group->work[1] = 4;
+                }
+                if (success != 0) {
+                    changed = 1;
+                }
+            }
+            break;
+        case 1:
+            group->work[0]++;
+            if (group->work[0] >= group->work[1]) {
+                oldCursor = guide->cursor;
+                oldScroll = guide->scroll;
+                success   = 1;
+                while (1) {
+                    guide->cursor++;
+                    if (guide->cursor > guide->rows - 1) {
+                        guide->cursor = guide->rows - 1;
+                        guide->scroll++;
+                        if (guide->scroll > guide->maxScroll) {
+                            guide->scroll = guide->maxScroll;
+                            success       = 0;
+                        }
+                        if (guide->scroll != guide->prevScroll) {
+                            guide->prevScroll = guide->scroll;
+                        }
+                    }
+                    index = guide->scroll + guide->cursor;
+                    if ((u16) (data_ov006_0229f548[index] + 2) > 1) {
+                        break;
+                    }
+                    if (index >= guide->maxScroll + guide->rows - 1) {
+                        addMainSpriteFlags(13, 0x10);
+                        guide->cursor = oldCursor;
+                        guide->scroll = oldScroll;
+                        success       = 0;
+                        break;
+                    }
+                }
+                if (success != 0) {
+                    clearMainSpriteFlags(13, 0x10);
+                    func_ov006_0229ccc0();
+                    func_ov006_0229ca1c();
+                }
+                group->work[0] = 0;
+                group->work[1] -= 8;
+                if (group->work[1] < 4) {
+                    group->work[1] = 4;
+                }
+                if (success != 0) {
+                    changed = 1;
+                }
+            }
+            break;
+    }
+    valid = 0;
+    for (i = 0; i < guide->cursor + guide->scroll; i++) {
+        if (data_ov006_0229f548[i] != 0xFFFE && data_ov006_0229f548[i] != 0xFFFF) {
+            valid = 1;
+            break;
+        }
+    }
+    if (valid == 0) {
+        addMainSpriteFlags(12, 0x10);
+        disableButton(0, taskId);
+    } else {
+        clearMainSpriteFlags(12, 0x10);
+        enableButton(0, taskId);
+    }
+    valid = 0;
+    for (i = guide->cursor + guide->scroll + 1; i < guide->rows + guide->maxScroll; i++) {
+        if (data_ov006_0229f548[i] != 0xFFFE && data_ov006_0229f548[i] != 0xFFFF) {
+            valid = 1;
+            break;
+        }
+    }
+    if (valid == 0) {
+        addMainSpriteFlags(13, 0x10);
+        disableButton(1, taskId);
+    } else {
+        clearMainSpriteFlags(13, 0x10);
+        enableButton(1, taskId);
+    }
+    if (changed != 1) {
+        return;
+    }
+    func_ov006_022995a4(guide);
+    func_ov006_022993c0(guide);
+    func_ov006_02298298();
+    switch (guide->prevTab) {
+        case 0:
+            func_ov006_0229be38();
+            func_ov006_0229b884(guide);
+            func_ov006_022991a8(guide);
+            break;
+        case 1:
+            func_ov006_0229b884(guide);
+            func_ov006_0229be94(guide);
+            func_ov006_0229be64();
+            func_ov006_02298180(guide);
+            func_ov006_02298314();
+            func_ov006_02298768(guide);
+            break;
+        case 2:
+            func_ov006_0229be38();
+            func_ov006_0229b884(guide);
+            break;
+    }
+}
+
+/* Makes the battle character's touch button, data_ov006_0229f2c8's
+ * rectangle, run by func_ov006_02299c34. */
+void func_ov006_02299cd0(struct DigimonGuide *guide) {
+    struct ButtonGroup *group;
+
+    guide->chrButton = createButtonGroup(0x34, 0, func_ov006_02299c34);
+    addRectButton(data_ov006_0229f2c8.x, data_ov006_0229f2c8.y, data_ov006_0229f2c8.width, data_ov006_0229f2c8.height, 0,
+                  guide->chrButton);
+    group          = findTask(guide->chrButton);
+    group->work[0] = 0;
+    group->work[7] = 0;
+}
+
+/* Closes the battle character's button and loops its sequence 0 again. */
+void func_ov006_02299c98(struct DigimonGuide *guide) {
+    if (guide->chrButton != -1) {
+        closeButtonGroup(guide->chrButton);
+        guide->chrButton = -1;
+    }
+    playMainBattleChrSeq(0, 0, -1);
+}
+
+/* Plays sequence 1 of the guide's battle character once when its button is
+ * tapped or Y pressed, and sequence 0 again once it has played. */
+void func_ov006_02299c34(s16 touched, s16 cursor, struct ButtonGroup *group) {
+    if (isButtonGroupTapped(getTaskId(group)) != 0 || (getPadPressed() & PAD_BUTTON_Y) != 0) {
+        playMainBattleChrSeq(0, 1, 1);
+    }
+    if (isMainBattleChrSeqDone(0) == 0) {
+        return;
+    }
+    playMainBattleChrSeq(0, 0, -1);
+}
+
+/* Whether the touch is inside one of the rectangles, each four halfwords of x,
+ * y, width and height; FALSE while there is no touch. */
+s32 func_ov006_02299b64(s16 *rects, s32 count) {
+    s16 x = -1;
+    s16 y = -1;
+    s32 i;
+
+    if (getTouchHeld() != 0 || getTouchReleased() != 0) {
+        x = getTouchX();
+        y = getTouchY();
+    }
+    for (i = 0; i < count; i++) {
+        if (rects[i * 4] <= x && rects[i * 4] + rects[i * 4 + 2] >= x && rects[i * 4 + 1] <= y &&
+            rects[i * 4 + 1] + rects[i * 4 + 3] >= y) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* How many species the guide lists. */
+s16 func_ov006_02299b24(void) {
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        if (func_ov006_02299818(i)->listed != 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+/* The guide's species in id order, 0xFFFE for one whose game flags 0x640 (by
+ * its kind, func_020a0f98) and 0x7D0 (func_020a0f0c) are both clear. */
+void func_ov006_02299a90(u16 *list) {
+    s32 i;
+    s32 count;
+    s32 flag640;
+    s32 flag7D0;
+
+    func_02030f18(list, -1, SPECIES_COUNT * sizeof(u16));
+    count = 0;
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        if (func_ov006_02299818(i)->listed != 0) {
+            flag640 = func_020a0f98(i);
+            flag7D0 = func_020a0f0c(i);
+            if (flag640 != 0 || flag7D0 != 0) {
+                list[count] = i;
+            } else {
+                list[count] = 0xFFFE;
+            }
+            count++;
+        }
+    }
+}
+
+/* func_ov006_02299a90 in the order of func_020a1244's table. */
+void func_ov006_022999f8(u16 *list) {
+    s32 i;
+    s32 count;
+    s32 *order;
+    s32 flag640;
+    s32 flag7D0;
+
+    func_02030f18(list, -1, SPECIES_COUNT * sizeof(u16));
+    order = func_020a1244();
+    count = 0;
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        if (func_ov006_02299818(order[i])->listed != 0) {
+            flag640 = func_020a0f98(order[i]);
+            flag7D0 = func_020a0f0c(order[i]);
+            if (flag640 != 0 || flag7D0 != 0) {
+                list[count] = order[i];
+            } else {
+                list[count] = 0xFFFE;
+            }
+            count++;
+        }
+    }
+}
+
+/* Sorts the guide's list of species by their unk3 (func_ov006_02299818), the
+ * smallest first, keeping the missing ones at the end. */
+void func_ov006_0229992c(u16 *list) {
+    s16 i;
+    s16 j;
+    u16 tmp;
+    u16 cur;
+    u16 prev;
+
+    func_ov006_02299a90(list);
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        for (j = SPECIES_COUNT - 1; j > i; j--) {
+            cur  = list[j];
+            prev = list[j - 1];
+            if ((s16) cur >= 0) {
+                if ((s16) prev < 0) {
+                    tmp         = list[j];
+                    list[j]     = list[j - 1];
+                    list[j - 1] = tmp;
+                } else if (func_ov006_02299818(cur)->unk3 < func_ov006_02299818(prev)->unk3) {
+                    tmp         = list[j];
+                    list[j]     = list[j - 1];
+                    list[j - 1] = tmp;
+                }
+            }
+        }
+    }
+}
+
+/* Sorts the guide's list of species by how often they have been met
+ * (func_020a0470's count2), the most first, keeping the missing ones at the
+ * end. */
+void func_ov006_02299854(u16 *list) {
+    s16 i;
+    s16 j;
+    u16 tmp;
+    u16 cur;
+    u16 prev;
+
+    func_ov006_02299a90(list);
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        for (j = SPECIES_COUNT - 1; j > i; j--) {
+            cur  = list[j];
+            prev = list[j - 1];
+            if ((s16) cur >= 0) {
+                if ((s16) prev < 0) {
+                    tmp         = list[j];
+                    list[j]     = list[j - 1];
+                    list[j - 1] = tmp;
+                } else if (((struct SpeciesRecord *) func_020a0470(cur))->count2 >
+                           ((struct SpeciesRecord *) func_020a0470(prev))->count2) {
+                    tmp         = list[j];
+                    list[j]     = list[j - 1];
+                    list[j - 1] = tmp;
+                }
+            }
+        }
+    }
+}
+
+/* Empties one of the guide's lists (0xFFFF in every entry). */
+void func_ov006_02299840(u16 *list) {
+    func_02030f18(list, -1, SPECIES_COUNT * sizeof(u16));
+}
+
+/* The guide's copy of the species' data. */
+struct SpeciesData *func_ov006_02299818(s32 species) {
+    return &DIGIMON_GUIDE->work->species[species];
+}
+
+/* Copies every species' data (loadSpeciesData's) into the guide's work. */
+void func_ov006_022997bc(struct DigimonGuide *guide) {
+    s32 i;
+
+    for (i = 0; i < SPECIES_COUNT; i++) {
+        func_020e2454(loadSpeciesData(i), &guide->work->species[i], sizeof(struct SpeciesData));
+    }
+}
+
+/* Loads the fonts the guide writes with (data_02127184's), each into a slot
+ * it empties first: font_dg and font00 on the sub screen, font_dg and font_n
+ * on the main screen. */
+void loadGuideFonts(void) {
+    func_020a9610(4);
+    func_020a9ae0(1, 4, 14);
+    func_020a9610(3);
+    func_020a9ae0(2, 3, 14);
+    func_020a9610(5);
+    func_020a9c40(1, 5, 14);
+    func_020a9610(6);
+    func_020a9c40(3, 6, 14);
+}
+
+/* Empties slots 3 and 6, two of loadGuideFonts's fonts. */
+void func_ov006_0229972c(void) {
+    func_020a9610(3);
+    func_020a9610(6);
+}
+
+/* Shows the name of the cursor's Digimon in the text window of
+ * data_ov006_0229f680, when it has one. */
+void func_ov006_022995a4(struct DigimonGuide *guide) {
+    struct TextWindow *window;
+    void *text;
+
+    if ((u16) (data_ov006_0229f548[guide->scroll + guide->cursor] + 2) <= 1) {
+        return;
+    }
+    func_ov006_02299548();
+    text           = getSpeciesName((s16) data_ov006_0229f548[guide->scroll + guide->cursor]);
+    window         = &data_ov006_0229f680;
+    window->unk4   = 2;
+    window->unkA   = 1;
+    window->font   = 1;
+    window->width  = 0x1C;
+    window->height = 2;
+    window->unk1C  = heapAlloc(0x700, -8);
+    window->unk20  = heapAlloc(0x70, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 1;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 2, 1, guide->tabWindow);
+}
+
+/* Frees the text window of data_ov006_0229f680, if it has one. */
+void func_ov006_02299548(void) {
+    if (data_ov006_0229f680.width == 0 || data_ov006_0229f680.height == 0) {
+        return;
+    }
+    freeWindowImage(&data_ov006_0229f680);
+    CLEAR(&data_ov006_0229f680, sizeof(struct TextWindow));
+}
+
+/* Shows the short name of the cursor's Digimon in the text window of
+ * data_ov006_0229f658, when it has one. */
+void func_ov006_022993c0(struct DigimonGuide *guide) {
+    struct TextWindow *window;
+    void *text;
+
+    if ((u16) (data_ov006_0229f548[guide->scroll + guide->cursor] + 2) <= 1) {
+        return;
+    }
+    func_ov006_02299364();
+    text           = getSpeciesShortName(data_ov006_0229f548[guide->scroll + guide->cursor]);
+    window         = &data_ov006_0229f658;
+    window->unk4   = 2;
+    window->unkA   = 1;
+    window->font   = 1;
+    window->width  = 0xA;
+    window->height = 2;
+    window->unk1C  = heapAlloc(0x280, -8);
+    window->unk20  = heapAlloc(0x28, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 1;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 3, 1, guide->nameWindow);
+}
+
+/* Frees the text window of data_ov006_0229f658, if it has one. */
+void func_ov006_02299364(void) {
+    if (data_ov006_0229f658.width == 0 || data_ov006_0229f658.height == 0) {
+        return;
+    }
+    freeWindowImage(&data_ov006_0229f658);
+    CLEAR(&data_ov006_0229f658, sizeof(struct TextWindow));
+}
+
+/* Loads the guide's texts, text bank 0 (/dat/msg/DigZknHelp.sdb). */
+void loadGuideTexts(void) {
+    loadTextBank(0);
+}
+
+/* Frees the text bank. */
+void freeGuideTexts(void) {
+    freeTextBank();
+}
+
+/* Shows the help text of the cursor's Digimon in the text window of
+ * data_ov006_0229f630, when it has one. */
+void func_ov006_022991a8(struct DigimonGuide *guide) {
+    struct TextWindow *window;
+    void *text;
+
+    if ((u16) (data_ov006_0229f548[guide->scroll + guide->cursor] + 2) <= 1) {
+        return;
+    }
+    func_ov006_0229914c();
+    text           = func_0209d6f8(data_ov006_0229f548[guide->scroll + guide->cursor]);
+    window         = &data_ov006_0229f630;
+    window->unk4   = 2;
+    window->unkA   = data_ov006_0229f680.width * data_ov006_0229f680.height + 1;
+    window->font   = 2;
+    window->width  = 0x1C;
+    window->height = 0xC;
+    window->unk1C  = heapAlloc(0x2A00, -8);
+    window->unk20  = heapAlloc(0x2A0, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 1;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 2, 3, guide->tabWindow);
+}
+
+/* Frees the text window of data_ov006_0229f630, if it has one. */
+void func_ov006_0229914c(void) {
+    if (data_ov006_0229f630.width == 0 || data_ov006_0229f630.height == 0) {
+        return;
+    }
+    freeWindowImage(&data_ov006_0229f630);
+    CLEAR(&data_ov006_0229f630, sizeof(struct TextWindow));
+}
+
+/* Creates the text window of data_ov006_0229f6a8, with the text
+ * data_0210afa4. */
+void func_ov006_02299014(struct DigimonGuide *guide) {
+    struct TextWindow *window;
+    void *text;
+
+    func_ov006_02298fb8();
+    text           = data_0210afa4;
+    window         = &data_ov006_0229f6a8;
+    window->unk4   = 2;
+    window->unkA   = 1;
+    window->font   = 2;
+    window->width  = 0x18;
+    window->height = 0x10;
+    window->unk1C  = heapAlloc(0x3000, -8);
+    window->unk20  = heapAlloc(0x300, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 1;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 2, 1, guide->unk5F);
+}
+
+/* Frees the text window of data_ov006_0229f6a8, if it has one. */
+void func_ov006_02298fb8(void) {
+    if (data_ov006_0229f6a8.width == 0 || data_ov006_0229f6a8.height == 0) {
+        return;
+    }
+    freeWindowImage(&data_ov006_0229f6a8);
+    CLEAR(&data_ov006_0229f6a8, sizeof(struct TextWindow));
+}
+
+/* Creates the guide's four text windows of data_ov006_0229f770, the two
+ * three-digit numbers and two dashes in data_ov006_0229f5f0 to
+ * data_ov006_0229f608, and the text window of data_ov006_0229f6a8. */
+void func_ov006_02298d2c(struct DigimonGuide *guide) {
+    s16 xs[4];
+    s16 ys[4];
+    u16 textOffsets[5];
+    void *text;
+    s32 i;
+    u16 tiles;
+
+    textOffsets[0] = data_ov006_0229f2e0[0];
+    textOffsets[1] = data_ov006_0229f2e0[1];
+    textOffsets[2] = data_ov006_0229f2e0[2];
+    textOffsets[3] = data_ov006_0229f2e0[3];
+    textOffsets[4] = data_ov006_0229f2e0[4];
+    xs[0]          = data_ov006_0229f2d0[0];
+    xs[1]          = data_ov006_0229f2d0[1];
+    xs[2]          = data_ov006_0229f2d0[2];
+    xs[3]          = data_ov006_0229f2d0[3];
+    ys[0]          = data_ov006_0229f2d8[0];
+    ys[1]          = data_ov006_0229f2d8[1];
+    ys[2]          = data_ov006_0229f2d8[2];
+    ys[3]          = data_ov006_0229f2d8[3];
+    func_ov006_02298cc4();
+    func_020a5848();
+    func_ov006_02299014(guide);
+    tiles = data_ov006_0229f6a8.width * data_ov006_0229f6a8.height;
+    formatNumber(guide->unk80, 3, data_ov006_0229f5f0, 0);
+    formatNumber(0xEF, 3, data_ov006_0229f5f8, 0);
+    formatNumber(guide->seenCount, 3, data_ov006_0229f600, 0);
+    formatNumber(0xEF, 3, data_ov006_0229f608, 0);
+    for (i = 0; i < 4; i++) {
+        struct TextWindow *window = &data_ov006_0229f770[i];
+        text                      = &data_ov006_0229f5f0[textOffsets[i]];
+        window->unk4              = 2;
+        window->unkA              = tiles + 1 + i * 6;
+        window->font              = 2;
+        window->width             = 3;
+        window->height            = 2;
+        window->unk1C             = heapAlloc(0xC0, -8);
+        window->unk20             = heapAlloc(0xC, -8);
+        freeLater(window->unk1C);
+        freeLater(window->unk20);
+        window->flags = 3;
+        func_020a6b10(window);
+        func_020a5338(window, text, 0, 0x270F);
+        func_020a5bbc(window, xs[i], ys[i], guide->unk5F);
+    }
+    func_020a5830();
+}
+
+/* Frees the guide's four text windows of data_ov006_0229f770, after the one
+ * func_ov006_02298fb8 frees. */
+void func_ov006_02298cc4(void) {
+    s32 i;
+    struct TextWindow *window;
+
+    func_ov006_02298fb8();
+    for (i = 0, window = data_ov006_0229f770; i < 4; i++, window++) {
+        if (window->width != 0 && window->height != 0) {
+            freeWindowImage(window);
+            func_02030f18(window, 0, sizeof(struct TextWindow));
+        }
+    }
+}
+
+/* Creates the guide's text windows of data_ov006_0229f748, data_ov006_0229f720,
+ * data_ov006_0229f6f8 and data_ov006_0229f6d0 for the cursor's Digimon. */
+void func_ov006_02298768(struct DigimonGuide *guide) {
+    struct SpeciesData *speciesData;
+    struct TextWindow *window;
+    void *text;
+    s32 *table;
+    s32 species;
+
+    species     = data_ov006_0229f548[guide->scroll + guide->cursor];
+    speciesData = func_ov006_02299818(species);
+    func_ov006_02298640();
+    func_020a5848();
+    text           = (u8 *) data_0210b014 + data_0210b014[speciesData->unk35[4]];
+    window         = &data_ov006_0229f748;
+    window->unk4   = 2;
+    window->font   = 2;
+    window->height = 2;
+    window->unkA   = data_ov006_0229f680.width * data_ov006_0229f680.height + 1;
+    window->width  = 0xA;
+    window->unk1C  = heapAlloc(0x280, -8);
+    window->unk20  = heapAlloc(0x28, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 1;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 0x13, 5, guide->tabWindow);
+    table = data_0210af2c;
+    if (func_020a0f98(speciesData->id) == 0) {
+        text = (u8 *) table + table[6];
+    } else if (func_020a0ec0(speciesData->id) == 0) {
+        text = &PLAYER_NAME;
+    } else {
+        text = (u8 *) table + table[5];
+    }
+    window         = &data_ov006_0229f720;
+    window->unk4   = 2;
+    window->unkA   = data_ov006_0229f680.width * data_ov006_0229f680.height + 0x15;
+    window->font   = 2;
+    window->width  = 0xA;
+    window->height = 2;
+    window->unk1C  = heapAlloc(0x280, -8);
+    window->unk20  = heapAlloc(0x28, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 1;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 0x13, 9, guide->tabWindow);
+    formatNumber(SPECIES_RECORDS[species].count0, 3, data_ov006_0229f5f0, 0);
+    formatNumber(SPECIES_RECORDS[species].count1, 3, data_ov006_0229f600, 0);
+    window         = &data_ov006_0229f6f8;
+    text           = data_ov006_0229f5f0;
+    window->unk4   = 2;
+    window->unkA   = data_ov006_0229f680.width * data_ov006_0229f680.height + 0x29;
+    window->font   = 2;
+    window->width  = 3;
+    window->height = 2;
+    window->unk1C  = heapAlloc(0xC0, -8);
+    window->unk20  = heapAlloc(0xC, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 3;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 0x1A, 0xB, guide->tabWindow);
+    window         = &data_ov006_0229f6d0;
+    text           = data_ov006_0229f600;
+    window->unk4   = 2;
+    window->unkA   = data_ov006_0229f680.width * data_ov006_0229f680.height + 0x2F;
+    window->font   = 2;
+    window->width  = 3;
+    window->height = 2;
+    window->unk1C  = heapAlloc(0xC0, -8);
+    window->unk20  = heapAlloc(0xC, -8);
+    freeLater(window->unk1C);
+    freeLater(window->unk20);
+    window->flags = 3;
+    func_020a6b10(window);
+    func_020a5338(window, text, 0, 0x270F);
+    func_020a5bbc(window, 0x1A, 0xD, guide->tabWindow);
+    func_020a5830();
+}
+
+/* Frees the four text windows of data_ov006_0229f748, data_ov006_0229f720,
+ * data_ov006_0229f6f8 and data_ov006_0229f6d0. */
+void func_ov006_02298640(void) {
+    if (data_ov006_0229f748.width != 0 && data_ov006_0229f748.height != 0) {
+        freeWindowImage(&data_ov006_0229f748);
+        CLEAR(&data_ov006_0229f748, sizeof(struct TextWindow));
+    }
+    if (data_ov006_0229f720.width != 0 && data_ov006_0229f720.height != 0) {
+        freeWindowImage(&data_ov006_0229f720);
+        CLEAR(&data_ov006_0229f720, sizeof(struct TextWindow));
+    }
+    if (data_ov006_0229f6f8.width != 0 && data_ov006_0229f6f8.height != 0) {
+        freeWindowImage(&data_ov006_0229f6f8);
+        CLEAR(&data_ov006_0229f6f8, sizeof(struct TextWindow));
+    }
+    if (data_ov006_0229f6d0.width != 0 && data_ov006_0229f6d0.height != 0) {
+        freeWindowImage(&data_ov006_0229f6d0);
+        CLEAR(&data_ov006_0229f6d0, sizeof(struct TextWindow));
+    }
+}
+
+/* Makes main screen sprites 6 to 9 (0x3AC to 0x3AF), one above the other
+ * past the right edge, for func_ov006_02298054 to slide in. */
+void func_ov006_02298598(void) {
+    createMainSpriteAt(0x3AC, 0x118, 0x40, 6, 0, 6);
+    createMainSpriteAt(0x3AD, 0x118, 0x50, 6, 0, 7);
+    createMainSpriteAt(0x3AE, 0x118, 0x60, 6, 0, 8);
+    createMainSpriteAt(0x3AF, 0x118, 0x70, 6, 0, 9);
 }

@@ -17,7 +17,7 @@
 #include "engine/text/font.h"
 #include "engine/text/text_banks.h"
 #include "engine/window/window.h"
-#include "menus/digimon/digivolve_screen_open.h"
+#include "menus/digimon/digivolve_screen.h"
 #include "menus/experience/experience_screen.h"
 #include "menus/farm_stats/ability_pages.h"
 #include "menus/farm_stats/sections.h"

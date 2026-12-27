@@ -1,31 +1,324 @@
 #include "menus/digimon/status_screen.h"
+#include "battle/battle_mode/battle_bg.h"
 #include "battle/characters/chr.h"
 #include "battle/characters/chr_draw.h"
+#include "battle/characters/chr_system.h"
 #include "engine/bg/bg_affine.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_screen.h"
 #include "engine/data.h"
 #include "engine/digimon/digimon_records.h"
+#include "engine/digimon/game_data.h"
 #include "engine/gfx/gfx_files.h"
+#include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/sprite/sprite.h"
+#include "engine/sprite/sprite_create.h"
+#include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
+#include "engine/system/setup.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
+#include "engine/text/print_text.h"
+#include "engine/text/text_args.h"
+#include "engine/text/text_banks.h"
+#include "engine/text/text_object.h"
+#include "engine/text/window_text.h"
+#include "engine/ui/buttons.h"
+#include "engine/ui/digimon_list.h"
+#include "engine/window/message_box.h"
 #include "engine/window/window.h"
+#include "engine/window/window_draw.h"
 #include "menus/digimon/data.h"
-#include "menus/digimon/status_screen_open.h"
-#include "menus/digimon/status_screen_pages.h"
-#include "menus/digimon/status_screen_techniques.h"
+#include "menus/digimon/digimon_menu.h"
+#include "menus/digimon/digivolve_screen.h"
 #include "menus/widgets/digimon_detail.h"
 #include "menus/widgets/menu_displays.h"
+#include "menus/widgets/skill_displays.h"
+#include "menus/widgets/status_window.h"
 #include "menus/widgets/window_anim.h"
 #include "nitro/g2.h"
 #include "nitro/g2d.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
+#include "nitro/pad.h"
+#include "title/title_menu.h"
+
+/* The trait learning menu's buttons' callback: moves the list's cursor to
+ * the button and shows the trait it would replace. */
+void func_ov006_0228e6c4(s16 touched, s16 cursor, struct ButtonGroup *group) {
+    /* match depends on the declaration order: it gives the original's
+     * registers. */
+    s32 taskId;
+    s32 changed;
+    struct LearnTraitMenu *menu = LEARN_TRAIT_MENU;
+
+    taskId  = getTaskId(group);
+    changed = 0;
+    getTouchX();
+    getTouchY();
+    if (touched != -1) {
+        if (menu->list->cursor != touched) {
+            menu->list->cursor = touched;
+            changed            = 1;
+        }
+    }
+    if (changed == 1) {
+        func_020846bc(0x37, 5, 0);
+        func_020846bc((s16) (menu->list->cursor + 0x37), 1, 8);
+        switch (menu->list->cursor) {
+            case 0:
+                func_02053868(0, menu->digimon->abilities[0], menu->digimon->unk2C[0]);
+                break;
+            case 1:
+                func_02053868(0, menu->digimon->abilities[1], menu->digimon->unk2C[1]);
+                break;
+            case 2:
+                func_02053868(0, menu->digimon->abilities[2], menu->digimon->unk2C[2]);
+                break;
+            case 3:
+                func_02053868(0, menu->digimon->abilities[3], menu->digimon->unk2C[3]);
+                break;
+            case 4:
+                func_02053868(0, menu->id, -1);
+                break;
+        }
+    }
+    if ((getPadPressed() & PAD_BUTTON_A) != 0 || takeButtonGroupTap(taskId) != 0) {
+        switch (menu->list->cursor) {
+            case 0:
+                if (menu->digimon->abilities[0] != -1) {
+                    func_ov006_0228e9bc(menu);
+                    menu->state = 0x44C;
+                    closeBackButton();
+                }
+                break;
+            case 1:
+                if (menu->digimon->abilities[1] != -1) {
+                    func_ov006_0228e9bc(menu);
+                    menu->state = 0x44C;
+                    closeBackButton();
+                }
+                break;
+            case 2:
+                if (menu->digimon->abilities[2] != -1) {
+                    func_ov006_0228e9bc(menu);
+                    menu->state = 0x44C;
+                    closeBackButton();
+                }
+                break;
+            case 3:
+                if (menu->digimon->abilities[3] != -1) {
+                    func_ov006_0228e9bc(menu);
+                    menu->state = 0x44C;
+                    closeBackButton();
+                }
+                break;
+            case 4:
+                break;
+        }
+    }
+}
+
+/* Asks FARM_TEXTS's 0x74, "Unable to learn more traits. Delete a
+ * trait?". */
+void func_ov006_0228e690(void) {
+    openFarmMessage(0x74, 1, 8, 0xB, 0xD, 4);
+}
+
+/* Asks 0x75, "Unable to learn <trait>. Is this OK?", of the trait offered. */
+void func_ov006_0228e648(struct LearnTraitMenu *menu) {
+    setTextArg(0, getAbilityName(menu->id));
+    openFarmMessage(0x75, 1, 8, 0xB, 0xD, 4);
+}
+
+/* Asks 0x76, "Delete <slot's trait> and learn <trait>?", of the slot the
+ * cursor is on. */
+void func_ov006_0228e5d8(struct LearnTraitMenu *menu) {
+    setTextArg(0, getAbilityName(menu->id));
+    setTextArg(1, getAbilityName(menu->digimon->abilities[menu->list->cursor]));
+    openFarmMessage(0x76, 1, 8, 0xB, 0xD, 4);
+}
+
+/* Asks 0x77, "Cancel learning <trait>?". */
+void func_ov006_0228e590(struct LearnTraitMenu *menu) {
+    setTextArg(0, getAbilityName(menu->id));
+    openFarmMessage(0x77, 1, 8, 0xB, 0xD, 4);
+}
+
+/* Once the message window has an answer, closes it and goes on to the state
+ * for the first choice or for the second. */
+void func_ov006_0228e550(struct LearnTraitMenu *menu, s16 state0, s16 state1) {
+    switch (func_020ac6b8()) {
+        case 0:
+            func_020ac6f8();
+            menu->state = state0;
+            break;
+        case 1:
+            func_020ac6f8();
+            menu->state = state1;
+            break;
+    }
+}
+
+/* Clears the ability display's area of a window and, for a valid ability,
+ * draws its name as text at x, y on the window's background, using tiles as
+ * its tile base. */
+void func_ov006_0228e418(struct TextWindow *text, s16 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 flags) {
+    void *name;
+
+    if (text->width != 0 && text->height != 0) {
+        freeWindowImage(text);
+        func_02030f18(text, 0, sizeof(struct TextWindow));
+    }
+    getWindow(window);
+    func_020a8a98(window, x, y, 8, 2, 0);
+    if (ability == -1) {
+        redrawWindow(window);
+    }
+    if (ability == -1) {
+        name = NULL;
+    } else {
+        name = getAbilityName(ability);
+    }
+    if (name == NULL) {
+        return;
+    }
+    func_020a5848();
+    text->unk4   = bg;
+    text->unkA   = tiles + 1;
+    text->font   = 2;
+    text->width  = 8;
+    text->height = 2;
+    text->unk1C  = allocVramTransferData(0x200);
+    text->unk20  = allocVramTransferData(0x20);
+    text->flags  = flags;
+    func_020a6b10(text);
+    func_020a5338(text, name, 0, 0x270F);
+    func_020a5bbc(text, x, y, window);
+    func_020a5830();
+}
+
+/* Frees the status screen's text windows, displays, sprites, backgrounds and
+ * windows. */
+void func_ov006_0228e290(struct StatusScreen *screen) {
+    func_ov006_0228caf4();
+    func_ov006_0228ca14();
+    if (screen->work->text[0].width != 0 && screen->work->text[0].height != 0) {
+        freeWindowImage(&screen->work->text[0]);
+        func_02030f18(&screen->work->text[0], 0, sizeof(struct TextWindow));
+    }
+    if (screen->work->text[1].width != 0 && screen->work->text[1].height != 0) {
+        freeWindowImage(&screen->work->text[1]);
+        func_02030f18(&screen->work->text[1], 0, sizeof(struct TextWindow));
+    }
+    unloadStatusScreenFonts();
+    func_ov006_0228c308(screen);
+    freeMainSprites();
+    freeSubSprites();
+    removeAllMainBattleChrs();
+    removeAllSubBattleChrs();
+    endBattleChrs();
+    freeStatusScreenBgs(screen);
+    func_ov006_0228cd80();
+    if (screen->windows[0] != 0xFF) {
+        closeWindow(screen->windows[0]);
+        screen->windows[0] = 0xFF;
+    }
+    if (screen->windows[1] != 0xFF) {
+        closeWindow(screen->windows[1]);
+        screen->windows[1] = 0xFF;
+    }
+    if (screen->windows[2] != 0xFF) {
+        closeWindow(screen->windows[2]);
+        screen->windows[2] = 0xFF;
+    }
+    if (screen->windows[3] != 0xFF) {
+        closeWindow(screen->windows[3]);
+        screen->windows[3] = 0xFF;
+    }
+    if (screen->windows[4] != 0xFF) {
+        closeWindow(screen->windows[4]);
+        screen->windows[4] = 0xFF;
+    }
+    if (screen->windows[5] != 0xFF) {
+        closeWindow(screen->windows[5]);
+        screen->windows[5] = 0xFF;
+    }
+    if (screen->windows[6] != 0xFF) {
+        closeWindow(screen->windows[6]);
+        screen->windows[6] = 0xFF;
+    }
+    if (screen->windows[7] != 0xFF) {
+        closeWindow(screen->windows[7]);
+        screen->windows[7] = 0xFF;
+    }
+    if (screen->windows[8] != 0xFF) {
+        closeWindow(screen->windows[8]);
+        screen->windows[8] = 0xFF;
+    }
+    unloadMainWindowFrame();
+    unloadSubWindowFrame();
+}
+
+/* Opens the status screen of a species and sets up its windows and sprites. */
+void openStatusScreen(s32 species) {
+    struct StatusScreen *screen;
+
+    func_020a3454(9);
+    initSubBattleChrs(0);
+    screen                = createTask(tickStatusScreen, 0x11A);
+    STATUS_SCREEN_TASK_ID = getTaskId(screen);
+    STATUS_SCREEN         = screen;
+    screen->task.onEnd    = onStatusScreenEnd;
+    screen->work          = heapAlloc(0x1D0, 4);
+    func_02030f18(screen->work, 0, 0x1D0);
+    screen->species    = species;
+    screen->state      = 0;
+    screen->flags      = 0;
+    screen->windows[0] = 0xFF;
+    screen->windows[2] = 0xFF;
+    screen->windows[1] = 0xFF;
+    screen->windows[3] = 0xFF;
+    screen->windows[5] = 0xFF;
+    screen->windows[4] = 0xFF;
+    screen->windows[6] = 0xFF;
+    screen->windows[7] = 0xFF;
+    screen->windows[8] = 0xFF;
+    screen->buttons    = -1;
+    screen->unk4C      = 0;
+    loadStatusScreenBgs();
+    func_ov006_0228ce30(screen);
+    func_020aa340(2, 1);
+    func_020aa308(2, 1);
+    loadStatusScreenFonts();
+    /* match depends on calling the frame loads as void: their prototypes'
+     * s32 return gives the last sprite call's stack argument a callee-saved
+     * register instead of r0. */
+    ((void (*)(s8, s32)) loadMainWindowFrameInSlot)(1, 2);
+    ((void (*)(s8, s32)) loadSubWindowFrameInSlot)(0, 2);
+    screen->windows[0] = createMenuWindow(0xA, 1, 0, 0);
+    screen->unk24      = createSubSprite(0x3A9, 0, 0, 0xF, 0);
+    screen->unk20      = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
+    screen->unk28      = createMainSprite(0x222, 0xA4, 0xB0, 0xF, 0);
+}
+
+/* The status screen's onEnd: frees its work and forgets its task. */
+void onStatusScreenEnd(void) {
+    struct StatusScreen *screen = (struct StatusScreen *) getCurrentTask();
+
+    heapFree(screen->work);
+    STATUS_SCREEN_TASK_ID = -1;
+    STATUS_SCREEN         = NULL;
+}
+
+/* Whether the status screen has closed. */
+u8 isStatusScreenClosed(void) {
+    return STATUS_SCREEN == NULL;
+}
 
 /* Runs the status screen's task: its state machine. It opens and closes the
  * screen's windows and each page's displays as the back button moves between
@@ -664,4 +957,664 @@ void func_ov006_0228cb14(struct StatusScreen *screen) {
 void func_ov006_0228caf4(void) {
     freeDigimonDetailSprites(0);
     func_02059c50(0);
+}
+
+/* Shows the Digimon's status in window 2, with the stat texts at tile 7,
+ * their backgrounds at 8 and 9 and the tile base 0x30. */
+void func_ov006_0228ca34(struct StatusScreen *screen) {
+    struct StatusParams status;
+
+    func_020e23c0(&status, 0, sizeof(status));
+    func_020a29c4(screen->species, &screen->work->digimon);
+    screen->work->digimon.expCurve = 0xFF;
+    screen->work->digimon.unk1D    = 0xFF;
+    status.digimon                 = &screen->work->digimon;
+    status.window                  = screen->windows[2];
+    status.x                       = 1;
+    status.y                       = 5;
+    status.unk6                    = 1;
+    status.unk8                    = 1;
+    status.unk10                   = 7;
+    status.unk12                   = 8;
+    status.unk14                   = 9;
+    status.unk16                   = 0xE;
+    status.unk24                   = 2;
+    status.unk26                   = 0x30;
+    status.unk28                   = 2;
+    status.unk2A                   = 0;
+    status.unk22                   = 1;
+    status.unk2C                   = 0;
+    drawStatusWindow(0, &status);
+}
+
+/* Closes the status window of func_ov006_0228ca34. */
+void func_ov006_0228ca14(void) {
+    freeStatusWindowSprites(0);
+    func_020587fc(0);
+}
+
+/* Shows the Digimon's status in window 4. */
+void func_ov006_0228c960(struct StatusScreen *screen) {
+    struct StatusParams status;
+
+    func_020e23c0(&status, 0, sizeof(status));
+    func_020a29c4(screen->species, &screen->work->digimon);
+    screen->work->digimon.expCurve = 0xFF;
+    screen->work->digimon.unk1D    = 0xFF;
+    status.digimon                 = &screen->work->digimon;
+    status.window                  = screen->windows[4];
+    status.x                       = 1;
+    status.y                       = 5;
+    status.unk6                    = 1;
+    status.unk8                    = 1;
+    status.unk10                   = 0;
+    status.unk12                   = 1;
+    status.unk14                   = 2;
+    status.unk16                   = 0xE;
+    status.unk24                   = 2;
+    status.unk26                   = 0x50;
+    status.unk28                   = 2;
+    status.unk2A                   = 1;
+    status.unk22                   = 2;
+    status.unk2C                   = 1;
+    drawStatusWindow(0, &status);
+}
+
+/* Closes the status window of func_ov006_0228c960. */
+void func_ov006_0228c940(void) {
+    freeStatusWindowSprites(0);
+    func_020587fc(0);
+}
+
+/* Shows the Digimon in func_02054e00's display in window 8, its first skill in
+ * func_02056940's in window 7 once it has its species' level for it, and its
+ * status in window 2. */
+void func_ov006_0228c780(struct StatusScreen *screen) {
+    struct StatusParams status;
+    struct Params02056940 skill;
+    struct Params02054e00 params;
+    struct SpeciesData *species;
+
+    func_020a29c4(screen->species, &screen->work->digimon);
+    screen->work->digimon.expCurve = 0xFF;
+    screen->work->digimon.unk1D    = 0xFF;
+    params.digimon                 = &screen->work->digimon;
+    species                        = loadSpeciesData(params.digimon->species);
+    params.window                  = screen->windows[8];
+    params.x                       = 1;
+    params.y                       = 0;
+    params.unkC                    = 7;
+    params.unk10                   = 8;
+    params.unkE                    = 9;
+    params.unk12                   = 0;
+    params.unk14[0]                = 1;
+    params.unk14[1]                = 2;
+    params.unk14[2]                = 3;
+    params.unk14[3]                = 4;
+    params.unk14[4]                = 5;
+    params.unk14[5]                = 6;
+    params.unk20                   = 2;
+    params.unk22                   = 1;
+    params.unk24                   = 2;
+    params.unk26                   = 0;
+    func_02054e00(0, &params);
+    if (params.digimon->level >= species->unk34) {
+        skill.item = params.digimon->skills[0];
+    } else {
+        skill.item = 0xFFFF;
+    }
+    skill.window = screen->windows[7];
+    skill.x      = 0;
+    skill.y      = 4;
+    skill.unk6   = 1;
+    skill.unk8   = 1;
+    skill.unkC   = 3;
+    skill.unk10  = 4;
+    skill.unkE   = 5;
+    skill.unk12  = 2;
+    skill.unk14  = 0x50;
+    skill.unk16  = 2;
+    skill.unk18  = 1;
+    func_02056940(0, &skill);
+    func_020e23c0(&status, 0, sizeof(status));
+    status.digimon = &screen->work->digimon;
+    status.window  = screen->windows[2];
+    status.x       = 1;
+    status.y       = 5;
+    status.unk6    = 1;
+    status.unk8    = 1;
+    status.unk10   = 0;
+    status.unk12   = 1;
+    status.unk14   = 2;
+    status.unk16   = 0xE;
+    status.unk24   = 2;
+    status.unk26   = 0xC2;
+    status.unk28   = 2;
+    status.unk2A   = 1;
+    status.unk22   = 2;
+    status.unk2C   = 0;
+    drawStatusWindow(0, &status);
+}
+
+/* Closes the status window and the trait displays of func_ov006_0228c780. */
+void func_ov006_0228c740(void) {
+    freeStatusWindowSprites(0);
+    func_020587fc(0);
+    freeAbilityDisplaySprites(0);
+    closeAbilityDisplay(0);
+    func_02054cb8(0);
+    closeAbilityListDisplay(0);
+}
+
+/* Shows func_02053200's display of the Digimon in window 6 and its first
+ * ability in func_020539ac's in window 5. */
+void func_ov006_0228c660(struct StatusScreen *screen) {
+    struct Params020539ac ability;
+    struct Params02053200 params;
+
+    params.window = screen->windows[6];
+    params.x      = 0;
+    params.y      = 0;
+    func_020a29c4(screen->species, &screen->work->digimon);
+    screen->work->digimon.expCurve = 0xFF;
+    screen->work->digimon.unk1D    = 0xFF;
+    params.digimon                 = &screen->work->digimon;
+    params.unkC                    = 1;
+    params.unkE                    = 2;
+    params.unk10                   = 0xD0;
+    params.unk12                   = 2;
+    params.unk14                   = 0;
+    func_02053200(0, &params);
+    ability.unkA   = params.digimon->abilities[0];
+    ability.unkC   = params.digimon->unk2C[0];
+    ability.window = screen->windows[5];
+    ability.x      = 1;
+    ability.y      = 4;
+    ability.unk6   = 1;
+    ability.unk8   = 1;
+    ability.unk10  = 0;
+    ability.unk12  = 1;
+    ability.unk14  = 2;
+    ability.unk16  = 0;
+    ability.unk18  = 2;
+    ability.unk1A  = 0;
+    func_020539ac(0, &ability);
+}
+
+/* Closes the technique displays of func_ov006_0228c660. */
+void func_ov006_0228c630(void) {
+    freeMoveListDisplaySprite(0);
+    closeMoveListDisplay(0);
+    freeMoveDisplaySprite(0);
+    closeMoveDisplay(0);
+}
+
+/* Makes the technique menu: the five sprites around the circle, its button
+ * group and the sprites' priorities, flags, animations and colors. */
+void func_ov006_0228c378(struct StatusScreen *screen) {
+    struct ButtonGroup *group;
+    s32 i;
+
+    createMainSpriteAt(0x3BF, 0xA4, 0x32, 0, 0, 5);
+    createMainSpriteAt(0x3BF, 0xB0, 0x54, 0, 0, 4);
+    createMainSpriteAt(0x3BF, 0xD8, 0x54, 0, 0, 3);
+    createMainSpriteAt(0x3BF, 0xE4, 0x32, 0, 0, 2);
+    createMainSpriteAt(0x3BF, 0xC4, 0x1C, 0, 0, 1);
+    addMainSpriteFlags(1, 0x10);
+    addMainSpriteFlags(2, 0x10);
+    addMainSpriteFlags(3, 0x10);
+    addMainSpriteFlags(4, 0x10);
+    addMainSpriteFlags(5, 0x10);
+    setMainSpriteBgPriority(1, 0);
+    setMainSpriteBgPriority(2, 0);
+    setMainSpriteBgPriority(3, 0);
+    setMainSpriteBgPriority(4, 0);
+    setMainSpriteBgPriority(5, 0);
+    setMainSpriteAnim(1, 0, -1);
+    setMainSpriteAnim(2, 6, -1);
+    setMainSpriteAnim(3, 0xE, -1);
+    setMainSpriteAnim(4, 0xB, -1);
+    setMainSpriteAnim(5, 5, -1);
+    screen->buttons = createButtonGroup(0x38, screen->unk4C, func_ov006_0228b8bc);
+    for (i = 0; i < 2; i++) {
+        addRectButton(data_ov006_0229f1e8[i * 4], data_ov006_0229f1e8[i * 4 + 1], data_ov006_0229f1e8[i * 4 + 2],
+                      data_ov006_0229f1e8[i * 4 + 3], 0, screen->buttons);
+    }
+    group          = findTask(screen->buttons);
+    group->work[0] = 0;
+    group->work[1] = 1;
+    group->work[2] = 2;
+    group->work[3] = 3;
+    group->work[4] = 4;
+    func_0203e878(1, (u16) (group->work[0] + 0x40));
+    func_0203e878(2, (u16) (group->work[1] + 0x40));
+    func_0203e878(3, (u16) (group->work[2] + 0x40));
+    func_0203e878(4, (u16) (group->work[3] + 0x40));
+    func_0203e878(5, (u16) (group->work[4] + 0x40));
+    group->work[5] = 0;
+    group->work[6] = 0;
+}
+
+/* Sets work[6] of the page's button group to 20. */
+void func_ov006_0228c358(struct StatusScreen *screen) {
+    struct ButtonGroup *group = findTask(screen->buttons);
+
+    group->work[6] = 20;
+}
+
+/* Frees main screen sprites 1 to 5 and closes the button group of
+ * func_ov006_0228c378. */
+void func_ov006_0228c308(struct StatusScreen *screen) {
+    freeMainSprite(1);
+    freeMainSprite(2);
+    freeMainSprite(3);
+    freeMainSprite(4);
+    freeMainSprite(5);
+    if (screen->buttons == -1) {
+        return;
+    }
+    closeButtonGroup(screen->buttons);
+    screen->buttons = -1;
+}
+
+/* Whether the page has no button group. */
+u8 func_ov006_0228c2ec(struct StatusScreen *screen) {
+    return screen->buttons == -1;
+}
+
+/* The callback of the status screen's technique buttons: opens them on a
+ * circle, then handles the technique picked, and closes them on the reverse. */
+void func_ov006_0228b8bc(s16 button, s16 cursor, struct ButtonGroup *group) {
+    s32 taskId;
+    s32 changed;
+    struct StatusScreen *screen;
+    u8 *work;
+    struct Sprite *sprite;
+    s16 angle;
+    u16 rank;
+
+    screen  = findTask(STATUS_SCREEN_TASK_ID);
+    taskId  = getTaskId(group);
+    work    = (u8 *) &group->work[5];
+    changed = FALSE;
+    getTouchX();
+    getTouchY();
+    switch (group->work[6]) {
+        case 0:
+            work[0] = 0x22;
+            work[1] = 0xFF;
+            group->work[6]++;
+            return;
+        case 1:
+            clearMainSpriteFlags(1, 0x10);
+            clearMainSpriteFlags(2, 0x10);
+            clearMainSpriteFlags(3, 0x10);
+            clearMainSpriteFlags(4, 0x10);
+            clearMainSpriteFlags(5, 0x10);
+            if ((s16) (work[0] + 4) >= 0xFF) {
+                work[0] = 0xFF;
+                group->work[6]++;
+            } else {
+                work[0] += 4;
+            }
+            work[1] -= 4;
+            if (work[1] <= 0x22) {
+                work[1] = 0x22;
+            }
+            angle = work[0] - 0x40;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(1);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(2);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(3);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(4);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(5);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            return;
+        case 2:
+            switch (screen->unk4C) {
+                case 0:
+                    setMainSpriteAnim(1, 1, -1);
+                    break;
+                case 1:
+                    setMainSpriteAnim(2, 7, -1);
+                    break;
+            }
+            func_0205b62c((u16) (screen->unk4C + 6), &screen->work->text[1], 2, 0, 2, 0);
+            group->work[6] = 0xA;
+            return;
+        case 0x14:
+            work[0] = 0xFF;
+            work[1] = 0x22;
+            group->work[6]++;
+            return;
+        case 0x15:
+            work[0] -= 8;
+            if (work[0] <= 0x22) {
+                work[0] = 0x22;
+                group->work[6]++;
+            }
+            if ((s16) (work[1] + 8) >= 0xFF) {
+                work[1] = 0xFF;
+            } else {
+                work[1] += 8;
+            }
+            angle = work[0] - 0x40;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(1);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(2);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(3);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(4);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            angle += 0x33;
+            if (angle < 0) {
+                angle += 0xFF;
+            }
+            angle %= 0x100;
+            sprite    = getMainSprite(5);
+            sprite->x = (COSINE_TABLE[angle] * work[1]) / 256 + 0xC4;
+            sprite->y = (SINE_TABLE[angle] * work[1]) / 256 + 0x3C;
+            return;
+        case 0x16:
+            func_ov006_0228c308(screen);
+            return;
+        case 0xA:
+            switch (button) {
+                case 0:
+                    if (screen->unk4C != button) {
+                        playSound(0);
+                        screen->unk4C = button;
+                        changed       = TRUE;
+                    }
+                    break;
+                case 1:
+                    if (screen->unk4C != button) {
+                        playSound(0);
+                        screen->unk4C = button;
+                        changed       = TRUE;
+                    }
+                    break;
+                case 2:
+                case 3:
+                case 4:
+                    return;
+            }
+            if (changed == TRUE) {
+                func_0205b62c((u16) (screen->unk4C + 6), &screen->work->text[1], 2, 0, 2, 0);
+                setMainSpriteAnim(1, 0, -1);
+                setMainSpriteAnim(2, 6, -1);
+                setMainSpriteAnim(3, 0xE, -1);
+                setMainSpriteAnim(4, 0xB, -1);
+                setMainSpriteAnim(5, 5, -1);
+                switch (screen->unk4C) {
+                    case 0:
+                        setMainSpriteAnim(1, 1, -1);
+                        rank = group->work[0];
+                        if (group->work[1] < rank) {
+                            group->work[1]++;
+                        }
+                        if (group->work[2] < rank) {
+                            group->work[2]++;
+                        }
+                        if (group->work[3] < rank) {
+                            group->work[3]++;
+                        }
+                        if (group->work[4] < rank) {
+                            group->work[4]++;
+                        }
+                        group->work[0] = 0;
+                        break;
+                    case 1:
+                        setMainSpriteAnim(2, 7, -1);
+                        rank = group->work[1];
+                        if (group->work[0] < rank) {
+                            group->work[0]++;
+                        }
+                        if (group->work[2] < rank) {
+                            group->work[2]++;
+                        }
+                        if (group->work[3] < rank) {
+                            group->work[3]++;
+                        }
+                        if (group->work[4] < rank) {
+                            group->work[4]++;
+                        }
+                        group->work[1] = 0;
+                        break;
+                }
+                /* match depends on func_0203e878 being called without
+                 * sprite_draw.h's u8 prototype, whose truncation would add a mask. */
+                func_0203e878(1, (u16) (group->work[0] + 0x40));
+                func_0203e878(2, (u16) (group->work[1] + 0x40));
+                func_0203e878(3, (u16) (group->work[2] + 0x40));
+                func_0203e878(4, (u16) (group->work[3] + 0x40));
+                func_0203e878(5, (u16) (group->work[4] + 0x40));
+            }
+            if (((getPadPressed() & PAD_BUTTON_A) != 0 && getTouchHeld() == 0) || takeButtonGroupTap(taskId) != 0) {
+                switch (screen->unk4C) {
+                    case 0:
+                        playSound(1);
+                        screen->state = 0x3F2;
+                        break;
+                    case 1:
+                        playSound(1);
+                        screen->state = 0x7DA;
+                        break;
+                }
+            }
+            return;
+    }
+}
+
+/* Opens a button for each entry of the Digimon's skills list, up to seven, the
+ * first one chosen: its color, one of the six from 0x31, is brightened. */
+void openStatusTechniqueButtons(struct StatusScreen *screen) {
+    s32 count;
+    s32 i;
+
+    func_020a29c4(screen->species, &screen->work->digimon);
+    for (count = 0; count < 7; count++) {
+        if (screen->work->digimon.skills[count] == 0xFFFF) {
+            break;
+        }
+    }
+    screen->cursor  = 0;
+    screen->buttons = createButtonGroup(0x30, screen->cursor, func_ov006_0228b468);
+    for (i = 0; i < count; i++) {
+        addRectButton(data_ov006_0229f210[i * 4], data_ov006_0229f210[i * 4 + 1], data_ov006_0229f210[i * 4 + 2],
+                      data_ov006_0229f210[i * 4 + 3], 0, screen->buttons);
+    }
+    findTask(screen->buttons);
+    func_020846bc((s16) (screen->cursor + 0x31), 1, 8);
+}
+
+/* Closes the buttons of openStatusTechniqueButtons and gives the six colors back. */
+void closeStatusTechniqueButtons(struct StatusScreen *screen) {
+    func_020846bc(0x31, 6, 0);
+    if (screen->buttons == -1) {
+        return;
+    }
+    closeButtonGroup(screen->buttons);
+    screen->buttons = -1;
+}
+
+/* The callback of the status screen's technique buttons: a touch moves the
+ * cursor and lights its color, and shows the technique's details, X or the
+ * rectangle at (160, 132) plays it. */
+void func_ov006_0228b468(s16 button, s16 cursor, struct ButtonGroup *group) {
+    s32 changed;
+    struct StatusScreen *screen;
+    struct SpeciesData *species;
+
+    screen = findTask(STATUS_SCREEN_TASK_ID);
+    getTaskId(group);
+    changed = FALSE;
+    getTouchX();
+    getTouchY();
+    switch (button) {
+        case 0:
+            if (screen->cursor != button) {
+                screen->cursor = button;
+                changed        = TRUE;
+            }
+            break;
+        case 1:
+            if (screen->cursor != button) {
+                screen->cursor = button;
+                changed        = TRUE;
+            }
+            break;
+        case 2:
+            if (screen->cursor != button) {
+                screen->cursor = button;
+                changed        = TRUE;
+            }
+            break;
+        case 3:
+            if (screen->cursor != button) {
+                screen->cursor = button;
+                changed        = TRUE;
+            }
+            break;
+        case 4:
+            if (screen->cursor != button) {
+                screen->cursor = button;
+                changed        = TRUE;
+            }
+            break;
+        case 5:
+            if (screen->cursor != button) {
+                screen->cursor = button;
+                changed        = TRUE;
+            }
+            break;
+    }
+    if (changed == TRUE) {
+        func_020846bc(0x31, 6, 0);
+        func_020846bc((s16) (screen->cursor + 0x31), 1, 8);
+        switch (screen->cursor) {
+            case 0:
+                func_020a29c4(screen->species, &screen->work->digimon);
+                species = loadSpeciesData(screen->work->digimon.species);
+                if (screen->work->digimon.level >= species->unk34) {
+                    func_02056788(0, screen->work->digimon.skills[0]);
+                } else {
+                    func_02056788(0, 0xFFFF);
+                }
+                break;
+            case 1:
+                func_020a29c4(screen->species, &screen->work->digimon);
+                species = loadSpeciesData(screen->work->digimon.species);
+                if (screen->work->digimon.level >= species->unk35[0]) {
+                    func_02056788(0, screen->work->digimon.skills[1]);
+                } else {
+                    func_02056788(0, 0xFFFF);
+                }
+                break;
+            case 2:
+                func_020a29c4(screen->species, &screen->work->digimon);
+                species = loadSpeciesData(screen->work->digimon.species);
+                if (screen->work->digimon.level >= species->unk35[1]) {
+                    func_02056788(0, screen->work->digimon.skills[2]);
+                } else {
+                    func_02056788(0, 0xFFFF);
+                }
+                break;
+            case 3:
+                func_020a29c4(screen->species, &screen->work->digimon);
+                species = loadSpeciesData(screen->work->digimon.species);
+                if (screen->work->digimon.level >= species->unk35[2]) {
+                    func_02056788(0, screen->work->digimon.skills[3]);
+                } else {
+                    func_02056788(0, 0xFFFF);
+                }
+                break;
+            case 4:
+                func_020a29c4(screen->species, &screen->work->digimon);
+                func_02056788(0, screen->work->digimon.skills[4]);
+                break;
+            case 5:
+                func_020a29c4(screen->species, &screen->work->digimon);
+                func_02056788(0, screen->work->digimon.skills[5]);
+                break;
+        }
+    }
+    if ((getPadPressed() & 0x4) != 0 || func_020419c0(0xA0, 0x84, 0x4C, 0x10) != 0) {
+        func_020a29c4(screen->species, &screen->work->digimon);
+        screen->work->digimon.expCurve = 0xFF;
+        screen->work->digimon.unk1D    = 0xFF;
+        func_02054808(0, &screen->work->digimon);
+    }
+}
+
+/* Whether the touch screen was tapped in the rectangle, its edges included. */
+BOOL isRectTappedInclusive(s32 x, s32 y, s32 width, s32 height) {
+    s16 touchX;
+    s16 touchY;
+
+    if (getTouchTap() == 0) {
+        return FALSE;
+    }
+    touchX = getTouchX();
+    touchY = getTouchY();
+    if (x <= touchX && x + width >= touchX && y <= touchY && y + height >= touchY) {
+        return TRUE;
+    }
+    return FALSE;
 }
