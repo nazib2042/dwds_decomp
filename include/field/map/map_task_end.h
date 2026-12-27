@@ -45,5 +45,25 @@ extern struct MapLayerFiles data_ov000_0220d8d0;
 extern struct MapLayerFiles data_ov000_0220d8dc;
 extern struct MapLayerFiles data_ov000_0220d8e8;
 extern struct MapLayerFiles data_ov000_0220d8f4;
+extern char data_ov000_022067c0[];
+extern char data_ov000_022067cc[];
+extern char data_ov000_022067d8[];
+extern char data_ov000_022067e4[];
+extern char data_ov000_022067f0[];
+extern char data_ov000_022067fc[];
+extern char data_ov000_02206808[];
+extern char data_ov000_02206814[];
+extern char data_ov000_02206820[];
+extern char data_ov000_0220682c[];
+extern char data_ov000_02206838[];
+extern char data_ov000_02206844[];
+extern char data_ov000_02206850[];
+extern char data_ov000_0220685c[];
+extern char data_ov000_02206868[];
+extern char data_ov000_02206874[];
+extern char data_ov000_02206880[];
+extern char data_ov000_0220688c[];
+extern char data_ov000_02206898[];
+extern char data_ov000_022068a4[];
 
 #endif /* FIELD_MAP_MAP_TASK_END_H */

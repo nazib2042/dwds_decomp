@@ -19,7 +19,4 @@ void tickSubMapSprites(void);
 void tickMainMapSprites(void);
 s16 findMapAnimFrame(struct MapAnimFrame **frame, u16 animation, s16 *frameTime);
 
-extern struct MapSprite *SUB_MAP_SPRITE_ORDER[MAP_SPRITE_COUNT];
-extern struct MapSprite *MAIN_MAP_SPRITE_ORDER[MAP_SPRITE_COUNT];
-
 #endif /* FIELD_MAP_MAP_SPRITE_DRAW_H */

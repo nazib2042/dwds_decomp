@@ -1,3 +1,4 @@
+#include "field/map/map_update.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/libs.h"
@@ -480,3 +481,10 @@ void tickMainMap(void) {
         setMainBgOffset(1, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));
     }
 }
+
+/* The main screen map task's scroll offsets. The order of the definitions
+ * is chosen for mwccarm's section ordering. */
+s16 data_ov000_0220d86c;
+s16 data_ov000_0220d860;
+s16 data_ov000_0220d864;
+s16 data_ov000_0220d868;

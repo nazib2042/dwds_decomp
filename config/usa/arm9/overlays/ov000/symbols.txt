@@ -1306,7 +1306,6 @@ data_ov000_02207fe8 kind:data(any) addr:0x02207fe8
 data_ov000_02207ff0 kind:data(any) addr:0x02207ff0
 data_ov000_02207ff8 kind:data(any) addr:0x02207ff8
 data_ov000_02208000 kind:data(any) addr:0x02208000
-data_ov000_02208001 kind:data(any) addr:0x02208001 ambiguous
 data_ov000_02208008 kind:data(any) addr:0x02208008
 data_ov000_02208010 kind:data(any) addr:0x02208010
 data_ov000_02208018 kind:data(any) addr:0x02208018
@@ -2214,9 +2213,7 @@ MAIN_MAP_SPRITE_ORDER kind:bss addr:0x0220ad00
 SUB_MAP_CHARACTER_VRAM kind:bss addr:0x0220adc0
 MAIN_MAP_CHARACTER_VRAM kind:bss addr:0x0220b290
 SUB_MAP_SPRITES kind:bss addr:0x0220b760
-data_ov000_0220c788 kind:bss addr:0x0220c788
 MAIN_MAP_SPRITES kind:bss addr:0x0220c7e0
-data_ov000_0220d808 kind:bss addr:0x0220d808
 data_ov000_0220d860 kind:bss addr:0x0220d860
 data_ov000_0220d864 kind:bss addr:0x0220d864
 data_ov000_0220d868 kind:bss addr:0x0220d868
@@ -2240,23 +2237,11 @@ data_ov000_0220d8ac kind:bss addr:0x0220d8ac
 data_ov000_0220d8b0 kind:bss addr:0x0220d8b0
 data_ov000_0220d8b4 kind:bss addr:0x0220d8b4
 data_ov000_0220d8b8 kind:bss addr:0x0220d8b8
-data_ov000_0220d8bc kind:bss addr:0x0220d8bc
-data_ov000_0220d8c0 kind:bss addr:0x0220d8c0
 data_ov000_0220d8c4 kind:bss addr:0x0220d8c4
-data_ov000_0220d8c8 kind:bss addr:0x0220d8c8
-data_ov000_0220d8cc kind:bss addr:0x0220d8cc
 data_ov000_0220d8d0 kind:bss addr:0x0220d8d0
-data_ov000_0220d8d4 kind:bss addr:0x0220d8d4
-data_ov000_0220d8d8 kind:bss addr:0x0220d8d8
 data_ov000_0220d8dc kind:bss addr:0x0220d8dc
-data_ov000_0220d8e0 kind:bss addr:0x0220d8e0
-data_ov000_0220d8e4 kind:bss addr:0x0220d8e4
 data_ov000_0220d8e8 kind:bss addr:0x0220d8e8
-data_ov000_0220d8ec kind:bss addr:0x0220d8ec
-data_ov000_0220d8f0 kind:bss addr:0x0220d8f0
 data_ov000_0220d8f4 kind:bss addr:0x0220d8f4
-data_ov000_0220d8f8 kind:bss addr:0x0220d8f8
-data_ov000_0220d8fc kind:bss addr:0x0220d8fc
 data_ov000_0220d900 kind:bss addr:0x0220d900
 data_ov000_0220d904 kind:bss addr:0x0220d904
 data_ov000_0220d908 kind:bss addr:0x0220d908
@@ -2272,12 +2257,4 @@ data_ov000_0220d964 kind:bss addr:0x0220d964
 data_ov000_0220d968 kind:bss addr:0x0220d968
 SUB_MAP_CHARACTER_SLOTS kind:bss addr:0x0220d988
 SUB_MAP_RECTS kind:bss addr:0x0220d9a8
-data_ov000_0220d9aa kind:bss addr:0x0220d9aa
-data_ov000_0220d9ac kind:bss addr:0x0220d9ac
-data_ov000_0220d9ae kind:bss addr:0x0220d9ae
-data_ov000_0220d9b0 kind:bss addr:0x0220d9b0
 MAIN_MAP_RECTS kind:bss addr:0x0220dae8
-data_ov000_0220daea kind:bss addr:0x0220daea
-data_ov000_0220daec kind:bss addr:0x0220daec
-data_ov000_0220daee kind:bss addr:0x0220daee
-data_ov000_0220daf0 kind:bss addr:0x0220daf0

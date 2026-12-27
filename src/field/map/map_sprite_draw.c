@@ -268,3 +268,8 @@ void freeSubMapSpriteVram(s16 block) {
         SUB_MAP_SPRITE_VRAM_USED = block;
     }
 }
+
+/* Map character path format strings. The order of the definitions is chosen for
+ * mwccarm's section ordering. */
+char data_ov000_02206784[] = "/dat/mchr/";
+char data_ov000_02206780[] = "%xp";

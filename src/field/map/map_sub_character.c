@@ -10,3 +10,10 @@ void loadSubMapCharacterSlot(s32 index, u16 value) {
     loadSubMapCharacter(value, index);
     loadSubMapCharacter(value + 1, index);
 }
+
+/* Map file path strings. The order of the definitions is chosen for
+ * mwccarm's section ordering. */
+char data_ov000_0220aba8[] = "/dat/map/";
+char data_ov000_0220ab9c[] = "/dat/map/";
+char data_ov000_0220ab90[] = "/dat/map/";
+char data_ov000_0220abb4[] = "/dat/map/";

@@ -88,6 +88,14 @@ struct MapLayerFiles {
     /* 0x8 */ void *screen;
 };
 
+/* A map's background layer file names from /dat/map/: the names in its .a
+ * file for the palette, characters and screen. */
+struct MapFileNames {
+    /* 0x0 */ char *palette;
+    /* 0x4 */ char *chars;
+    /* 0x8 */ char *screen;
+};
+
 /* A rectangle of a map's tiles, its edges included, as script commands place
  * actors in them (func_020927f0). Each screen has 32. */
 struct MapRect {

@@ -39,17 +39,20 @@ extern u16 data_ov000_0220d958;
 extern u16 data_ov000_0220d95c;
 extern u16 SUB_MAP_CHARACTER_SLOTS[16];
 extern struct MapRect SUB_MAP_RECTS[32];
-extern char *data_ov000_0220a860[];
-extern char data_ov000_0220aba8[];
-extern char data_ov000_0220abb4[];
 extern struct MapGraphics *data_ov000_0220d960;
 extern struct MapGraphics *data_ov000_0220d964;
 extern u16 data_ov000_0220d968[16];
-extern s32 data_ov000_0220d900;
-extern s32 data_ov000_0220d904;
 extern struct MapRect MAIN_MAP_RECTS[32];
-extern char *data_ov000_02203468[][8];
+extern char *const data_ov000_02203468[204][8];
+extern const u16 data_ov000_02204de8[];
+extern char *data_ov000_02209ba0[204];
+extern const struct MapFileNames *data_ov000_02209ed0[204];
+extern const struct MapFileNames *data_ov000_0220a200[204];
+extern const struct MapFileNames *data_ov000_0220a530[204];
+extern char *data_ov000_0220a860[204];
 extern char data_ov000_0220ab90[];
 extern char data_ov000_0220ab9c[];
+extern char data_ov000_0220aba8[];
+extern char data_ov000_0220abb4[];
 
 #endif /* FIELD_MAP_MAP_FILES_H */

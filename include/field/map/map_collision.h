@@ -20,6 +20,8 @@ void func_ov000_02200838(void);
 void func_ov000_022011cc(s32 *rect, s32 *pos, struct Actor *actor);
 void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor);
 
+extern s32 data_ov000_0220d900;
+extern s32 data_ov000_0220d904;
 extern void *data_ov000_0220d908;
 extern void *data_ov000_0220d90c;
 extern void *data_ov000_0220d910[8];

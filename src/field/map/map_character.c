@@ -297,3 +297,8 @@ void releaseSubMapCharacter(s32 character) {
     freeSubMapSpriteVram(block);
     SUB_MAP_CHARACTER_VRAM[graphics] = 0xFFFF;
 }
+
+/* Map character path format strings. The order of the definitions is chosen
+ * for mwccarm's section ordering. */
+char data_ov000_022067a4[] = "/dat/mchr/";
+char data_ov000_022067a0[] = "%xc";

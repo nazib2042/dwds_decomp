@@ -427,3 +427,8 @@ void func_ov000_021fbb2c(s16 x, s16 y, s32 value) {
         MAIN_MAP_STATE.directionY = 0;
     }
 }
+
+/* Map character path format strings. The order of the definitions is chosen
+ * for mwccarm's section ordering. */
+char data_ov000_022067b4[] = "/dat/mchr/";
+char data_ov000_022067b0[] = "%xc";

@@ -143,7 +143,7 @@ void func_ov000_021ff4f4(u16 map, s16 x, s16 y) {
 void loadSubMap(u16 map, s16 x, s16 y) {
     struct MapActorSpawn *spawn;
     s32 i;
-    u16 *characters;
+    const u16 *characters;
     s32 index;
 
     func_ov000_021fe598(map);

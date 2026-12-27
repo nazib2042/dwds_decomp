@@ -609,3 +609,12 @@ void func_ov000_022001c4(u32 index) {
         }
     }
 }
+
+/* The collision layer buffers and pointers. The order of the definitions
+ * is chosen for mwccarm's section ordering. */
+s32 data_ov000_0220d900;
+void *data_ov000_0220d90c;
+s32 data_ov000_0220d904;
+void *data_ov000_0220d908;
+void *data_ov000_0220d930[8];
+void *data_ov000_0220d910[8];

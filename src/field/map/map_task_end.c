@@ -19,43 +19,12 @@
 #include "nitro/g2.h"
 #include "nitro/gx.h"
 
-struct MapFileNames {
-    char *palette;
-    char *chars;
-    char *screen;
-};
-
-extern char *data_ov000_02209ba0[];
-extern struct MapFileNames *data_ov000_02209ed0[];
-extern struct MapFileNames *data_ov000_0220a200[];
-extern struct MapFileNames *data_ov000_0220a530[];
-extern char data_ov000_022067c0[];
-extern char data_ov000_022067cc[];
-extern char data_ov000_022067d8[];
-extern char data_ov000_022067e4[];
-extern char data_ov000_022067f0[];
-extern char data_ov000_022067fc[];
-extern char data_ov000_02206808[];
-extern char data_ov000_02206814[];
-extern char data_ov000_02206820[];
-extern char data_ov000_0220682c[];
-extern char data_ov000_02206838[];
-extern char data_ov000_02206844[];
-extern char data_ov000_02206850[];
-extern char data_ov000_0220685c[];
-extern char data_ov000_02206868[];
-extern char data_ov000_02206874[];
-extern char data_ov000_02206880[];
-extern char data_ov000_0220688c[];
-extern char data_ov000_02206898[];
-extern char data_ov000_022068a4[];
-
 /* Clears the main screen's map layers and loads its map file and layers. */
 void func_ov000_021feb6c(u16 map) {
     char path[64];
-    struct MapFileNames *filesA;
-    struct MapFileNames *filesB;
-    struct MapFileNames *filesC;
+    const struct MapFileNames *filesA;
+    const struct MapFileNames *filesB;
+    const struct MapFileNames *filesC;
     s32 planes;
     s32 mask;
 
@@ -195,9 +164,9 @@ void func_ov000_021feb6c(u16 map) {
 /* Clears the sub screen's map layers and loads its map file and layers. */
 void func_ov000_021fe598(u16 map) {
     char path[64];
-    struct MapFileNames *filesA;
-    struct MapFileNames *filesB;
-    struct MapFileNames *filesC;
+    const struct MapFileNames *filesA;
+    const struct MapFileNames *filesB;
+    const struct MapFileNames *filesC;
     s32 planes;
     s32 mask;
 
@@ -569,3 +538,50 @@ void freeSubMap(void) {
     clearSubScreenAndBlending();
     clearSubMapState();
 }
+
+/* The screen maps' task data. The order of the definitions is chosen for
+ * mwccarm's section ordering. */
+struct MapScreen *data_ov000_0220d8b4;
+struct MapScreen *data_ov000_0220d8a8;
+struct MapFileBlock *data_ov000_0220d898;
+struct MapFileBlock *data_ov000_0220d888;
+struct MapFileBlock *data_ov000_0220d874;
+struct MapScreen *data_ov000_0220d89c;
+struct MapFileBlock *data_ov000_0220d8a4;
+struct MapScreen *data_ov000_0220d878;
+struct MapFileBlock *data_ov000_0220d8ac;
+struct MapFileBlock *data_ov000_0220d87c;
+struct MapFileBlock *data_ov000_0220d8a0;
+struct MapFileBlock *data_ov000_0220d880;
+struct MapScreen *data_ov000_0220d870;
+struct MapFileBlock *data_ov000_0220d894;
+struct MapFileBlock *data_ov000_0220d890;
+struct MapScreen *data_ov000_0220d884;
+struct MapFileBlock *data_ov000_0220d88c;
+struct MapFileBlock *data_ov000_0220d8b0;
+struct MapLayerFiles data_ov000_0220d8f4;
+struct MapLayerFiles data_ov000_0220d8e8;
+struct MapLayerFiles data_ov000_0220d8dc;
+struct MapLayerFiles data_ov000_0220d8d0;
+struct MapLayerFiles data_ov000_0220d8c4;
+struct MapLayerFiles data_ov000_0220d8b8;
+char data_ov000_02206808[] = "/dat/map/";
+char data_ov000_02206814[] = "/dat/map/";
+char data_ov000_02206820[] = "/dat/map/";
+char data_ov000_0220682c[] = "/dat/map/";
+char data_ov000_02206838[] = "/dat/map/";
+char data_ov000_022068a4[] = "/dat/map/";
+char data_ov000_02206850[] = "/dat/map/";
+char data_ov000_0220685c[] = "/dat/map/";
+char data_ov000_02206868[] = "/dat/map/";
+char data_ov000_02206874[] = "/dat/map/";
+char data_ov000_02206880[] = "/dat/map/";
+char data_ov000_0220688c[] = "/dat/map/";
+char data_ov000_02206898[] = "/dat/map/";
+char data_ov000_02206844[] = "/dat/map/";
+char data_ov000_022067c0[] = "/dat/map/";
+char data_ov000_022067cc[] = "/dat/map/";
+char data_ov000_022067d8[] = "/dat/map/";
+char data_ov000_022067e4[] = "/dat/map/";
+char data_ov000_022067f0[] = "/dat/map/";
+char data_ov000_022067fc[] = "/dat/map/";

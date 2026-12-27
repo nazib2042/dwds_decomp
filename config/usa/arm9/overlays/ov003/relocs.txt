@@ -106,7 +106,6 @@ from:0x02274694 kind:load to:0x02150215 module:main
 from:0x02278400 kind:load to:0x02178001 module:main
 from:0x0227840c kind:load to:0x02198001 module:main
 from:0x0227841c kind:load to:0x021c0027 module:main
-from:0x0227843c kind:load to:0x02208001 module:overlays(0,1)
 from:0x02278460 kind:load to:0x021e8001 module:main
 from:0x02278500 kind:load to:0x02110027 module:main
 from:0x02278520 kind:load to:0x02168001 module:main

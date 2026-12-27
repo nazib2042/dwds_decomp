@@ -486,3 +486,24 @@ struct MapSprite *getSubMapSprite(u32 index) {
     }
     return &SUB_MAP_SPRITES[index];
 }
+
+/* Map character path format strings. The order of the definitions is chosen
+ * for mwccarm's section ordering. */
+s16 SUB_MAP_SPRITE_VRAM_USED;
+s16 SUB_MAP_SPRITE_VRAM_SIZE;
+s16 MAIN_MAP_SPRITE_VRAM_SIZE;
+s16 SUB_MAP_SPRITE_VRAM_BASE;
+s16 MAIN_MAP_SPRITE_VRAM_BASE;
+s16 MAIN_MAP_SPRITE_VRAM_USED;
+s32 MAIN_MAP_SPRITE_TASK_ID;
+s32 SUB_MAP_SPRITE_TASK_ID;
+u8 SUB_MAP_SPRITES_ENDING[MAP_SPRITE_COUNT];
+u8 MAIN_MAP_SPRITES_ENDING[MAP_SPRITE_COUNT];
+struct MapSprite *MAIN_MAP_SPRITE_ORDER[MAP_SPRITE_COUNT];
+struct MapSprite *SUB_MAP_SPRITE_ORDER[MAP_SPRITE_COUNT];
+u16 MAIN_MAP_CHARACTER_VRAM[615];
+u16 SUB_MAP_CHARACTER_VRAM[615];
+struct MapSprite SUB_MAP_SPRITES[MAP_SPRITE_COUNT];
+struct MapSprite MAIN_MAP_SPRITES[MAP_SPRITE_COUNT];
+char data_ov000_02206794[] = "/dat/mchr/";
+char data_ov000_02206790[] = "%xa";

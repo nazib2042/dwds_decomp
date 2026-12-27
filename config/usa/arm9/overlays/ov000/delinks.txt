@@ -7,26 +7,34 @@
 src/field/map/map_sprite_draw.c:
     complete
     .text       start:0x021f9be0 end:0x021fa40c
+    .data       start:0x02206780 end:0x02206790
 
 src/field/map/map_sprite.c:
     complete
     .text       start:0x021fa40c end:0x021fb290
+    .data       start:0x02206790 end:0x022067a0
+    .bss        start:0x0220abc0 end:0x0220d860
 
 src/field/map/map_character.c:
     complete
     .text       start:0x021fb290 end:0x021fbb2c
+    .data       start:0x022067a0 end:0x022067b0
 
 src/field/map/map_state.c:
     complete
     .text       start:0x021fbb2c end:0x021fc674
+    .data       start:0x022067b0 end:0x022067c0
 
 src/field/map/map_update.c:
     complete
     .text       start:0x021fc674 end:0x021fdc88
+    .bss        start:0x0220d860 end:0x0220d870
 
 src/field/map/map_task_end.c:
     .text       start:0x021fdc88 end:0x021ff140
     complete
+    .data       start:0x022067c0 end:0x022068b0
+    .bss        start:0x0220d870 end:0x0220d900
 
 src/field/map/map.c:
     .text       start:0x021ff140 end:0x021ff94c
@@ -39,11 +47,16 @@ src/field/map/map_clear.c:
 src/field/map/map_files.c:
     complete
     .text       start:0x022011cc end:0x022020d0
+    .rodata     start:0x02202118 end:0x02206768
+    .data       start:0x022068b0 end:0x0220ab90
+    .bss        start:0x0220d950 end:0x0220dc40
 
 src/field/map/map_sub_character.c:
     complete
     .text       start:0x022020d0 end:0x02202118
+    .data       start:0x0220ab90 end:0x0220abc0
 
 src/field/map/map_collision.c:
     complete
     .text       start:0x022001c4 end:0x022011cc
+    .bss        start:0x0220d900 end:0x0220d950
