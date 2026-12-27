@@ -69,13 +69,13 @@ void func_ov006_0229ac94(struct DigimonGuide *guide);
 void func_ov006_0229aec4(struct DigimonGuide *guide);
 void func_ov006_0229b1f0(struct DigimonGuide *guide);
 
-extern s16 data_ov006_0229f2ec[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f2fc[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f32c[]; /* the guide list's text positions */
+extern const s16 data_ov006_0229f2ec[2 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229f2fc[2 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229f32c[8 * 2]; /* the guide list's text positions */
 
 extern u32 data_ov006_0229f610[8]; /* the sprites of the guide's rows */
 extern struct WindowImage data_ov006_0229f810[8]; /* the guide list's rows' images */
-extern s16 data_ov006_0229f3ac[8 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229f3ac[8 * 4]; /* x, y, width and height of each button */
 
 void func_ov006_0229e2d0(struct DigimonGuide *guide);
 void restoreDigimonGuide(void);
@@ -101,8 +101,8 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_02299a90(u16 *list);
 void func_ov006_022999f8(u16 *list);
 
-extern struct Rect data_ov006_0229f2c8;
-extern s16 data_ov006_0229f30c[2 * 4]; /* x, y, width and height of each button */
+extern const struct Rect data_ov006_0229f2c8;
+extern const s16 data_ov006_0229f30c[2 * 4]; /* x, y, width and height of each button */
 
 void func_ov006_0229a228(struct DigimonGuide *guide);
 void func_ov006_0229a5d8(struct DigimonGuide *guide);
@@ -111,8 +111,8 @@ void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0229a600(struct DigimonGuide *guide);
 void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group);
 
-extern u32 data_ov006_0229f31c[4]; /* the sprites of the guide's tabs */
-extern s16 data_ov006_0229f34c[4 * 4]; /* x, y, width and height of each button */
+extern const u32 data_ov006_0229f31c[4]; /* the sprites of the guide's tabs */
+extern const s16 data_ov006_0229f34c[4 * 4]; /* x, y, width and height of each button */
 
 void func_ov006_0229b75c(struct DigimonGuide *guide);
 void func_ov006_0229baf0(struct DigimonGuide *guide);
@@ -140,7 +140,7 @@ void func_ov006_0229bc10(struct DigimonGuide *guide);
 void func_ov006_0229bd64(struct DigimonGuide *guide);
 void func_ov006_0229bdd4(void);
 
-extern u16 data_ov006_0229f36c[]; /* sprite kinds of the guide's cursor Digimon */
+extern const u16 data_ov006_0229f36c[31]; /* sprite kinds of the guide's cursor Digimon */
 
 extern s32 data_ov006_0229f540; /* a sub screen sprite of func_ov006_0229be94, -1 for none */
 extern s32 data_0210af2c[];
@@ -154,9 +154,9 @@ void func_ov006_02298fb8(void);
 void func_ov006_02299014(struct DigimonGuide *guide);
 void func_ov006_02298598(void);
 
-extern u16 data_ov006_0229f2d0[4];
-extern u16 data_ov006_0229f2d8[4];
-extern u16 data_ov006_0229f2e0[5];
+extern const u16 data_ov006_0229f2d0[4];
+extern const u16 data_ov006_0229f2d8[4];
+extern const u16 data_ov006_0229f2e0[5];
 extern u16 data_ov006_0229f5f0[4];
 extern u16 data_ov006_0229f5f8[4];
 extern u16 data_ov006_0229f600[4];

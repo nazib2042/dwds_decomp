@@ -3809,3 +3809,55 @@ void func_ov006_0228e900(struct LearnTraitMenu *menu) {
     func_020846bc((s16) (menu->list->cursor + 0x37), 1, 8);
     resumeButtonGroup(menu->buttons);
 }
+
+const struct DigivolveMenuKinds data_ov006_0229f240 = {{
+    0x20f,
+    0x211,
+    0x213,
+    0x212,
+}};
+const u16 data_ov006_0229f248[5]                    = {
+    0x202, 0x203, 0x204, 0x206, 0x207,
+};
+const struct DigivolveNextOffsets data_ov006_0229f254 = {{
+    0x50,
+    0,
+    0x68,
+    0x30,
+    0x80,
+    0x60,
+}};
+const struct DigivolveOffsets data_ov006_0229f274     = {{
+    0x30,
+    0x30,
+    0x80,
+    0x30,
+    0xd0,
+    0x30,
+    0x120,
+    0x30,
+    0x170,
+    0x30,
+}};
+const struct DigivolveOffsets data_ov006_0229f260     = {{
+    0x10,
+    4,
+    0x60,
+    4,
+    0xb0,
+    4,
+    0x100,
+    4,
+    0x150,
+    4,
+}};
+const s16 data_ov006_0229f288[3 * 4]                  = {
+    0, 0x18, 0x20, 7, 0, 8, 0xa, 0xe, 0x20, 0, 0xf, 0x15,
+};
+const s16 data_ov006_0229f2a0[5 * 4] = {
+    0x90, 0x28, 0x78, 0x10, 0x90, 0x38, 0x78, 0x10, 0x90, 0x48, 0x78, 0x10, 0x90, 0x58, 0x78, 0x10, 0x90, 0x78, 0x78, 0x10,
+};
+s8 MAIN_WINDOW_FRAME00_SLOT;
+s8 SUB_WINDOW_FRAME00_SLOT;
+struct DigivolveScreen *DIGIVOLVE_SCREEN;
+struct LearnTraitMenu *LEARN_TRAIT_MENU;

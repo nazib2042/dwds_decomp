@@ -3090,8 +3090,6 @@ void func_ov006_02284744(s16 button, s16 cursor, struct ButtonGroup *group) {
 s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots);
 s16 func_0205c410(u16 *list, struct EquipSlot *slots);
 
-extern s16 data_ov006_0229f0a8[];
-
 /* Opens the first tab's list of weapons: fills its equipment and name lists,
  * puts the cursor on the equipped piece, and makes its scroll bar, text list,
  * buttons, row sprites and item display. */
@@ -3282,7 +3280,7 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list0->cursor) {
             case 0:
                 if (menu->list0->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc(data_ov006_0229f148, menu->list0->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list0->rows) != 1) {
                     playSound(changed);
                     menu->list0->scroll--;
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -3291,7 +3289,7 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list0->scroll < menu->list0->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc(data_ov006_0229f148, menu->list0->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list0->rows) != 1) {
                     playSound(changed);
                     menu->list0->scroll++;
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -3381,8 +3379,6 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots);
 s16 func_0205c350(u16 *list, struct EquipSlot *slots);
-
-extern s16 data_ov006_0229f0a8[];
 
 /* Opens the second tab's list of armor: fills its equipment and name lists,
  * puts the cursor on the equipped piece, and makes its scroll bar, text list,
@@ -3574,7 +3570,7 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list1->cursor) {
             case 0:
                 if (menu->list1->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc(data_ov006_0229f148, menu->list1->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list1->rows) != 1) {
                     menu->list1->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -3583,7 +3579,7 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list1->scroll < menu->list1->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc(data_ov006_0229f148, menu->list1->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list1->rows) != 1) {
                     menu->list1->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -3672,8 +3668,6 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 s16 func_0205c288(u16 *list, struct EquipSlot *slots);
 s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots);
-
-extern s16 data_ov006_0229f0a8[];
 
 /* Opens the third tab's list of accessories: fills its name and equipment
  * lists, puts the cursor on the equipped piece, and makes its scroll bar, text
@@ -3865,7 +3859,7 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list2->cursor) {
             case 0:
                 if (menu->list2->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc(data_ov006_0229f148, menu->list2->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list2->rows) != 1) {
                     menu->list2->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list2->scroll);
@@ -3874,7 +3868,7 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list2->scroll < menu->list2->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc(data_ov006_0229f148, menu->list2->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list2->rows) != 1) {
                     menu->list2->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list2->scroll);
@@ -4343,3 +4337,39 @@ void func_ov006_02281c18(void) {
     menu         = findTask(DIGIMON_MENU_TASK_ID);
     menu->hidden = FALSE;
 }
+
+const s16 data_ov006_0229f0c0[12] = {
+    0x88, 0x28, 0x78, 0x10, 0x88, 0x38, 0x78, 0x10, 0x88, 0x48, 0x78, 0x10,
+};
+const s16 data_ov006_0229f090[12] = {
+    0x88, 8, 0x20, 0x10, 0xa8, 8, 0x20, 0x10, 0xc8, 8, 0x20, 0x10,
+};
+const s16 data_ov006_0229f0a8[12] = {
+    3, 1, 3, 3, 3, 5, 3, 7, 3, 9, 3, 0xb,
+};
+s16 data_ov006_0229f400[4 * 4] = {
+    0x80, 0x50, 0x40, 0x20, 0x40, 0x50, 0x40, 0x20, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+const s16 data_ov006_0229f120[20] = {
+    0x90, 0x28, 0x78, 0x10, 0x90, 0x38, 0x78, 0x10, 0x90, 0x48, 0x78, 0x10, 0x90, 0x58, 0x78, 0x10, 0x90, 0x78, 0x78, 0x10,
+};
+const s16 data_ov006_0229f0f8[20] = {
+    0xb0, 8, 0x28, 0x28, 0xd0, 0x1e, 0x28, 0x28, 0xc4, 0x40, 0x28, 0x28, 0x9c, 0x40, 0x28, 0x28, 0x90, 0x1e, 0x28, 0x28,
+};
+const s16 data_ov006_0229f148[24] = {
+    0x88, 0x20, 0x60, 0x10, 0x88, 0x30, 0x60, 0x10, 0x88, 0x40, 0x60, 0x10,
+    0x88, 0x50, 0x60, 0x10, 0x88, 0x60, 0x60, 0x10, 0x88, 0x70, 0x60, 0x10,
+};
+const s16 data_ov006_0229f178[24] = {
+    0x10, 0x20, 0xe0, 0x10, 0x10, 0x30, 0xe0, 0x10, 0x10, 0x40, 0xe0, 0x10,
+    0x10, 0x50, 0xe0, 0x10, 0x10, 0x60, 0xe0, 0x10, 0x10, 0x70, 0xe0, 0x10,
+};
+const s16 data_ov006_0229f1a8[32] = {
+    8,    0x40, 0x30, 0x30, 0x38, 0x40, 0x30, 0x30, 0x68, 0x40, 0x30, 0x30, 0x98, 0x40, 0x30, 0x30,
+    0xc8, 0x40, 0x30, 0x30, 0x68, 0x70, 0x30, 0x30, 0x98, 0x70, 0x30, 0x30, 0xc8, 0x70, 0x30, 0x30,
+};
+const s16 data_ov006_0229f0d8[16] = {
+    1, 6, 7, 6, 0xd, 6, 0x13, 6, 0x19, 6, 0xd, 0xc, 0x13, 0xc, 0x19, 0xc,
+};
+struct DigimonMenu *DIGIMON_MENU;
+s32 DIGIMON_MENU_TASK_ID;

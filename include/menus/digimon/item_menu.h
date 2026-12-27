@@ -24,14 +24,14 @@ void func_ov006_0227d314(struct ItemMenu *menu);
 void func_ov006_0227d344(struct ItemMenu *menu);
 void func_ov006_0227d420(struct ItemMenu *menu);
 
-extern s16 data_ov006_0229ef98[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229eff0[6 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229ef98[2 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229eff0[6 * 4]; /* x, y, width and height of each button */
 
 void func_ov006_0227d780(void);
 void func_ov006_0227d600(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode);
 void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group);
 
-extern s16 data_ov006_0229efd0[8 * 2]; /* x and y of each icon, in tiles */
+extern const s16 data_ov006_0229efd0[8 * 2]; /* x and y of each icon, in tiles */
 
 void func_ov006_0227e9a8(struct ItemMenu *menu);
 void func_ov006_0227ec34(struct ItemMenu *menu);
@@ -42,9 +42,9 @@ void func_ov006_0227e9dc(struct ItemMenu *menu);
 void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0227ec68(struct ItemMenu *menu);
 
-extern s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */
-extern s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */
+extern const s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
 
 void func_ov006_0227ef34(struct ItemMenu *menu);
 void func_ov006_0227ed84(s16 button, s16 cursor, struct ButtonGroup *group);
@@ -55,8 +55,8 @@ void func_ov006_0227f4d8(struct ItemMenu *menu);
 void func_ov006_0227f508(struct ItemMenu *menu);
 void func_ov006_0227f604(struct ItemMenu *menu);
 
-extern s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button */
 
 void func_ov006_0227fe1c(struct ItemMenu *menu);
 void func_ov006_0227fd6c(void);
@@ -74,7 +74,7 @@ void func_ov006_0227f904(struct ItemMenu *menu);
 void func_ov006_0227f8dc(struct ItemMenu *menu);
 void func_ov006_0227f7e4(s16 button, s16 cursor, struct ButtonGroup *group);
 
-extern s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
+extern const s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
 
 void openItemMenu(void);
 u8 isItemMenuClosed(void);

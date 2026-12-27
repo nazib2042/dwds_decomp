@@ -420,3 +420,15 @@ void func_ov006_0227bd1c(s16 button, s16 cursor, struct ButtonGroup *group) {
         }
     }
 }
+
+const s16 data_ov006_0229ef60[3 * 4] = {
+    0x18, 0x38, 0x32, 0x3c, 0x66, 0x20, 0x20, 0x3c, 0xa0, 0x38, 0x32, 0x3c,
+};
+s32 TAMER_SCREEN_TASK_ID;
+struct TamerScreen *TAMER_SCREEN;
+struct BgGraphics data_ov006_0229f428;
+struct BgGraphics data_ov006_0229f4a0;
+struct BgGraphics data_ov006_0229f440;
+struct BgGraphics data_ov006_0229f458;
+struct BgGraphics data_ov006_0229f470;
+struct BgGraphics data_ov006_0229f488;

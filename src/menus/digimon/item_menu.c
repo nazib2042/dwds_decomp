@@ -1127,7 +1127,7 @@ void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list0->cursor) {
             case 0:
                 if (menu->list0->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc(data_ov006_0229f020, menu->list0->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f020, menu->list0->rows) != 1) {
                     menu->list0->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -1136,7 +1136,7 @@ void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list0->scroll < menu->list0->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc(data_ov006_0229f020, menu->list0->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229f020, menu->list0->rows) != 1) {
                     menu->list0->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -1282,7 +1282,7 @@ void func_ov006_0227ef34(struct ItemMenu *menu) {
 void func_ov006_0227ed84(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct ItemMenu *menu = ITEM_MENU;
 
-    if (func_0204d8fc(data_ov006_0229efa8, 2) == 0) {
+    if (func_0204d8fc((s16 *) data_ov006_0229efa8, 2) == 0) {
         return;
     }
     getTaskId(group);
@@ -2077,7 +2077,7 @@ void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list1->cursor) {
             case 0:
                 if (menu->list1->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc(data_ov006_0229eff0, menu->list1->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229eff0, menu->list1->rows) != 1) {
                     menu->list1->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -2086,7 +2086,7 @@ void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list1->scroll < menu->list1->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc(data_ov006_0229eff0, menu->list1->rows) != 1) {
+                    func_0204d8fc((s16 *) data_ov006_0229eff0, menu->list1->rows) != 1) {
                     menu->list1->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -2228,7 +2228,7 @@ void func_ov006_0227cd80(struct ItemMenu *menu) {
 void func_ov006_0227cbd0(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct ItemMenu *menu = ITEM_MENU;
 
-    if (func_0204d8fc(data_ov006_0229ef98, 2) == 0) {
+    if (func_0204d8fc((s16 *) data_ov006_0229ef98, 2) == 0) {
         return;
     }
     getTaskId(group);
@@ -2279,3 +2279,35 @@ void func_ov006_0227cbd0(s16 button, s16 cursor, struct ButtonGroup *group) {
         clearMainSpriteFlags(menu->downArrow, 0x10);
     }
 }
+
+const s16 data_ov006_0229ef98[8] = {
+    0x78, 0x20, 0x10, 0x10, 0x78, 0x88, 0x10, 0x10,
+};
+const s16 data_ov006_0229efa8[8] = {
+    0x78, 0x20, 0x10, 0x10, 0x78, 0x88, 0x10, 0x10,
+};
+const s16 data_ov006_0229ef88[8] = {
+    8, 8, 0x50, 0x10, 0x58, 8, 0x50, 0x10,
+};
+const s16 data_ov006_0229ef78[8] = {
+    0x80, 0x50, 0x40, 0x20, 0x40, 0x50, 0x40, 0x20,
+};
+const s16 data_ov006_0229efb8[12] = {
+    8, 8, 0x40, 0x10, 8, 0x18, 0x40, 0x10, 8, 0x28, 0x40, 0x10,
+};
+const s16 data_ov006_0229efd0[16] = {
+    1, 6, 7, 6, 0xd, 6, 0x13, 6, 0x19, 6, 0xd, 0xc, 0x13, 0xc, 0x19, 0xc,
+};
+const s16 data_ov006_0229f020[24] = {
+    0x10, 0x30, 0xd0, 0x10, 0x10, 0x40, 0xd0, 0x10, 0x10, 0x50, 0xd0, 0x10,
+    0x10, 0x60, 0xd0, 0x10, 0x10, 0x70, 0xd0, 0x10, 0x10, 0x80, 0xd0, 0x10,
+};
+const s16 data_ov006_0229eff0[24] = {
+    0x10, 0x30, 0xd0, 0x10, 0x10, 0x40, 0xd0, 0x10, 0x10, 0x50, 0xd0, 0x10,
+    0x10, 0x60, 0xd0, 0x10, 0x10, 0x70, 0xd0, 0x10, 0x10, 0x80, 0xd0, 0x10,
+};
+const s16 data_ov006_0229f050[32] = {
+    8,    0x40, 0x30, 0x30, 0x38, 0x40, 0x30, 0x30, 0x68, 0x40, 0x30, 0x30, 0x98, 0x40, 0x30, 0x30,
+    0xc8, 0x40, 0x30, 0x30, 0x68, 0x70, 0x30, 0x30, 0x98, 0x70, 0x30, 0x30, 0xc8, 0x70, 0x30, 0x30,
+};
+struct ItemMenu *ITEM_MENU;

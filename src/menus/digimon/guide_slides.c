@@ -202,3 +202,22 @@ void func_ov006_02297d74(u16 number, s16 x, s16 y, s16 tile, u8 window) {
     freeWindowImage(&text);
     CLEAR(&text, sizeof(text));
 }
+
+s16 data_ov006_0229f534;
+s16 data_ov006_0229f524;
+s16 data_ov006_0229f538;
+s16 data_ov006_0229f528;
+s16 data_ov006_0229f530;
+s16 data_ov006_0229f52c;
+s32 GUIDE_MAIN_PALETTE_EFFECT;
+struct DigimonGuide *DIGIMON_GUIDE;
+s32 GUIDE_SUB_PALETTE_EFFECT;
+s32 data_ov006_0229f540;
+u16 *data_ov006_0229f548;
+s16 data_ov006_0229f560[8];
+s16 data_ov006_0229f550[8];
+struct BgGraphics data_ov006_0229f588;
+u32 data_ov006_0229f570[6];
+struct BgGraphics data_ov006_0229f5b8;
+struct BgGraphics data_ov006_0229f5a0;
+s16 *data_ov006_0229f5d0[8];

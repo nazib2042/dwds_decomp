@@ -11,27 +11,41 @@ src/menus/digimon/tamer_play_time.c:
 src/menus/digimon/tamer_screen.c:
     .text       start:0x0227bd1c end:0x0227cbd0
     complete
+    .rodata    start:0x0229ef60 end:0x0229ef78
+    .bss       start:0x0229f420 end:0x0229f4b8
 
 src/menus/digimon/item_menu.c:
     .text       start:0x0227cbd0 end:0x02281c18
     complete
+    .rodata    start:0x0229ef78 end:0x0229f090
+    .bss       start:0x0229f4b8 end:0x0229f4bc
 
 src/menus/digimon/digimon_menu.c:
     .text       start:0x02281c18 end:0x0228b3f8
     complete
+    .rodata    start:0x0229f090 end:0x0229f1e8
+    .data      start:0x0229f400 end:0x0229f420
+    .bss       start:0x0229f4bc end:0x0229f4c4
 
 src/menus/digimon/status_screen.c:
     .text       start:0x0228b3f8 end:0x0228e900
     complete
+    .rodata    start:0x0229f1e8 end:0x0229f240
+    .bss       start:0x0229f4c4 end:0x0229f514
 
 src/menus/digimon/digivolve_screen.c:
     .text       start:0x0228e900 end:0x02297d74
     complete
+    .rodata    start:0x0229f240 end:0x0229f2c8
+    .bss       start:0x0229f514 end:0x0229f524
 
 src/menus/digimon/guide_slides.c:
     .text       start:0x02297d74 end:0x02298598
     complete
+    .bss       start:0x0229f524 end:0x0229f5f0
 
 src/menus/digimon/guide.c:
     .text       start:0x02298598 end:0x0229ef60
     complete
+    .rodata    start:0x0229f2c8 end:0x0229f3ec
+    .bss       start:0x0229f5f0 end:0x0229f960

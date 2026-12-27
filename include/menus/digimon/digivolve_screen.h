@@ -29,7 +29,7 @@ void func_ov006_0228e900(struct LearnTraitMenu *menu);
 void func_ov006_0228e9bc(struct LearnTraitMenu *menu);
 void tickLearnTraitMenu(void);
 
-extern s16 data_ov006_0229f2a0[]; /* x, y, width and height of each of the five slot buttons */
+extern const s16 data_ov006_0229f2a0[5 * 4]; /* x, y, width and height of each of the five slot buttons */
 
 u8 isLearnTraitMenuClosed(void);
 void closeLearnTraitMenu(struct LearnTraitMenu *menu);
@@ -51,7 +51,7 @@ void func_ov006_02291090(void);
 
 extern s8 SUB_WINDOW_FRAME00_SLOT; /* the slot of the sub screen's m_win00 window frame, -1 for none */
 extern s8 MAIN_WINDOW_FRAME00_SLOT; /* and the main screen's */
-extern s16 data_ov006_0229f288[]; /* four s16 per window layout: x, y offset, width and height in tiles */
+extern const s16 data_ov006_0229f288[3 * 4]; /* four s16 per window layout: x, y offset, width and height in tiles */
 
 extern struct LearnTraitMenu *LEARN_TRAIT_MENU;
 
@@ -78,7 +78,7 @@ s32 func_ov006_0229336c(struct DigivolveScreen *screen);
 void func_ov006_022934ec(struct DigivolveScreen *screen);
 s32 func_ov006_0229376c(struct DigivolveScreen *screen);
 
-extern struct DigivolveOffsets data_ov006_0229f260;
+extern const struct DigivolveOffsets data_ov006_0229f260;
 
 void func_ov006_02294510(struct DigivolveScreen *screen);
 void func_ov006_02294440(struct DigivolveScreen *screen);
@@ -88,8 +88,8 @@ void func_ov006_02293f48(struct DigivolveScreen *screen);
 void func_ov006_02293ea0(struct DigivolveScreen *screen);
 void func_ov006_02293dd8(struct DigivolveScreen *screen, s32 stage);
 
-extern struct DigivolveNextOffsets data_ov006_0229f254;
-extern struct DigivolveOffsets data_ov006_0229f274;
+extern const struct DigivolveNextOffsets data_ov006_0229f254;
+extern const struct DigivolveOffsets data_ov006_0229f274;
 
 struct DigimonHistory *func_ov006_02294684(struct DigivolveScreen *screen);
 void func_ov006_022948f4(struct DigivolveScreen *screen);
@@ -115,8 +115,8 @@ void func_ov006_022948c8(s32 *next, s32 species);
 void func_ov006_02294fb8(struct DigivolveScreen *screen);
 void tickDigivolveScreen(void);
 
-extern struct DigivolveMenuKinds data_ov006_0229f240;
-extern u16 data_ov006_0229f248[];
+extern const struct DigivolveMenuKinds data_ov006_0229f240;
+extern const u16 data_ov006_0229f248[5];
 
 void func_ov006_02296c3c(struct DigivolveScreen *screen);
 void func_ov006_02296dbc(void);

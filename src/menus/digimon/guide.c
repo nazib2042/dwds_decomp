@@ -1867,7 +1867,7 @@ void func_ov006_0229b1c8(struct DigimonGuide *guide) {
 void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct DigimonGuide *guide = DIGIMON_GUIDE;
 
-    if (func_ov006_02299b64(data_ov006_0229f2ec, 2) == 0) {
+    if (func_ov006_02299b64((s16 *) data_ov006_0229f2ec, 2) == 0) {
         if (getTouchHeld() != 0) {
             return;
         }
@@ -1972,7 +1972,7 @@ void func_ov006_0229ae8c(struct DigimonGuide *guide) {
 void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct DigimonGuide *guide = DIGIMON_GUIDE;
 
-    if (func_ov006_02299b64(data_ov006_0229f2fc, 2) == 0) {
+    if (func_ov006_02299b64((s16 *) data_ov006_0229f2fc, 2) == 0) {
         return;
     }
     if (button == -1) {
@@ -2080,7 +2080,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_ov006_02299b64(data_ov006_0229f3ac, 8) == 0) {
+    if (func_ov006_02299b64((s16 *) data_ov006_0229f3ac, 8) == 0) {
         if (getTouchPressed() != 0) {
             group->work[7] = 1;
         }
@@ -2104,7 +2104,8 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
     }
     switch (guide->cursor) {
         case 0:
-            if (guide->scroll > 0 && (getPadRepeat() & PAD_KEY_UP) != 0 && func_ov006_02299b64(data_ov006_0229f3ac, 8) != 1) {
+            if (guide->scroll > 0 && (getPadRepeat() & PAD_KEY_UP) != 0 &&
+                func_ov006_02299b64((s16 *) data_ov006_0229f3ac, 8) != 1) {
                 guide->scroll--;
                 setScrollBarPos(guide->scrollBar, guide->scroll);
                 func_ov006_0229ccc0();
@@ -2114,7 +2115,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             break;
         case 7:
             if (guide->scroll < guide->maxScroll && (getPadRepeat() & PAD_KEY_DOWN) != 0 &&
-                func_ov006_02299b64(data_ov006_0229f3ac, 8) != 1) {
+                func_ov006_02299b64((s16 *) data_ov006_0229f3ac, 8) != 1) {
                 guide->scroll++;
                 setScrollBarPos(guide->scrollBar, guide->scroll);
                 func_ov006_0229ccc0();
@@ -2271,7 +2272,7 @@ void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_ov006_02299b64(data_ov006_0229f34c, 4) == 0) {
+    if (func_ov006_02299b64((s16 *) data_ov006_0229f34c, 4) == 0) {
         if (getTouchPressed() != 0) {
             group->work[7] = 1;
         }
@@ -2405,7 +2406,7 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_ov006_02299b64(data_ov006_0229f30c, 2) == 0) {
+    if (func_ov006_02299b64((s16 *) data_ov006_0229f30c, 2) == 0) {
         if ((getPadHeld() & PAD_KEY_LEFT) != 0) {
             touched = 0;
         } else if ((getPadHeld() & PAD_KEY_RIGHT) != 0) {
@@ -3118,3 +3119,64 @@ void func_ov006_02298598(void) {
     createMainSpriteAt(0x3AE, 0x118, 0x60, 6, 0, 8);
     createMainSpriteAt(0x3AF, 0x118, 0x70, 6, 0, 9);
 }
+
+const struct Rect data_ov006_0229f2c8 = {0x20, 8, 0x52, 0x80};
+const u16 data_ov006_0229f2d8[4]      = {
+    3,
+    3,
+    7,
+    7,
+};
+const u16 data_ov006_0229f2d0[4] = {
+    4,
+    8,
+    4,
+    8,
+};
+const u16 data_ov006_0229f2e0[5] = {
+    0, 4, 8, 0xc, 0x10,
+};
+const s16 data_ov006_0229f2fc[2 * 4] = {
+    0xa8, 0, 0x10, 0x10, 0xa8, 0x90, 0x10, 0x10,
+};
+const s16 data_ov006_0229f30c[2 * 4] = {
+    0, 0x4e, 0x20, 0x20, 0x72, 0x5c, 0x20, 0x20,
+};
+const u32 data_ov006_0229f31c[4] = {
+    6,
+    7,
+    8,
+    9,
+};
+const s16 data_ov006_0229f2ec[2 * 4] = {
+    0xe8, 0x10, 0x18, 0x10, 0xe8, 0x88, 0x18, 0x10,
+};
+const s16 data_ov006_0229f32c[8 * 2] = {
+    2, 1, 2, 3, 2, 5, 2, 7, 2, 9, 2, 0xb, 2, 0xd, 2, 0xf,
+};
+const s16 data_ov006_0229f34c[4 * 4] = {
+    0x98, 0x40, 0x58, 0x10, 0x98, 0x50, 0x58, 0x10, 0x98, 0x60, 0x58, 0x10, 0x98, 0x70, 0x58, 0x10,
+};
+const u16 data_ov006_0229f36c[31] = {
+    0x3fb, 0x3fc, 0x3fd, 0x3fe, 0x3ff, 0x400, 0x401, 0x3fb, 0x402, 0x403, 0x3fb, 0x404, 0x405, 0x406, 0x407, 0x408,
+    0x3fb, 0x409, 0x3fb, 0x40a, 0x40b, 0x3fb, 0x3fb, 0x3fb, 0x3fb, 0x3fb, 0x3fb, 0x3fb, 0x3fb, 0x3fb, 0x3fa,
+};
+const s16 data_ov006_0229f3ac[8 * 4] = {
+    0x80, 0x10, 0x60, 0x10, 0x80, 0x20, 0x60, 0x10, 0x80, 0x30, 0x60, 0x10, 0x80, 0x40, 0x60, 0x10,
+    0x80, 0x50, 0x60, 0x10, 0x80, 0x60, 0x60, 0x10, 0x80, 0x70, 0x60, 0x10, 0x80, 0x80, 0x60, 0x10,
+};
+u16 data_ov006_0229f608[4];
+u16 data_ov006_0229f5f0[4];
+u16 data_ov006_0229f5f8[4];
+u16 data_ov006_0229f600[4];
+u32 data_ov006_0229f610[8];
+struct TextWindow data_ov006_0229f6a8;
+struct TextWindow data_ov006_0229f630;
+struct TextWindow data_ov006_0229f748;
+struct TextWindow data_ov006_0229f720;
+struct TextWindow data_ov006_0229f6f8;
+struct TextWindow data_ov006_0229f6d0;
+struct TextWindow data_ov006_0229f680;
+struct TextWindow data_ov006_0229f658;
+struct TextWindow data_ov006_0229f770[4];
+struct WindowImage data_ov006_0229f810[8];

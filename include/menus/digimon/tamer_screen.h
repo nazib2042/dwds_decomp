@@ -10,7 +10,7 @@ struct TamerScreen;
 struct ButtonGroup;
 
 extern s32 TAMER_SCREEN_TASK_ID;
-extern s16 data_ov006_0229ef60[3 * 4];
+extern const s16 data_ov006_0229ef60[3 * 4];
 
 void func_ov006_0227bd1c(s16 button, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0227befc(struct TamerScreen *screen);
