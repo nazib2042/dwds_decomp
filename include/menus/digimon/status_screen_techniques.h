@@ -1,5 +1,5 @@
-#ifndef MENUS_DIGIMON_OV006_0228B1F8_H
-#define MENUS_DIGIMON_OV006_0228B1F8_H
+#ifndef MENUS_DIGIMON_STATUS_SCREEN_TECHNIQUES_H
+#define MENUS_DIGIMON_STATUS_SCREEN_TECHNIQUES_H
 
 /* Whether the Digimon menu has closed, a tap in a rectangle, and the buttons
  * of the status screen's techniques. */
@@ -18,4 +18,4 @@ void openStatusTechniqueButtons(struct StatusScreen *screen);
 void func_ov006_0228b8bc(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0228b218(struct DigimonMenu *menu);
 
-#endif /* MENUS_DIGIMON_OV006_0228B1F8_H */
+#endif /* MENUS_DIGIMON_STATUS_SCREEN_TECHNIQUES_H */

@@ -5,7 +5,7 @@
 #include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
-#include "field/map/ov000_021ff94c.h"
+#include "field/map/map_clear.h"
 
 /* Starts a sub screen actor's mode 0x50: loads its character files and
  * switches it to ACTOR_STATE_ANIMATE. */

@@ -20,7 +20,7 @@
 #include "field/actors/actor_tasks.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 #include "link/link_session.h"
 
 /* Whether the battle's flag 0x20 is clear. match depends on the inline

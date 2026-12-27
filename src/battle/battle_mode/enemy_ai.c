@@ -1,7 +1,7 @@
 #define BATTLE_BATTLE_MODE_ENEMY_AI_SOURCE
 #include "battle/battle_mode/enemy_ai.h"
 #include "battle/battle_mode/data.h"
-#include "battle/battle_mode/ov002_0224f520.h"
+#include "battle/battle_mode/battle_special_actions.h"
 #include "battle/battle_state.h"
 #include "engine/digimon/game_data.h"
 #include "engine/system/system.h"

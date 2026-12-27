@@ -3,8 +3,8 @@
 #include "engine/system/system.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
-#include "field/map/ov000_021ff94c.h"
-#include "field/map/ov000_022001c4.h"
+#include "field/map/map_clear.h"
+#include "field/map/map_collision.h"
 #include "nitro/pad.h"
 
 /* Returns the frame of the actor's animation that shows frameTime frames into

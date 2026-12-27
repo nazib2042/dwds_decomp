@@ -10,7 +10,7 @@
 #include "field/map/data.h"
 #include "field/map/map_character.h"
 #include "field/map/map_sprite.h"
-#include "field/map/ov000_022001c4.h"
+#include "field/map/map_collision.h"
 
 void func_02080f2c(u16 id);
 

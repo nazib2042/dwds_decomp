@@ -1,5 +1,5 @@
-#ifndef FIELD_MAP_OV000_021FBB2C_H
-#define FIELD_MAP_OV000_021FBB2C_H
+#ifndef FIELD_MAP_MAP_STATE_H
+#define FIELD_MAP_MAP_STATE_H
 
 /* Stopping and restoring the screens' maps, and their tasks. */
 
@@ -23,4 +23,4 @@ void restoreSubMap(void);
 void func_ov000_021fbe88(void);
 void func_ov000_021fbec0(void);
 
-#endif /* FIELD_MAP_OV000_021FBB2C_H */
+#endif /* FIELD_MAP_MAP_STATE_H */

@@ -9,7 +9,7 @@
 #include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
 #include "field/event_scripts/data.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 
 /* The value of a global script variable, given as its operand. */
 s32 getScriptGlobal(s32 var) {

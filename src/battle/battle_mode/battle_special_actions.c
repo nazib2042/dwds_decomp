@@ -1,4 +1,4 @@
-#include "battle/battle_mode/ov002_0224f520.h"
+#include "battle/battle_mode/battle_special_actions.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/enemy_ai.h"

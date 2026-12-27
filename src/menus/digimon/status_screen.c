@@ -16,7 +16,7 @@
 #include "engine/text/font.h"
 #include "engine/window/window.h"
 #include "menus/digimon/data.h"
-#include "menus/digimon/ov006_0228b1f8.h"
+#include "menus/digimon/status_screen_techniques.h"
 #include "menus/digimon/status_screen_open.h"
 #include "menus/digimon/status_screen_pages.h"
 #include "menus/widgets/digimon_detail.h"

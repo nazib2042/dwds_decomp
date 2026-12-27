@@ -10,7 +10,7 @@
 #include "field/actors/actor_walk.h"
 #include "field/event_scripts/data.h"
 #include "field/map/data.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 
 /* Command: makes an actor at a point, or at the right and bottom of a sub
  * map rectangle when both coordinates are -1, then faces it as the

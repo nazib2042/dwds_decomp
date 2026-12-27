@@ -1,5 +1,5 @@
-#ifndef BATTLE_BATTLE_MODE_OV002_0224F520_H
-#define BATTLE_BATTLE_MODE_OV002_0224F520_H
+#ifndef BATTLE_BATTLE_MODE_BATTLE_SPECIAL_ACTIONS_H
+#define BATTLE_BATTLE_MODE_BATTLE_SPECIAL_ACTIONS_H
 
 /* Checks that put a special action (0xFFFE, 0xFFFD) in place of a unit's, and
  * the enemies' support skills (func_ov002_0224f82c). */
@@ -15,4 +15,4 @@ s32 func_ov002_0224f520(struct Battle *battle, s32 unit);
 s32 func_ov002_0224f570(struct Battle *battle, s32 unit);
 void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId);
 
-#endif /* BATTLE_BATTLE_MODE_OV002_0224F520_H */
+#endif /* BATTLE_BATTLE_MODE_BATTLE_SPECIAL_ACTIONS_H */

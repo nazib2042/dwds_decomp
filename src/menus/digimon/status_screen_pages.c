@@ -10,7 +10,7 @@
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "menus/digimon/data.h"
-#include "menus/digimon/ov006_0228b1f8.h"
+#include "menus/digimon/status_screen_techniques.h"
 #include "menus/widgets/skill_displays.h"
 #include "menus/widgets/status_window.h"
 

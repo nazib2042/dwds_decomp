@@ -13,9 +13,9 @@
 #include "field/map/map.h"
 #include "field/map/map_files.h"
 #include "field/map/map_sprite.h"
-#include "field/map/ov000_021fbb2c.h"
-#include "field/map/ov000_021ff94c.h"
-#include "field/map/ov000_022001c4.h"
+#include "field/map/map_state.h"
+#include "field/map/map_clear.h"
+#include "field/map/map_collision.h"
 #include "nitro/g2.h"
 #include "nitro/gx.h"
 

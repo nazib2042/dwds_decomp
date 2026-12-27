@@ -6,7 +6,7 @@
 #include "field/actors/actor_create.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
-#include "field/map/ov000_021ff94c.h"
+#include "field/map/map_clear.h"
 
 /* Restores the sub screen's actors from the snapshot data_021e0ccc: brings
  * back every record that isn't empty and whose actor is gone, reconstitutes

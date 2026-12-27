@@ -18,7 +18,7 @@
 #include "field/map/map.h"
 #include "field/map/map_character.h"
 #include "field/map/map_files.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 
 /* Command 0x111: calls func_ov000_02201524. */
 s32 func_0208a744(struct ScriptThread *thread) {

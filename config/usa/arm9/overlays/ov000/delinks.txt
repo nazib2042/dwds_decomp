@@ -16,11 +16,11 @@ src/field/map/map_character.c:
     complete
     .text       start:0x021fb290 end:0x021fbb2c
 
-src/field/map/ov000_021fbb2c.c:
+src/field/map/map_state.c:
     complete
     .text       start:0x021fbb2c end:0x021fc674
 
-src/field/map/ov000_021fc674.c:
+src/field/map/map_update.c:
     complete
     .text       start:0x021fc674 end:0x021fdc88
 
@@ -32,7 +32,7 @@ src/field/map/map.c:
     .text       start:0x021ff140 end:0x021ff94c
     complete
 
-src/field/map/ov000_021ff94c.c:
+src/field/map/map_clear.c:
     .text       start:0x021ff94c end:0x022001c4
     complete
 
@@ -44,6 +44,6 @@ src/field/map/map_sub_character.c:
     complete
     .text       start:0x022020d0 end:0x02202118
 
-src/field/map/ov000_022001c4.c:
+src/field/map/map_collision.c:
     complete
     .text       start:0x022001c4 end:0x022011cc

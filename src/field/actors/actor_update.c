@@ -13,7 +13,7 @@
 #include "field/actors/actor_walk.h"
 #include "field/map/data.h"
 #include "field/map/map_files.h"
-#include "field/map/ov000_022001c4.h"
+#include "field/map/map_collision.h"
 #include "nitro/g2.h"
 
 /* The task of the main screen's actors: runs each actor's state, updates it,

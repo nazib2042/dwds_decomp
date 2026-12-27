@@ -1,4 +1,4 @@
-#include "battle/battle_mode/ov002_0224d15c.h"
+#include "battle/battle_mode/battle_rewards.h"
 #include "battle/ability_bonus.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/data.h"

@@ -49,7 +49,7 @@ s32 func_02095798(s32 id);
 #include "field/actors/actor_walk.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 #include "nitro/g2.h"
 #include "nitro/pad.h"
 #include "title/title_menu.h"

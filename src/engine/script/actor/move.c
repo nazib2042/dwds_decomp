@@ -7,7 +7,7 @@
 #include "field/actors/actor_walk.h"
 #include "field/actors/route_run.h"
 #include "field/map/map_files.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 
 /* Command: moves a sub actor (walkSubActorTo) to the middle of one of the sub
  * map's rectangles, keeping its y, unless event flag 0x3E9 is set. */

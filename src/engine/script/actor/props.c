@@ -18,7 +18,7 @@
 #include "farm/farms.h"
 #include "field/actors/actor_commands.h"
 #include "field/actors/actor_files.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 #include "items/inventory.h"
 
 /* Command 0x7E: sets flag 0x20000 of a sub actor and its unk28. */

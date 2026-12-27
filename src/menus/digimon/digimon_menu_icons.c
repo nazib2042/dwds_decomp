@@ -1,4 +1,4 @@
-#include "menus/digimon/ov006_0228666c.h"
+#include "menus/digimon/digimon_menu_icons.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_screen.h"
 #include "engine/data.h"

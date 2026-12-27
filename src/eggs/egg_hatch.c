@@ -10,7 +10,7 @@
 #include "farm/goods_panel.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 #include "link/exchange_data.h"
 #include "link/farm_visit.h"
 

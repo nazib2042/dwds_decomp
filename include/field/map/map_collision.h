@@ -1,5 +1,5 @@
-#ifndef FIELD_MAP_OV000_022001C4_H
-#define FIELD_MAP_OV000_022001C4_H
+#ifndef FIELD_MAP_MAP_COLLISION_H
+#define FIELD_MAP_MAP_COLLISION_H
 
 /* Buffers of each screen's map, and hit tests against the map (not decompiled
  * yet). */
@@ -19,4 +19,4 @@ void func_ov000_02200838(void);
 void func_ov000_022011cc(s32 *rect, s32 *pos, struct Actor *actor);
 void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor);
 
-#endif /* FIELD_MAP_OV000_022001C4_H */
+#endif /* FIELD_MAP_MAP_COLLISION_H */

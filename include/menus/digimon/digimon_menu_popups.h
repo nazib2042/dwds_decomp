@@ -1,5 +1,5 @@
-#ifndef MENUS_DIGIMON_OV006_02281F70_H
-#define MENUS_DIGIMON_OV006_02281F70_H
+#ifndef MENUS_DIGIMON_DIGIMON_MENU_POPUPS_H
+#define MENUS_DIGIMON_DIGIMON_MENU_POPUPS_H
 
 /* The Digimon menu's icon characters, its two choices and its menu of three by
  * a row. */
@@ -17,4 +17,4 @@ void func_ov006_02281f70(void);
 void func_ov006_02282140(struct DigimonMenu *menu);
 void func_ov006_02282018(s16 button, s16 cursor, struct ButtonGroup *group);
 
-#endif /* MENUS_DIGIMON_OV006_02281F70_H */
+#endif /* MENUS_DIGIMON_DIGIMON_MENU_POPUPS_H */

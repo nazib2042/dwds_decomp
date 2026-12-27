@@ -19,7 +19,7 @@
 #include "link/exchange_screen.h"
 #include "menus/digimon/digimon_menu_open.h"
 #include "menus/digimon/item_menu_open.h"
-#include "menus/digimon/ov006_0228b1f8.h"
+#include "menus/digimon/status_screen_techniques.h"
 #include "menus/digimon/tamer_screen.h"
 #include "menus/field_menu/panel.h"
 #include "menus/field_menu/party_panel.h"

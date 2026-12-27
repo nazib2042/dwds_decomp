@@ -13,7 +13,7 @@
 #include "menus/digimon/data.h"
 #include "menus/digimon/digimon_menu_pages.h"
 #include "menus/digimon/digimon_menu_tabs.h"
-#include "menus/digimon/ov006_0228b1f8.h"
+#include "menus/digimon/status_screen_techniques.h"
 #include "menus/widgets/item_displays.h"
 #include "menus/widgets/skill_displays.h"
 #include "nitro/pad.h"

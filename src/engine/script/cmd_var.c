@@ -21,7 +21,7 @@
 #include "field/actors/actor_save_flash.h"
 #include "field/actors/actor_tasks.h"
 #include "field/map/map.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 #include "items/inventory.h"
 #include "menus/experience/experience_screen.h"
 #include "title/title_menu.h"

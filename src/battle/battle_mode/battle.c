@@ -4,7 +4,7 @@
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/enemy_ai.h"
 #include "battle/battle_mode/enemy_marks.h"
-#include "battle/battle_mode/ov002_0222c3bc.h"
+#include "battle/battle_mode/battle_end_flow.h"
 #include "battle/battle_mode/panels.h"
 #include "battle/battle_mode/turn_order.h"
 #include "battle/battle_state.h"

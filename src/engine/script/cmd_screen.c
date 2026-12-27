@@ -27,7 +27,7 @@
 #include "field/actors/actor_tasks.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 
 /* Fades both screens out, runs program index of data_02136684 and
  * data_02136694 and fades back in. */

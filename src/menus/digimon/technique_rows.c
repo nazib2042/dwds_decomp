@@ -9,7 +9,7 @@
 #include "engine/ui/buttons.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/equip_rows.h"
-#include "menus/digimon/ov006_0228666c.h"
+#include "menus/digimon/digimon_menu_icons.h"
 #include "menus/widgets/menu_displays.h"
 #include "nitro/pad.h"
 

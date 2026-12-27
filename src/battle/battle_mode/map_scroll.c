@@ -1,6 +1,6 @@
 #include "battle/battle_mode/map_scroll.h"
 #include "battle/battle_mode/data.h"
-#include "battle/battle_mode/ov002_0222c3bc.h"
+#include "battle/battle_mode/battle_end_flow.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/input/touch.h"

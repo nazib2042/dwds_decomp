@@ -6,7 +6,7 @@
 #include "engine/script/operand.h"
 #include "engine/system/system.h"
 #include "engine/ui/gauge.h"
-#include "field/map/ov000_021fbb2c.h"
+#include "field/map/map_state.h"
 
 /* Command 0x98: fades the sub screen's palettes out (func_0208f668). */
 s32 func_0208f6fc(struct ScriptThread *thread) {
