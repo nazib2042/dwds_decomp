@@ -39,10 +39,7 @@
 #include "battle/characters/fade_sprite_slot.h"
 #include "battle/characters/move_script.h"
 #include "battle/exp_level_up.h"
-/* match depends on the u16 palette parameter: sprite_slots.h declares it s16. */
-#define queueSlotSprite queueSlotSprite_u16
 #include "battle/sprite_slots.h"
-#undef queueSlotSprite
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
 #include "engine/bg/bg_affine.h"
@@ -190,7 +187,6 @@ struct BattleEndScreenUnits {
     /* 0x6769 */ s8 sub;
 };
 
-s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 void playMainBattleChrSeq(u32 slot, u16 seq, s16 loopLimit);
 void playSubBattleChrSeq(u32 slot, u16 seq, s16 loopLimit);
 void func_02085710(u8 index, u16 mark);

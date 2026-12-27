@@ -16,11 +16,9 @@
 #include "battle/characters/move_script.h"
 #include "battle/exp_level_up.h"
 #include "battle/link_party.h"
+#include "battle/sprite_slots.h"
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
-#define queueSlotSprite queueSlotSprite_s16
-#include "battle/sprite_slots.h"
-#undef queueSlotSprite
 #include "engine/bg/bg_affine.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/digimon/game_data.h"
@@ -41,10 +39,6 @@
 #include "engine/ui/gauge.h"
 #include "link/link_transfer.h"
 #include "link/wifi.h"
-
-/* match depends on u16 sprite ids and palettes: the callers widen them from
- * int, as sprite_slots.h's s16 declaration would sign-extend them instead. */
-s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 
 /* match depends on the u16 return type: display_modes.h declares it s32, which
  * would truncate each caller's id. */

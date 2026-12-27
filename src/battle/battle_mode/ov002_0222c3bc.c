@@ -1,3 +1,4 @@
+#include "battle/battle_mode/ov002_0222c3bc.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/ov002_0224d15c.h"
@@ -6,10 +7,7 @@
 #include "battle/battle_state.h"
 #include "battle/characters/chr.h"
 #include "battle/exp_level_up.h"
-#define queueSlotSprite queueSlotSprite_u16
 #include "battle/sprite_slots.h"
-#undef queueSlotSprite
-s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
 #include "engine/bg/bg_affine.h"
@@ -67,7 +65,6 @@ s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 hand
  * headers declares it, and an implicit int declaration schedules the
  * surrounding calls differently. */
 void disableTouchScroll(void);
-void func_ov002_0222dcc0(s8 arg0);
 void func_ov002_0222d710(void);
 void func_ov002_0222d8f8(void);
 void func_02085710(u8 index, u16 mark);

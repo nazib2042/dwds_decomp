@@ -37,7 +37,7 @@ void setSlotSpritePalette(s32 handle, u16 palette, u16 unk12);
 void hideSlotSprite(s32 handle);
 void showSlotSprite(s32 handle);
 u32 createSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, u32 handle);
-s32 queueSlotSprite(s16 spriteId, s16 x, s16 y, s16 palette, u16 unk12, s32 handle);
+s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 void showSlotSpriteByIndex(s32 index);
 struct SpriteSlot *findSpriteSlot(s32 handle);
 s32 initSpriteSlots(void);

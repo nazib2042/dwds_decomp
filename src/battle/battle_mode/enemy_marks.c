@@ -2,13 +2,9 @@
 #include "battle/battle_mode/battle_end.h"
 #include "battle/battle_mode/data.h"
 #include "battle/characters/chr_draw.h"
+#include "battle/sprite_slots.h"
 #include "battle/unit_panels.h"
 #include "engine/save/game_state.h"
-/* Match depends on the alternate prototypes: the shared headers declare
- * s16 widths where the calls here pass u16, which would add sign extension. */
-#define queueSlotSprite queueSlotSprite_s16
-#include "battle/sprite_slots.h"
-#undef queueSlotSprite
 #define getUnitPanelUnit getUnitPanelUnit_s32
 #include "battle/battle_mode/turn_order.h"
 #undef getUnitPanelUnit
@@ -42,9 +38,6 @@
 #include "nitro/g2d.h"
 #include "nitro/pad.h"
 
-/* The call sites of queueSlotSprite in this unit pass u16 widths for the
- * sprite and palette instead of the header's s16. */
-s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 s8 getUnitPanelUnit(u8 index);
 void func_ov002_022466d4(u8 index, u16 palette, u16 unk12);
 

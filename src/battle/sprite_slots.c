@@ -111,7 +111,7 @@ s32 initSpriteSlots(void) {
 /* Takes a free slot for a sprite that is created in the pool two frames later,
  * hidden; returns the slot's index. A handle that already has a slot keeps it
  * and is returned instead. */
-s32 queueSlotSprite(s16 spriteId, s16 x, s16 y, s16 palette, u16 unk12, s32 handle) {
+s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle) {
     struct SpriteSlot *slot;
     s32 inUse;
     s32 i;
