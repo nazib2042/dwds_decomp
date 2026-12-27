@@ -1,4 +1,5 @@
 #include "battle/characters/fade_sprite_slot.h"
+#include "battle/characters/bg_effect_files.h"
 #include "battle/characters/chr_system.h"
 #include "battle/characters/data.h"
 #include "battle/characters/move_script.h"

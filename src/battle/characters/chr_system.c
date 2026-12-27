@@ -1,5 +1,6 @@
 #include "battle/characters/chr_system.h"
 #include "battle/characters/bg_effect_files.h"
+#include "battle/characters/chr.h"
 #include "battle/characters/chr_draw.h"
 #include "battle/characters/data.h"
 #include "engine/bg/bg_layers.h"

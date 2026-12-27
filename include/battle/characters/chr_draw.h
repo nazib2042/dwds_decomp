@@ -4,6 +4,7 @@
 /* The battle characters' drawing: each screen's tile pool, draw order and BG
  * priority, and whether a character's sequence is done. */
 
+#include "battle/characters/data.h"
 #include "types.h"
 
 void setMainBattleChrsPriority(s16 priority);
@@ -24,5 +25,14 @@ void func_ov001_021fa008(u16 place, s16 *x, s16 *y);
 u8 isMainBattleChrSeqDone();
 u8 isSubBattleChrSeqDone(u32 slot);
 void setSubBattleChrPriority(u32 slot, s16 priority);
+
+extern s16 MAIN_BATTLE_CHR_TILES_USED;
+extern s16 MAIN_BATTLE_CHR_VRAM;
+extern s16 SUB_BATTLE_CHR_TILES_USED;
+extern s16 SUB_BATTLE_CHR_VRAM;
+extern struct BattleChr *MAIN_BATTLE_CHR_ORDER[BATTLE_CHR_COUNT];
+extern struct BattleChr *SUB_BATTLE_CHR_ORDER[BATTLE_CHR_COUNT];
+/* Whether the characters' sequences run. */
+extern u8 data_ov001_02208ce0;
 
 #endif /* BATTLE_CHARACTERS_CHR_DRAW_H */
