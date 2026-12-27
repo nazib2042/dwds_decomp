@@ -27,7 +27,10 @@ args = parser.parse_args()
 # Config
 GAME = "dwds"
 DSD_VERSION = 'v0.12.1'
-WIBO_VERSION = '0.6.16'
+# Wibo 1.3.0 initializes the Windows x87/SSE floating-point state. Earlier
+# releases inherit the Linux x87 precision, which changes the code mwccarm
+# generates for some large switch statements.
+WIBO_VERSION = '1.3.0'
 SJISWRAP_VERSION = 'v1.2.2'
 OBJDIFF_VERSION = 'v3.8.2'
 # The game code matches with 1.2/sp4 (2.0.0.87); the libraries at the start
@@ -277,8 +280,14 @@ def main():
         n.newline()
 
         # -MMD excludes all includes instead of just system includes for some reason, so use -MD instead.
-        mwcc_cmd = f'{WINE} {SJISWRAP} "{CC}" {CC_FLAGS} {CC_INCLUDES} $cc_flags -d $game_version -MD -c $in -o $basedir'
-        mwcc_implicit = [CC, SJISWRAP]
+        if platform.system == "windows":
+            mwcc_cmd = f'{WINE} {SJISWRAP} "{CC}" {CC_FLAGS} {CC_INCLUDES} $cc_flags -d $game_version -MD -c $in -o $basedir'
+            mwcc_implicit = [CC, SJISWRAP]
+        else:
+            # Wibo 1.3.0 cannot run sjiswrap's in-process PE loader; the sources
+            # are ASCII, so invoke mwccarm directly without Shift-JIS wrapping.
+            mwcc_cmd = f'{WINE} "{CC}" {CC_FLAGS} {CC_INCLUDES} $cc_flags -d $game_version -MD -c $in -o $basedir'
+            mwcc_implicit = [CC]
         if platform.system != "windows":
             transform_dep = "tools/transform_dep.py"
             mwcc_cmd += f" && $python {transform_dep} $basefile.d $basefile.d"
