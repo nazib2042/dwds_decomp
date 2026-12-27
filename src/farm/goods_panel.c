@@ -62,15 +62,6 @@ void func_020a869c(u32 index, s8 slot, s32 x, s32 y);
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
-/* The shared farm header does not declare these yet. */
-extern struct Rect data_ov005_022a1bb4;
-extern s16 data_ov005_022a1bdc[][3];
-extern u16 data_ov005_022a1bf4[];
-extern s8 data_ov005_022a1d34[8];
-extern s32 data_ov005_022a1d7c[8];
-extern u16 data_ov005_022a1dbc[][2];
-extern u16 data_ov005_022951bc[];
-
 /* An entry of the goods list's sort buffers: the goods index and either its
  * numeric key or the text its key is compared by. */
 struct GoodsSortEntry {

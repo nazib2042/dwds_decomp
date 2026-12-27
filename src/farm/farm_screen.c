@@ -55,18 +55,6 @@ s32 func_02095798(s32 id);
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
-/* The shared headers do not declare these yet. */
-extern u16 data_ov005_022a1bc8[9];
-extern s16 data_ov005_022a1d04;
-extern s8 data_ov005_022a1d34[8];
-extern s32 data_ov005_022a1d7c[8];
-extern u16 data_ov005_022a1dbc[8][2];
-extern u16 data_ov005_022a1dbe[][2];
-extern s8 data_ov005_02295090[][5];
-extern u16 data_ov005_02295270[][2];
-extern u16 data_ov005_022953b4[];
-extern u16 data_ov005_022953b6[];
-extern s32 data_ov005_0229953c[];
 s32 func_020a1aec(struct Digimon *digimon);
 
 /* The task func_ov005_022871bc starts and func_ov005_02286888 runs: an event
@@ -101,7 +89,7 @@ void func_ov005_02288e40(s32 index) {
     u16 text[16];
 
     window     = (struct Window *) getWindow(data_021e5c8c);
-    event      = &FARM_EVENTS[index];
+    event      = (struct FarmEventData *) &FARM_EVENTS[index];
     eventIndex = (s16) index;
     func_020a6990(data_021e5c8c, 5, 2, 8, 2, func_0209d320(eventIndex), 0, 2, 0);
     func_020a6990(data_021e5c8c, 2, 4, 0xB, 6, func_0209d304(eventIndex), 0x10, 2, 0);
@@ -1013,7 +1001,7 @@ s32 func_ov005_02287070(s32 id, s32 *digimon) {
     s32 count;
     s8 roll;
     s8 sum;
-    s8 *row;
+    const s8 *row;
     s32 i;
 
     if (id == 0) {
@@ -1144,7 +1132,7 @@ void func_ov005_02286888(void) {
                 rowIndex = goods->unkC;
                 pos      = rowIndex;
                 actor1   = data_ov005_022a1dbc[slot][0];
-                actor2   = data_ov005_022a1dbe[slot][0];
+                actor2   = data_ov005_022a1dbc[slot][1];
             } else {
                 rowIndex    = 0;
                 pos         = 8;
@@ -1152,7 +1140,7 @@ void func_ov005_02286888(void) {
                 actor1      = task->actor;
                 actor2      = 0xFFFF;
             }
-            variant      = data_ov005_022953b6[task->unk22 * 2];
+            variant      = data_ov005_022953b4[task->unk22].variant;
             script       = data_ov005_02295270[farm->kind * 9 + rowIndex][variant];
             thread       = startEventScript(script);
             task->thread = thread;
@@ -1174,12 +1162,12 @@ void func_ov005_02286888(void) {
             }
             break;
         case 0x258:
-            script = data_ov005_022953b4[task->unk22 * 2];
+            script = data_ov005_022953b4[task->unk22].script;
             slot   = findGoodsInFarm(task->farm, task->item);
             if (task->unk22 < 0x53) {
                 pos    = goods->unkC;
                 actor1 = data_ov005_022a1dbc[slot][0];
-                actor2 = data_ov005_022a1dbe[slot][0];
+                actor2 = data_ov005_022a1dbc[slot][1];
             } else {
                 actor1 = task->actor;
                 actor2 = 0xFFFF;
@@ -1211,7 +1199,7 @@ void func_ov005_02286888(void) {
                     variant = 0;
                 }
                 stage = getFarmGoodsDataById(task->item);
-                openMessage(func_0209d470(data_ov005_0229953c, stage * 2 + variant), 0, 0xD, 8, 0x406);
+                openMessage(func_0209d470((s32 *) data_ov005_0229953c, stage * 2 + variant), 0, 0xD, 8, 0x406);
                 task->state++;
             } else {
                 task->state = 0x2710;
@@ -1902,7 +1890,7 @@ s16 func_ov005_02285644(s32 digimon, s32 farm) {
 /* The event of a digimon of the farm by the flags it has: -1 if none, or
  * the event id (0x10 to 0x29). */
 s16 func_ov005_022853ec(s32 farm, s32 digimon) {
-    struct FarmInteractionData *interaction;
+    const struct FarmInteractionData *interaction;
     struct Digimon *record;
     u16 roll;
     s32 i;

@@ -37,11 +37,11 @@
 void func_ov005_0228478c(void) {
     struct DigimonNameWindow *task;
     struct Digimon *digimon;
-    struct FarmInteractionData *interaction;
+    const struct FarmInteractionData *interaction;
     struct Actor *actor;
     void *text;
     void *text2;
-    u16 *texts;
+    const u16 *texts;
     u16 textId;
 
     task        = (struct DigimonNameWindow *) getCurrentTask();

@@ -87,3 +87,9 @@ src/farm/events.c:
 src/farm/panel_status.c:
     complete
     .text       start:0x02280098 end:0x02280d24
+
+src/farm/data.c:
+    complete
+    .rodata     start:0x02294f48 end:0x022a1b8c
+    .data       start:0x022a1ba0 end:0x022a1d00
+    .bss        start:0x022a1d00 end:0x022a1e40

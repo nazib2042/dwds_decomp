@@ -36,7 +36,6 @@
 
 /* The shared headers do not declare these yet. */
 extern u16 BIT_MASKS[];
-extern u16 data_ov005_022951bc[];
 s32 func_ov005_02288340(s32 id);
 
 /* Exact source prototypes for the window-image helpers; text_object.h is not

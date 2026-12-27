@@ -35,7 +35,7 @@
  * player to dismiss it before ending. */
 void tickFarmEventTask(void) {
     struct FarmEventTask *task  = (struct FarmEventTask *) getCurrentTask();
-    struct FarmEventData *event = &FARM_EVENTS[task->event];
+    struct FarmEventData *event = (struct FarmEventData *) &FARM_EVENTS[task->event];
 
     if (task->wait > 0) {
         task->wait--;
@@ -122,7 +122,7 @@ void tickFarmEventTask(void) {
                     data_021e5c90   = func_020a91c4(&params);
                 }
                 func_ov005_0228f5d4(effect->value, (s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
-                task->sprite = createSubSprite(data_ov005_022a1c38[task->event * 2], x, y, 6, 0);
+                task->sprite = createSubSprite(data_ov005_022a1c38[task->event].sprite, x, y, 6, 0);
                 setSubSpriteAnim(task->sprite, 0, 1);
                 window       = getWindow(data_021e5c90);
                 image.flags  = 5;
@@ -151,7 +151,7 @@ void tickFarmEventTask(void) {
                 func_020a522c(&image, text);
                 func_020a5bbc(&image, 2, 4, data_021e5c90);
                 freeWindowImage(&image);
-                playSound(data_ov005_022a1c3a[task->event * 2]);
+                playSound(data_ov005_022a1c38[task->event].sound);
                 if (SAVE->unk443C == data_ov005_022a1d9c[task->slot]) {
                     func_0209f9c4(0x14A);
                 }
@@ -201,7 +201,7 @@ void tickFarmEventTask(void) {
 /* Puts event's effect n on the digimon, giving what the stat was before and
  * after. */
 void applyEventEffect(struct Digimon *digimon, s32 *after, s32 *before, u16 event, u16 n) {
-    applyFarmEffect(digimon, after, before, &FARM_EVENTS[event].effects[n]);
+    applyFarmEffect(digimon, after, before, (struct FarmEffect *) &FARM_EVENTS[event].effects[n]);
 }
 
 /* Puts the effect of the goods with an id on the digimon, giving what the

@@ -317,7 +317,7 @@ struct DigimonNameWindow {
     /* 0x38 */ s32 nameText; /* the text task of func_0209dbc8 */
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
-    /* 0x44 */ u16 *unk44; /* the texts of the chosen interaction */
+    /* 0x44 */ const u16 *unk44; /* the texts of the chosen interaction */
     /* 0x48 */ s8 gfxSlot;
     /* 0x4A */ u16 unk4A;
     /* 0x4C */ s16 unk4C;
@@ -347,6 +347,20 @@ struct FarmLayout {
     /* 0x04 */ s16 digimonPos[8][2];
     /* 0x24 */ s16 goodsPos[8][2];
     /* 0x44 */ s16 unk44[2];
+};
+
+/* One entry of data_ov005_022953b4: the event script of a goods stage, and
+ * its variant. */
+struct FarmGoodsScript {
+    /* 0x0 */ u16 script;
+    /* 0x2 */ u16 variant;
+};
+
+/* One entry of data_ov005_022a1c38: an event's on-screen sprite kind and its
+ * sound. */
+struct FarmEventGraphic {
+    /* 0x0 */ u16 sprite;
+    /* 0x2 */ s16 sound;
 };
 
 /* What farm goods or an event do: kind (enum FarmEffectKind) picks what,
@@ -598,10 +612,10 @@ struct FarmVisitTask {
 /* An entry of data_ov005_0229513c, indexed by a Digimon's unk1D: the
  * texts and items of its interactions on the farm. */
 struct FarmInteractionData {
-    /* 0x0 */ u16 *texts; /* five for each unk2C */
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ u16 *items;
-    /* 0xC */ u32 unkC;
+    /* 0x0 */ const u16 *texts; /* five for each unk2C */
+    /* 0x4 */ const u16 *unk4;
+    /* 0x8 */ const u16 *items;
+    /* 0xC */ const u16 *unkC;
 };
 
 /* The panel of farm goods (func_ov005_0228d164, data_021e5cb8): its

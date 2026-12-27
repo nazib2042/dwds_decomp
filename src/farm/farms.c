@@ -635,7 +635,7 @@ s32 countFarmGoodsIcons(struct Farm *farm) {
 
 /* An entry of FARM_GOODS_DATA. */
 struct FarmGoodsData *getFarmGoodsData(u16 dataIndex) {
-    return &FARM_GOODS_DATA[dataIndex];
+    return (struct FarmGoodsData *) &FARM_GOODS_DATA[dataIndex];
 }
 
 /* The entry of FARM_GOODS_DATA of the goods with an id, the one of the

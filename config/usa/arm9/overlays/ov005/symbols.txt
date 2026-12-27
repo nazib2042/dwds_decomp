@@ -304,7 +304,6 @@ data_ov005_0229513c kind:data(any) addr:0x0229513c
 data_ov005_022951bc kind:data(any) addr:0x022951bc
 data_ov005_02295270 kind:data(any) addr:0x02295270
 data_ov005_022953b4 kind:data(any) addr:0x022953b4
-data_ov005_022953b6 kind:data(any) addr:0x022953b6
 FARM_KINDS kind:data(any) addr:0x0229552c
 FARM_EVENTS kind:data(any) addr:0x02295770
 data_ov005_022959d4 kind:data(any) addr:0x022959d4
@@ -317,11 +316,7 @@ data_ov005_02296b2c kind:data(any) addr:0x02296b2c
 data_ov005_02296e10 kind:data(any) addr:0x02296e10
 FARM_LAYOUTS kind:data(any) addr:0x022970f4
 FARM_GOODS_DATA kind:data(any) addr:0x02297acc
-data_ov005_02298001 kind:data(any) addr:0x02298001
 data_ov005_0229953c kind:data(any) addr:0x0229953c
-data_ov005_022a00ad kind:data(any) addr:0x022a00ad
-data_ov005_022a0119 kind:data(any) addr:0x022a0119
-data_ov005_022a022a kind:data(any) addr:0x022a022a
 data_ov005_022a1ba0 kind:data(any) addr:0x022a1ba0
 data_ov005_022a1ba4 kind:data(any) addr:0x022a1ba4
 data_ov005_022a1bac kind:data(any) addr:0x022a1bac
@@ -331,7 +326,6 @@ data_ov005_022a1bc8 kind:data(any) addr:0x022a1bc8
 data_ov005_022a1bdc kind:data(any) addr:0x022a1bdc
 data_ov005_022a1bf4 kind:data(any) addr:0x022a1bf4
 data_ov005_022a1c38 kind:data(any) addr:0x022a1c38
-data_ov005_022a1c3a kind:data(any) addr:0x022a1c3a
 data_ov005_022a1d00 kind:bss addr:0x022a1d00
 data_ov005_022a1d04 kind:bss addr:0x022a1d04
 RESULTS_TASK_ID kind:bss addr:0x022a1d08
@@ -352,6 +346,5 @@ data_ov005_022a1d5c kind:bss addr:0x022a1d5c
 data_ov005_022a1d7c kind:bss addr:0x022a1d7c
 data_ov005_022a1d9c kind:bss addr:0x022a1d9c
 data_ov005_022a1dbc kind:bss addr:0x022a1dbc
-data_ov005_022a1dbe kind:bss addr:0x022a1dbe
 data_ov005_022a1ddc kind:bss addr:0x022a1ddc
 data_ov005_022a1e00 kind:bss addr:0x022a1e00

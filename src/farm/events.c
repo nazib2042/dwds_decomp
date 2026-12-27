@@ -340,7 +340,7 @@ void func_ov005_02290994(void) {
     task = (struct Task02290994 *) getCurrentTask();
     findTask(FARM_TASK_ID);
     menu  = (struct Task02290df8 *) findTask(data_021e5cb4);
-    event = &FARM_EVENTS[menu->event];
+    event = (struct FarmEventData *) &FARM_EVENTS[menu->event];
     if (task->wait > 0) {
         task->wait--;
         return;

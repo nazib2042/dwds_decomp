@@ -9,7 +9,7 @@
 
 /* An entry of FARM_KINDS, a kind of farm. */
 struct FarmKind *getFarmKind(s32 kind) {
-    return &FARM_KINDS[kind];
+    return (struct FarmKind *) &FARM_KINDS[kind];
 }
 
 /* How many farms the order holds. */
@@ -216,7 +216,7 @@ u16 getFarmLayoutIndex(s32 slot) {
 
 /* An entry of FARM_LAYOUTS (struct FarmLayout). */
 void *getFarmLayout(s32 index) {
-    return &FARM_LAYOUTS[index];
+    return (void *) &FARM_LAYOUTS[index];
 }
 
 /* Copies a name into the farm with an id. */

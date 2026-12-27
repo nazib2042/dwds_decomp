@@ -115,7 +115,7 @@ void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group) {
         data_021e5ca8 = 9999;
     } else if ((pressed & PAD_BUTTON_A) && task->picked != -1) {
         menu    = findTask(data_021e5cb4);
-        event   = &FARM_EVENTS[menu->event];
+        event   = (struct FarmEventData *) &FARM_EVENTS[menu->event];
         digimon = getDigimon(data_ov005_022a1d9c[task->picked]);
         if (event->unk0 + digimon->unk72 <= 100) {
             playSound(1);
@@ -128,7 +128,7 @@ void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group) {
             data_021e5ca8 = 9999;
         } else if (touched < 9) {
             menu    = findTask(data_021e5cb4);
-            event   = &FARM_EVENTS[menu->event];
+            event   = (struct FarmEventData *) &FARM_EVENTS[menu->event];
             digimon = getDigimon(data_ov005_022a1d9c[touched - 1]);
             if (event->unk0 + digimon->unk72 <= 100) {
                 data_021e5ca8 = touched - 1;

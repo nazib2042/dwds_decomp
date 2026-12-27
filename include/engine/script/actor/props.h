@@ -34,6 +34,6 @@ s32 func_02090e50(struct ScriptThread *thread);
 s32 func_02090ed0(struct ScriptThread *thread);
 s32 func_02090f50(struct ScriptThread *thread);
 
-extern s32 data_ov005_022950f8[];
+extern const s32 data_ov005_022950f8[17];
 
 #endif /* ENGINE_SCRIPT_ACTOR_PROPS_H */

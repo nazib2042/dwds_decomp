@@ -5,6 +5,7 @@
  * food the farms gather and eat, and what the goods give the digimon. */
 
 #include "engine/data.h"
+#include "farm/data.h"
 #include "types.h"
 
 extern s8 data_021e5cd0[8];
@@ -69,16 +70,26 @@ void func_ov005_022883e0(s32 digimon, s32 id, s32 item);
 void giveFarmGoodsEffects(s32 id, s32 digimon);
 void func_ov005_02288e40(s32 index);
 
+extern const s8 data_ov005_02295090[9][5];
+extern const u16 data_ov005_02295270[9 * 9][2];
+extern const struct FarmGoodsScript data_ov005_022953b4[94];
+extern const u32 data_ov005_0229953c[8596];
+
 extern s32 data_ov005_022a1d0c;
 extern s16 data_ov005_022a1d00;
+extern s16 data_ov005_022a1d04;
+extern u16 data_ov005_022a1bc8[9];
+extern s8 data_ov005_022a1d34[8];
+extern s32 data_ov005_022a1d7c[8];
+extern u16 data_ov005_022a1dbc[8][2];
 extern s32 data_ov005_022a1d1c;
 extern s32 FARM_SCREEN_TASK_ID;
 extern s32 data_ov005_022a1d2c;
 extern s32 FARM_DAY_LENGTH;
-extern s32 data_ov005_022a1d9c[];
-extern u16 FARM_DIGIMON_ACTORS[];
-extern u16 data_ov005_022a1d4c[];
-extern u16 data_ov005_022a1d5c[][2];
-extern s16 FOOD_PER_STAGE[];
+extern s32 data_ov005_022a1d9c[8];
+extern u16 FARM_DIGIMON_ACTORS[8];
+extern u16 data_ov005_022a1d4c[8];
+extern u16 data_ov005_022a1d5c[8][2];
+extern s16 FOOD_PER_STAGE[6];
 
 #endif /* FARM_FARM_SCREEN_H */

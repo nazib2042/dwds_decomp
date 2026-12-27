@@ -24,7 +24,7 @@ void func_ov005_0228d930(s16 x, s16 y, struct GoodsPlacement *task, struct FarmT
 s32 func_ov005_0228d758(s16 (*positions)[2], s32 count, struct GoodsPlacement *task, struct Task0228e23c *list,
                         struct FarmTaskState *farm);
 
-extern s8 data_ov005_022a1ba4[];
-extern s16 data_ov005_022a1bac[];
+extern s8 data_ov005_022a1ba4[6];
+extern s16 data_ov005_022a1bac[3];
 
 #endif /* FARM_GOODS_PLACING_H */

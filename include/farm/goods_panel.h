@@ -9,6 +9,10 @@
 
 extern s32 data_021e5cb8;
 extern struct BgGraphics data_021e5cd8;
+extern struct Rect data_ov005_022a1bb4;
+extern s16 data_ov005_022a1bdc[4][3];
+extern u16 data_ov005_022a1bf4[33];
+extern const u16 data_ov005_022951bc[90];
 
 struct Window;
 

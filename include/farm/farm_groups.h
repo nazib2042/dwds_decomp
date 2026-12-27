@@ -51,6 +51,6 @@ void deleteFriend(struct WifiData *wifi, s32 index);
 s32 func_020b4ab8(s32 id, s32 digimon, s32 flags);
 
 extern s32 TEMP_FARM;
-extern s16 data_ov005_022950c0[]; /* item ids given kind 2, -1 ended */
+extern const s16 data_ov005_022950c0[28]; /* item ids given kind 2, -1 ended */
 
 #endif /* FARM_FARM_GROUPS_H */
