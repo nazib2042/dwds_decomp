@@ -57,7 +57,7 @@ void createDigiconvertArrows(struct Digiconvert *digiconvert);
 void freeDigiconvertArrows(struct Digiconvert *digiconvert);
 void func_0205f348(struct Digiconvert *digiconvert);
 void func_0205f364(struct Digiconvert *digiconvert);
-void func_0205f3bc(struct Digiconvert *digiconvert, s32 arg1);
+void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode);
 u8 func_0205f4b0(s16 x, s16 y);
 u8 func_0205f51c(s16 x, s16 y);
 u8 func_0205f588(s16 x, s16 y);

@@ -185,7 +185,7 @@ void func_020a8888(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y, void 
 
 /* Creates a sprite of a window's screen in one of its slots, or the first
  * free slot when slot is -1; returns the slot. */
-s32 func_020a8744(s32 kind, s32 x, s32 y, s32 palette, u16 arg4, s32 unk1D, u16 priority, s16 anim, u8 window, s32 slot) {
+s32 func_020a8744(s32 kind, s32 x, s32 y, s32 palette, u16 arg, s32 unk1D, u16 priority, s16 anim, u8 window, s32 slot) {
     struct Window *win;
     u8 *spriteSlot;
     s32 i;
@@ -212,12 +212,12 @@ s32 func_020a8744(s32 kind, s32 x, s32 y, s32 palette, u16 arg4, s32 unk1D, u16 
         unk1D = 0;
     }
     if (win->flags & 1) {
-        sprite = createSubSprite(kind, x, y, palette, arg4);
+        sprite = createSubSprite(kind, x, y, palette, arg);
         setSubSpriteBgPriority(sprite, priority);
         func_0203e848(sprite, (u16) unk1D);
         setSubSpriteAnim(sprite, anim, -1);
     } else {
-        sprite = createMainSprite(kind, x, y, palette, arg4);
+        sprite = createMainSprite(kind, x, y, palette, arg);
         setMainSpriteBgPriority(sprite, priority);
         func_0203e878(sprite, (u16) unk1D);
         setMainSpriteAnim(sprite, anim, -1);

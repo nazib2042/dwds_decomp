@@ -140,7 +140,7 @@ void func_020b5f58(struct BssDesc *desc);
 s32 func_020b6480(s32 index);
 void allocLinkWork(void);
 void *allocWifiBlock(s32 kind, u32 size, s32 align);
-void func_020b59a8(s32 mode, s32 arg1);
+void func_020b59a8(s32 mode, s32 value);
 void func_020b6344(void);
 void clearScannedParents(void);
 s32 func_020b640c(void);

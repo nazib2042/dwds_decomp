@@ -502,7 +502,7 @@ void func_020b5d8c(s32 error, void *data) {
 
 /* The Wi-Fi link's state machine: starts and stops the local and Wi-Fi links
  * and steps the Wi-Fi library through its connection. */
-void func_020b59a8(s32 mode, s32 arg1) {
+void func_020b59a8(s32 mode, s32 value) {
     struct OwnerInfo info;
     struct WifiWork *work;
     void *buffer;
@@ -548,7 +548,7 @@ void func_020b59a8(s32 mode, s32 arg1) {
             setLinkState(5);
             return;
         case 6:
-            func_020b65b8(arg1);
+            func_020b65b8(value);
             setLinkState(7);
             return;
         case 11:

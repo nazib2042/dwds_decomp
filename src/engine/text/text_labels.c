@@ -396,7 +396,7 @@ void func_0209e238(u16 *text, struct WindowImage *picture, s16 lineWidth) {
 
 /* Creates a main-screen sprite text task for text, the same as func_0209dbc8
  * on the main screen. */
-s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32 arg6, u16 arg7) {
+s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, s32 font, u16 mode) {
     s32 count;
     s32 i;
     struct LabelGfxSlot *slot;
@@ -408,7 +408,7 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     s16 cursorX;
     u32 *paletteFile;
 
-    slot        = (struct LabelGfxSlot *) func_020a97c8(arg6);
+    slot        = (struct LabelGfxSlot *) func_020a97c8(font);
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadMainPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
@@ -417,8 +417,8 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     task->x.part.frac  = 0;
     task->y.part.whole = y;
     task->y.part.frac  = 0;
-    task->unk28        = arg4;
-    task->unk2A        = arg5;
+    task->unk28        = key;
+    task->unk2A        = priority;
     task->unk2C        = (s16) palette;
     chars              = func_0209e344(text);
     task->count        = 0;
@@ -435,13 +435,13 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     i       = 0;
     if (chars[0] != 0xFFFF) {
         do {
-            frame = func_020a5ecc(arg6, chars[i]);
+            frame = func_020a5ecc(font, chars[i]);
             if (chars[i] != 0) {
                 entry                    = &task->sprites[count];
                 entry->attr.halfwords[0] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[0];
                 entry->attr.halfwords[1] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[1];
                 entry->attr.halfwords[2] = (u16) (((union OamAttr *) data_02117bb0)[slot->oam].halfwords[2] |
-                                                  (task->tiles + count) | (arg5 << 10) | (palette << 12));
+                                                  (task->tiles + count) | (priority << 10) | (palette << 12));
                 entry->attr.halfwords[3] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[3];
                 entry->x                 = cursorX;
                 entry->y                 = 0;
@@ -449,7 +449,7 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
                 count++;
             }
             i++;
-            if (arg7 & 2) {
+            if (mode & 2) {
                 cursorX += 8;
             } else {
                 cursorX += frame[0];
@@ -462,7 +462,7 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
 
 /* Creates a sub-screen sprite text task for text, after loading the palette
  * of its font slot, and returns its task id. */
-s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32 font, u16 mode) {
+s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, s32 font, u16 mode) {
     s32 count;
     s32 i;
     struct LabelGfxSlot *slot;
@@ -483,8 +483,8 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     task->x.part.frac  = 0;
     task->y.part.whole = y;
     task->y.part.frac  = 0;
-    task->unk28        = arg4;
-    task->unk2A        = arg5;
+    task->unk28        = key;
+    task->unk2A        = priority;
     task->unk2C        = (s16) palette;
     chars              = func_0209e344(text);
     task->count        = 0;
@@ -507,7 +507,7 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
                 entry->attr.halfwords[0] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[0];
                 entry->attr.halfwords[1] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[1];
                 entry->attr.halfwords[2] = (u16) (((union OamAttr *) data_02117bb0)[slot->oam].halfwords[2] |
-                                                  (task->tiles + count) | (arg5 << 10) | (palette << 12));
+                                                  (task->tiles + count) | (priority << 10) | (palette << 12));
                 entry->attr.halfwords[3] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[3];
                 entry->x                 = cursorX;
                 entry->y                 = 0;

@@ -8,13 +8,13 @@
 
 /* Starts a main screen palette flash (func_02083d9c) and returns its effect
  * index. */
-s32 func_02083ea8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
-    return func_02083d9c(arg0, arg1, (s8) arg2, arg3, arg4, MAIN_PALETTE_EFFECTS);
+s32 func_02083ea8(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return func_02083d9c(start, count, (s8) interval, step, times, MAIN_PALETTE_EFFECTS);
 }
 
 /* The same for the sub screen. */
-s32 func_02083e78(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
-    return func_02083d9c(arg0, arg1, (s8) arg2, arg3, arg4, SUB_PALETTE_EFFECTS);
+s32 func_02083e78(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return func_02083d9c(start, count, (s8) interval, step, times, SUB_PALETTE_EFFECTS);
 }
 
 /* Starts effect kind 2, 3, 4 or 5 of fit times on the palettes' first free
@@ -128,13 +128,13 @@ void stopPaletteEffectsButFades(s32 index, struct PaletteEffect *effects) {
 
 /* Starts a main screen palette flash-like effect (func_02083a50) and returns
  * its effect index. */
-s32 func_02083b6c(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
-    return func_02083a50(arg0, arg1, (s8) arg2, arg3, arg4, MAIN_PALETTE_EFFECTS);
+s32 func_02083b6c(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return func_02083a50(start, count, (s8) interval, step, times, MAIN_PALETTE_EFFECTS);
 }
 
 /* The same for the sub screen. */
-s32 func_02083b3c(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 arg4) {
-    return func_02083a50(arg0, arg1, (s8) arg2, arg3, arg4, SUB_PALETTE_EFFECTS);
+s32 func_02083b3c(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return func_02083a50(start, count, (s8) interval, step, times, SUB_PALETTE_EFFECTS);
 }
 
 /* Starts effect kind 8, 9, 10 or 11 of fit times on the palettes' first free

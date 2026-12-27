@@ -995,7 +995,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
 
 /* Shows an ally's post-battle status in the status window, updating its stats and level and showing
  * any skill it learned. */
-void func_ov002_0222dcc0(s8 arg0) {
+void func_ov002_0222dcc0(s8 unitIndex) {
     struct TextWindow window;
     struct StatusParams params;
     struct StatusParams params2;
@@ -1015,11 +1015,11 @@ void func_ov002_0222dcc0(s8 arg0) {
 
     slot = 0;
     for (i = 0; i <= LAST_ALLY_UNIT; slot++, i++) {
-        if (arg0 == BATTLE->unitOrder[0][i]) {
+        if (unitIndex == BATTLE->unitOrder[0][i]) {
             break;
         }
     }
-    unit    = &BATTLE->units[arg0];
+    unit    = &BATTLE->units[unitIndex];
     stats   = &unit->stats;
     species = (struct SpeciesData *) loadSpeciesData(stats->id);
     digimon = (struct Digimon *) getDigimon(unit->unk04);

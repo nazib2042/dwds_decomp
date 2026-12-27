@@ -9,7 +9,7 @@ struct Digiconvert;
 
 void func_0205ee44(struct Digiconvert *digiconvert);
 void func_0205eeac(struct Digiconvert *digiconvert);
-void func_0205f3bc(struct Digiconvert *digiconvert, s32 arg1);
+void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode);
 
 void freeDigiconvertLists(struct Digiconvert *digiconvert);
 void freeDigiconvertScrollBar(struct Digiconvert *digiconvert);

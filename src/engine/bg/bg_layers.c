@@ -286,19 +286,19 @@ void func_0208665c(struct Rect *rect, s32 size) {
 }
 
 /* Runs func_0208644c on the main screen's BG layer. */
-void func_02086608(s32 layer, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5) {
+void func_02086608(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src) {
     s32 screen;
 
     screen = getMainBgScreen(layer);
-    func_0208644c(arg1, arg2, arg3, arg4, (u16 *) arg5, screen, getMainBgScreenSize(layer));
+    func_0208644c(x, y, width, height, (u16 *) src, screen, getMainBgScreenSize(layer));
 }
 
 /* Runs func_0208644c on the sub screen's BG layer. */
-void func_020865b4(s32 layer, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5) {
+void func_020865b4(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src) {
     s32 screen;
 
     screen = getSubBgScreen(layer);
-    func_0208644c(arg1, arg2, arg3, arg4, (u16 *) arg5, screen, getSubBgScreenSize(layer));
+    func_0208644c(x, y, width, height, (u16 *) src, screen, getSubBgScreenSize(layer));
 }
 
 /* Queues a rectangle of tiles, a row at a time, from src to the screen

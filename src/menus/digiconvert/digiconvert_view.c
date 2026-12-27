@@ -100,10 +100,10 @@ void func_0205f4b0(s16 x, s16 y) {
 
 /* Draws the preview's rectangle in window 3, at y 0x20 or 0x1c, and redraws
  * the window. */
-void func_0205f3bc(struct Digiconvert *digiconvert, s32 arg1) {
+void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode) {
     struct Rect rect;
 
-    if (arg1 == 0) {
+    if (mode == 0) {
         rect.x      = 0x11;
         rect.y      = 0x20;
         rect.width  = 0x1a;

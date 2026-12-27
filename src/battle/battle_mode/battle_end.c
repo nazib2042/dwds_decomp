@@ -284,12 +284,12 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     break;
                 }
                 case 2: {
-                    s16 arg0;
-                    u16 arg1;
+                    s16 kind;
+                    u16 id;
 
-                    arg0 = *T16->unk24++;
-                    arg1 = *(u16 *) T16->unk24++;
-                    func_ov002_02247c5c((u8) arg0, arg1);
+                    kind = *T16->unk24++;
+                    id   = *(u16 *) T16->unk24++;
+                    func_ov002_02247c5c((u8) kind, id);
                     BATTLE->messageTimer = 0x4B;
                     break;
                 }
@@ -601,18 +601,18 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                 case 7: {
                     s32 i;
                     s16 unit;
-                    s16 arg3;
-                    s16 arg2;
-                    s16 arg4;
+                    s16 green;
+                    s16 red;
+                    s16 blue;
                     s32 exists;
                     s32 k;
                     struct BattleUnit *enemy;
                     struct Flash *flash;
 
                     unit   = *T16->unk24++;
-                    arg2   = *T16->unk24++;
-                    arg3   = *T16->unk24++;
-                    arg4   = *T16->unk24++;
+                    red    = *T16->unk24++;
+                    green  = *T16->unk24++;
+                    blue   = *T16->unk24++;
                     exists = 0;
                     if (unit >= FIRST_ENEMY_UNIT && unit <= LAST_ENEMY_UNIT && BATTLE->unk4F08[0x551] == 1) {
                         enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
@@ -642,7 +642,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                             if (flash->unit == -1) {
                                 flash->unit  = (s8) unit;
                                 flash->timer = 0x1E;
-                                flash->color = (u16) (arg4 + ((arg2 << 10) + (arg3 << 5)));
+                                flash->color = (u16) (blue + ((red << 10) + (green << 5)));
                                 break;
                             }
                         }
@@ -660,7 +660,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                                 if (flash->unit == -1) {
                                     flash->unit  = (s8) k;
                                     flash->timer = 0x1E;
-                                    flash->color = (u16) (arg4 + ((arg2 << 10) + (arg3 << 5)));
+                                    flash->color = (u16) (blue + ((red << 10) + (green << 5)));
                                     break;
                                 }
                             }
