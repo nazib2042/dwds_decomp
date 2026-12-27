@@ -7,6 +7,7 @@
 #include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/save/progress.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"

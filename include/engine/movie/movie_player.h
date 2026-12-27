@@ -1,7 +1,14 @@
 #ifndef ENGINE_MOVIE_MOVIE_PLAYER_H
 #define ENGINE_MOVIE_MOVIE_PLAYER_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 FRAME_COUNT;
+extern struct MovieTask *MOVIE_TASK;
+extern void *MOVIE_BUFFER;
+extern struct FSFile MOVIE_FILE; /* the movie's file */
+extern void *MOVIE_GRAPHICS[3]; /* the movie's palette, characters and screen */
 
 /* The movie player: its task, its files and the ranges of frames it plays. */
 

@@ -14,6 +14,7 @@
 #include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
+#include "engine/system/setup.h"
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/dial.h"

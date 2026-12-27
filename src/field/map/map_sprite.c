@@ -5,9 +5,11 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "field/actors/actor_files.h"
 #include "field/map/data.h"
 #include "field/map/map_character.h"
 #include "field/map/map_sprite_draw.h"
+#include "field/map/map_task_end.h"
 
 /* Makes a main screen map sprite of map character `character` at x, y with
  * palette, animation 8, its files and shape, in the first free slot. Returns

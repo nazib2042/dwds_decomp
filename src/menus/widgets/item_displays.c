@@ -15,9 +15,11 @@
 #include "engine/text/window_text.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
+#include "items/inventory.h"
 #include "items/inventory_queries.h"
 #include "menus/shop/shop.h"
 #include "menus/widgets/compare_colors.h"
+#include "menus/widgets/skill_displays.h"
 #include "menus/widgets/text_list.h"
 
 /* The item record's flags at 0x14, in the order colorCompareRows takes

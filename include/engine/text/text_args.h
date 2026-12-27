@@ -4,7 +4,20 @@
 /* Texts: the names of stages, exp curves, tamer ranks and areas, the text
  * arguments, and the start of the link exchange. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_0210b014[];
+extern s32 data_0210e960[];
+extern u16 TEXT_ARGS[8][21];
+extern s32 data_0210b7f0[];
+extern s16 data_02117b58[3];
+extern s16 data_02117b60[6];
+extern s16 data_02117b6c[6];
+extern s16 data_02117b78[7];
+extern s16 data_02117b88[8];
+extern s16 data_02117b98[11];
+extern u64 data_02117bd0[14];
 
 struct WindowImage;
 

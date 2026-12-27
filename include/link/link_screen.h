@@ -4,8 +4,13 @@
 /* The link screen: its list of partners, its fonts and its link level
  * icons. */
 
+#include "engine/data.h"
 #include "link/link_session.h"
 #include "types.h"
+
+extern s32 data_021b77e8[];
+extern s8 data_021b77c4;
+extern u16 data_021b77c8;
 
 struct ButtonGroup;
 

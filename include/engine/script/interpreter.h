@@ -7,6 +7,28 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021d8c90;
+extern s8 data_021d8c94;
+extern s8 data_021d8c9c;
+extern s8 data_021d8ca0;
+extern s8 data_021d8ca4;
+extern u8 data_021d8ca8;
+extern s8 data_021d8cb0;
+extern s16 SCRIPT_SAVED_BGM;
+extern s32 SCRIPT_TASK;
+extern s32 data_021da400;
+extern u16 data_021d8cb8;
+extern s32 data_021d8cbc;
+extern s32 data_021d8cc0;
+extern s32 data_021d8ccc[4];
+extern s32 data_021d8cdc[8];
+extern s32 (*SCRIPT_COMMANDS[])(struct ScriptThread *);
+extern s8 data_021d8c98;
+extern s8 data_021d8cac;
+extern s16 SCRIPT_GLOBALS[SCRIPT_GLOBAL_COUNT];
+extern struct ScriptThread SCRIPT_THREADS[SCRIPT_THREAD_COUNT];
+extern s16 data_02116bcc[16][2];
+
 /* An operand that names global variable n. */
 #define SCRIPT_GLOBAL(n) (SCRIPT_GLOBAL_VAR_FIRST + (n))
 

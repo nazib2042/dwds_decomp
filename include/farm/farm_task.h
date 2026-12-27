@@ -7,7 +7,20 @@
  * the sub screen sprite handles. The link code (link/wifi.c) calls the heap
  * and receive helpers. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u8 data_021e5c70;
+extern struct RecvBuffer RECEIVE_BUFFER;
+extern u16 data_021e5c9c;
+extern s32 FARM_TASK_ID;
+extern s32 data_021e5cac;
+extern s8 data_021e5c80;
+extern u8 data_021e5c88;
+extern u8 data_021e5c90;
+extern u8 data_021e5c94;
+extern s8 data_021e5c98;
+extern s32 data_021e5cc0;
 
 void setReceiveBuffer(void *dest, u32 size);
 BOOL func_020b296c(void);

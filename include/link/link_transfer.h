@@ -4,7 +4,10 @@
 /* The transfer of data to the other DS of a local link, in packets of 64
  * bytes. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct LinkTransfer LINK_TRANSFER;
 
 #define LINK_CHUNK_SIZE 64
 

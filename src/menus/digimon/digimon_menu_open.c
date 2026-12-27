@@ -4,6 +4,7 @@
 #include "battle/characters/chr_system.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/save/save_data.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"

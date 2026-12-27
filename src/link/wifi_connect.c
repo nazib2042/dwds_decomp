@@ -21,6 +21,7 @@
 #include "link/link_session.h"
 #include "link/wifi.h"
 #include "link/wifi_friend_roster.h"
+#include "link/wifi_friend_roster_data.h"
 
 #define REG_IME_ADDR 0x04000208
 

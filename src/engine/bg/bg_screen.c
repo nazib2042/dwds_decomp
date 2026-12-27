@@ -10,6 +10,7 @@
 #include "engine/sprite/sprite_draw.h"
 #include "engine/sprite/sprite_resources.h"
 #include "engine/system/system.h"
+#include "link/wifi.h"
 #include "nitro/g2.h"
 #include "nitro/gx.h"
 #include "nitro/mi.h"

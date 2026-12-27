@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct Panel PANELS[PANEL_COUNT];
+
 /* The panels of menus/field_menu/panel.c's: 10 by 4 tile areas of a window with two
  * images and a sprite, and the party panels of func_020490d0. */
 

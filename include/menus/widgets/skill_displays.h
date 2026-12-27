@@ -1,7 +1,13 @@
 #ifndef MENUS_WIDGETS_SKILL_DISPLAYS_H
 #define MENUS_WIDGETS_SKILL_DISPLAYS_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct AbilityDisplay ABILITY_DISPLAY[1];
+extern struct MoveListDisplay MOVE_LIST_DISPLAY[1];
+extern struct MoveDisplay MOVE_DISPLAY[1];
+extern struct AbilityListDisplay ABILITY_LIST_DISPLAY[1];
 
 /* The skill displays: the moves and the abilities, each as a list and as one. */
 

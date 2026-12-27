@@ -4,6 +4,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern u16 SUB_PALETTE_DIRTY;
+extern u16 MAIN_PALETTE_DIRTY;
+
 /* The task that steps the palette effects (runPaletteEffects). */
 struct PaletteTask {
     /* 0x00 */ struct Task task;

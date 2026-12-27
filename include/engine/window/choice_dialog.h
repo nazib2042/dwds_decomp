@@ -3,7 +3,11 @@
 
 /* The Yes/No choice dialogs: drawing them, their buttons and their task. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s16 data_021e33d0;
+extern s32 data_021e33e0;
 
 struct ButtonGroup;
 

@@ -3,8 +3,18 @@
 
 /* What each screen's map task frees when it ends. */
 
+#include "engine/data.h"
 #include "field/map/data.h"
 #include "types.h"
+
+extern struct MapFileData *data_021ab7a8;
+extern struct MapFileData *data_021ab7b0;
+extern u16 data_021abd68[];
+extern u16 data_021acd68[];
+extern u16 data_021add68[];
+extern u16 data_021afd68[];
+extern u16 data_021b0d68[];
+extern u16 data_021b1d68[];
 
 void func_ov000_021fdee0(void);
 void func_ov000_021fe23c(void);

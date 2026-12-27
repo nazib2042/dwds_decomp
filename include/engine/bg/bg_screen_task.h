@@ -1,7 +1,15 @@
 #ifndef ENGINE_BG_BG_SCREEN_TASK_H
 #define ENGINE_BG_BG_SCREEN_TASK_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 (*data_0210ad00[4])(void);
+extern s32 (*data_0210ad10[4])(void);
+extern s32 (*data_0210ad30[4])(void);
+extern s32 (*data_0210ad40[4])(void);
+extern struct BgScreenTask *BG_SCREEN_TASK;
+extern s32 BG_SCREEN_TASK_ID;
 
 /* The start and the end of tickBgScreen's task, and the freeing of a
  * background's graphics. */

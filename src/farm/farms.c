@@ -13,6 +13,9 @@
 #include "farm/farm_queries.h"
 #include "farm/farm_screen.h"
 #include "farm/farm_task.h"
+#include "farm/goods_panel.h"
+#include "farm/goods_placing.h"
+#include "farm/panel_digimon.h"
 #include "items/inventory.h"
 #include "link/farm_visit.h"
 

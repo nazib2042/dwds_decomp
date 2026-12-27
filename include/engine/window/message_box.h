@@ -4,7 +4,10 @@
 /* The message window (struct Menu), opening the title menu, and clearing a
  * screen's graphics. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021e5ae0;
 
 void func_020ac068(void);
 void func_020ac11c(void);

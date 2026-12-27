@@ -4,6 +4,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 (*data_0210ad20[4])(void);
+extern s32 (*data_0210ad50[4])(void);
+
 /* The task of freeLater: frees its block of the heap and ends. */
 struct FreeLaterTask {
     /* 0x00 */ struct Task task;

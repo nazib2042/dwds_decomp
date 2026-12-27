@@ -10,6 +10,7 @@
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/digimon_list.h"
+#include "link/wifi.h"
 #include "link/wifi_friend_roster.h"
 #include "menus/widgets/scroll_bar.h"
 

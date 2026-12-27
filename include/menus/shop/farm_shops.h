@@ -5,7 +5,12 @@
  * farm upgrade shop (mode 4, run by runFarmUpgradeShop), then the start of the item
  * shop (func_020d1c38 to func_020d12dc). */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_0213854c[];
+extern u16 data_021384c0[];
+extern u16 data_0213857c[];
 
 struct Shop;
 

@@ -4,7 +4,11 @@
 /* Opening and closing the View Stats screen (openStatsScreen opens it), then
  * the start of the farm goods shop's helpers. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 STATS_SCREEN_TASK_ID;                 /* the View Stats screen's task id, -1 for none */
+extern struct StatsScreen *STATS_SCREEN; /* the View Stats screen, NULL for none */
 
 struct Digimon;
 struct Shop;

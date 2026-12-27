@@ -12,6 +12,7 @@
 #include "engine/text/text_banks.h"
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
+#include "link/wifi.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/tamer_screen.h"
 

@@ -1,4 +1,5 @@
 #include "eggs/egg_panel.h"
+#include "eggs/egg_breeding.h"
 #include "engine/data.h"
 #include "engine/script/interpreter.h"
 #include "engine/sprite/sprite.h"

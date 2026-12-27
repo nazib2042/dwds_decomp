@@ -9,6 +9,7 @@
 #include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "engine/ui/dial.h"
+#include "field/map/map_task_end.h"
 #include "nitro/g2d.h"
 
 /* Frees the battle map's files, its layers' files and puts its scroll back to

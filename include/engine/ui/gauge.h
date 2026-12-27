@@ -4,7 +4,13 @@
 /* The game flags and the UI flags, ids, a new game, and numbers drawn into
  * windows. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 GAME_FLAGS[];
+extern u16 UI_FLAGS[];
+extern u8 data_021270f4[][8];
+extern u8 data_0212711c[][8];
 
 struct NumberSprite;
 struct SaveData;

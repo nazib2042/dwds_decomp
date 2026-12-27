@@ -4,7 +4,14 @@
 /* The link to other DS: a local one through the SDK's wireless library, or one over Nintendo Wi-Fi Connection through the
  * Wi-Fi library. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 LINK_OVER_WIFI;
+extern s32 LINK_STATE;
+extern void *LINK_WORK;
+extern s32 data_021e5d00;
+extern u8 data_021db618[];
 
 struct WifiData;
 

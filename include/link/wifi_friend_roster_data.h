@@ -3,8 +3,11 @@
 
 /* The friend roster's list data: filling the rows, the cursor, the picked row and the result. */
 
+#include "engine/data.h"
 #include "link/wifi_friend_roster.h"
 #include "types.h"
+
+extern u8 data_021db718[][12];
 
 s32 func_020736a4(u16 *text);
 void func_020736e0(struct FriendRosterList *list);

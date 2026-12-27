@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct StatusWindow STATUS_WINDOWS[STATUS_WINDOW_COUNT];
+
 /* The status windows (struct StatusWindow): a Digimon's status, drawn by
  * drawStatusWindow. */
 

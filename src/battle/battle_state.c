@@ -1,5 +1,6 @@
 #include "battle/battle_state.h"
 #include "battle/ability_bonus.h"
+#include "battle/link_party.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 

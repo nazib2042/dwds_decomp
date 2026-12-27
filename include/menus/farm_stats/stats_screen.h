@@ -7,6 +7,10 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct BgGraphics data_021f5c8c; /* the View Stats screen's backgrounds */
+extern struct BgGraphics data_021f5ca4;
+extern struct BgGraphics data_021f5cbc;
+
 /* The farm's View Stats screen, the task openStatsScreen starts. */
 struct StatsScreen {
     /* 0x00 */ struct Task task;

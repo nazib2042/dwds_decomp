@@ -4,7 +4,11 @@
 /* The farm screen: its map, view and actors, the farm day and its events, the
  * food the farms gather and eat, and what the goods give the digimon. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s8 data_021e5cd0[8];
+extern u8 data_021e5c8c;
 
 struct Digimon;
 struct Farm;

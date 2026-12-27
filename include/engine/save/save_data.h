@@ -84,4 +84,18 @@ void func_0206267c(void);
 void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group);
 void createSaveChoiceButtons(struct SaveMenu *menu);
 
+extern s32 data_021db7f8;
+extern s32 data_021de5f8;
+extern s32 data_021df5f8;
+extern s32 data_021df9f8;
+extern struct EventScriptState data_021e0bf8;
+extern struct PlayerName PLAYER_NAME;
+extern u8 data_02135714;
+
+#ifdef FARM_SCREEN_SOURCE
+extern struct SaveData data_021db5f8;
+#else
+extern s32 data_021db5f8;
+#endif
+
 #endif /* ENGINE_SAVE_SAVE_DATA_H */

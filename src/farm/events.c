@@ -26,8 +26,10 @@
 #include "farm/farm_groups.h"
 #include "farm/farm_queries.h"
 #include "farm/farm_screen.h"
+#include "farm/farm_task.h"
 #include "farm/farms.h"
 #include "farm/goods_panel.h"
+#include "farm/goods_placing.h"
 #include "field/actors/actor_walk.h"
 
 /* match depends on these local prototypes: effects.h declares

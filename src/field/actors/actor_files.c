@@ -6,6 +6,7 @@
 #include "engine/system/system.h"
 #include "engine/ui/captions.h"
 #include "field/actors/actor_facing.h"
+#include "field/actors/actor_tasks.h"
 #include "field/map/data.h"
 
 /* Ends a main screen actor: removes its collision, frees its resources and

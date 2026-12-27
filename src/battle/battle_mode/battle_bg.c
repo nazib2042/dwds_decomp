@@ -3,6 +3,7 @@
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_map.h"
 #include "battle/battle_mode/data.h"
+#include "battle/battle_mode/map_scroll.h"
 #include "battle/battle_mode/panels.h"
 #include "battle/battle_mode/turn_order.h"
 #include "battle/battle_state.h"

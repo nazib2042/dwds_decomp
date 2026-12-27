@@ -7,6 +7,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct PaletteEffect SUB_PALETTE_EFFECTS[PALETTE_EFFECT_COUNT];
+extern struct PaletteEffect MAIN_PALETTE_EFFECTS[PALETTE_EFFECT_COUNT];
+
 void resumePaletteEffects(s32 index, struct PaletteEffect *effects);
 void resumeSubPaletteEffects(s32 index);
 void resumeMainPaletteEffects(s32 index);

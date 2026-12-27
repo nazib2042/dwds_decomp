@@ -3,7 +3,23 @@
 
 /* The one-time system setup: its flags, palette loading and rotated OAM cells. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 (*data_0210ad60[8])(void);
+extern u16 SYSTEM_FLAGS[];
+extern s8 MAIN_OAM_AFFINE_NEXT; /* the main screen's next affine parameters */
+extern s8 SUB_OAM_AFFINE_NEXT; /* the sub screen's */
+extern s16 SINE_TABLE[256]; /* the sine of 256ths of a turn, 8.8 fixed point as the OAM's affine parameters */
+extern s16 COSINE_TABLE[256]; /* the cosine */
+extern s16 MAIN_OAM_AFFINE[OAM_AFFINE_COUNT][4]; /* the main screen's affine parameters */
+extern s16 SUB_OAM_AFFINE[OAM_AFFINE_COUNT][4]; /* the sub screen's */
+extern s8 data_021b3d6c;
+extern s8 data_021b3d74;
+extern u16 MAIN_OAM_KEYS[OAM_COUNT]; /* the main screen's OAM entries' sort keys */
+extern u16 SUB_OAM_KEYS[OAM_COUNT]; /* the sub screen's */
+extern union OamAttr SUB_OAM[OAM_COUNT]; /* the sub screen's shadow OAM */
+extern union OamAttr MAIN_OAM[OAM_COUNT]; /* the main screen's shadow OAM */
 
 struct NNSG2dPaletteData;
 struct BgGraphics;

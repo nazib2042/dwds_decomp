@@ -5,6 +5,7 @@
 #include "engine/script/interpreter.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
+#include "engine/text/text_args.h"
 #include "engine/text/text_banks.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/digimon_list.h"

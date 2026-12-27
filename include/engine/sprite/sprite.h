@@ -1,7 +1,11 @@
 #ifndef ENGINE_SPRITE_SPRITE_H
 #define ENGINE_SPRITE_SPRITE_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct Sprite SUB_SPRITES[SPRITE_COUNT];
+extern struct Sprite MAIN_SPRITES[SPRITE_COUNT];
 
 /* The sprites of both screens, SPRITE_COUNT each: MAIN_SPRITES the main
  * screen's, SUB_SPRITES the sub screen's. */

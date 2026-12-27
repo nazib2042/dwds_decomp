@@ -4,6 +4,7 @@
 #include "battle/battle_mode/battle_bg.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/map_scroll.h"
+
 #define func_ov002_02247b34 func_ov002_02247b34_s16
 #include "battle/battle_mode/turn_order.h"
 #undef func_ov002_02247b34
@@ -37,6 +38,7 @@
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/gauge.h"
+#include "items/inventory.h"
 #include "link/link_transfer.h"
 #include "link/wifi.h"
 

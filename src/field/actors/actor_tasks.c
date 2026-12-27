@@ -7,7 +7,9 @@
 #include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
 #include "field/actors/actor_update.h"
+#include "field/actors/route_commands.h"
 #include "field/map/data.h"
+#include "field/map/map_task_end.h"
 
 /* Clears the actors, their files and their records. */
 void func_020c8b6c(void) {

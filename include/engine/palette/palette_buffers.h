@@ -4,6 +4,26 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s8 NAME_ENTRY_MAX_LENGTH;
+extern s8 NAME_ENTRY_MODE;
+extern s8 data_021bc69c;
+extern s8 data_021bc6a0;
+extern s8 data_021bc6a4;
+extern s8 data_021bc6a8;
+extern s8 data_021bc6ac;
+extern void *NAME_ENTRY_NAME;
+extern s32 NAME_ENTRY_DIGIMON;
+extern u16 SUB_PALETTE_COLORS[PALETTE_COLOR_COUNT];
+extern u16 MAIN_PALETTE_COLORS[PALETTE_COLOR_COUNT];
+extern u16 SUB_PALETTE_TARGET[PALETTE_COLOR_COUNT];
+extern u16 SUB_PALETTE_BASE[PALETTE_COLOR_COUNT];
+extern u16 MAIN_PALETTE_TARGET[PALETTE_COLOR_COUNT];
+extern u16 MAIN_PALETTE_BASE[PALETTE_COLOR_COUNT];
+extern u8 data_021bd688[];
+extern u8 data_021be888[];
+extern u8 data_021c428c[];
+extern u8 data_021c548c[];
+
 /* The two screens' palette buffers. */
 #define MAIN_PALETTES ((struct PaletteSet *) MAIN_PALETTE_COLORS)
 #define SUB_PALETTES ((struct PaletteSet *) SUB_PALETTE_COLORS)

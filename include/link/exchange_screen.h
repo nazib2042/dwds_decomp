@@ -4,8 +4,11 @@
 /* The save menu's end, and the exchange's screen: its font slots and its
  * windows. */
 
+#include "engine/data.h"
 #include "link/exchange.h"
 #include "types.h"
+
+extern s16 data_0213572c[]; /* the exchange screen's sprite positions */
 
 /* A window slot that is not open (closeWindow closes the others). */
 #define NO_WINDOW 0xFF

@@ -2,6 +2,7 @@
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/script/interpreter.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"

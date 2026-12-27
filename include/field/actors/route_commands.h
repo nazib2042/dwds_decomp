@@ -5,7 +5,12 @@
  * route code by code for the actor of data_021e9c9c (main screen) or
  * data_021e9c98 (sub screen) into its route of ACTOR_ROUTES. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 data_021e9c98;
+extern u16 data_021e9c9c;
+extern s16 ACTOR_ROUTES[8][256];
 
 /* The codes of a route, each followed by its arguments. */
 enum RouteCode {

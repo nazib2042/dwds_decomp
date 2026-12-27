@@ -3,7 +3,13 @@
 
 /* The font graphics slots: loading and freeing the screens' fonts and graphics files. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s8 data_021e33b8;
+extern s8 data_021e33bc;
+extern s8 data_021e33c0;
+extern s8 data_021e33c4;
 
 /* Callers were built against the old-style declarations below; the source
  * mode gives this file the exact signatures its functions match with. */

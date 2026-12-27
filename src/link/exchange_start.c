@@ -11,6 +11,7 @@
 #include "link/link_session.h"
 #include "link/training_menu.h"
 #include "link/wifi.h"
+#include "link/wifi_friend_roster_data.h"
 
 /* Draws one row of the exchange's list of Wi-Fi friends, at index, and
  * records in state which drawing of it is up. */

@@ -4,7 +4,14 @@
 /* The equipment stocks, one for weapons, armor and accessories, and adding
  * and taking away items of any kind. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct EquipSlot WEAPON_STOCK[EQUIP_STOCK_SIZE];
+extern struct EquipSlot ARMOR_STOCK[EQUIP_STOCK_SIZE];
+extern struct EquipSlot ACCESSORY_STOCK[EQUIP_STOCK_SIZE];
+extern struct ItemSlot ITEM_STOCK[ITEM_ID_WEAPONS];
+extern u16 KEY_ITEMS[ITEM_ID_END - ITEM_ID_KEY_ITEMS];
 
 struct EquipSlot;
 

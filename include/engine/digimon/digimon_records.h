@@ -4,7 +4,10 @@
 /* The save's Digimon records: creating, copying and healing them, their flags, experience and
  * counts. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct Digimon data_021db82c[40];
 
 struct Digimon;
 struct DigimonHistory;

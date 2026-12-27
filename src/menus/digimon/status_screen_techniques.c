@@ -11,6 +11,7 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/system/setup.h"
 #include "engine/system/system.h"
 #include "engine/text/text_object.h"
 #include "engine/ui/buttons.h"

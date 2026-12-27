@@ -26,6 +26,7 @@
 #include "farm/farm_screen.h"
 #include "farm/farms.h"
 #include "farm/goods_panel.h"
+#include "farm/goods_placing.h"
 #include "farm/panel_digimon.h"
 #include "farm/panel_pick_farm.h"
 #include "field/actors/actor_files.h"

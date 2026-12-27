@@ -7,6 +7,23 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_02110974[];
+extern s32 data_0211cbd0[];
+extern void *data_021374e8[];
+extern u16 data_021da418;
+extern void *data_021da41c;
+extern s32 data_0210b388[];
+extern s32 data_0210cce0[];
+extern s32 data_0210d3cc[];
+extern s32 data_0210dbd8[];
+extern s32 data_0210f82c[];
+extern s32 data_02117c40[];
+extern s32 data_0211809c[];
+extern s32 data_0211a688[];
+extern s32 data_0211f4e0[];
+extern s32 data_02118a78[];
+extern s32 data_0211738c[];
+
 /* The window picture task func_0209d7cc frees: its window, image and sprite
  * and its two other owned things. */
 struct TextPictureTask {

@@ -4,7 +4,11 @@
 /* Menu windows: their frame graphics, the slide and close animations, and the
  * task that draws every menu display. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s8 MAIN_WINDOW_FRAME_SLOT;
+extern s8 SUB_WINDOW_FRAME_SLOT;
 
 /* A window moving to a target position, speed tiles a frame. */
 struct WindowSlide {

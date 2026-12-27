@@ -1,5 +1,6 @@
 #include "link/sjis.h"
 #include "engine/data.h"
+#include "link/wifi.h"
 
 /* Converts up to length Unicode characters of src to Shift JIS in dest, or
  * until src's 0 terminator. */

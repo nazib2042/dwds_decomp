@@ -4,7 +4,13 @@
 /* The species' flags and records: the party, seen and obtained flags, stress and the Digimon list
  * lookups. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021db804[10];
+extern u16 data_02126ff8[];
+extern s16 data_02127008[];
+extern u16 data_0212701c[];
 
 void func_020a0b90(u32 index, s32 id);
 void func_020a0bc8(u32 index, s32 id);

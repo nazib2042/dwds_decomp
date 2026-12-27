@@ -14,9 +14,9 @@
 #include "field/actors/actor_walk.h"
 #include "field/map/data.h"
 #include "field/map/map_files.h"
+#include "field/map/map_state.h"
 #include "field/map/map_sub_character.h"
 #include "field/map/map_task_end.h"
-#include "field/map/map_state.h"
 #include "field/map/map_update.h"
 
 /* Clears the main screen's map state, with no task. */

@@ -4,7 +4,10 @@
 /* Numbers of three digit sprites, and whether a Digimon can equip a piece of
  * equipment. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern void (*data_021167d8[])(u32 index, s16 anim, s16 loops);
 
 BOOL canEquip(s32 digimonId, s32 id);
 void placeDigitSprites(s16 x, s16 y, s32 left, s32 middle, s32 right, u8 subScreen);

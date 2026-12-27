@@ -1,7 +1,15 @@
 #ifndef ENGINE_DEBUG_DEBUG_PRINT_H
 #define ENGINE_DEBUG_DEBUG_PRINT_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 DEBUG_PRINT_ATTR;
+extern u8 data_0212b0a4[];
+extern u8 data_0212b29c[];
+extern s16 DEBUG_PRINT_FIXED_ATTR;
+extern u32 DEBUG_PRINT_BG;
+extern u16 DEBUG_PRINT_SCREEN[24][32]; /* the debug console's text screen */
 
 /* The debug console: text printed on a BG of either screen, 32 columns by
  * 24 rows, redrawn each frame by a task. */

@@ -4,6 +4,7 @@
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/save/save_data.h"
 #include "engine/script/interpreter.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"

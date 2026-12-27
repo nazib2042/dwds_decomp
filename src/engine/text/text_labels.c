@@ -5,6 +5,7 @@
 #include "engine/digimon/game_data.h"
 #include "engine/input/touch.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/save/save_data.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"
 #include "engine/system/setup.h"

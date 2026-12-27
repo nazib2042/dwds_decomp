@@ -624,8 +624,7 @@ struct SaveData {
 
 #ifdef FARM_SCREEN_SOURCE
 /* farm_screen.c's accesses through SAVE use the struct-typed symbol directly,
- * so the fields use base+offset loads and stores. */
-extern struct SaveData data_021db5f8;
+     * so the fields use base+offset loads and stores. */
     #define SAVE (&data_021db5f8)
 #else
     #define SAVE ((struct SaveData *) &data_021db5f8)
@@ -1881,298 +1880,15 @@ struct SpriteOffset {
     s16 y;
 };
 
-extern s32 (*data_0210ad00[4])(void);
-extern s32 (*data_0210ad10[4])(void);
-extern s32 (*data_0210ad20[4])(void);
-extern s32 (*data_0210ad30[4])(void);
-extern s32 (*data_0210ad40[4])(void);
-extern s32 (*data_0210ad50[4])(void);
-extern s32 (*data_0210ad60[8])(void);
-extern u16 data_0210adc8[];
-extern s32 data_0210af2c[];
-extern s32 data_0210afa4[];
-extern s32 data_0210b014[];
-extern u8 data_0210bc6c[50][0x18];
-extern s32 data_0210c6a4;
-extern s32 data_02110974[];
-extern s32 data_02119350[];
-extern s32 data_0211cbd0[];
-extern u16 data_02127e00[];
-extern u16 data_02127e80[];
-extern u16 data_02127e8c[];
-extern u16 data_02127eb0[];
-extern u16 data_02127ef0[];
-extern s32 FARM_TEXTS[];
-extern s32 data_0212acc8;
-extern s32 data_0212ad04;
-extern s32 data_0212af20;
-extern u16 DEBUG_PRINT_ATTR;
-extern u8 data_0212b0a4[];
-extern u8 data_0212b29c[];
-extern s16 DEBUG_PRINT_FIXED_ATTR;
-extern u32 DEBUG_PRINT_BG;
-extern char PATH_SOUND_DATA[]; /* "/dat/snd/sound_data.sdat" */
-extern s32 (*data_0213e488)();
-extern s32 data_0213e490;
-extern s32 TOUCH_DISABLED;
-extern struct Touch TOUCH;
-extern u16 DEBUG_PRINT_SCREEN[24][32]; /* the debug console's text screen */
-extern u16 TASK_COUNT;
-extern struct Task *CURRENT_TASK;
-extern struct TaskSlot TASK_SLOTS[80];
-extern u16 GAME_PAD_IGNORED_KEYS;
-extern s32 GAME_PAD_DISABLED;
-extern struct Pad GAME_PAD;
-extern struct Pad RAW_PAD;
-extern s32 SOUND_HEAP;
-extern s32 SOUND_ARCHIVE;
-extern u8 SOUND_HEAP_MEMORY[];
-extern s32 MAIN_FADE_FRAMES;
-extern struct NNSiFndHeapHead *MAIN_HEAP;
-extern s32 HEAP_INITIAL_FREE;
-extern s32 HEAP_BLOCK_COUNT;
-extern s32 FRAME_COUNT;
-extern struct MovieTask *MOVIE_TASK;
-extern void *MOVIE_BUFFER;
-extern struct FSFile MOVIE_FILE; /* the movie's file */
-extern struct Sprite SUB_SPRITES[SPRITE_COUNT];
-extern struct Sprite MAIN_SPRITES[SPRITE_COUNT];
-extern u8 TOUCH_SCROLL_ENABLED;
-extern u16 SYSTEM_FLAGS[];
-extern struct MapFileData *data_021ab7a8;
-extern struct MapFileData *data_021ab7b0;
-extern struct BgScreenTask *BG_SCREEN_TASK;
-extern s32 BG_SCREEN_TASK_ID;
-extern struct MapScroll BATTLE_MAP_SCROLL;
-extern struct MapState MAIN_MAP_STATE; /* the main screen's */
-extern struct MapState SUB_MAP_STATE; /* the sub screen's */
-extern s8 MAIN_OAM_AFFINE_NEXT; /* the main screen's next affine parameters */
-extern s8 SUB_OAM_AFFINE_NEXT; /* the sub screen's */
-extern struct ConvertTask *CONVERT_TASK;
-extern s32 MENU_DIGIVOLVE_TASK_ID; /* the task id of the scene from the Digimon menu */
-extern s32 CONVERTED_DIGIMON; /* the id of the Digimon the conversion made */
-extern s32 CONVERT_TASK_ID;
 struct MenuDigivolveTask;
-extern struct MenuDigivolveTask *MENU_DIGIVOLVE_TASK;
-extern u8 SUB_BG_AFFINE_CHANGED[2]; /* the sub screen's BG2 and BG3 affine parameters changed */
-extern u8 MAIN_BG_AFFINE_CHANGED[2]; /* the main screen's */
-extern struct BgAffine MAIN_BG_AFFINE[2]; /* the main screen's BG2 and BG3 */
-extern struct BgAffine SUB_BG_AFFINE[2]; /* the sub screen's */
 struct FieldMenuTask;
-extern struct FieldMenuTask *FIELD_MENU_TASK;
-extern struct SpriteSlot SPRITE_SLOTS[SPRITE_SLOT_COUNT];
-extern struct UnitStatus UNIT_STATUS[UNIT_COUNT];
-extern struct UnitPanel UNIT_PANELS[UNIT_PANEL_COUNT];
-extern s8 data_021bb7d4;
-extern u8 data_021bb7d8;
-extern u8 data_021bb7dc;
-extern u16 data_021bb7e0[16];
-extern u16 data_021bb800[2][19];
-extern u16 data_021bb84c[2][23];
-extern u8 data_021bb8a8;
-extern u8 BATTLE_FLAGS;
-extern s8 data_021bb8b4;
-extern u8 data_021bb8b8;
-extern s16 data_021bb8bc;
-extern s32 data_021bb8c0[5];
-extern s8 data_021bc1b0;
-extern s32 LINK_PARTY_IDS[LINK_PARTY_SLOT_COUNT];
-extern struct Digimon LINK_PARTY_DIGIMON[LINK_PARTY_DIGIMON_COUNT];
-extern s8 NAME_ENTRY_MAX_LENGTH;
-extern s8 NAME_ENTRY_MODE;
-extern s8 data_021bc69c;
-extern s8 data_021bc6a0;
-extern s8 data_021bc6a4;
-extern s8 data_021bc6a8;
-extern s8 data_021bc6ac;
-extern void *NAME_ENTRY_NAME;
-extern s32 NAME_ENTRY_DIGIMON;
-extern u8 DISPLAY_READY;
-extern u8 MAIN_LAYERS_SHOWN;
-extern u8 SUB_LAYERS_SHOWN;
-extern u16 DISPLAY_FLAGS;
-extern struct VramTransfer *VRAM_TRANSFER_END;
-extern s32 SOUND_TASK_ID;
-extern s32 *VRAM_TRANSFER_DATA;
-extern s32 SUB_BG_PRIORITIES[BG_LAYER_COUNT];
-extern s32 MAIN_BG_PRIORITIES[BG_LAYER_COUNT];
-extern struct BgOffset MAIN_BG_OFFSETS[BG_LAYER_COUNT];
-extern struct BgOffset SUB_BG_OFFSETS[BG_LAYER_COUNT];
-extern struct PaletteEffect SUB_PALETTE_EFFECTS[PALETTE_EFFECT_COUNT];
-extern struct PaletteEffect MAIN_PALETTE_EFFECTS[PALETTE_EFFECT_COUNT];
-extern struct VramStack SUB_VRAM_TOP_STACKS[VRAM_STACK_COUNT];
-extern struct VramStack MAIN_VRAM_TOP_STACKS[VRAM_STACK_COUNT];
-extern struct VramStack SUB_VRAM_STACKS[VRAM_STACK_COUNT];
-extern struct VramStack MAIN_VRAM_STACKS[VRAM_STACK_COUNT];
-extern u16 SUB_PALETTE_COLORS[PALETTE_COLOR_COUNT];
-extern u16 SUB_PALETTE_DIRTY;
-extern u16 MAIN_PALETTE_COLORS[PALETTE_COLOR_COUNT];
-extern u16 MAIN_PALETTE_DIRTY;
-extern struct VramTransfer VRAM_TRANSFERS[];
-extern s32 data_021d8c90;
-extern s8 data_021d8c94;
-extern s8 data_021d8c9c;
-extern s8 data_021d8ca0;
-extern s8 data_021d8ca4;
-extern u8 data_021d8ca8;
-extern s8 data_021d8cb0;
-extern s16 SCRIPT_SAVED_BGM;
-extern s32 SCRIPT_TASK;
-extern s32 data_021da400;
-extern s32 data_021da408;
-extern struct ExchangeData *data_021da40c;
-extern s32 data_021da414;
-extern s32 data_021da770;
-extern s16 data_021da774;
-#ifndef FARM_SCREEN_SOURCE
-extern s32 data_021db5f8;
-#endif
-extern s32 data_021db7f8;
-extern s32 data_021db804[10];
-extern s32 data_021de5f8;
-extern s8 FARM_ORDER[];
-extern struct Farm FARMS[4];
-extern struct FarmGoods PLAYER_GOODS[50];
-extern s32 data_021df5f8;
-extern s32 data_021df9f8;
-extern u16 GAME_FLAGS[];
-extern struct LinkRecords data_021e0af8;
 /* The event script state at data_021e0bf8: the script index at 0xD0 kept for
  * func_ov000_021fbd40. */
 struct EventScriptState {
     /* 0x00 */ u8 unk0[0xD0];
     /* 0xD0 */ u16 eventScript;
 };
-extern struct EventScriptState data_021e0bf8;
-extern s8 data_021e33b8;
-extern s8 data_021e33bc;
-extern s8 data_021e33c0;
-extern s8 data_021e33c4;
-extern s16 data_021e33c8;
-extern u16 data_021e33cc;
-extern s16 data_021e33d0;
-extern s32 data_021e33d8;
-extern s32 data_021e33e0;
-extern u16 UI_FLAGS[];
-extern u16 *data_021e33f8[16];
-extern u16 *data_021e3438[16];
-extern struct Window WINDOWS[8];
-extern struct GfxSlot GFX_SLOTS[24];
-extern u16 data_021e3ad8[0x800];
-extern u16 data_021e4ad8[0x800];
-extern s32 data_021e5ad8;
-extern s32 data_021e5ae4;
-extern s32 data_021e5ae8;
-extern s32 OVERLAY_IDS[];
-extern s32 DIGIMON_LIST_TASK_ID;
-extern u8 data_021e5c70;
-extern struct RecvBuffer RECEIVE_BUFFER;
-extern u16 data_021e5c9c;
-extern s16 data_021e5ca4;
-extern s32 data_021e5cb4;
-extern s32 data_021e5cb8;
-extern s8 data_021e5cd0[8];
-extern s32 FARM_TASK_ID;
-extern struct BgGraphics data_021e5cd8;
-extern s32 LINK_OVER_WIFI;
-extern s32 LINK_STATE;
-extern void *LINK_WORK;
-extern s32 data_021e5d00;
 struct LinkTransfer;
-extern struct LinkTransfer LINK_TRANSFER;
-extern u16 data_021e9c8c;
-extern u16 data_021e9c98;
-extern u16 data_021e9c9c;
-extern u16 data_021e9ca4;
-extern struct Actor SUB_ACTORS[48];
-extern struct Actor MAIN_ACTORS[48];
-extern struct Actor *data_021e9cb8[48];
-extern struct Actor *data_021e9d78[48];
-extern s32 data_021f5c7c;
-extern s32 data_021f5c80;
-extern s32 STATS_SCREEN_TASK_ID;                 /* the View Stats screen's task id, -1 for none */
-extern struct StatsScreen *STATS_SCREEN; /* the View Stats screen, NULL for none */
-extern struct BgGraphics data_021f5c8c; /* the View Stats screen's backgrounds */
-extern struct BgGraphics data_021f5ca4;
-extern struct BgGraphics data_021f5cbc;
-extern u32 HEAP_PEAK_USE;
-extern u8 ITEM_CACHE_REGISTERED;
-extern s32 VBLANK_CALLBACK_COUNT;
-extern void (*data_021bc718[16])();
-extern u16 data_021d8cb8;
-extern s32 data_021d8cbc;
-extern s32 data_021d8cc0;
-extern s32 data_021d8ccc[4];
-extern s32 data_021d8cdc[8];
-extern s32 (*SCRIPT_COMMANDS[])(struct ScriptThread *);
-extern s32 data_021e33dc;
-extern struct NNSiFndHeapHead *SMALL_HEAP;
-extern s16 data_021167c4[];
-extern s8 data_021b4a08;
-extern s8 data_021b4a0c;
-extern u16 SUB_PALETTE_TARGET[PALETTE_COLOR_COUNT];
-extern u16 SUB_PALETTE_BASE[PALETTE_COLOR_COUNT];
-extern u16 MAIN_PALETTE_TARGET[PALETTE_COLOR_COUNT];
-extern u16 MAIN_PALETTE_BASE[PALETTE_COLOR_COUNT];
-extern s32 SUB_FADE_STEP;
-extern s32 SUB_FADE_TARGET;
-extern s32 SUB_FADE_BRIGHTNESS;
-extern s32 SUB_FADE_FRAMES;
-extern s32 MAIN_FADE_TASK_ID;
-extern s32 MAIN_FADE_STEP;
-extern s32 MAIN_FADE_TARGET;
-extern s32 MAIN_FADE_BRIGHTNESS;
-extern s32 SUB_FADE_TASK_ID;
-extern s32 data_021da3fc;
-extern void *data_021da410;
-extern s32 data_021da78c;
-extern struct PlayerName PLAYER_NAME;
-extern s32 data_021e5ae0;
-extern struct Button BUTTONS[32];
-extern u8 data_021e5c8c;
-extern s16 data_021e9c90;
-extern s16 data_021e9c94;
-extern s16 data_021e9ca8;
-extern s16 data_021e9cac;
-extern s32 data_021e9cb0;
-extern s32 data_021e9cb4;
-extern s8 MAIN_WINDOW_FRAME_SLOT;
-extern s8 SUB_WINDOW_FRAME_SLOT;
-extern struct SpriteKind SPRITE_KINDS[];
-extern struct SpritePalette SPRITE_PALETTES[SPRITE_RESOURCE_COUNT];
-extern struct SpriteCells SPRITE_CELLS[SPRITE_RESOURCE_COUNT];
-extern struct SpriteChars SPRITE_CHARS[SPRITE_RESOURCE_COUNT];
-extern struct ItemCacheEntry ITEM_CACHE[ITEM_CACHE_COUNT];
-extern u8 data_021bc1b4[];
-extern s8 data_021d8c98;
-extern s8 data_021d8cac;
-extern u8 data_021db618[];
-extern u8 data_021db718[][12];
-extern struct EquipSlot WEAPON_STOCK[EQUIP_STOCK_SIZE];
-extern struct EquipSlot ARMOR_STOCK[EQUIP_STOCK_SIZE];
-extern struct EquipSlot ACCESSORY_STOCK[EQUIP_STOCK_SIZE];
-extern void (*data_021167d8[])(u32 index, s16 anim, s16 loops);
-extern s32 data_0210e960[];
-extern s32 data_02111c00[][4];
-extern u16 data_02111c04[];
-extern u16 data_02111c06[];
-extern struct DigiEgg DIGI_EGGS[48];
-extern u8 data_02127030[];
-extern s16 BG_SCREEN_RIGHT_OFFSETS[];
-extern s16 BG_SCREEN_LOWER_OFFSETS[];
-extern u8 data_021ab9e0[];
-extern s16 SCRIPT_GLOBALS[SCRIPT_GLOBAL_COUNT];
-extern struct ScriptThread SCRIPT_THREADS[SCRIPT_THREAD_COUNT];
-extern s32 data_021da404;
-extern u16 data_021da570[0x100]; /* the expanded text of func_0209e9cc */
-extern u16 TEXT_ARGS[8][21];
-extern struct Digimon data_021db82c[40];
-extern struct EggRecord EGG_GALLERY[48];
-extern s32 data_021e5cc4;
-extern s16 ACTOR_ROUTES[8][256];
-extern u8 data_0212ad34[];
-extern struct MenuLayout MENU_LAYOUTS[10];
-extern s32 data_0213854c[];
 #define UNIT_PANEL_SLOT_COUNT 8
 #define UNIT_PANEL_SPRITES 5
 
@@ -2190,47 +1906,6 @@ struct UnitPanelSlots {
     /* 0x7A */ s16 unk7A;
     /* 0x7C */ s32 sprite; /* a main screen sprite, -1 for none */
 };
-extern struct UnitPanelSlots UNIT_PANEL_SLOTS;
-extern u8 UNIT_CHANGES[UNIT_COUNT];
-extern s32 CHOICE_MENU_TASK;
-extern void *data_021374e8[];
-extern u16 data_021da418;
-extern void *data_021da41c;
-extern struct DigimonItem data_021df9d0[8];
-extern u8 data_021e0cc8[];
-extern u8 data_021e0ccc[];
-extern s32 MENU_TASK_ID;
-extern s32 data_021e5cac;
-extern s32 data_021e5cb0;
-extern struct FollowTrail FOLLOW_TRAIL;
-extern u8 data_0210c11c[][8];
-extern s32 data_02111bf8[][4];
-extern s32 data_02111bfc[][4];
-extern u8 data_02113698[][0x18];
-extern s32 data_0210b388[];
-extern s32 data_0210cce0[];
-extern s32 data_0210d3cc[];
-extern s32 data_0210dbd8[];
-extern s32 data_0210f82c[];
-extern s32 data_02117c40[];
-extern s32 data_0211809c[];
-extern s32 data_0211a688[];
-extern s32 data_0211f4e0[];
-extern u8 data_02127678[];
-extern struct SpeciesRecord SPECIES_RECORDS[426];
-extern u16 data_02116b58[];
-extern s16 data_02116bcc[16][2];
-extern u8 data_02116b7c[];
-extern s32 data_02118a78[];
-extern s16 data_02127644[][2];
-extern struct SpriteOffset SPRITE_OFFSETS[13]; /* the 13th, all zero, when no id matches */
-extern u8 data_02135714;
-extern s16 data_0213566c[12];
-extern s16 data_02135684[12];
-extern s16 data_021356cc[12];
-extern s16 data_0213572c[]; /* the exchange screen's sprite positions */
-extern s16 data_021357d8[]; /* the Wi-Fi matching screen's sprite positions */
-extern s16 data_02136c7c[]; /* the farm visit's event scripts */
 /* The BGM sequences and the screens' sizes. */
 struct BgmEntry {
     s16 seq;
@@ -2240,22 +1915,6 @@ struct ScreenSize {
     s16 width;
     s16 height;
 };
-extern u8 SOUND_GROUPS[];
-extern struct BgmEntry BGM_SEQS[];
-extern struct ScreenSize data_021365c8[];
-extern void *MOVIE_GRAPHICS[3]; /* the movie's palette, characters and screen */
-extern s32 DIAL_TASK_IDS[];
-extern s16 data_021b4978;
-extern s32 data_021b77e8[];
-extern s8 data_021b77c4;
-extern u16 data_021b77c8;
-extern s32 CAPTION_TASK_IDS[4]; /* the captions' task ids, -1 for none */
-extern s32 SCROLL_BAR_IDS[8]; /* the scroll bars' task ids, -1 for none */
-extern s32 TEXT_LIST_IDS[];
-extern s16 data_021b53dc[8];
-extern s16 data_021b53ec[8];
-extern s16 *data_021b53fc[8];
-extern u16 data_021167d4[];
 #define PANEL_CHANGED 0x2 /* in a display's flags: to be drawn again */
 
 /* The item and equipment displays of menus/widgets/item_displays.c: one of each. Their draw
@@ -2359,9 +2018,6 @@ struct KeyItemDisplay {
     /* 0x374 */ u8 list[0x8C]; /* func_0205c164's, what getKeyItemDisplayList returns */
     /* 0x400 */ s32 textList;
 };
-extern struct ItemNameDisplay ITEM_NAME_DISPLAY[1];
-extern struct ItemRecordDisplay ITEM_RECORD_DISPLAY[1];
-extern struct EquipmentDisplay EQUIPMENT_DISPLAY[1];
 /* The skill displays of menus/widgets/skill_displays.c: the moves (func_020a1250) and the
  * abilities (func_020a1268), each as a list and as one. One of each. */
 
@@ -2418,9 +2074,6 @@ struct AbilityDisplay {
     /* 0x36 */ u8 unk36[2];
     /* 0x38 */ struct WindowImage images[4];
 };
-extern struct AbilityDisplay ABILITY_DISPLAY[1];
-extern struct MoveListDisplay MOVE_LIST_DISPLAY[1];
-extern struct EquippedDisplay EQUIPPED_DISPLAY[1];
 #define DIGIMON_DETAIL_COUNT 2
 
 /* What engine/ui/gauge.c's gauges are drawn from (value * 100 / max). */
@@ -2462,48 +2115,6 @@ struct DigimonDetail {
     /* 0x0DE */ u16 screenFlags; /* PANEL_ON_SUB_SCREEN */
     /* 0x0E0 */ u8 unkE0[0xCC];
 };
-extern struct DigimonDetail DIGIMON_DETAILS[DIGIMON_DETAIL_COUNT];
-extern struct BagDisplay BAG_DISPLAY[1];
-extern struct KeyItemDisplay KEY_ITEM_DISPLAY[1];
-extern struct LinkPartyItem LINK_PARTY_ITEMS2[LINK_PARTY_DIGIMON_COUNT];
-extern struct LinkPartyItem LINK_PARTY_ITEMS1[LINK_PARTY_DIGIMON_COUNT];
-extern struct LinkPartyItem LINK_PARTY_ITEMS0[LINK_PARTY_DIGIMON_COUNT];
-extern struct ItemSlot ITEM_STOCK[ITEM_ID_WEAPONS];
-extern u16 KEY_ITEMS[ITEM_ID_END - ITEM_ID_KEY_ITEMS];
-extern struct MapCharacter data_02107f34[];
-extern u16 data_02107f3a[];
-extern s32 data_0210b7f0[];
-extern s16 UNIT_PANEL_OFFSETS[UNIT_PANEL_SLOT_COUNT * 2]; /* each unit panel slot's offset: x, y */
-extern u16 data_02126ff8[];
-extern s16 data_02127008[];
-extern u16 data_0212701c[];
-extern s16 data_021270dc[][2];
-extern s16 data_021270de[][2];
-extern u16 data_02117bb0[];
-extern s16 data_02117b58[3];
-extern s16 data_02117b60[6];
-extern s16 data_02117b6c[6];
-extern s16 data_02117b78[7];
-extern s16 data_02117b88[8];
-extern s16 data_02117b98[11];
-extern u64 data_02117bd0[14];
-extern u8 data_021270f4[][8];
-extern u8 data_0212711c[][8];
-extern u8 data_02127144[];
-extern u8 data_02127164[];
-extern s16 SINE_TABLE[256]; /* the sine of 256ths of a turn, 8.8 fixed point as the OAM's affine parameters */
-extern s16 COSINE_TABLE[256]; /* the cosine */
-extern s32 data_02135834[][5];
-extern s16 data_02135788[]; /* x and y of the two link training choice sprites, four s16 each */
-extern char data_021382c8[];
-extern char data_021382cc[];
-extern s32 data_021ab808[];
-extern s32 data_021ab848[];
-extern s16 MAIN_OAM_AFFINE[OAM_AFFINE_COUNT][4]; /* the main screen's affine parameters */
-extern s16 SUB_OAM_AFFINE[OAM_AFFINE_COUNT][4]; /* the sub screen's */
-extern struct Panel PANELS[PANEL_COUNT];
-extern struct PartyPanel PARTY_PANELS[PANEL_COUNT];
-extern struct MoveDisplay MOVE_DISPLAY[1];
 #define NUMBER_DISPLAY_COUNT 2
 
 /* A display of up to four numbers in a window (drawNumberDisplays draws it), for
@@ -2521,8 +2132,6 @@ struct NumberDisplay {
     /* 0x16 */ s16 unk16;
     /* 0x18 */ struct WindowImage images[4];
 };
-extern struct NumberDisplay NUMBER_DISPLAYS[NUMBER_DISPLAY_COUNT];
-extern struct AbilityListDisplay ABILITY_LIST_DISPLAY[1];
 /* A panel of ov006's item menu (func_ov006_0227e520), one of 3: two sprites
  * and three images in a window. */
 struct ItemMenuPanel {
@@ -2540,7 +2149,6 @@ struct ItemMenuPanel {
     /* 0x24 */ struct WindowImage images[3];
     /* 0x9C */ u8 unk9C[0x148];
 };
-extern struct ItemMenuPanel ITEM_MENU_PANELS[PANEL_COUNT];
 #define STATUS_WINDOW_COUNT 2
 
 /* A Digimon's status in a window (drawStatusWindow draws it from struct
@@ -2554,39 +2162,6 @@ struct StatusWindow {
     /* 0x036 */ u16 screenFlags; /* PANEL_ON_SUB_SCREEN */
     /* 0x038 */ u8 unk38[0x2B8];
 };
-extern struct StatusWindow STATUS_WINDOWS[STATUS_WINDOW_COUNT];
-extern u16 data_021da778;
-extern u16 data_021da77c;
-extern u16 data_021da780;
-extern u16 data_021da784;
-extern u16 data_021da788;
-extern u8 data_021e31f8[];
-extern s8 data_021ea308[615];
-extern u8 data_021ea0a0[615];
-extern s8 data_021ea570[641];
-extern void *data_021eab20[615];
-extern u16 data_02107f36[][4];
-extern u16 data_02107f38[][4];
-extern struct MapPaletteFile data_021ed7f4[641]; /* the map characters' palette files */
-extern u8 data_021168a0[];
-extern u8 data_021168c0[];
-extern u16 data_021271f4[][4];
-extern u16 data_0212720c[][4];
-extern s16 data_021283d4[]; /* the skill pages' tabs, 4 each: x, y, width and height */
-extern s16 data_02128424[]; /* the section menu's six buttons, 4 each: x, y, width and height */
-extern s16 data_021283fc[]; /* the section menu's four buttons, 4 each: x, y, width and height */
-extern char *data_02130ea0[]; /* the sprite palette files' names */
-extern char data_0212f030[];
-extern char data_0212f03c[];
-extern char data_0212f048[];
-extern char data_0212f054[];
-extern char data_0212f060[];
-extern char data_0212f064[];
-extern char data_0212f070[];
-extern char data_0212f074[];
-extern char data_0212f080[];
-extern char data_0212f084[];
-extern void *data_0213537c[]; /* the background graphics entries, each a list of file paths */
 /* The name entry keyboard's sprites and touch tables. */
 struct NameEntrySprite {
     /* 0x00 */ u32 index;
@@ -2599,48 +2174,6 @@ struct NameEntrySprite {
     /* 0x10 */ u16 priority;
     /* 0x12 */ u16 show;
 };
-extern u32 data_02135fe4[3];
-extern u16 data_02135ff0[12];
-extern u16 data_02136008[12];
-extern struct TouchRect data_02136020[11];
-extern struct TouchRect data_02136078[11];
-extern struct TouchRect data_021360d0[12];
-extern struct TouchRect data_02136130[13];
-extern struct TouchRect data_02136198[13];
-extern struct TouchRect data_02136200[13];
-extern struct TouchRect data_02136268[13];
-extern u16 data_021362d0[66];
-extern u16 data_02136354[66];
-extern u16 data_021363d8[66];
-extern struct NameEntrySprite data_02136474[17];
-extern char data_02137658[];
-extern char data_0213765c[];
-extern char data_02137668[];
-extern char data_0213766c[];
-extern char data_02137678[];
-extern char data_0213767c[];
-extern char data_02137688[];
-extern char data_0213768c[];
-extern char data_02137698[];
-extern char data_0213769c[];
-extern s8 data_021382f8[];
-extern s8 data_021382fc[];
-extern char data_021382d8[];
-extern char data_021382dc[];
-extern char data_021382e8[];
-extern char data_021382ec[];
-extern char data_02138308[];
-extern char data_0213830c[];
-extern char data_02138318[];
-extern char data_0213831c[];
-extern u16 data_021384c0[];
-extern u16 data_0213857c[];
-extern s8 data_021b3d6c;
-extern s8 data_021b3d74;
-extern u16 MAIN_OAM_KEYS[OAM_COUNT]; /* the main screen's OAM entries' sort keys */
-extern u16 SUB_OAM_KEYS[OAM_COUNT]; /* the sub screen's */
-extern union OamAttr SUB_OAM[OAM_COUNT]; /* the sub screen's shadow OAM */
-extern union OamAttr MAIN_OAM[OAM_COUNT]; /* the main screen's shadow OAM */
 /* The display of an icon (a sprite) and two images in a window, for ov006's
  * item menu (func_ov006_0227e520). */
 struct IconDisplay {
@@ -2657,12 +2190,6 @@ struct IconDisplay {
     /* 0x16 */ u8 unk16[6];
     /* 0x1C */ struct WindowImage images[2];
 };
-extern struct IconDisplay ICON_DISPLAY;
-extern s8 PANEL_UNITS[UNIT_PANEL_COUNT];
-extern u8 data_021bd688[];
-extern u8 data_021be888[];
-extern u8 data_021c428c[];
-extern u8 data_021c548c[];
 /* The play time, counted in ticks of 1/PLAY_TIME_TICKS s (getPlayTime). */
 #define PLAY_TIME_TICKS 64
 struct PlayTime {
@@ -2671,37 +2198,7 @@ struct PlayTime {
     /* 0x6 */ u8 rank;
     /* 0x7 */ u8 unk7;
 };
-extern struct PlayTime PLAY_TIME;
-extern u8 data_021da998[];
-extern u8 data_021dac48[];
-extern u8 data_021daf28[];
-extern u8 data_021da798[];
-extern u8 data_021db278[];
-extern s8 data_021e5c80;
-extern u8 data_021e5c88;
-extern u8 data_021e5c90;
-extern u8 data_021e5c94;
-extern s8 data_021e5c98;
-extern s32 data_021e5cc0;
-extern s8 data_021e9e38[615];
-extern void *data_021eb4bc[615];
-extern void *data_021ebe58[615];
-extern void (*data_021366a4[])(void);
-extern s32 (*data_021366b8[])(void);
-extern void (*data_02136684[])(void);
-extern s32 (*data_02136694[])(void);
-extern s32 EXP_CURVES[][99];
-extern struct StatGrowth STAT_GROWTHS[][6];
-extern struct Task **FREE_TASK_SLOTS_TOP; /* the free slots' top, = FREE_TASK_SLOTS */
-extern u32 RANDOM_SEED;          /* the random seed */
-extern u32 NEXT_TASK_ID;           /* the next task's id */
-extern struct Task *FREE_TASK_SLOTS[80]; /* the free slots, NULL once taken */
-extern s32 data_0211738c[];
-extern u16 data_021abd68[];
-extern u16 data_021acd68[];
-extern u16 data_021add68[];
-extern u16 data_021afd68[];
-extern u16 data_021b0d68[];
-extern u16 data_021b1d68[];
+
+#include "engine/save/save_data.h"
 
 #endif /* ENGINE_DATA_H */

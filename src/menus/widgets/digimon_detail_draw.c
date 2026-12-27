@@ -15,6 +15,7 @@
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "items/equipment.h"
+#include "menus/widgets/digimon_detail.h"
 #include "menus/widgets/text_list.h"
 #include "types.h"
 

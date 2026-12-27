@@ -7,6 +7,9 @@
 #include "items/inventory.h"
 #include "types.h"
 
+extern u8 ITEM_CACHE_REGISTERED;
+extern struct ItemCacheEntry ITEM_CACHE[ITEM_CACHE_COUNT];
+
 /* What a Digimon's equipment adds to its stats in battle, and the cache of the
  * equipment records of /dat/eq/ it reads them from. */
 

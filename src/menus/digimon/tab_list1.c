@@ -10,6 +10,7 @@
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "items/equipment.h"
+#include "items/inventory.h"
 #include "items/inventory_queries.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/digimon_menu_open.h"

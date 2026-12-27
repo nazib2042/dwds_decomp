@@ -3,6 +3,7 @@
 #include "battle/characters/chr_draw.h"
 #include "battle/characters/chr_system.h"
 #include "engine/bg/bg_affine.h"
+
 /* match depends on the background-offset setters returning void: bg_layers.h
  * declares them s32, which changes the order of the moves before a call. */
 #define setMainBgOffset decl_setMainBgOffset
@@ -27,6 +28,7 @@
 #include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
+#include "engine/system/setup.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
 #include "engine/ui/dial.h"

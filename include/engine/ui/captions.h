@@ -4,6 +4,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s16 data_021b4978;
+extern s32 CAPTION_TASK_IDS[4]; /* the captions' task ids, -1 for none */
+
 /* The OAM's setup, the captions' slots and the lists of resources that the
  * field's characters keep. */
 

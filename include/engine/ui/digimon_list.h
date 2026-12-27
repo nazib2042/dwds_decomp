@@ -7,6 +7,10 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 DIGIMON_LIST_TASK_ID;
+extern struct MenuLayout MENU_LAYOUTS[10];
+extern s32 MENU_TASK_ID;
+
 struct ButtonGroup;
 struct Sprite;
 

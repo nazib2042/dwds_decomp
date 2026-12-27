@@ -1,7 +1,23 @@
 #ifndef ENGINE_SPRITE_SPRITE_RESOURCES_H
 #define ENGINE_SPRITE_SPRITE_RESOURCES_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct SpritePalette SPRITE_PALETTES[SPRITE_RESOURCE_COUNT];
+extern struct SpriteCells SPRITE_CELLS[SPRITE_RESOURCE_COUNT];
+extern struct SpriteChars SPRITE_CHARS[SPRITE_RESOURCE_COUNT];
+extern char *data_02130ea0[]; /* the sprite palette files' names */
+extern char data_0212f030[];
+extern char data_0212f03c[];
+extern char data_0212f048[];
+extern char data_0212f054[];
+extern char data_0212f060[];
+extern char data_0212f064[];
+extern char data_0212f070[];
+extern char data_0212f074[];
+extern char data_0212f080[];
+extern char data_0212f084[];
 
 /* The lookup of the sprite resources: palettes, cells and characters. */
 

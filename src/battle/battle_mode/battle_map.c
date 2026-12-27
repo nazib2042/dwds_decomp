@@ -1,7 +1,7 @@
 #include "battle/battle_mode/battle_map.h"
+#include "battle/battle_mode/battle_end_flow.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/map_scroll.h"
-#include "battle/battle_mode/battle_end_flow.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/bg/bg_load.h"
 #include "engine/data.h"
@@ -13,6 +13,7 @@
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/ui/dial.h"
+#include "field/map/map_task_end.h"
 #include "nitro/g2d.h"
 
 /* Sets the map's scroll back to the start and starts its task, closes the

@@ -3,9 +3,11 @@
 #include "engine/ui/captions.h"
 #include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
+#include "field/actors/actor_tasks.h"
 #include "field/actors/actor_update.h"
 #include "field/actors/actor_walk.h"
 #include "field/map/data.h"
+#include "field/map/map_task_end.h"
 
 /* Makes a main screen actor of a map character at a place, with its palette,
  * its animation frame and its second sprite. */

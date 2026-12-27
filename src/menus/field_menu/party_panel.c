@@ -5,6 +5,7 @@
 #include "engine/digimon/species_flags.h"
 #include "engine/libs.h"
 #include "engine/save/progress.h"
+#include "engine/save/save_data.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/sprite/sprite_draw.h"

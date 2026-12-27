@@ -4,6 +4,12 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 TEXT_LIST_IDS[];
+extern s16 data_021b53dc[8];
+extern s16 data_021b53ec[8];
+extern s16 *data_021b53fc[8];
+extern u16 data_021167d4[];
+
 /* The text lists: 4 slots of tasks, each drawing rows of text into a window's
  * images. */
 

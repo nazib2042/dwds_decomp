@@ -1,7 +1,15 @@
 #ifndef BATTLE_LINK_PARTY_H
 #define BATTLE_LINK_PARTY_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s8 data_021bc1b0;
+extern s32 LINK_PARTY_IDS[LINK_PARTY_SLOT_COUNT];
+extern struct Digimon LINK_PARTY_DIGIMON[LINK_PARTY_DIGIMON_COUNT];
+extern struct LinkPartyItem LINK_PARTY_ITEMS2[LINK_PARTY_DIGIMON_COUNT];
+extern struct LinkPartyItem LINK_PARTY_ITEMS1[LINK_PARTY_DIGIMON_COUNT];
+extern struct LinkPartyItem LINK_PARTY_ITEMS0[LINK_PARTY_DIGIMON_COUNT];
 
 /* The link partner's party in a link battle, and starting the battle and
  * returning from it. */

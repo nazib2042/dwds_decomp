@@ -6,6 +6,7 @@
 #include "engine/bg/bg_screen.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/save/save_data.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"

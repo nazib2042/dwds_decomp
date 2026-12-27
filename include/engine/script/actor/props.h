@@ -5,7 +5,10 @@
  * engine/script/actor/flags.h), the map's colors and state, and the commands that give a
  * Digimon or an item. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u8 data_021ab9e0[];
 
 struct ScriptThread;
 

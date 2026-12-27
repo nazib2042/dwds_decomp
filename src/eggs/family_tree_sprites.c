@@ -2,6 +2,7 @@
 #include "eggs/egg_list.h"
 #include "eggs/family_tree.h"
 #include "engine/data.h"
+#include "engine/script/interpreter.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"

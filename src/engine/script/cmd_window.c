@@ -4,6 +4,7 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/script/cmd_core.h"
 #include "engine/script/cmd_screen.h"
+#include "engine/script/interpreter.h"
 #include "engine/script/operand.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"

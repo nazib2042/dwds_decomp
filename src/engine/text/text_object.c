@@ -7,6 +7,7 @@
 #include "engine/system/setup.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"
+#include "engine/text/print_text.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/gauge.h"
 #include "engine/window/window.h"

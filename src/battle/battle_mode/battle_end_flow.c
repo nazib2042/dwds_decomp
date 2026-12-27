@@ -1,7 +1,7 @@
 #include "battle/battle_mode/battle_end_flow.h"
 #include "battle/battle_mode/battle.h"
-#include "battle/battle_mode/data.h"
 #include "battle/battle_mode/battle_rewards.h"
+#include "battle/battle_mode/data.h"
 #include "battle/battle_mode/panels.h"
 #include "battle/battle_mode/turn_order.h"
 #include "battle/battle_state.h"
@@ -11,6 +11,7 @@
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
 #include "engine/bg/bg_affine.h"
+
 /* match depends on the u8 index/bg parameters of these helpers, which
  * bg_layers.h declares as unprototyped s32 functions. */
 #define func_02085710 func_02085710_u8
@@ -22,6 +23,7 @@
 #undef func_0208577c
 #undef func_02086758
 #undef func_020867fc
+#include "battle/battle_mode/map_scroll.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 #include "engine/digimon/species_flags.h"
@@ -31,6 +33,7 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
 #include "engine/save/game_state.h"
+#include "engine/save/save_data.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"

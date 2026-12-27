@@ -3,9 +3,12 @@
 #include "engine/data.h"
 #include "engine/libs.h"
 #include "engine/system/system.h"
+#include "field/actors/actor_files.h"
 #include "field/map/data.h"
 #include "field/map/map_sprite.h"
 #include "field/map/map_sprite_draw.h"
+#include "field/map/map_state.h"
+#include "field/map/map_task_end.h"
 
 /* Scrolls the sub screen's map to (x, y) over value frames; -1 stops it
  * where it is. The destination is measured from the layer the map's data

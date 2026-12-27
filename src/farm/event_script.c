@@ -14,6 +14,8 @@
 #include "farm/data.h"
 #include "farm/events.h"
 #include "farm/farm_screen.h"
+#include "farm/farm_task.h"
+#include "farm/goods_placing.h"
 #include "field/actors/actor_walk.h"
 #include "nitro/pad.h"
 

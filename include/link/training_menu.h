@@ -3,8 +3,11 @@
 
 /* The training menu's steps of the link session: its two-button prompt. */
 
+#include "engine/data.h"
 #include "link/link_session.h"
 #include "types.h"
+
+extern s16 data_02135788[]; /* x and y of the two link training choice sprites, four s16 each */
 
 void closeLinkPrompt(struct LinkSession *session);
 void freeLinkSessionButtons(struct LinkSession *session);

@@ -1,6 +1,7 @@
 #include "menus/digimon/guide_slides.h"
 #include "engine/bg/bg_load.h"
 #include "engine/bg/bg_screen.h"
+#include "engine/save/game_state.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/display.h"

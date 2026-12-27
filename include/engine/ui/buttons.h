@@ -4,7 +4,16 @@
 /* The touch buttons and their groups, the overlay loader and the start of a
  * new game. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021e5ad8;
+extern s32 data_021e5ae4;
+extern s32 data_021e5ae8;
+extern s32 OVERLAY_IDS[];
+extern struct Button BUTTONS[32];
+extern u16 data_021271f4[][4];
+extern u16 data_0212720c[][4];
 
 /* The modes of loadOverlay, indexes of OVERLAY_IDS, which holds the
  * overlay each one loads. Three places hold one mode each: the field's (2 or

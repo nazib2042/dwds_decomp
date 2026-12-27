@@ -3,7 +3,13 @@
 
 /* The save's farms, their order and player goods, the Digimon flags and the farm text lookup. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 FARM_TEXTS[];
+extern s16 data_021e5ca4;
+extern struct DigimonItem data_021df9d0[8];
+extern s16 data_02127644[][2];
 
 struct Digimon;
 struct DigimonItem;

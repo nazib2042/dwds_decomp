@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct IconDisplay ICON_DISPLAY;
+
 /* The icon display of ov006's item menu (struct IconDisplay), and the drawing
  * of the item icons' display (func_0204e0c8). */
 

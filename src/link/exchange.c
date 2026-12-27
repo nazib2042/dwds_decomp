@@ -7,6 +7,7 @@
 #include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
+#include "engine/save/save_data.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"

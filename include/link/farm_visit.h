@@ -7,6 +7,11 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021da408;
+extern struct ExchangeData *data_021da40c;
+extern struct DigiEgg DIGI_EGGS[48];
+extern s16 data_02136c7c[]; /* the farm visit's event scripts */
+
 #ifdef LINK_FARM_VISIT_SOURCE
 
 struct Digimon;

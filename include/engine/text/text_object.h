@@ -4,7 +4,10 @@
 /* Window pictures (struct WindowImage): canvases texts are printed into,
  * put into windows; frames of graphics files; and the text flags. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 data_02117bb0[];
 
 /* WindowImage flags: what it owns or has been given. */
 #define WINDOW_IMAGE_PALETTE 0x1000 /* unk6 is the caller's, not the slot's */

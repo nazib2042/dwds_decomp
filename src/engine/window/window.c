@@ -4,6 +4,7 @@
 #include "engine/libs.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/text/font.h"
 
 /* Frees a graphics slot's buffers until the slot is no longer in use. */
 void func_020a95e4(s8 index) {

@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 DIAL_TASK_IDS[];
+
 /* A dial: a ring of positions turned by touch, run by a task of its own
  * (tickDial). Up to DIAL_COUNT are open at once, by the ids that
  * openDial returns. The Digimon guide picks its order with one. */

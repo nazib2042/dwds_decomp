@@ -1,7 +1,11 @@
 #ifndef MENUS_WIDGETS_UNIT_PANEL_SLOTS_H
 #define MENUS_WIDGETS_UNIT_PANEL_SLOTS_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct UnitPanelSlots UNIT_PANEL_SLOTS;
+extern s16 UNIT_PANEL_OFFSETS[UNIT_PANEL_SLOT_COUNT * 2]; /* each unit panel slot's offset: x, y */
 
 /* The unit panel slots (struct UnitPanelSlots), and the count of a number's
  * digits. */

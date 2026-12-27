@@ -6,6 +6,11 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021e33d8;
+extern s32 data_021e33dc;
+extern s16 data_021270dc[][2];
+extern s16 data_021270de[][2];
+
 struct Rect;
 
 BOOL func_020a7538(void);

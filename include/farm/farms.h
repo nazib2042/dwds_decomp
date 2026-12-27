@@ -4,7 +4,12 @@
 /* The farms and the goods in the save: making and deleting farms, their
  * levels, their digimon, and the goods, their stages and their data. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s8 FARM_ORDER[];
+extern struct Farm FARMS[4];
+extern struct FarmGoods PLAYER_GOODS[50];
 
 struct Farm;
 struct FarmGoods;

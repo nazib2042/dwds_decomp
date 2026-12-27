@@ -1,5 +1,6 @@
 #include "engine/digimon/game_data.h"
 #include "engine/data.h"
+#include "engine/digimon/digimon_records.h"
 #include "engine/digimon/species_flags.h"
 #include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"

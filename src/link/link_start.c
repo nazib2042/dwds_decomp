@@ -19,6 +19,7 @@
 #include "link/link_session.h"
 #include "link/wifi.h"
 #include "link/wifi_friend_roster.h"
+#include "link/wifi_friend_roster_data.h"
 
 /* The friend data func_020b51c4 returns, copied into a link session's block. */
 struct FriendData {

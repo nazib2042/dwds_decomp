@@ -11,6 +11,7 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
 #include "engine/save/game_state.h"
+#include "engine/save/save_data.h"
 #include "engine/script/cmd_core.h"
 #include "engine/script/interpreter.h"
 #include "engine/script/operand.h"

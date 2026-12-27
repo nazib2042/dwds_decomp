@@ -1,7 +1,10 @@
 #ifndef BATTLE_SPRITE_SLOTS_H
 #define BATTLE_SPRITE_SLOTS_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct SpriteSlot SPRITE_SLOTS[SPRITE_SLOT_COUNT];
 
 /* The battle's sprite table (struct SpriteSlot): sprites that forward their
  * changes once a frame to the sprite they own in a screen's sprite pool. */

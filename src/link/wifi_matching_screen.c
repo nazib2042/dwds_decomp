@@ -7,6 +7,7 @@
 #include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_buffers.h"
+#include "engine/save/progress.h"
 #include "engine/save/save_data.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"

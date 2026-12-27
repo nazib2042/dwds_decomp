@@ -1,6 +1,7 @@
 #include "battle/characters/chr_draw.h"
 #include "battle/battle_mode/battle_map.h"
 #include "battle/battle_mode/data.h"
+#include "battle/battle_mode/map_scroll.h"
 #include "battle/characters/chr.h"
 #include "battle/characters/data.h"
 #include "engine/libs.h"

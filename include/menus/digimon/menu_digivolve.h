@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct MenuDigivolveTask *MENU_DIGIVOLVE_TASK;
+
 /* The start of the conversion scene (startConvert), and the digivolution
  * scene the Digimon menu starts (startMenuDigivolve and func_0204801c) with its
  * task. */

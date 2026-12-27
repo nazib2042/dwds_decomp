@@ -1,7 +1,13 @@
 #ifndef MENUS_FIELD_MENU_PARTY_PANEL_H
 #define MENUS_FIELD_MENU_PARTY_PANEL_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s16 data_021167c4[];
+extern s8 data_021b4a08;
+extern s8 data_021b4a0c;
+extern struct PartyPanel PARTY_PANELS[PANEL_COUNT];
 
 /* The party panels (one for each Digimon of the party), and the freeing of
  * both kinds of panel. */

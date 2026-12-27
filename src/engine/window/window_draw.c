@@ -4,6 +4,8 @@
 #include "engine/sprite/sprite_create.h"
 #include "engine/sprite/sprite_draw.h"
 #include "engine/system/system.h"
+#include "engine/window/choice_dialog.h"
+#include "engine/window/dialogue_window.h"
 #include "engine/window/window.h"
 
 void func_020a8004(void);

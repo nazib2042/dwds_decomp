@@ -8,6 +8,9 @@
 
 #include "engine/data.h"
 
+extern s32 CHOICE_MENU_TASK;
+extern u8 data_02116b7c[];
+
 struct ScriptThread;
 
 /* The touch-button choice menu func_0208b7a0 runs, started by command 0x125;

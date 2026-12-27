@@ -11,6 +11,7 @@
 #include "engine/window/window_draw.h"
 #include "farm/data.h"
 #include "farm/farm_groups.h"
+#include "farm/goods_panel.h"
 #include "farm/results.h"
 #include "menus/widgets/menu_displays.h"
 #include "menus/widgets/status_window.h"

@@ -1,7 +1,18 @@
 #ifndef MENUS_WIDGETS_ITEM_DISPLAYS_H
 #define MENUS_WIDGETS_ITEM_DISPLAYS_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s16 data_0213566c[12];
+extern s16 data_02135684[12];
+extern s16 data_021356cc[12];
+extern struct ItemNameDisplay ITEM_NAME_DISPLAY[1];
+extern struct ItemRecordDisplay ITEM_RECORD_DISPLAY[1];
+extern struct EquipmentDisplay EQUIPMENT_DISPLAY[1];
+extern struct EquippedDisplay EQUIPPED_DISPLAY[1];
+extern struct BagDisplay BAG_DISPLAY[1];
+extern struct KeyItemDisplay KEY_ITEM_DISPLAY[1];
 
 /* The item and equipment displays: the key items, the item names, the bag, an
  * item's record, the equipment on a Digimon and a piece of equipment. */

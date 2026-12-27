@@ -3,7 +3,11 @@
 
 /* The Digiconvert screen's windows, scroll bar and lists. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u8 data_021168a0[];
+extern u8 data_021168c0[];
 
 struct Digiconvert;
 

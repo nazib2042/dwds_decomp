@@ -8,6 +8,7 @@
 #include "engine/ui/buttons.h"
 #include "engine/ui/gauge.h"
 #include "farm/data.h"
+
 /* match depends on func_020b4c80 returning s32: farm_groups.h declares it s8,
  * which drops the s16 conversion its caller does in the binary. */
 #define func_020b4c80 func_020b4c80_header_decl
@@ -35,6 +36,7 @@ s32 func_020b4c80(s32 id);
 #include "farm/farm_screen.h"
 #include "farm/farms.h"
 #include "farm/goods_panel.h"
+#include "farm/goods_placing.h"
 #include "farm/panel_digimon.h"
 #include "farm/panel_pages.h"
 #include "field/actors/actor_create_sub.h"

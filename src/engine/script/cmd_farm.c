@@ -11,6 +11,7 @@
 #include "engine/text/text_banks.h"
 #include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/choice_dialog.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "farm/data.h"

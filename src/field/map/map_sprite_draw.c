@@ -1,9 +1,11 @@
 #include "field/map/map_sprite_draw.h"
 #include "engine/data.h"
 #include "engine/system/setup.h"
+#include "field/actors/actor_files.h"
 #include "field/map/data.h"
 #include "field/map/map_character.h"
 #include "field/map/map_sprite.h"
+#include "field/map/map_state.h"
 #include "nitro/g2.h"
 
 /* Finds the frame of animation that shows frameTime frames into it, from the

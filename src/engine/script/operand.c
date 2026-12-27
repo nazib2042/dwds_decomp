@@ -11,6 +11,7 @@
 #include "engine/system/system.h"
 #include "engine/text/text_args.h"
 #include "engine/ui/buttons.h"
+#include "engine/window/dialogue_window.h"
 #include "field/actors/actor_commands.h"
 #include "field/actors/actor_files.h"
 #include "field/actors/actor_save_flash.h"

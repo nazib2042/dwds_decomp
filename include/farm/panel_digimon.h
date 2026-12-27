@@ -4,7 +4,10 @@
 /* The digimon panels (FARM_PANEL_DIGIMON and FARM_PANEL_DIGIMON_B): a
  * digimon's actor and its view. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021e5cb0;
 
 struct ActorView;
 struct Digimon;

@@ -1,7 +1,16 @@
 #ifndef BATTLE_BATTLE_STATE_H
 #define BATTLE_BATTLE_STATE_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u8 data_021bb8a8;
+extern u8 BATTLE_FLAGS;
+extern s8 data_021bb8b4;
+extern u8 data_021bb8b8;
+extern s16 data_021bb8bc;
+extern s32 data_021bb8c0[5];
+extern u8 data_021bc1b4[];
 
 /* The battle's state: its flags and the values the field gives it, and the
  * link partner's equipment. */

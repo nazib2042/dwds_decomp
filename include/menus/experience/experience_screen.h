@@ -7,6 +7,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_02119350[];
+
 /* The task of the experience screen (func_0209f2b0), as far as the code in C
  * reads it. */
 struct ExpScreen {

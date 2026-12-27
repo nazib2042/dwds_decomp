@@ -1,7 +1,10 @@
 #ifndef MENUS_WIDGETS_NUMBER_DISPLAY_H
 #define MENUS_WIDGETS_NUMBER_DISPLAY_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct NumberDisplay NUMBER_DISPLAYS[NUMBER_DISPLAY_COUNT];
 
 /* The number displays (struct NumberDisplay) of the status window. */
 

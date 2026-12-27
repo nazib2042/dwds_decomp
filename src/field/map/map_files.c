@@ -9,8 +9,9 @@
 #include "field/actors/actor_commands.h"
 #include "field/map/data.h"
 #include "field/map/map_character.h"
-#include "field/map/map_sprite.h"
 #include "field/map/map_collision.h"
+#include "field/map/map_sprite.h"
+#include "field/map/map_state.h"
 
 void func_02080f2c(u16 id);
 

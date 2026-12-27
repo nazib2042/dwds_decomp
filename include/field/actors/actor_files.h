@@ -7,6 +7,31 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct MapCharacter data_02107f34[];
+extern u16 data_02107f3a[];
+extern char data_021382c8[];
+extern char data_021382cc[];
+extern s8 data_021ea308[615];
+extern u8 data_021ea0a0[615];
+extern s8 data_021ea570[641];
+extern void *data_021eab20[615];
+extern u16 data_02107f36[][4];
+extern u16 data_02107f38[][4];
+extern struct MapPaletteFile data_021ed7f4[641]; /* the map characters' palette files */
+extern s8 data_021382f8[];
+extern s8 data_021382fc[];
+extern char data_021382d8[];
+extern char data_021382dc[];
+extern char data_021382e8[];
+extern char data_021382ec[];
+extern char data_02138308[];
+extern char data_0213830c[];
+extern char data_02138318[];
+extern char data_0213831c[];
+extern s8 data_021e9e38[615];
+extern void *data_021eb4bc[615];
+extern void *data_021ebe58[615];
+
 /* The bits of an actor's flags. */
 enum ActorFlag {
     ACTOR_ACTIVE           = 0x1,

@@ -7,6 +7,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021f5c7c;
+extern s32 data_021f5c80;
+
 /* The state that ends a staff roll task. */
 #define STAFF_ROLL_END 10000
 

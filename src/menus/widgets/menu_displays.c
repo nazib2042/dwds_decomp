@@ -8,6 +8,14 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
+#include "menus/widgets/digimon_detail.h"
+#include "menus/widgets/icon_display.h"
+#include "menus/widgets/item_displays.h"
+#include "menus/widgets/item_menu_panel.h"
+#include "menus/widgets/number_display.h"
+#include "menus/widgets/skill_displays.h"
+#include "menus/widgets/status_window.h"
+#include "menus/widgets/unit_panel_slots.h"
 #include "menus/widgets/window_anim.h"
 
 /* Frees the back button's group. Written out three times: twice inside

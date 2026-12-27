@@ -7,6 +7,18 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern u8 DISPLAY_READY;
+extern u8 MAIN_LAYERS_SHOWN;
+extern u8 SUB_LAYERS_SHOWN;
+extern u16 DISPLAY_FLAGS;
+extern struct VramTransfer *VRAM_TRANSFER_END;
+extern s32 *VRAM_TRANSFER_DATA;
+extern s32 SUB_BG_PRIORITIES[BG_LAYER_COUNT];
+extern s32 MAIN_BG_PRIORITIES[BG_LAYER_COUNT];
+extern struct VramTransfer VRAM_TRANSFERS[];
+extern s32 VBLANK_CALLBACK_COUNT;
+extern void (*data_021bc718[16])();
+
 /* Flags of DISPLAY_FLAGS; initDisplay clears 2 and sets 4. */
 #define DISPLAY_FLAG_2 0x2
 #define DISPLAY_FLAG_4 0x4

@@ -4,7 +4,10 @@
 /* The snapshot of the actors kept over a battle, the actors' palette flash
  * and more of the route codes. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u8 data_021e0ccc[];
 
 struct Actor;
 

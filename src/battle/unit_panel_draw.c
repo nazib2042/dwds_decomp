@@ -1,5 +1,6 @@
 #define BATTLE_UNIT_PANEL_DRAW_SOURCE
 #include "battle/unit_panel_draw.h"
+
 #undef BATTLE_UNIT_PANEL_DRAW_SOURCE
 #include "battle/battle_state.h"
 #include "battle/exp_level_up.h"
@@ -9,6 +10,7 @@
 #define queueSlotSprite queueSlotSprite_s16
 #include "battle/sprite_slots.h"
 #undef queueSlotSprite
+#include "battle/unit_panels.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 #include "engine/palette/palette_fade.h"

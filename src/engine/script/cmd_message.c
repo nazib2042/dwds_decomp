@@ -11,6 +11,7 @@
 #include "engine/system/system.h"
 #include "engine/ui/buttons.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/dialogue_window.h"
 #include "farm/open_results.h"
 #include "farm/results.h"
 #include "field/actors/actor_save_flash.h"

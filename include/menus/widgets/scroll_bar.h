@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 SCROLL_BAR_IDS[8]; /* the scroll bars' task ids, -1 for none */
+
 /* The opening of the field menu, and the scroll bars (8 slots of tasks). */
 
 #define FIELD_MENU_TASK_PRIORITY 0x11A

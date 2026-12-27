@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct ItemMenuPanel ITEM_MENU_PANELS[PANEL_COUNT];
+
 /* The item panels of ov006's item menu (struct ItemMenuPanel), and the
  * drawing of the key items' display (func_0204ed70). */
 

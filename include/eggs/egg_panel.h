@@ -7,6 +7,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021da3fc;
+
 /* The menu func_02095c4c runs (engine/script/interpreter.c), started by func_020964ec
  * under UI flag 0xE; it opens the DigiEgg panel on egg, with unk20 for the
  * panel's palette and unk22 for its unk21. */

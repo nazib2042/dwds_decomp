@@ -9,6 +9,7 @@
 #include "engine/text/font.h"
 #include "engine/text/text_banks.h"
 #include "engine/ui/buttons.h"
+#include "engine/ui/digimon_list.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "farm/data.h"

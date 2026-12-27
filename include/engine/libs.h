@@ -4,7 +4,15 @@
 /* The library functions the game's code calls, with the SDK or runtime functions they are where
  * known. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_0212acc8;
+extern s32 data_0212ad04;
+extern s32 data_0212af20;
+extern s32 (*data_0213e488)();
+extern s32 data_0213e490;
+extern u8 data_0212ad34[];
 
 /* NitroSystem's expanded heap (NNS_FndExpHeap), which the game's two heaps are */
 struct NNSiFndHeapHead;

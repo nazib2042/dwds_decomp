@@ -3,7 +3,11 @@
 
 /* Placing goods on a spot of the farm's layout, and opening the goods panel. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021e5cb4;
+extern s32 data_021e5cc4;
 
 struct ButtonGroup;
 struct FarmTaskState;

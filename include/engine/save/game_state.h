@@ -7,6 +7,10 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021da78c;
+extern u8 data_02127678[];
+extern struct SpeciesRecord SPECIES_RECORDS[426];
+
 /* The task that counts the play time (func_020a0130). */
 struct PlayTimeTask {
     struct Task task;

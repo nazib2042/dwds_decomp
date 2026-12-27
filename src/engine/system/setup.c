@@ -7,6 +7,7 @@
 #include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
+#include "engine/save/progress.h"
 #include "engine/save/save_data.h"
 #include "engine/system/display.h"
 #include "engine/ui/buttons.h"

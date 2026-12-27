@@ -7,6 +7,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s16 data_021283d4[]; /* the skill pages' tabs, 4 each: x, y, width and height */
+extern s16 data_02128424[]; /* the section menu's six buttons, 4 each: x, y, width and height */
+
 struct StatsScreen;
 
 /* The ability pages: one for each of a Digimon's four abilities and one for its

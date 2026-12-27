@@ -3,7 +3,10 @@
 
 /* Text labels: texts drawn as sprites and the text printer task. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 data_021da570[0x100]; /* the expanded text of func_0209e9cc */
 
 struct WindowImage;
 

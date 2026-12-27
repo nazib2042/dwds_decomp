@@ -4,7 +4,12 @@
 /* The actors' states that follow the party's leader, and the screens' tasks
  * that run and draw the actors. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct Actor *data_021e9cb8[48];
+extern struct Actor *data_021e9d78[48];
+extern struct FollowTrail FOLLOW_TRAIL;
 
 struct Actor;
 

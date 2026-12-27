@@ -3,9 +3,11 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/script/cmd_core.h"
 #include "engine/script/cmd_thread.h"
+#include "engine/script/interpreter.h"
 #include "engine/script/operand.h"
 #include "engine/system/system.h"
 #include "engine/ui/gauge.h"
+#include "engine/window/dialogue_window.h"
 #include "field/map/map_state.h"
 
 /* Command 0x98: fades the sub screen's palettes out (func_0208f668). */

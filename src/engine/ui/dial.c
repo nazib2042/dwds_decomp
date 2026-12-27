@@ -2,7 +2,9 @@
 #include "engine/data.h"
 #include "engine/input/touch.h"
 #include "engine/libs.h"
+#include "engine/system/setup.h"
 #include "engine/system/system.h"
+#include "field/map/map_state.h"
 
 /* Opens a dial with params and returns its task id, or -1 when all four are
  * open. */

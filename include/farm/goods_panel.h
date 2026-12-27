@@ -4,7 +4,11 @@
 /* The goods panel: the window that shows goods, its texts, and the goods
  * list's sorting. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021e5cb8;
+extern struct BgGraphics data_021e5cd8;
 
 struct Window;
 

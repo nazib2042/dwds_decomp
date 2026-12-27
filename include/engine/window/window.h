@@ -4,7 +4,15 @@
 /* The windows of both screens: creating, querying, moving and closing them and their graphics
  * slots. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 *data_021e33f8[16];
+extern u16 *data_021e3438[16];
+extern struct Window WINDOWS[8];
+extern struct GfxSlot GFX_SLOTS[24];
+extern u16 data_021e3ad8[0x800];
+extern u16 data_021e4ad8[0x800];
 
 struct GfxSlot;
 struct Window;

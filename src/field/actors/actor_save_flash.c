@@ -5,6 +5,8 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/ui/captions.h"
 #include "field/actors/actor_files.h"
+#include "field/actors/actor_tasks.h"
+#include "field/actors/actor_update.h"
 #include "field/actors/route_commands.h"
 
 /* Adds to the main screen's actor's route: set its animation. */

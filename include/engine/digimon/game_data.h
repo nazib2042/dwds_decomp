@@ -4,7 +4,33 @@
 /* Loading the game's data files: species, enemy, skill, encounter, item and equipment records, and
  * the Digimon lookups. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u8 data_0210bc6c[50][0x18];
+extern s32 data_0210c6a4;
+extern u8 data_0210c11c[][8];
+extern u8 data_02113698[][0x18];
+extern u16 data_021da778;
+extern u16 data_021da77c;
+extern u16 data_021da780;
+extern u16 data_021da784;
+extern u16 data_021da788;
+extern char data_02137658[];
+extern char data_0213765c[];
+extern char data_02137668[];
+extern char data_0213766c[];
+extern char data_02137678[];
+extern char data_0213767c[];
+extern char data_02137688[];
+extern char data_0213768c[];
+extern char data_02137698[];
+extern char data_0213769c[];
+extern u8 data_021da998[];
+extern u8 data_021dac48[];
+extern u8 data_021daf28[];
+extern u8 data_021da798[];
+extern u8 data_021db278[];
 
 struct EnemyData;
 struct EncounterRecord;

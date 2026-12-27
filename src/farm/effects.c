@@ -24,6 +24,7 @@
 #include "farm/events.h"
 #include "farm/farm_groups.h"
 #include "farm/farm_screen.h"
+#include "farm/farm_task.h"
 #include "farm/farms.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"

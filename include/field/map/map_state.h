@@ -3,8 +3,16 @@
 
 /* Stopping and restoring the screens' maps, and their tasks. */
 
+#include "engine/data.h"
 #include "field/map/data.h"
 #include "types.h"
+
+extern struct MapState MAIN_MAP_STATE; /* the main screen's */
+extern struct MapState SUB_MAP_STATE; /* the sub screen's */
+extern u8 data_021e0cc8[];
+extern s32 data_021ab808[];
+extern s32 data_021ab848[];
+extern u8 data_021e31f8[];
 
 struct ScriptThread;
 

@@ -7,6 +7,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021da404;
+
 #define EGG_LIST_ROWS 3
 #define EGG_LIST_MAX_TOP 7 /* the last first row: 10 eggs in all */
 

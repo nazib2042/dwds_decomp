@@ -7,6 +7,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s32 data_021da414;
+extern void *data_021da410;
+
 /* The order of the farms, which packExchangeData copies as a whole, a byte at a
  * time: slots of farms, -1 for none (struct SaveData's farmOrder). */
 struct FarmOrder {

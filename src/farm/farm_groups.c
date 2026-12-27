@@ -12,7 +12,9 @@
 #include "farm/exit_question.h"
 #include "farm/farm_commands.h"
 #include "farm/farm_queries.h"
+#include "farm/farm_task.h"
 #include "farm/farms.h"
+#include "farm/goods_placing.h"
 
 /* Deletes a friend from the roster and moves the later ones down.
  * func_020f0d60 deletes one and clears it (strongly inferred to be

@@ -4,6 +4,21 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern u32 data_02135fe4[3];
+extern u16 data_02135ff0[12];
+extern u16 data_02136008[12];
+extern struct TouchRect data_02136020[11];
+extern struct TouchRect data_02136078[11];
+extern struct TouchRect data_021360d0[12];
+extern struct TouchRect data_02136130[13];
+extern struct TouchRect data_02136198[13];
+extern struct TouchRect data_02136200[13];
+extern struct TouchRect data_02136268[13];
+extern u16 data_021362d0[66];
+extern u16 data_02136354[66];
+extern u16 data_021363d8[66];
+extern struct NameEntrySprite data_02136474[17];
+
 /* The name entry screen: a keyboard of three pages on the touch screen, which
  * the script commands open to name the player or a Digimon (engine/palette/palette_buffers.c). */
 

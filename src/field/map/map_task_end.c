@@ -11,11 +11,11 @@
 #include "field/actors/actor_create.h"
 #include "field/map/data.h"
 #include "field/map/map.h"
+#include "field/map/map_clear.h"
+#include "field/map/map_collision.h"
 #include "field/map/map_files.h"
 #include "field/map/map_sprite.h"
 #include "field/map/map_state.h"
-#include "field/map/map_clear.h"
-#include "field/map/map_collision.h"
 #include "nitro/g2.h"
 #include "nitro/gx.h"
 

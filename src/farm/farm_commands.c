@@ -24,6 +24,7 @@
 #include "farm/farm_task.h"
 #include "farm/farms.h"
 #include "farm/goods_panel.h"
+#include "farm/goods_placing.h"
 #include "farm/open_pick_farm.h"
 #include "farm/panel_digimon.h"
 #include "farm/panel_pages.h"

@@ -4,6 +4,7 @@
 #include "engine/system/system.h"
 #include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
+#include "field/actors/actor_update.h"
 #include "field/map/data.h"
 #include "field/map/map_clear.h"
 

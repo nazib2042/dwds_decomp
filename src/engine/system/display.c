@@ -5,6 +5,7 @@
 #include "engine/input/touch.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/script/interpreter.h"
 #include "engine/system/system.h"
 #include "nitro/gx.h"
 

@@ -4,6 +4,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern struct FieldMenuTask *FIELD_MENU_TASK;
+
 /* The field menu: its task (tickFieldMenu) picks one of six entries (the
  * Digimon, the items, the quests, the farm groups, the tamer and the save
  * screens). The setup and teardown of its backgrounds, text slots and VRAM. */

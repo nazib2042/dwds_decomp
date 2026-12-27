@@ -5,8 +5,13 @@
 #include "engine/system/display_modes.h"
 #include "field/actors/actor_create.h"
 #include "field/actors/actor_files.h"
+#include "field/actors/actor_save_flash.h"
+#include "field/actors/actor_update.h"
+#include "field/actors/route_commands.h"
 #include "field/map/data.h"
 #include "field/map/map_clear.h"
+#include "field/map/map_state.h"
+#include "field/map/map_task_end.h"
 
 /* Restores the sub screen's actors from the snapshot data_021e0ccc: brings
  * back every record that isn't empty and whose actor is gone, reconstitutes

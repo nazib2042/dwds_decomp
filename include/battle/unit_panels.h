@@ -1,7 +1,19 @@
 #ifndef BATTLE_UNIT_PANELS_H
 #define BATTLE_UNIT_PANELS_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct UnitStatus UNIT_STATUS[UNIT_COUNT];
+extern struct UnitPanel UNIT_PANELS[UNIT_PANEL_COUNT];
+extern s8 data_021bb7d4;
+extern u8 data_021bb7d8;
+extern u8 data_021bb7dc;
+extern u16 data_021bb7e0[16];
+extern u16 data_021bb800[2][19];
+extern u16 data_021bb84c[2][23];
+extern u8 UNIT_CHANGES[UNIT_COUNT];
+extern s8 PANEL_UNITS[UNIT_PANEL_COUNT];
 
 /* The battle units' panels: what they show of the units, and moving and drawing
  * them once a frame. Then a few lists and modes that the shop screens of

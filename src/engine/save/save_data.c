@@ -6,6 +6,7 @@
 #include "engine/libs.h"
 #include "engine/palette/palette_upload.h"
 #include "engine/save/card_backup.h"
+#include "engine/save/progress.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "engine/text/font.h"

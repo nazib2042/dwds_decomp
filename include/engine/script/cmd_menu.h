@@ -7,6 +7,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern u16 data_02116b58[];
+
 struct ScriptThread;
 
 #define LIST_MENU_ENTRY_COUNT 17

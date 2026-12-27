@@ -20,8 +20,10 @@
 #include "farm/farm_commands.h"
 #include "farm/farm_groups.h"
 #include "farm/farm_screen.h"
+#include "farm/farms.h"
 #include "farm/goods_panel.h"
 #include "farm/goods_placing.h"
+#include "farm/panel_digimon.h"
 #include "link/sjis.h"
 #include "nitro/gx.h"
 

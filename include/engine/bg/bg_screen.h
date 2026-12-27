@@ -1,7 +1,10 @@
 #ifndef ENGINE_BG_BG_SCREEN_H
 #define ENGINE_BG_BG_SCREEN_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern struct SpriteOffset SPRITE_OFFSETS[13]; /* the 13th, all zero, when no id matches */
 
 /* The sprites' creation at a place, the screen of two backgrounds
  * (tickBgScreen) and the clearing of both screens. */

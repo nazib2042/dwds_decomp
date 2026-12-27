@@ -4,7 +4,11 @@
 /* The Digimon guide's texts in its windows and their text windows
  * (data_ov006_0229f770), and the main screen's sprites 6 to 9. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_0210af2c[];
+extern s32 data_0210afa4[];
 
 void func_ov006_02298640(void);
 void func_ov006_02298cc4(void);

@@ -1,7 +1,10 @@
 #ifndef MENUS_DIGICONVERT_CONVERT_CAPTIONS_H
 #define MENUS_DIGICONVERT_CONVERT_CAPTIONS_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern u16 data_0210adc8[];
 
 /* The captions' text slot and slots, and the result of the conversion
  * scene. */

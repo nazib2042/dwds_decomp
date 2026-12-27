@@ -7,6 +7,7 @@
 #include "field/map/data.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
+#include "field/map/map_state.h"
 #include "field/map/map_task_end.h"
 #include "types.h"
 

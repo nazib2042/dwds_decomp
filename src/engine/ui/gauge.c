@@ -8,6 +8,7 @@
 #include "engine/system/display.h"
 #include "engine/system/setup.h"
 #include "engine/system/system.h"
+#include "engine/text/text_object.h"
 #include "engine/ui/digimon_list.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"

@@ -3,7 +3,9 @@
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/save/progress.h"
+#include "engine/save/save_data.h"
 #include "engine/script/cmd_core.h"
+#include "engine/script/interpreter.h"
 #include "engine/sprite/sprite.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
@@ -15,6 +17,7 @@
 #include "engine/window/window_draw.h"
 #include "field/actors/actor_save_flash.h"
 #include "link/exchange_data.h"
+#include "link/farm_visit.h"
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 

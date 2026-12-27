@@ -12,6 +12,7 @@
 #include "engine/text/window_text.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
+#include "menus/widgets/item_displays.h"
 #include "menus/widgets/text_list.h"
 
 /* Redraws the key item display: places its sprites, then, when it changed,

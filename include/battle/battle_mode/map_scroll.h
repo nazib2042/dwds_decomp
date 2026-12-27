@@ -7,6 +7,9 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern u8 TOUCH_SCROLL_ENABLED;
+extern struct MapScroll BATTLE_MAP_SCROLL;
+
 void setMapScroll(s16 x, s16 y);
 void enableTouchScroll(void);
 void disableTouchScroll(void);

@@ -1,4 +1,5 @@
 #include "eggs/egg_list.h"
+#include "eggs/egg_breeding.h"
 #include "eggs/egg_panel.h"
 #include "engine/data.h"
 #include "engine/palette/palette_buffers.h"

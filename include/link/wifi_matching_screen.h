@@ -6,6 +6,8 @@
 #include "engine/data.h"
 #include "types.h"
 
+extern s16 data_021357d8[]; /* the Wi-Fi matching screen's sprite positions */
+
 #ifdef LINK_WIFI_MATCHING_SCREEN_SOURCE
 /* The work block of a Wi-Fi matching session, 0x60 bytes: its backgrounds
  * and its six main screen sprites, -1 for none. */

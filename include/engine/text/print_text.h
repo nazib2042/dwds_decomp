@@ -4,7 +4,13 @@
 /* Printing texts into text canvases, the text flags, and setting up numbers drawn
  * with sprites. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s16 data_021e33c8;
+extern u16 data_021e33cc;
+extern u8 data_02127144[];
+extern u8 data_02127164[];
 
 void func_020a57e0(s16 value);
 void func_020a57f0(s16 flags);

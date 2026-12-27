@@ -1,7 +1,15 @@
 #ifndef ENGINE_BG_BG_AFFINE_H
 #define ENGINE_BG_BG_AFFINE_H
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 MENU_DIGIVOLVE_TASK_ID; /* the task id of the scene from the Digimon menu */
+extern u8 SUB_BG_AFFINE_CHANGED[2]; /* the sub screen's BG2 and BG3 affine parameters changed */
+extern u8 MAIN_BG_AFFINE_CHANGED[2]; /* the main screen's */
+extern struct BgAffine MAIN_BG_AFFINE[2]; /* the main screen's BG2 and BG3 */
+extern struct BgAffine SUB_BG_AFFINE[2]; /* the sub screen's */
+extern void *data_0213537c[]; /* the background graphics entries, each a list of file paths */
 
 /* The affine (rotated and scaled) backgrounds: BG2 and BG3 of both screens,
  * and the start of the digivolution scene from the Digimon menu. */

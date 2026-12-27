@@ -21,6 +21,7 @@
 #include "engine/window/window.h"
 #include "farm/farm_groups.h"
 #include "link/link_start.h"
+#include "link/wifi.h"
 #include "link/wifi_connect.h"
 #include "link/wifi_friend_roster_data.h"
 #include "menus/widgets/scroll_bar.h"

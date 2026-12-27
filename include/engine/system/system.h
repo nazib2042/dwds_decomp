@@ -6,6 +6,37 @@
 #include "engine/ui/buttons.h"
 #include "types.h"
 
+extern char PATH_SOUND_DATA[]; /* "/dat/snd/sound_data.sdat" */
+extern u16 TASK_COUNT;
+extern struct Task *CURRENT_TASK;
+extern struct TaskSlot TASK_SLOTS[80];
+extern u16 GAME_PAD_IGNORED_KEYS;
+extern s32 GAME_PAD_DISABLED;
+extern struct Pad GAME_PAD;
+extern struct Pad RAW_PAD;
+extern s32 SOUND_HEAP;
+extern s32 SOUND_ARCHIVE;
+extern u8 SOUND_HEAP_MEMORY[];
+extern s32 MAIN_FADE_FRAMES;
+extern struct NNSiFndHeapHead *MAIN_HEAP;
+extern s32 HEAP_INITIAL_FREE;
+extern s32 HEAP_BLOCK_COUNT;
+extern u32 HEAP_PEAK_USE;
+extern struct NNSiFndHeapHead *SMALL_HEAP;
+extern s32 SUB_FADE_STEP;
+extern s32 SUB_FADE_TARGET;
+extern s32 SUB_FADE_BRIGHTNESS;
+extern s32 SUB_FADE_FRAMES;
+extern s32 MAIN_FADE_TASK_ID;
+extern s32 MAIN_FADE_STEP;
+extern s32 MAIN_FADE_TARGET;
+extern s32 MAIN_FADE_BRIGHTNESS;
+extern s32 SUB_FADE_TASK_ID;
+extern struct Task **FREE_TASK_SLOTS_TOP; /* the free slots' top, = FREE_TASK_SLOTS */
+extern u32 RANDOM_SEED;          /* the random seed */
+extern u32 NEXT_TASK_ID;           /* the next task's id */
+extern struct Task *FREE_TASK_SLOTS[80]; /* the free slots, NULL once taken */
+
 /* The game's systems: the tasks, the random numbers, the pads, the sound,
  * the screens' fades, the loading of files, the VRAM and the heaps. */
 

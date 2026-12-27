@@ -4,7 +4,14 @@
 /* Species and where the Digimon kept are: the species table data_02111bf8,
  * the stages, and counts of the Digimon kept. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_02111c00[][4];
+extern u16 data_02111c04[];
+extern u16 data_02111c06[];
+extern s32 data_02111bf8[][4];
+extern s32 data_02111bfc[][4];
 
 /* The stages, as the texts 32 to 37 of data_0210b7f0 name them. */
 #define STAGE_IN_TRAINING 0

@@ -5,7 +5,13 @@
  * and of the screens, background scrolls, the name entry, programs, the
  * party and touch jumps, and the story flags. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern void (*data_021366a4[])(void);
+extern s32 (*data_021366b8[])(void);
+extern void (*data_02136684[])(void);
+extern s32 (*data_02136694[])(void);
 
 struct ScriptThread;
 

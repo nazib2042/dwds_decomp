@@ -6,6 +6,7 @@
 #include "engine/palette/palette_fade.h"
 #include "engine/system/display.h"
 #include "engine/system/system.h"
+#include "engine/text/font.h"
 #include "engine/text/print_text.h"
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"

@@ -2,6 +2,7 @@
 #include "engine/sprite/sprite_draw.h"
 #include "engine/data.h"
 #include "engine/libs.h"
+#include "engine/movie/movie_player.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
 #include "engine/system/setup.h"

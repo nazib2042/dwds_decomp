@@ -4,7 +4,14 @@
 /* Save progress: the play time, the link battle records and the family
  * trees. */
 
+#include "engine/data.h"
 #include "types.h"
+
+extern s32 data_021da770;
+extern s16 data_021da774;
+extern struct LinkRecords data_021e0af8;
+extern u8 data_02127030[];
+extern struct PlayTime PLAY_TIME;
 
 struct Digimon;
 struct DigimonAncestor;

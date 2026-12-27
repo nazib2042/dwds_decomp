@@ -1,4 +1,5 @@
 #include "engine/script/interpreter.h"
+#include "eggs/egg_breeding.h"
 #include "eggs/egg_hatch.h"
 #include "eggs/egg_list.h"
 #include "eggs/egg_panel.h"
@@ -8,6 +9,7 @@
 #include "engine/digimon/digimon_records.h"
 #include "engine/palette/palette_buffers.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/script/cmd_choice.h"
 #include "engine/script/cmd_core.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
