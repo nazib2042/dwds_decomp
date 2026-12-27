@@ -10,6 +10,7 @@
 #include "field/actors/actor_walk.h"
 #include "field/event_scripts/data.h"
 #include "field/map/data.h"
+#include "field/map/map_files.h"
 #include "field/map/map_state.h"
 
 /* Command: makes an actor at a point, or at the right and bottom of a sub

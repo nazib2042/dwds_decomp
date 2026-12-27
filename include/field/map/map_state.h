@@ -3,6 +3,7 @@
 
 /* Stopping and restoring the screens' maps, and their tasks. */
 
+#include "field/map/data.h"
 #include "types.h"
 
 struct ScriptThread;
@@ -22,5 +23,14 @@ void func_ov000_021fbd40(struct ScriptThread *thread);
 void restoreSubMap(void);
 void func_ov000_021fbe88(void);
 void func_ov000_021fbec0(void);
+
+extern s16 data_021abbee;
+extern s16 data_021abbf2;
+extern s16 data_021abc02;
+extern s16 data_021abc06;
+extern s16 data_021abc0a;
+extern s16 data_021abc0e;
+extern s16 data_021abc12;
+extern s16 data_021abc16;
 
 #endif /* FIELD_MAP_MAP_STATE_H */

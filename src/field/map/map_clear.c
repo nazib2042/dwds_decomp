@@ -3,6 +3,7 @@
 #include "engine/libs.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
+#include "field/map/map_collision.h"
 #include "nitro/g2.h"
 #include "nitro/mi.h"
 #include "nitro/mmap.h"

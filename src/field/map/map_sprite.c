@@ -6,6 +6,7 @@
 #include "engine/system/display.h"
 #include "engine/system/system.h"
 #include "field/map/data.h"
+#include "field/map/map_character.h"
 #include "field/map/map_sprite_draw.h"
 
 /* Makes a main screen map sprite of map character `character` at x, y with

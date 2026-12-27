@@ -5,7 +5,9 @@
 #include "engine/system/system.h"
 #include "field/actors/actor_files.h"
 #include "field/map/data.h"
+#include "field/map/map.h"
 #include "field/map/map_character.h"
+#include "field/map/map_task_end.h"
 #include "types.h"
 
 void func_ov000_021fd41c(void);

@@ -1,6 +1,7 @@
 #include "field/map/map_sub_character.h"
 #include "field/map/data.h"
 #include "field/map/map_character.h"
+#include "field/map/map_files.h"
 
 /* Loads a pair of map characters, value and the next one, into the sub
  * screen's character slot index. */

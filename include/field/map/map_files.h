@@ -3,6 +3,7 @@
 
 /* A map's files from /dat/map/: its .a file and its rectangles. */
 
+#include "field/map/data.h"
 #include "types.h"
 
 struct Actor;
@@ -31,5 +32,24 @@ void getMainMapRect(s32 index, s16 *left, s16 *top, s16 *right, s16 *bottom, u16
 void setSubMapRect(s32 index, s16 left, s16 top, s16 right, s16 bottom, u16 value);
 void func_ov000_02201fc0(s32 map);
 void func_ov000_02202048(s32 map);
+
+extern u8 data_ov000_0220d950;
+extern u8 data_ov000_0220d954;
+extern u16 data_ov000_0220d958;
+extern u16 data_ov000_0220d95c;
+extern u16 SUB_MAP_CHARACTER_SLOTS[16];
+extern struct MapRect SUB_MAP_RECTS[32];
+extern char *data_ov000_0220a860[];
+extern char data_ov000_0220aba8[];
+extern char data_ov000_0220abb4[];
+extern struct MapGraphics *data_ov000_0220d960;
+extern struct MapGraphics *data_ov000_0220d964;
+extern u16 data_ov000_0220d968[16];
+extern s32 data_ov000_0220d900;
+extern s32 data_ov000_0220d904;
+extern struct MapRect MAIN_MAP_RECTS[32];
+extern char *data_ov000_02203468[][8];
+extern char data_ov000_0220ab90[];
+extern char data_ov000_0220ab9c[];
 
 #endif /* FIELD_MAP_MAP_FILES_H */

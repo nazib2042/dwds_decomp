@@ -16,6 +16,7 @@
 #include "field/map/map.h"
 #include "field/map/map_character.h"
 #include "field/map/map_files.h"
+#include "field/map/map_task_end.h"
 #include "nitro/gx.h"
 
 /* Updates the sub screen's map each frame: clamps its scroll and its layers'

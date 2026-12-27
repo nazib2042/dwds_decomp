@@ -4,6 +4,7 @@
 /* Buffers of each screen's map, and hit tests against the map (not decompiled
  * yet). */
 
+#include "field/map/data.h"
 #include "types.h"
 
 struct Actor;
@@ -18,5 +19,10 @@ void func_ov000_022007a8(void);
 void func_ov000_02200838(void);
 void func_ov000_022011cc(s32 *rect, s32 *pos, struct Actor *actor);
 void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor);
+
+extern void *data_ov000_0220d908;
+extern void *data_ov000_0220d90c;
+extern void *data_ov000_0220d910[8];
+extern void *data_ov000_0220d930[8];
 
 #endif /* FIELD_MAP_MAP_COLLISION_H */

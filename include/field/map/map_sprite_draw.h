@@ -4,6 +4,7 @@
 /* Drawing the map sprites: their sprite VRAM, their order, their animations
  * and the tasks that draw them. */
 
+#include "field/map/data.h"
 #include "types.h"
 
 struct MapAnimFrame;
@@ -17,5 +18,8 @@ void sortMainMapSprites(void);
 void tickSubMapSprites(void);
 void tickMainMapSprites(void);
 s16 findMapAnimFrame(struct MapAnimFrame **frame, u16 animation, s16 *frameTime);
+
+extern struct MapSprite *SUB_MAP_SPRITE_ORDER[MAP_SPRITE_COUNT];
+extern struct MapSprite *MAIN_MAP_SPRITE_ORDER[MAP_SPRITE_COUNT];
 
 #endif /* FIELD_MAP_MAP_SPRITE_DRAW_H */

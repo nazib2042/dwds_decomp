@@ -2,6 +2,7 @@
 #include "engine/data.h"
 #include "engine/system/setup.h"
 #include "field/map/data.h"
+#include "field/map/map_character.h"
 #include "field/map/map_sprite.h"
 #include "nitro/g2.h"
 
