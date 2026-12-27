@@ -29,7 +29,7 @@ As of 2026-12-27, all 3665 of the game's functions are C and match (100%):
 figures count the game alone, the ARM9 program's game code and overlays 0, 1,
 2, 5 and 6, from objdiff's report and the functions' sizes in `symbols.txt`.
 `tools/progress.py` also prints objdiff's totals for all modules (3,665 of
-7,376 functions), which include the libraries.
+7,386 functions), which include the libraries.
 
 ## The ROM
 
