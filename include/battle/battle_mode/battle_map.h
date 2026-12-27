@@ -4,6 +4,7 @@
 /* The battle map: its files in /dat/btmap/, its scroll and the task that
  * scrolls it. */
 
+#include "battle/battle_mode/data.h"
 #include "types.h"
 
 void startMapScrollTask(void);
