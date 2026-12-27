@@ -65,4 +65,16 @@ void func_ov005_022883e0(s32 digimon, s32 id, s32 item);
 void giveFarmGoodsEffects(s32 id, s32 digimon);
 void func_ov005_02288e40(s32 index);
 
+extern s32 data_ov005_022a1d0c;
+extern s16 data_ov005_022a1d00;
+extern s32 data_ov005_022a1d1c;
+extern s32 FARM_SCREEN_TASK_ID;
+extern s32 data_ov005_022a1d2c;
+extern s32 FARM_DAY_LENGTH;
+extern s32 data_ov005_022a1d9c[];
+extern u16 FARM_DIGIMON_ACTORS[];
+extern u16 data_ov005_022a1d4c[];
+extern u16 data_ov005_022a1d5c[][2];
+extern s16 FOOD_PER_STAGE[];
+
 #endif /* FARM_FARM_SCREEN_H */

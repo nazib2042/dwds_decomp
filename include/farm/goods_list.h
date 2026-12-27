@@ -14,4 +14,7 @@ void func_ov005_0227b4e4(s32 owner, s16 scroll, s16 cursor);
 void func_ov005_0227b69c(struct ItemList *list);
 void func_ov005_0227b8a8(s32 touched, s32 cursor, struct ButtonGroup *group);
 
+extern s32 data_ov005_022a1d30;
+extern s8 data_ov005_022a1ba0[]; /* sprite animations for the item kinds */
+
 #endif /* FARM_GOODS_LIST_H */

@@ -21,4 +21,7 @@ void freeSubSpriteHandle(u16 *handle);
 s32 getFarmId(s32 slot);
 void *heapAllocZeroed(u32 size, s32 align);
 
+extern u16 data_021e5ca0; /* the farm task's window flags: 0x8000 while it opens */
+extern u16 data_021e5cc8[4]; /* the farm task's four sub screen sprites, 0xFFFF for none */
+
 #endif /* FARM_FARM_TASK_H */

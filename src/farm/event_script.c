@@ -12,6 +12,7 @@
 #include "engine/ui/buttons.h"
 #include "engine/window/window.h"
 #include "farm/data.h"
+#include "farm/events.h"
 #include "farm/farm_screen.h"
 #include "field/actors/actor_walk.h"
 #include "nitro/pad.h"

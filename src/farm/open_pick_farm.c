@@ -23,6 +23,7 @@
 #include "engine/window/window_draw.h"
 #include "farm/data.h"
 #include "farm/farm_groups.h"
+#include "farm/farm_screen.h"
 #include "farm/farms.h"
 #include "farm/goods_panel.h"
 #include "farm/panel_digimon.h"

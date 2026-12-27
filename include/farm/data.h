@@ -646,42 +646,4 @@ struct GoodsPlacement {
     /* 0x64 */ s16 result;      /* -1 until a spot is picked, 9999 if cancelled */
 };
 
-extern struct FarmKind FARM_KINDS[10];
-extern struct FarmEventData FARM_EVENTS[];
-extern struct FarmLayout FARM_LAYOUTS[35];
-extern struct FarmGoodsData FARM_GOODS_DATA[];
-extern s32 RESULTS_TASK_ID;
-extern s32 data_ov005_022a1d0c;
-extern s16 data_ov005_022a1d00;
-extern s32 TEMP_FARM;
-extern s32 data_ov005_022a1d18;
-extern s32 data_ov005_022a1d1c;
-extern s32 FARM_SCREEN_TASK_ID;
-extern s32 data_ov005_022a1d2c;
-extern s32 data_ov005_022a1d30;
-extern s32 FARM_DAY_LENGTH;
-extern s32 data_ov005_022a1d14;
-extern s16 FARM_PAGE_STATES[];
-extern struct FarmGoods *TEMP_FARM_GOODS;
-extern s32 data_ov005_022a1d9c[];
-extern s32 data_ov005_022a1ddc[]; /* the farm's daily EXP by type */
-extern u16 FARM_DIGIMON_ACTORS[];
-extern u16 data_ov005_022a1d4c[];
-extern u16 data_ov005_022a1d5c[][2];
-extern s16 FOOD_PER_STAGE[];
-extern s8 data_ov005_022a1ba0[]; /* sprite animations for the item kinds */
-extern s16 data_ov005_022950c0[]; /* item ids given kind 2, -1 ended */
-extern s32 data_ov005_022950f8[];
-extern s16 data_ov005_022a1c3a[]; /* the events' sounds, every 4 bytes from 0x022a1c3a */
-extern u16 data_ov005_022a1c38[]; /* the events' sprites, every 4 bytes */
-extern s8 data_ov005_022a1ba4[];
-extern s16 data_ov005_022a1bac[];
-extern struct WindowImage data_ov005_022a1e00;
-extern s32 data_02118538[];       /* the farm effects' texts */
-extern u16 data_021e5ca0; /* the farm task's window flags: 0x8000 while it opens */
-extern u8 data_021e5c84;  /* the window of the farm tabs (struct FarmTabs) */
-extern u16 data_021e5cc8[4]; /* the farm task's four sub screen sprites, 0xFFFF for none */
-extern s16 data_02137864[3][4]; /* the farm task's texts by choice and step */
-extern struct FarmInteractionData data_ov005_0229513c[];
-
 #endif /* FARM_DATA_H */

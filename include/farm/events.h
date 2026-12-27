@@ -10,4 +10,6 @@ void func_ov005_02290918(s32 taskId);
 void func_ov005_02290994(void);
 void func_ov005_02290df8(void);
 
+extern struct FarmEventData FARM_EVENTS[];
+
 #endif /* FARM_EVENTS_H */

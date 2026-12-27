@@ -29,4 +29,6 @@ u8 *func_020a137c(s32 id);
 u8 *func_020a142c(u32 id);
 struct EnemyData *func_020a14e8(s32 id);
 
+extern s32 data_ov005_022a1d14;
+
 #endif /* ENGINE_DIGIMON_GAME_DATA_H */

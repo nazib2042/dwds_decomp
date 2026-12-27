@@ -48,4 +48,7 @@ s32 deleteFarmGoods(s32 id);
 s32 getFarmGoodsIdBySlot(s32 slot, s8 index);
 s32 countFarmGoodsIcons(struct Farm *farm);
 
+extern struct FarmGoodsData FARM_GOODS_DATA[];
+extern struct FarmGoods *TEMP_FARM_GOODS;
+
 #endif /* FARM_FARMS_H */

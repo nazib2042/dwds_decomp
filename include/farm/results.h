@@ -22,4 +22,7 @@ void func_ov005_0227d914(void);
 struct Digimon *getDigimonBeforeDay(s32 digimon);
 void ageFarmGoods(struct Results *results);
 
+extern s32 RESULTS_TASK_ID;
+extern s32 data_ov005_022a1d18;
+
 #endif /* FARM_RESULTS_H */

@@ -15,6 +15,7 @@
 #include "farm/farm_groups.h"
 #include "farm/farm_queries.h"
 #include "farm/farms.h"
+#include "farm/goods_list.h"
 #include "farm/goods_panel.h"
 #include "farm/results.h"
 

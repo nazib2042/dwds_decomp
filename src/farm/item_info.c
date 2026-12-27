@@ -11,6 +11,7 @@
 #include "farm/farm_groups.h"
 #include "farm/farms.h"
 #include "farm/goods_list.h"
+#include "farm/results.h"
 
 /* Opens the window that describes an item. */
 void func_ov005_0227c4c4(s32 item, s8 palette, s16 unk2A) {

@@ -28,6 +28,7 @@
 #include "farm/farm_queries.h"
 #include "farm/farm_task.h"
 #include "farm/farms.h"
+#include "farm/goods_panel.h"
 #include "farm/panel_digimon.h"
 #include "farm/stats_window.h"
 #include "nitro/gx.h"

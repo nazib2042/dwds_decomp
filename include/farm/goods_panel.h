@@ -96,4 +96,7 @@ void func_ov005_02289044(s32 index, s8 gfxSlot);
 void func_ov005_0228d164();
 #endif
 
+extern struct WindowImage data_ov005_022a1e00;
+extern u8 data_021e5c84;  /* the window of the farm tabs (struct FarmTabs) */
+
 #endif /* FARM_GOODS_PANEL_H */

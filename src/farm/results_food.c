@@ -13,6 +13,8 @@
 #include "farm/farm_groups.h"
 #include "farm/farm_queries.h"
 #include "farm/farm_screen.h"
+#include "farm/goods_list.h"
+#include "farm/results.h"
 #include "farm/stats_window.h"
 
 /* The task of the "Food Information" windows: sets up its graphics and

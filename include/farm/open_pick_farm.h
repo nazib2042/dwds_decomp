@@ -16,4 +16,6 @@ void func_ov005_0228463c(struct DigimonNameWindow *task);
 void func_ov005_022846bc(struct DigimonNameWindow *task);
 void openFarmChoice(s32 digimon, s16 flags);
 
+extern struct FarmInteractionData data_ov005_0229513c[];
+
 #endif /* FARM_OPEN_PICK_FARM_H */

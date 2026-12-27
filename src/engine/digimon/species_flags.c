@@ -7,6 +7,7 @@
 #include "engine/system/display_modes.h"
 #include "engine/ui/gauge.h"
 #include "farm/data.h"
+#include "farm/events.h"
 
 /* Returns the id of the index-th (0 to 2) Digimon of party slots 5 to 7, or
  * 0. */

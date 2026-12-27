@@ -33,4 +33,7 @@ s32 func_ov005_02294d9c(s32 id, s32 value);
 s32 countFarms(void);
 void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk);
 
+extern struct FarmKind FARM_KINDS[10];
+extern struct FarmLayout FARM_LAYOUTS[35];
+
 #endif /* FARM_FARM_QUERIES_H */

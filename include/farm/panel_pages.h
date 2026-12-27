@@ -17,4 +17,6 @@ void openSecondDigimonPanel(struct Digimon *digimon, s8 palette, s16 mode);
 void openDigimonPanel(struct Digimon *digimon, s8 palette, s16 mode);
 void func_ov005_02281080(void);
 
+extern s16 FARM_PAGE_STATES[];
+
 #endif /* FARM_PANEL_PAGES_H */

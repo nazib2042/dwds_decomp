@@ -37,6 +37,7 @@ s32 func_02095798(s32 id);
 #include "engine/window/window_draw.h"
 #include "farm/data.h"
 #include "farm/effects.h"
+#include "farm/events.h"
 #include "farm/farm_groups.h"
 #include "farm/farm_queries.h"
 #include "farm/farm_task.h"
