@@ -1,6 +1,9 @@
 #ifndef ENGINE_DIGIMON_GAME_DATA_H
 #define ENGINE_DIGIMON_GAME_DATA_H
 
+/* Loading the game's data files: species, enemy, skill, encounter, item and equipment records, and
+ * the Digimon lookups. */
+
 #include "types.h"
 
 struct EnemyData;

@@ -203,6 +203,8 @@ struct BattleTask16 {
 };
 #define T16 ((struct BattleTask16 *) task)
 
+/* Runs one turn's action script: steps through its commands, moving and animating the battle
+ * characters, backgrounds and effects, and returns 1 when it ends. */
 s32 func_ov002_02234168(struct BattleTask *task) {
     s32 result;
     s32 j;
@@ -2174,6 +2176,8 @@ struct MarkWindow {
     u8 timer;
 };
 
+/* The battle's unit choice when the active party is down: lets the player pick a living bench
+ * Digimon to swap into the three active slots, with a confirmation prompt. */
 void func_ov002_02231bc4(struct BattleTask *task) {
     s32 changed;
     s32 touchedLow;

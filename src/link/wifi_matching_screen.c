@@ -1375,12 +1375,13 @@ void clearWifiMatchingScreen(struct WifiMatching *matching) {
     }
 }
 
-/* Draws the matched partner's profile, waiting for the text and the window
- * before showing its numbers, then sends it back. */
 /* match depends on opt_propagation off and the partner local: together they
  * keep the partner load at its statement, as the original's register order
  * shows. */
 #pragma opt_propagation off
+
+/* Draws the matched partner's profile, waiting for the text and the window
+ * before showing its numbers, then sends it back. */
 void func_02075d04(struct WifiMatching *matching) {
     u16 *buffer;
     struct WifiPlayer *partner;

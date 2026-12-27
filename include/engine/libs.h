@@ -1,6 +1,9 @@
 #ifndef ENGINE_LIBS_H
 #define ENGINE_LIBS_H
 
+/* The library functions the game's code calls, with the SDK or runtime functions they are where
+ * known. */
+
 #include "types.h"
 
 /* NitroSystem's expanded heap (NNS_FndExpHeap), which the game's two heaps are */

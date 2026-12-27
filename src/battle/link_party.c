@@ -266,6 +266,7 @@ void func_020812a0(void) {
     }
 }
 
+/* Sets the link battle's result (data_021bc1b0): 0 for a win, 1 or 2 for a loss. */
 void func_02081290(s8 value) {
     data_021bc1b0 = value;
 }

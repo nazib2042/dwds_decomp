@@ -1,6 +1,9 @@
 #ifndef ENGINE_WINDOW_WINDOW_H
 #define ENGINE_WINDOW_WINDOW_H
 
+/* The windows of both screens: creating, querying, moving and closing them and their graphics
+ * slots. */
+
 #include "types.h"
 
 struct GfxSlot;

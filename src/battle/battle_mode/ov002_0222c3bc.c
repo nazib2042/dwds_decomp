@@ -174,6 +174,8 @@ struct BattleResultByte {
 };
 #define BATTLE_RESULT ((struct BattleResultByte *) BATTLE)
 
+/* The battle's victory flow: awards the experience, shows the experience and level-up screens for
+ * each ally, and finishes the battle. */
 void func_ov002_0222e578(struct BattleTask *task) {
     u16 text[10];
     struct ScreenCopy copy;
@@ -991,6 +993,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
     }
 }
 
+/* Shows an ally's post-battle status in the status window, updating its stats and level and showing
+ * any skill it learned. */
 void func_ov002_0222dcc0(s8 arg0) {
     struct TextWindow window;
     struct StatusParams params;
@@ -1160,6 +1164,8 @@ void func_ov002_0222dcc0(s8 arg0) {
     BATTLE_STATUS->levelUpFlags[slot] = 0;
 }
 
+/* Applies the battle's results to the save: the Digimon's HP, MP, level, experience and stress, the
+ * party, item counts, dropped items and food. */
 void func_ov002_0222d8f8(void) {
     s32 i;
     s32 j;
@@ -1268,6 +1274,8 @@ void func_ov002_0222d8f8(void) {
     addFood(BATTLE->exp);
 }
 
+/* Frees the battle's backgrounds, characters, sprites, panels, windows and text bank, and ends its
+ * map scroll task. */
 void func_ov002_0222d710(void) {
     struct BattleBg *bg;
     s32 i;
@@ -1738,6 +1746,8 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
     }
 }
 
+/* Shows the battle's end message, waits for a button and fades the palettes out before the battle
+ * is cleaned up. */
 void func_ov002_0222c3fc(struct BattleTask *task) {
     switch (task->step) {
         case 0:
@@ -1772,6 +1782,7 @@ void func_ov002_0222c3fc(struct BattleTask *task) {
     }
 }
 
+/* Resets the battle map's scroll and enables touch scrolling. */
 void resetMapScroll(void) {
     BATTLE_MAP_SCROLL.x[0].value = 0;
     BATTLE_MAP_SCROLL.y[0].value = 0;

@@ -1,6 +1,9 @@
 #ifndef ENGINE_PALETTE_PALETTE_FADE_H
 #define ENGINE_PALETTE_PALETTE_FADE_H
 
+/* The palette effects and fades: loading and marking palettes dirty, starting, pausing, resuming
+ * and stopping them. */
+
 #include "engine/data.h"
 #include "types.h"
 

@@ -318,6 +318,7 @@ void initNewGame(void) {
     func_020a07e8(1);
 }
 
+/* Does nothing. */
 void func_020a472c(void) {}
 
 /* Clears the save and starts it as a new game. */

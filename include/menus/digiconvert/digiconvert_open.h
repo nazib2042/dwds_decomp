@@ -1,6 +1,8 @@
 #ifndef MENUS_DIGICONVERT_DIGICONVERT_OPEN_H
 #define MENUS_DIGICONVERT_DIGICONVERT_OPEN_H
 
+/* Opening, unloading and closing the DigiConvert screen. */
+
 #include "types.h"
 
 struct Digiconvert;

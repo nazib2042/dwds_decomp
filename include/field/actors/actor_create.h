@@ -1,6 +1,8 @@
 #ifndef FIELD_ACTORS_ACTOR_CREATE_H
 #define FIELD_ACTORS_ACTOR_CREATE_H
 
+/* Creating and deleting the field's actors and clearing or setting their flags. */
+
 #include "types.h"
 
 void deleteSubActors(void);

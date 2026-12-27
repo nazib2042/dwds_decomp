@@ -1,6 +1,8 @@
 #ifndef FIELD_ACTORS_ACTOR_TASKS_H
 #define FIELD_ACTORS_ACTOR_TASKS_H
 
+/* The main and sub screen actor tasks: starting and ending them and their actors. */
+
 #include "types.h"
 
 void startSubActorTaskWithVram(s16 blocks);

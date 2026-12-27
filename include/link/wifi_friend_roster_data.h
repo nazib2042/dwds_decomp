@@ -1,6 +1,8 @@
 #ifndef LINK_WIFI_FRIEND_ROSTER_DATA_H
 #define LINK_WIFI_FRIEND_ROSTER_DATA_H
 
+/* The friend roster's list data: filling the rows, the cursor, the picked row and the result. */
+
 #include "link/wifi_friend_roster.h"
 #include "types.h"
 

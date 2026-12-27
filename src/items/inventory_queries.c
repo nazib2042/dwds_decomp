@@ -234,6 +234,7 @@ s16 func_0205c410(u16 *list, struct EquipSlot *slots) {
     return (s16) count;
 }
 
+/* Lists the weapons in stock as their equipment slots, in list; returns how many were listed. */
 s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
@@ -264,6 +265,8 @@ s16 func_0205c350(u16 *list, struct EquipSlot *slots) {
     return (s16) count;
 }
 
+/* Lists the pieces of armor in stock as their equipment slots, in list; returns how many were
+ * listed. */
 s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
@@ -294,6 +297,7 @@ s16 func_0205c288(u16 *list, struct EquipSlot *slots) {
     return (s16) count;
 }
 
+/* Lists the accessories in stock as their equipment slots, in list; returns how many were listed. */
 s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;

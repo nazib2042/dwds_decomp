@@ -32,6 +32,8 @@
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
+/* The farm's goods list task: shows the farm's goods, lets the player sort and pick one, and opens
+ * its panel or deletes it. */
 void func_ov005_0228e23c(void) {
     struct Task0228e23c *task;
     struct Farm *farm;
@@ -312,6 +314,8 @@ void func_ov005_0228e23c(void) {
     }
 }
 
+/* The task of placing a good on the farm's layout: shows the layout's spots and actors, and places
+ * the good where picked. */
 void func_ov005_0228da2c(void) {
     struct FarmTaskState *farm;
     struct Task0228e23c *list;
@@ -504,6 +508,7 @@ void func_ov005_0228da2c(void) {
     }
 }
 
+/* Places the goods data's actors at (x, y) on the sub map and records the farm icon's position. */
 void func_ov005_0228d930(s16 x, s16 y, struct GoodsPlacement *task, struct FarmTaskState *farm) {
     struct FarmLayout *layout;
     struct FarmGoodsData *data;
@@ -573,6 +578,8 @@ void func_ov005_0228d830(s16 touched, s16 cursor, struct ButtonGroup *buttons) {
     }
 }
 
+/* Finds the free layout spot nearest the farm's icon within 0x100 pixels of the sub map view, or
+ * -1. */
 s32 func_ov005_0228d758(s16 (*positions)[2], s32 count, struct GoodsPlacement *task, struct Task0228e23c *list,
                         struct FarmTaskState *farm) {
     union Fixed16 viewX;

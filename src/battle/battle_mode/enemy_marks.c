@@ -299,6 +299,8 @@ extern struct TouchRect data_ov002_02258d2c[];
 extern struct TouchRect data_ov002_02258d34[];
 extern struct WindowParamsSrc data_ov002_02258dec[];
 
+/* The battle's target-selection screen: shows the range marks and lets the player pick the units
+ * and slots for a skill or an item on the touch screen and the pad. */
 void func_ov002_0223b64c(struct BattleTask *task) {
     /* match depends on these declared forms: slotPtr, count3_3, maskValue_3,
      * sel26_late, detailBg and rowOffset_2 keep the original pointer/scalar

@@ -59,6 +59,8 @@ struct FarmScreenTask {
     /* 0x44 */ s32 farm;
 };
 
+/* The farm screen's task: sets up the farm's map, pages and tabs, runs its menus, and cleans up
+ * when it leaves. */
 void func_ov005_02292f48(void) {
     struct FarmScreenTask *task;
     struct FarmCommandTask *commandTask;
@@ -315,6 +317,8 @@ void func_ov005_02292f48(void) {
     }
 }
 
+/* The farm tabs' button callback: moves the cursor over the three tabs, sets the chosen page, or
+ * sets 9999 on B. */
 void func_ov005_02292dac(s16 touched, s16 selected, struct ButtonGroup *group) {
     struct FarmScreenTask *task;
     struct Window *window;
@@ -373,6 +377,7 @@ void func_ov005_02292cfc(struct Task02292f48 *task) {
     task->bg = func_02085f34(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
 }
 
+/* Loads the farm screen's two background graphics and creates its sprite. */
 void func_ov005_02292c28(struct Task02292f48 *taskArg) {
     struct FarmScreenTask *task = (struct FarmScreenTask *) taskArg;
     struct BgGraphics gfx;
@@ -415,6 +420,7 @@ void askExitFarm(void) {
     }
 }
 
+/* The task that opens the current farm's pages and tabs and then returns to its status panel. */
 void func_ov005_022929f4(void) {
     struct FarmTaskState *farm;
     struct FarmPickTask *task;
@@ -448,6 +454,8 @@ void func_ov005_022929f4(void) {
     }
 }
 
+/* The farm pick task that asks for a farm, fades out, loads the chosen farm's map and actors and
+ * fades back in. */
 void func_ov005_02292750(void) {
     struct FarmTaskState *farm;
     struct FarmPickTask *task;

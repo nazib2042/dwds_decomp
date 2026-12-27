@@ -1,6 +1,8 @@
 #ifndef LINK_WIFI_FRIEND_CODE_H
 #define LINK_WIFI_FRIEND_CODE_H
 
+/* The Wi-Fi Friend Code menu's program and task. */
+
 #include "types.h"
 
 void onProgram104End(void);

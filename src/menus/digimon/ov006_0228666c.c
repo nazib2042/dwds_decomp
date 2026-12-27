@@ -320,6 +320,7 @@ struct Ov006Unk5CWork {
     /* 0xC */ u8 changed;
 };
 
+/* Creates the Digimon menu's five unk340 sprites and its unk5C button group and sets up their work. */
 void func_ov006_02286704(struct DigimonMenu *menu) {
     struct Ov006Unk5CWork *work;
     struct ButtonGroup *group;

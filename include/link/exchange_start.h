@@ -1,6 +1,8 @@
 #ifndef LINK_EXCHANGE_START_H
 #define LINK_EXCHANGE_START_H
 
+/* Starting the trade exchange and drawing its Wi-Fi friend list rows. */
+
 #include "engine/data.h"
 #include "link/link_session.h"
 #include "types.h"

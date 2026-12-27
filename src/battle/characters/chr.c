@@ -592,6 +592,8 @@ void loadSubBattleChrPalette(s32 chr, s32 palette) {
     BTCHR_P_USERS[file]++;
 }
 
+/* Releases a character's character, layout, screen, animation and palette files: counts each one's
+ * users down and frees it when the last user goes. */
 void freeBattleChrFiles(s32 chr) {
     /* match depends on the declaration order: it sets the file ids' registers. */
     u16 cFile;

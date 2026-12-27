@@ -69,6 +69,8 @@ struct EventMenuTask {
     /* 0x93 */ s8 palette;
 };
 
+/* The farm's event menu task: lists the farm's goods that have events, lets the player pick one and
+ * starts its event. */
 void func_ov005_02290df8(void) {
     struct EventMenuTask *task;
     struct FarmTaskState *farmTask;
@@ -322,6 +324,8 @@ void func_ov005_02290df8(void) {
     }
 }
 
+/* Shows a number over each of the farm's Digimon during an event, updating its stress value as the
+ * event runs. */
 void func_ov005_02290994(void) {
     struct Task02290994 *task;
     struct Task02290df8 *menu;
@@ -414,6 +418,7 @@ void func_ov005_02290994(void) {
     }
 }
 
+/* Frees a farm event's numbers and their sprites and ends its task. */
 void func_ov005_02290918(s32 taskId) {
     struct Task02290994 *task = findTask(taskId);
     s32 i;

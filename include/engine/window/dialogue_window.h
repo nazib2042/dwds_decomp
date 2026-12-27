@@ -1,6 +1,8 @@
 #ifndef ENGINE_WINDOW_DIALOGUE_WINDOW_H
 #define ENGINE_WINDOW_DIALOGUE_WINDOW_H
 
+/* The dialogue windows' text boxes, their tasks and their rectangles. */
+
 #include "engine/data.h"
 #include "types.h"
 

@@ -834,6 +834,8 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
     }
 }
 
+/* Adds delta to a unit's HP (or its paired enemy's in a linked battle), clamps it between 0 and its
+ * max HP, and marks a unit at 0 HP as defeated; returns the HP. */
 s32 func_ov002_0224d818(struct Battle *battle, s32 index, s32 delta) {
     s32 i;
     struct BattleUnit *unit;
@@ -862,6 +864,8 @@ s32 func_ov002_0224d818(struct Battle *battle, s32 index, s32 delta) {
     return stats->hp;
 }
 
+/* Adds delta to a unit's MP (or its paired enemy's in a linked battle), keeping it between 0 and
+ * its max MP while it has MP; returns the MP. */
 s32 func_ov002_0224d75c(struct Battle *battle, s32 index, s32 delta) {
     s32 i;
     struct BattleUnit *unit;
@@ -891,6 +895,8 @@ s32 func_ov002_0224d75c(struct Battle *battle, s32 index, s32 delta) {
     return stats->mp;
 }
 
+/* Adds each beaten enemy's experience values, raised by the party's EXP bonus ability, to the
+ * battle's experience totals and returns their sum. */
 s32 func_ov002_0224d640(struct Battle *battle) {
     s32 i;
     s32 j;
@@ -963,6 +969,8 @@ void addEnemyBits(struct Battle *battle) {
     }
 }
 
+/* Rolls the items dropped by the beaten enemies, raised by the party's item-drop bonus ability, and
+ * records up to three in the battle's rewards. */
 void func_ov002_0224d3a0(struct Battle *battle) {
     s32 i;
     s32 j;
@@ -1037,6 +1045,8 @@ void func_ov002_0224d3a0(struct Battle *battle) {
     }
 }
 
+/* Fills in the battle's reward enemy ids and rates, raising the rates by the party's ability with
+ * effect 0x2E and lowering them for enemies staged above the current stage. */
 void func_ov002_0224d1ec(struct Battle *battle) {
     s32 i;
     s32 j;

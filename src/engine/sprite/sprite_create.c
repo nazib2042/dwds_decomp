@@ -326,6 +326,7 @@ struct SpriteChars *getSpriteChars(s16 index) {
     return &SPRITE_CHARS[index];
 }
 
+/* The cells of a sprite resource by index, or NULL for -1. */
 struct SpriteCells *getSpriteCells(s16 index) {
     if (index == -1) {
         return NULL;
@@ -333,6 +334,7 @@ struct SpriteCells *getSpriteCells(s16 index) {
     return &SPRITE_CELLS[index];
 }
 
+/* The palette of a sprite resource by index, or NULL for -1. */
 struct SpritePalette *getSpritePalette(s32 index) {
     if (index != -1) {
         return &SPRITE_PALETTES[index];

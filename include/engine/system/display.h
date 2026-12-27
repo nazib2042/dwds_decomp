@@ -1,6 +1,8 @@
 #ifndef ENGINE_SYSTEM_DISPLAY_H
 #define ENGINE_SYSTEM_DISPLAY_H
 
+/* The displays' initialization, flags, background priorities and layers, VRAM transfers and fades. */
+
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "types.h"

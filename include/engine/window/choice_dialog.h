@@ -1,6 +1,8 @@
 #ifndef ENGINE_WINDOW_CHOICE_DIALOG_H
 #define ENGINE_WINDOW_CHOICE_DIALOG_H
 
+/* The Yes/No choice dialogs: drawing them, their buttons and their task. */
+
 #include "types.h"
 
 struct ButtonGroup;

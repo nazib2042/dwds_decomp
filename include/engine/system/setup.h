@@ -1,6 +1,8 @@
 #ifndef ENGINE_SYSTEM_SETUP_H
 #define ENGINE_SYSTEM_SETUP_H
 
+/* The one-time system setup: its flags, palette loading and rotated OAM cells. */
+
 #include "types.h"
 
 struct NNSG2dPaletteData;

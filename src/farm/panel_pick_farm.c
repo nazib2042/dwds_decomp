@@ -42,6 +42,8 @@ s32 func_020b4c80(s32 id);
 #include "link/farm_visit.h"
 #include "nitro/pad.h"
 
+/* The farm-choice panel's task: shows the farms and the Digimon's status, and returns the chosen
+ * farm. */
 void func_ov005_022833e4(void) {
     struct FarmChoice *task;
     struct Digimon *digimon;
@@ -472,6 +474,7 @@ void func_ov005_022833e4(void) {
     }
 }
 
+/* Draws the farm's name, the Digimon's name and level, and its EXP rate in the panel's window. */
 void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 flags) {
     struct Window *windowPtr;
     struct Digimon *digimon;
@@ -589,6 +592,8 @@ void openFarmTabs(s16 farm) {
     setUiFlag(FARM_PANEL_TABS);
 }
 
+/* The farm tabs panel's task: shows the farm's tabs and pages, waits for a chosen page or leave,
+ * and cleans its sprites up. */
 void func_ov005_02282c58(void) {
     struct FarmTabs *task;
     struct Window *window;

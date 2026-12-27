@@ -1,6 +1,8 @@
 #ifndef ENGINE_WINDOW_WINDOW_DRAW_H
 #define ENGINE_WINDOW_WINDOW_DRAW_H
 
+/* Drawing windows and the sprites and tiles in them. */
+
 #include "types.h"
 
 struct Rect;

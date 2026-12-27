@@ -1,6 +1,8 @@
 #ifndef ENGINE_TEXT_FONT_H
 #define ENGINE_TEXT_FONT_H
 
+/* The font graphics slots: loading and freeing the screens' fonts and graphics files. */
+
 #include "types.h"
 
 /* Callers were built against the old-style declarations below; the source

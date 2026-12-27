@@ -1,6 +1,9 @@
 #ifndef ENGINE_DIGIMON_SPECIES_FLAGS_H
 #define ENGINE_DIGIMON_SPECIES_FLAGS_H
 
+/* The species' flags and records: the party, seen and obtained flags, stress and the Digimon list
+ * lookups. */
+
 #include "types.h"
 
 void func_020a0b90(u32 index, s32 id);

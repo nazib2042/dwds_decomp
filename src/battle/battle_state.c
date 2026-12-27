@@ -78,6 +78,7 @@ u8 func_02081014(s32 index) {
     return data_021bc1b4[index];
 }
 
+/* Sets the byte with the index of a table that the link battle's setup fills. */
 void func_02081004(s32 index, u8 value) {
     data_021bc1b4[index] = value;
 }
@@ -116,10 +117,13 @@ void func_02080f2c(u16 id) {
     }
 }
 
+/* Sets the battle's encounter mode (func_02080f0c). */
 void func_02080f1c(s8 value) {
     data_021bb8b4 = value;
 }
 
+/* Returns the battle's encounter mode: 0 for a script's battle, 1 for an encounter record's
+ * (func_02080f2c). */
 u8 func_02080f0c(void) {
     return data_021bb8b4;
 }
@@ -139,18 +143,23 @@ u8 getBattleFlags(void) {
     return BATTLE_FLAGS;
 }
 
+/* Sets the battle background's id (data_021bb8a8), which loadBattleMap and the battle's backgrounds
+ * use. */
 void func_02080ec4(u8 value) {
     data_021bb8a8 = value;
 }
 
+/* Returns the battle background's id (data_021bb8a8) that func_02080ec4 sets. */
 u8 func_02080eb4(void) {
     return data_021bb8a8;
 }
 
+/* Sets the battle's music id (data_021bb8bc), which func_02080e94 gives playBgm. */
 void func_02080ea4(s16 value) {
     data_021bb8bc = value;
 }
 
+/* Returns the battle's music id (data_021bb8bc) that func_02080ea4 sets. */
 s16 func_02080e94(void) {
     return data_021bb8bc;
 }
@@ -165,6 +174,8 @@ void func_02080e64(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4) {
     data_021bb8c0[4] = value4;
 }
 
+/* Returns the five values func_02080e64 sets (data_021bb8c0), which the battle copies into its
+ * opponent ids. */
 s32 *func_02080e58(void) {
     return data_021bb8c0;
 }

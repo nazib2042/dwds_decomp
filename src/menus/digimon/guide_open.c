@@ -25,6 +25,8 @@
 #include "menus/digimon/guide_window_texts.h"
 #include "menus/digimon/guide_windows.h"
 
+/* Opens the Digimon guide: loads its overlays, clears its state, starts its task and creates its
+ * work and lists. */
 void openDigimonGuide(void) {
     struct DigimonGuide *guide;
 

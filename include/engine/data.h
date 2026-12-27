@@ -1,6 +1,9 @@
 #ifndef ENGINE_DATA_H
 #define ENGINE_DATA_H
 
+/* The ARM9 program's shared types and globals: the save, the screens, the sprites, the field maps
+ * and actors, the text and the UI. */
+
 #include "types.h"
 
 struct MapAnimFile;

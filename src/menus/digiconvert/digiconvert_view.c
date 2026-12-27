@@ -98,8 +98,8 @@ void func_0205f4b0(s16 x, s16 y) {
     func_020a91c4(&params);
 }
 
-/* Draws the preview's rectangle in window 3, 0x20 or 0x1c pixels wide, and
- * redraws the window. */
+/* Draws the preview's rectangle in window 3, at y 0x20 or 0x1c, and redraws
+ * the window. */
 void func_0205f3bc(struct Digiconvert *digiconvert, s32 arg1) {
     struct Rect rect;
 

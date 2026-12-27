@@ -1,6 +1,8 @@
 #ifndef ENGINE_TEXT_TEXT_LABELS_H
 #define ENGINE_TEXT_TEXT_LABELS_H
 
+/* Text labels: texts drawn as sprites and the text printer task. */
+
 #include "types.h"
 
 struct WindowImage;

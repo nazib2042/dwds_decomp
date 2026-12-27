@@ -1,6 +1,8 @@
 #ifndef FARM_FARM_GROUPS_H
 #define FARM_FARM_GROUPS_H
 
+/* The save's farms (groups), their order and goods, the Digimon flags and the farm text lookup. */
+
 #include "types.h"
 
 struct Digimon;

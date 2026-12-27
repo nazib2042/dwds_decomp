@@ -13,6 +13,8 @@
 #include "engine/ui/gauge.h"
 #include "farm/farms.h"
 
+/* Command: shows a message about a Digimon in the first message window, choosing the text bank from
+ * its stage and the value's tens, and sets event flag 0x3F5. */
 s32 func_0208dfc8(struct ScriptThread *thread) {
     s32 id;
     s16 text;
@@ -39,6 +41,7 @@ s32 func_0208dfc8(struct ScriptThread *thread) {
     return 0;
 }
 
+/* The same for the second message window. */
 s32 func_0208dec8(struct ScriptThread *thread) {
     s32 id;
     s16 text;

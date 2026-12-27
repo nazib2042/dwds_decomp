@@ -1,6 +1,9 @@
 #ifndef ENGINE_DIGIMON_DIGIMON_RECORDS_H
 #define ENGINE_DIGIMON_DIGIMON_RECORDS_H
 
+/* The save's Digimon records: creating, copying and healing them, their flags, experience and
+ * counts. */
+
 #include "types.h"
 
 struct Digimon;

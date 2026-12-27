@@ -1,6 +1,9 @@
 #ifndef EGGS_EGG_HATCH_H
 #define EGGS_EGG_HATCH_H
 
+/* Hatching a DigiEgg, rolling its species and checking whether it is ready, and the farm-choice
+ * helpers in the same unit. */
+
 #include "types.h"
 
 struct Digimon;
