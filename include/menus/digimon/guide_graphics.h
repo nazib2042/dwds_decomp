@@ -16,4 +16,10 @@ void func_ov006_0229c638(void);
 void func_ov006_0229c6f4(struct DigimonGuide *guide);
 void func_ov006_0229c7bc(struct DigimonGuide *guide);
 
+extern struct BgGraphics data_ov006_0229f5a0;
+extern struct BgGraphics data_ov006_0229f5b8;
+extern struct BgGraphics data_ov006_0229f588;
+extern s32 GUIDE_MAIN_PALETTE_EFFECT; /* the guide's main screen palette effect */
+extern s32 GUIDE_SUB_PALETTE_EFFECT; /* and its sub screen one */
+
 #endif /* MENUS_DIGIMON_GUIDE_GRAPHICS_H */

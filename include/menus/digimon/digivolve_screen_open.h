@@ -24,4 +24,6 @@ void closeDigivolveScreen(struct DigivolveScreen *screen);
 void func_ov006_02297714(void);
 void openDigivolveScreen(struct Digimon *digimon);
 
+extern struct DigivolveScreen *DIGIVOLVE_SCREEN;
+
 #endif /* MENUS_DIGIMON_DIGIVOLVE_SCREEN_OPEN_H */

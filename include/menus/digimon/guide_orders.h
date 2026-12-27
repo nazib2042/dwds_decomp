@@ -19,4 +19,7 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_02299a90(u16 *list);
 void func_ov006_022999f8(u16 *list);
 
+extern struct Rect data_ov006_0229f2c8;
+extern s16 data_ov006_0229f30c[2 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_GUIDE_ORDERS_H */

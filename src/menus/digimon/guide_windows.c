@@ -11,6 +11,8 @@
 #include "engine/window/window_draw.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide_data.h"
+#include "menus/digimon/guide_graphics.h"
+#include "menus/digimon/guide_open.h"
 #include "menus/widgets/scroll_bar.h"
 #include "nitro/g2.h"
 #include "nitro/g2d.h"

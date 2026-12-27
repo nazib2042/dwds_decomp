@@ -17,6 +17,7 @@
 #include "engine/window/window_draw.h"
 #include "field/actors/actor_files.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digivolve_screen_open.h"
 #include "menus/digimon/digivolve_tree.h"
 
 /* A digivolve condition in a species' record (func_020a137c). */

@@ -9,6 +9,7 @@
 #include "engine/system/system.h"
 #include "engine/text/font.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digimon_menu_open.h"
 #include "menus/widgets/digimon_detail.h"
 #include "menus/widgets/status_window.h"
 #include "nitro/g2.h"

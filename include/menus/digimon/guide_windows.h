@@ -34,4 +34,8 @@ void func_ov006_0229bc10(struct DigimonGuide *guide);
 void func_ov006_0229bd64(struct DigimonGuide *guide);
 void func_ov006_0229bdd4(void);
 
+extern u16 data_ov006_0229f36c[]; /* sprite kinds of the guide's cursor Digimon */
+
+extern s32 data_ov006_0229f540; /* a sub screen sprite of func_ov006_0229be94, -1 for none */
+
 #endif /* MENUS_DIGIMON_GUIDE_WINDOWS_H */

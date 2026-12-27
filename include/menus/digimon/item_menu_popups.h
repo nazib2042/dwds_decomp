@@ -18,4 +18,8 @@ void func_ov006_0227e9dc(struct ItemMenu *menu);
 void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0227ec68(struct ItemMenu *menu);
 
+extern s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button */
+extern s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */
+extern s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_ITEM_MENU_POPUPS_H */

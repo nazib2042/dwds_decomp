@@ -17,4 +17,7 @@ void func_ov006_0227f4d8(struct ItemMenu *menu);
 void func_ov006_0227f508(struct ItemMenu *menu);
 void func_ov006_0227f604(struct ItemMenu *menu);
 
+extern s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */
+extern s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_ITEM_FIRST_LIST_H */

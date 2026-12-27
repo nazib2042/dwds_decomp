@@ -11,6 +11,7 @@
 #include "engine/text/window_text.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide_data.h"
+#include "menus/digimon/guide_open.h"
 
 /* Creates the text window of data_ov006_0229f6a8, with the text
  * data_0210afa4. */

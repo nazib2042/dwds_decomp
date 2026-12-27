@@ -20,6 +20,7 @@
 #include "menus/digimon/guide.h"
 #include "menus/digimon/guide_data.h"
 #include "menus/digimon/guide_graphics.h"
+#include "menus/digimon/guide_list.h"
 #include "menus/digimon/guide_orders.h"
 #include "menus/digimon/guide_slides.h"
 #include "menus/digimon/guide_window_texts.h"

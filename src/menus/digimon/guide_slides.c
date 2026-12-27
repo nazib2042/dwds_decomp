@@ -10,6 +10,7 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/guide_open.h"
 
 /* Frees main screen sprites 6 to 9, those of func_ov006_02298598. */
 void func_ov006_02298568(void) {

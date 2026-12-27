@@ -23,4 +23,12 @@ u8 isTamerScreenClosed(void);
 void func_ov006_0227cb7c(struct TamerScreen *screen);
 void func_ov006_0227bebc(struct TamerScreen *screen);
 
+extern struct TamerScreen *TAMER_SCREEN;
+extern struct BgGraphics data_ov006_0229f428;
+extern struct BgGraphics data_ov006_0229f440;
+extern struct BgGraphics data_ov006_0229f470;
+extern struct BgGraphics data_ov006_0229f4a0;
+extern struct BgGraphics data_ov006_0229f458;
+extern struct BgGraphics data_ov006_0229f488;
+
 #endif /* MENUS_DIGIMON_TAMER_SCREEN_H */

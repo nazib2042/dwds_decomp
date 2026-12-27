@@ -25,4 +25,6 @@ void func_ov006_0227f904(struct ItemMenu *menu);
 void func_ov006_0227f8dc(struct ItemMenu *menu);
 void func_ov006_0227f7e4(s16 button, s16 cursor, struct ButtonGroup *group);
 
+extern s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_ITEM_MENU_CHOICES_H */

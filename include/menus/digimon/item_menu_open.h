@@ -19,4 +19,8 @@ void onItemMenuEnd(void);
 void func_ov006_02281b38(struct ItemMenu *menu);
 void func_ov006_02281dd8(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode);
 
+extern s16 data_ov006_0229f0d8[8 * 2]; /* x and y of each icon, in tiles */
+
+extern struct ItemMenu *ITEM_MENU;
+
 #endif /* MENUS_DIGIMON_ITEM_MENU_OPEN_H */

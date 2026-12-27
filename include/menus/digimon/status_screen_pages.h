@@ -21,4 +21,6 @@ void func_ov006_0228c378(struct StatusScreen *screen);
 void func_ov006_0228c358(struct StatusScreen *screen);
 void func_ov006_0228c308(struct StatusScreen *screen);
 
+extern s16 data_ov006_0229f1e8[2 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_STATUS_SCREEN_PAGES_H */

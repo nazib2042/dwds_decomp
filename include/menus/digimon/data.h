@@ -464,111 +464,20 @@ struct DigimonGuide {
     /* 0x84 */ s32 wait;
 };
 
-extern struct TamerScreen *TAMER_SCREEN;
-extern struct BgGraphics data_ov006_0229f428;
-extern struct BgGraphics data_ov006_0229f440;
-extern struct BgGraphics data_ov006_0229f458;
-extern struct BgGraphics data_ov006_0229f470;
-extern struct BgGraphics data_ov006_0229f488;
-extern struct BgGraphics data_ov006_0229f4a0;
-extern struct ItemMenu *ITEM_MENU;
-extern struct DigimonMenu *DIGIMON_MENU;
-extern s32 DIGIMON_MENU_TASK_ID;
-extern s32 STATUS_SCREEN_TASK_ID;
-extern struct StatusScreen *STATUS_SCREEN;
-extern struct BgGraphics data_ov006_0229f4cc;
-extern struct BgGraphics data_ov006_0229f4e4;
-extern struct BgGraphics data_ov006_0229f4fc;
-extern s8 SUB_WINDOW_FRAME00_SLOT; /* the slot of the sub screen's m_win00 window frame, -1 for none */
-extern s8 MAIN_WINDOW_FRAME00_SLOT; /* and the main screen's */
-extern struct DigivolveScreen *DIGIVOLVE_SCREEN;
-extern struct LearnTraitMenu *LEARN_TRAIT_MENU;
-extern s32 data_ov006_0229f540; /* a sub screen sprite of func_ov006_0229be94, -1 for none */
-extern u32 data_ov006_0229f570[6]; /* cleared by openDigimonGuide */
-extern struct DigimonGuide *DIGIMON_GUIDE;
-extern struct BgGraphics data_ov006_0229f588;
-extern struct BgGraphics data_ov006_0229f5a0;
-extern struct BgGraphics data_ov006_0229f5b8;
-extern s16 data_ov006_0229f2a0[]; /* x, y, width and height of each of the five slot buttons */
 /* The kinds of the digivolve menu's four choice sprites and the tree's five
  * stage icons, in the overlay's .rodata. */
 struct DigivolveMenuKinds {
     u16 kinds[4];
 };
-extern struct DigivolveMenuKinds data_ov006_0229f240;
-extern u16 data_ov006_0229f248[];
-extern struct Rect data_ov006_0229f2c8;
-extern s16 data_ov006_0229ef98[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */
-extern u16 data_ov006_0229f2d0[4];
-extern u16 data_ov006_0229f2d8[4];
-extern u16 data_ov006_0229f2e0[5];
-extern s16 data_ov006_0229f2ec[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f2fc[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f550[8]; /* the slides of func_ov006_0229801c: where each ends */
-extern s16 data_ov006_0229f560[8]; /* and its step */
-extern s16 *data_ov006_0229f5d0[8]; /* and the value it moves */
-extern s16 data_ov006_0229f400[4 * 4]; /* x, y, width and height of each button */
-extern s32 GUIDE_MAIN_PALETTE_EFFECT; /* the guide's main screen palette effect */
-extern s32 GUIDE_SUB_PALETTE_EFFECT; /* and its sub screen one */
-extern u32 data_ov006_0229f610[8]; /* the sprites of the guide's rows */
-extern struct TextWindow data_ov006_0229f770[4];
-extern u16 data_ov006_0229f36c[]; /* sprite kinds of the guide's cursor Digimon */
-extern s16 data_ov006_0229f524; /* the guide's BG3 scroll, read by func_ov006_0229ccdc and func_ov006_0229801c */
-extern s16 data_ov006_0229f52c; /* the guide's BG3 scroll x */
-extern s16 data_ov006_0229f32c[]; /* the guide list's text positions */
-extern struct WindowImage data_ov006_0229f810[8]; /* the guide list's rows' images */
-extern s16 data_ov006_0229f528; /* positions the guide places sprites by, slid by func_ov006_0229801c */
-extern s16 data_ov006_0229f530;
-extern s16 data_ov006_0229f534;
-extern s16 data_ov006_0229f538;
-extern u16 *data_ov006_0229f548;
-extern s16 data_ov006_0229f288[]; /* four s16 per window layout: x, y offset, width and height in tiles */
-extern s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */
-extern s16 data_ov006_0229efd0[8 * 2]; /* x and y of each icon, in tiles */
-extern s16 data_ov006_0229eff0[6 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f090[3 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f0c0[];
-extern s16 data_ov006_0229f0f8[5 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f120[5 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f148[];
-extern s16 data_ov006_0229f178[6 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f210[6 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f30c[2 * 4]; /* x, y, width and height of each button */
-extern u32 data_ov006_0229f31c[4]; /* the sprites of the guide's tabs */
-extern s16 data_ov006_0229f34c[4 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f3ac[8 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f0d8[8 * 2]; /* x and y of each icon, in tiles */
 /* The x and y offsets of the five sprites of the digivolution screen's tree
  * (func_ov006_0229393c), a pair for each. */
 struct DigivolveOffsets {
     /* 0x0 */ s16 values[10];
 };
-extern struct DigivolveOffsets data_ov006_0229f260;
 /* The x and y offsets of the three next forms of the form selected
  * (func_ov006_02293f48), a pair for each. */
 struct DigivolveNextOffsets {
     /* 0x0 */ s16 values[6];
 };
-extern struct DigivolveNextOffsets data_ov006_0229f254;
-extern struct DigivolveOffsets data_ov006_0229f274;
-extern s16 data_ov006_0229f1a8[8 * 4]; /* x, y, width and height of each button */
-extern s16 data_ov006_0229f1e8[2 * 4]; /* x, y, width and height of each button */
-extern u16 data_ov006_0229f5f0[4];
-extern u16 data_ov006_0229f5f8[4];
-extern u16 data_ov006_0229f600[4];
-extern u16 data_ov006_0229f608[4];
-extern struct TextWindow data_ov006_0229f630;
-extern struct TextWindow data_ov006_0229f658;
-extern struct TextWindow data_ov006_0229f680;
-extern struct TextWindow data_ov006_0229f6a8;
-extern struct TextWindow data_ov006_0229f6d0;
-extern struct TextWindow data_ov006_0229f6f8;
-extern struct TextWindow data_ov006_0229f720;
-extern struct TextWindow data_ov006_0229f748;
 
 #endif /* MENUS_DIGIMON_DATA_H */

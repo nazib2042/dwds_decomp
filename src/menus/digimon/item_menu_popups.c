@@ -9,6 +9,7 @@
 #include "items/inventory_queries.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/item_menu_icons.h"
+#include "menus/digimon/item_menu_open.h"
 #include "menus/widgets/icon_display.h"
 #include "menus/widgets/item_menu_panel.h"
 #include "menus/widgets/menu_displays.h"

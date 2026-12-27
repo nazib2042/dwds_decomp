@@ -20,4 +20,6 @@ s32 func_ov006_0229336c(struct DigivolveScreen *screen);
 void func_ov006_022934ec(struct DigivolveScreen *screen);
 s32 func_ov006_0229376c(struct DigivolveScreen *screen);
 
+extern struct DigivolveOffsets data_ov006_0229f260;
+
 #endif /* MENUS_DIGIMON_DIGIVOLVE_TREE_H */

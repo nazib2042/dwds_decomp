@@ -10,4 +10,7 @@ void onDigimonMenuEnd(void);
 void restoreDigimonMenu(void);
 void openDigimonMenu(void);
 
+extern struct DigimonMenu *DIGIMON_MENU;
+extern s32 DIGIMON_MENU_TASK_ID;
+
 #endif /* MENUS_DIGIMON_DIGIMON_MENU_OPEN_H */

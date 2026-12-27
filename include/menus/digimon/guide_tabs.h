@@ -16,4 +16,7 @@ void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0229a600(struct DigimonGuide *guide);
 void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group);
 
+extern u32 data_ov006_0229f31c[4]; /* the sprites of the guide's tabs */
+extern s16 data_ov006_0229f34c[4 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_GUIDE_TABS_H */

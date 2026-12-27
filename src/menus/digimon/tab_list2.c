@@ -12,6 +12,8 @@
 #include "items/equipment.h"
 #include "items/inventory_queries.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digimon_menu_open.h"
+#include "menus/digimon/digimon_menu_popups.h"
 #include "menus/widgets/compare_colors.h"
 #include "menus/widgets/item_displays.h"
 #include "menus/widgets/scroll_bar.h"

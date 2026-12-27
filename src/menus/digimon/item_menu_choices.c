@@ -12,6 +12,7 @@
 #include "engine/text/font.h"
 #include "engine/ui/buttons.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/item_menu_open.h"
 #include "menus/shop/shop.h"
 #include "menus/widgets/item_displays.h"
 #include "nitro/g2.h"

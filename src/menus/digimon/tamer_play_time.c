@@ -13,6 +13,7 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/tamer_screen.h"
 
 /* Draws the Tamer screen's statistics: its numbers, level, friend count and
  * the labels beside them. */

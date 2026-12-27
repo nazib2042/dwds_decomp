@@ -22,4 +22,6 @@ void func_ov006_0228e900(struct LearnTraitMenu *menu);
 void func_ov006_0228e9bc(struct LearnTraitMenu *menu);
 void tickLearnTraitMenu(void);
 
+extern s16 data_ov006_0229f2a0[]; /* x, y, width and height of each of the five slot buttons */
+
 #endif /* MENUS_DIGIMON_LEARN_TRAIT_MENU_H */

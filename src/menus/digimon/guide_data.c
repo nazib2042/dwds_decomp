@@ -11,6 +11,7 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/guide_open.h"
 #include "menus/digimon/guide_orders.h"
 
 /* Sorts the guide's list of species by their unk3 (func_ov006_02299818), the

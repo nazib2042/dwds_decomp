@@ -34,4 +34,7 @@ void func_ov006_022948c8(s32 *next, s32 species);
 void func_ov006_02294fb8(struct DigivolveScreen *screen);
 void tickDigivolveScreen(void);
 
+extern struct DigivolveMenuKinds data_ov006_0229f240;
+extern u16 data_ov006_0229f248[];
+
 #endif /* MENUS_DIGIMON_DIGIVOLVE_SCREEN_H */

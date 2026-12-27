@@ -13,6 +13,7 @@
 #include "engine/window/window.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide.h"
+#include "menus/digimon/guide_open.h"
 #include "menus/digimon/guide_orders.h"
 #include "menus/digimon/guide_tabs.h"
 #include "menus/widgets/scroll_bar.h"

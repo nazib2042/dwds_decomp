@@ -23,4 +23,7 @@ void func_ov006_0228e290(struct StatusScreen *screen);
 void func_ov006_0228e418(struct TextWindow *text, s16 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 flags);
 void func_ov006_0228e6c4(s16 touched, s16 cursor, struct ButtonGroup *group);
 
+extern struct StatusScreen *STATUS_SCREEN;
+extern s32 STATUS_SCREEN_TASK_ID;
+
 #endif /* MENUS_DIGIMON_STATUS_SCREEN_OPEN_H */

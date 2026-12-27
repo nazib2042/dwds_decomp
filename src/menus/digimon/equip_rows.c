@@ -11,6 +11,7 @@
 #include "engine/ui/buttons.h"
 #include "items/inventory.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digimon_menu_open.h"
 #include "menus/digimon/digimon_menu_pages.h"
 #include "menus/digimon/digimon_menu_tabs.h"
 #include "menus/digimon/status_screen_techniques.h"

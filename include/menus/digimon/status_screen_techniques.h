@@ -18,4 +18,6 @@ void openStatusTechniqueButtons(struct StatusScreen *screen);
 void func_ov006_0228b8bc(s16 touched, s16 cursor, struct ButtonGroup *group);
 void func_ov006_0228b218(struct DigimonMenu *menu);
 
+extern s16 data_ov006_0229f210[6 * 4]; /* x, y, width and height of each button */
+
 #endif /* MENUS_DIGIMON_STATUS_SCREEN_TECHNIQUES_H */

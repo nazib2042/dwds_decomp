@@ -11,6 +11,7 @@
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide.h"
 #include "menus/digimon/guide_data.h"
+#include "menus/digimon/guide_open.h"
 #include "menus/digimon/guide_slides.h"
 #include "menus/digimon/guide_windows.h"
 #include "nitro/pad.h"

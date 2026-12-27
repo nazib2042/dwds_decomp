@@ -20,4 +20,8 @@ void func_ov006_0228cd80(void);
 void freeStatusScreenBgs(struct StatusScreen *screen);
 void loadStatusScreenBgs(void);
 
+extern struct BgGraphics data_ov006_0229f4cc;
+extern struct BgGraphics data_ov006_0229f4e4;
+extern struct BgGraphics data_ov006_0229f4fc;
+
 #endif /* MENUS_DIGIMON_STATUS_SCREEN_H */

@@ -22,4 +22,8 @@ void func_ov006_0229914c(void);
 void func_ov006_02299364(void);
 void func_ov006_02299548(void);
 
+extern struct TextWindow data_ov006_0229f630;
+extern struct TextWindow data_ov006_0229f658;
+extern struct TextWindow data_ov006_0229f680;
+
 #endif /* MENUS_DIGIMON_GUIDE_DATA_H */

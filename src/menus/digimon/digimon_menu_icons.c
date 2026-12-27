@@ -14,6 +14,7 @@
 #include "engine/ui/buttons.h"
 #include "engine/ui/digimon_list.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digimon_menu_open.h"
 #include "menus/digimon/digimon_menu_status.h"
 #include "menus/digimon/item_menu_open.h"
 #include "menus/digimon/technique_rows.h"

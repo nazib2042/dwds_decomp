@@ -24,4 +24,10 @@ void unloadSubWindowFrame00(void);
 void unloadMainWindowFrame00(void);
 void openLearnTraitMenu(struct Digimon *digimon, s16 id);
 
+extern s8 SUB_WINDOW_FRAME00_SLOT; /* the slot of the sub screen's m_win00 window frame, -1 for none */
+extern s8 MAIN_WINDOW_FRAME00_SLOT; /* and the main screen's */
+extern s16 data_ov006_0229f288[]; /* four s16 per window layout: x, y offset, width and height in tiles */
+
+extern struct LearnTraitMenu *LEARN_TRAIT_MENU;
+
 #endif /* MENUS_DIGIMON_LEARN_TRAIT_MENU_OPEN_H */

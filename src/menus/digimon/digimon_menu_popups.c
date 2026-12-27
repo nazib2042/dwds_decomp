@@ -14,6 +14,7 @@
 #include "engine/ui/buttons.h"
 #include "items/equipment.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/digimon_menu_open.h"
 #include "menus/widgets/menu_displays.h"
 #include "nitro/g2d.h"
 #include "nitro/pad.h"

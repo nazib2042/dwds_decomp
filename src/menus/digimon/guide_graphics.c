@@ -17,6 +17,8 @@
 #include "field/actors/actor_walk.h"
 #include "field/actors/route_run.h"
 #include "menus/digimon/data.h"
+#include "menus/digimon/guide_list.h"
+#include "menus/digimon/guide_open.h"
 #include "menus/digimon/guide_windows.h"
 #include "nitro/g2.h"
 #include "nitro/g2d.h"

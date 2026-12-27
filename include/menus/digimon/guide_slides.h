@@ -19,4 +19,8 @@ void func_ov006_02298180(struct DigimonGuide *guide);
 void func_ov006_0229801c(s32 index, s16 *value, s16 end, s16 step);
 u8 func_ov006_02298054(void);
 
+extern s16 data_ov006_0229f550[8]; /* the slides of func_ov006_0229801c: where each ends */
+extern s16 data_ov006_0229f560[8]; /* and its step */
+extern s16 *data_ov006_0229f5d0[8]; /* and the value it moves */
+
 #endif /* MENUS_DIGIMON_GUIDE_SLIDES_H */

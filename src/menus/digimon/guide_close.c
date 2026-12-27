@@ -13,6 +13,7 @@
 #include "menus/digimon/guide_data.h"
 #include "menus/digimon/guide_graphics.h"
 #include "menus/digimon/guide_list.h"
+#include "menus/digimon/guide_open.h"
 #include "menus/digimon/guide_window_texts.h"
 #include "menus/digimon/guide_windows.h"
 

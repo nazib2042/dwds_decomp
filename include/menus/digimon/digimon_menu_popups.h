@@ -17,4 +17,8 @@ void func_ov006_02281f70(void);
 void func_ov006_02282140(struct DigimonMenu *menu);
 void func_ov006_02282018(s16 button, s16 cursor, struct ButtonGroup *group);
 
+extern s16 data_ov006_0229f400[4 * 4]; /* x, y, width and height of each button */
+
+extern s16 data_ov006_0229f148[];
+
 #endif /* MENUS_DIGIMON_DIGIMON_MENU_POPUPS_H */
