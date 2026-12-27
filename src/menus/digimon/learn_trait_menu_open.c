@@ -3,9 +3,11 @@
 #include "battle/characters/chr_system.h"
 #include "engine/bg/bg_affine.h"
 #include "engine/data.h"
+#include "engine/digimon/species_flags.h"
 #include "engine/libs.h"
 #include "engine/sprite/sprite.h"
 #include "engine/sprite/sprite_create.h"
+#include "engine/sprite/sprite_draw.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
 #include "engine/system/system.h"
@@ -15,15 +17,13 @@
 #include "engine/text/text_object.h"
 #include "engine/text/window_text.h"
 #include "engine/ui/buttons.h"
+#include "engine/ui/gauge.h"
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
+#include "m2c_macros.h"
 #include "menus/digimon/data.h"
 #include "menus/digimon/learn_trait_menu.h"
 #include "menus/widgets/menu_displays.h"
-#include "engine/digimon/species_flags.h"
-#include "engine/sprite/sprite_draw.h"
-#include "engine/ui/gauge.h"
-#include "m2c_macros.h"
 
 /* What func_ov006_02290eac sets a status panel up from. */
 struct DigivolvePanelParams {
@@ -135,15 +135,15 @@ void func_ov006_02291090(void) {
         }
         buffer = (u16 *) allocVramTransferData(6);
         formatNumber(view->digimon->level, 2, buffer, 0);
-        text          = &view->texts[1];
-        text->unk4    = (u16) view->unk1E;
-        text->unkA    = (u16) (view->unk20 + 1);
-        text->font    = 5;
-        text->width   = 3;
-        text->height  = 1;
-        text->unk1C   = allocVramTransferData(0x60);
-        text->unk20   = allocVramTransferData(6);
-        text->flags   = view->screenFlags;
+        text         = &view->texts[1];
+        text->unk4   = (u16) view->unk1E;
+        text->unkA   = (u16) (view->unk20 + 1);
+        text->font   = 5;
+        text->width  = 3;
+        text->height = 1;
+        text->unk1C  = allocVramTransferData(0x60);
+        text->unk20  = allocVramTransferData(6);
+        text->flags  = view->screenFlags;
         func_020a6b10(text);
         func_020a5338(text, buffer, 0, 0x270F);
         func_020a5bbc(text, (s16) (view->x + 0xC), (s16) (view->y + 1), view->window);
@@ -151,16 +151,16 @@ void func_ov006_02291090(void) {
             freeWindowImage(&view->texts[1]);
             func_02030f18(&view->texts[1], 0, sizeof(struct TextWindow));
         }
-        name          = view->digimon->name;
-        text          = &view->texts[1];
-        text->unk4    = (u16) view->unk1E;
-        text->unkA    = (u16) (view->unk20 + 4);
-        text->font    = 1;
-        text->width   = 8;
-        text->height  = 2;
-        text->unk1C   = allocVramTransferData(0x200);
-        text->unk20   = allocVramTransferData(0x20);
-        text->flags   = view->screenFlags;
+        name         = view->digimon->name;
+        text         = &view->texts[1];
+        text->unk4   = (u16) view->unk1E;
+        text->unkA   = (u16) (view->unk20 + 4);
+        text->font   = 1;
+        text->width  = 8;
+        text->height = 2;
+        text->unk1C  = allocVramTransferData(0x200);
+        text->unk20  = allocVramTransferData(0x20);
+        text->flags  = view->screenFlags;
         func_020a6b10(text);
         func_020a5338(text, name, 0, 0x270F);
         func_020a5bbc(text, view->x, view->y, view->window);
@@ -172,15 +172,15 @@ void func_ov006_02291090(void) {
         formatNumber(view->digimon->hp, 4, buffer, 0);
         buffer[4] = 0xB;
         formatNumber(view->digimon->maxHp, 4, buffer + 5, 0);
-        text          = &view->texts[2];
-        text->unk4    = (u16) view->unk1E;
-        text->unkA    = (u16) (view->unk20 + 0x14);
-        text->font    = 4;
-        text->width   = 7;
-        text->height  = 1;
-        text->unk1C   = allocVramTransferData(0xE0);
-        text->unk20   = allocVramTransferData(0xE);
-        text->flags   = view->screenFlags;
+        text         = &view->texts[2];
+        text->unk4   = (u16) view->unk1E;
+        text->unkA   = (u16) (view->unk20 + 0x14);
+        text->font   = 4;
+        text->width  = 7;
+        text->height = 1;
+        text->unk1C  = allocVramTransferData(0xE0);
+        text->unk20  = allocVramTransferData(0xE);
+        text->flags  = view->screenFlags;
         func_020a6b10(text);
         func_020a5338(text, buffer, 0, 0x270F);
         func_020a5bbc(text, view->x, (s16) (view->y + 3), view->window);
@@ -192,15 +192,15 @@ void func_ov006_02291090(void) {
         formatNumber(view->digimon->mp, 4, buffer, 0);
         buffer[4] = 0xB;
         formatNumber(view->digimon->maxMp, 4, buffer + 5, 0);
-        text          = &view->texts[3];
-        text->unk4    = (u16) view->unk1E;
-        text->unkA    = (u16) (view->unk20 + 0x1F);
-        text->font    = 4;
-        text->width   = 7;
-        text->height  = 1;
-        text->unk1C   = allocVramTransferData(0xE0);
-        text->unk20   = allocVramTransferData(0xE);
-        text->flags   = view->screenFlags;
+        text         = &view->texts[3];
+        text->unk4   = (u16) view->unk1E;
+        text->unkA   = (u16) (view->unk20 + 0x1F);
+        text->font   = 4;
+        text->width  = 7;
+        text->height = 1;
+        text->unk1C  = allocVramTransferData(0xE0);
+        text->unk20  = allocVramTransferData(0xE);
+        text->flags  = view->screenFlags;
         func_020a6b10(text);
         func_020a5338(text, buffer, 0, 0x270F);
         func_020a5bbc(text, (s16) (view->x + 7), (s16) (view->y + 3), view->window);
@@ -219,22 +219,22 @@ void func_ov006_02290eac(s32 index, struct DigivolvePanelParams *params) {
     if (panel->flags & 1) {
         return;
     }
-    panel->window                 = params->window;
-    panel->flags                  = 3;
-    panel->x                      = params->x;
-    panel->y                      = params->y;
-    panel->digimon                = params->digimon;
-    panel->modes[0]               = params->modes[0];
-    panel->modes[1]               = params->modes[1];
-    panel->modes[2]               = params->modes[2];
-    panel->modes[3]               = params->modes[3];
-    panel->modes[4]               = params->modes[4];
-    ((u16 *) &panel->unk1C)[0]    = params->unk16;
-    ((u16 *) &panel->unk1C)[1]    = params->unk18;
-    panel->bg                     = params->bg;
-    panel->tile                   = params->tile;
-    panel->textFlags              = params->textFlags;
-    *(s16 *) panel->unk26         = 0x29;
+    panel->window              = params->window;
+    panel->flags               = 3;
+    panel->x                   = params->x;
+    panel->y                   = params->y;
+    panel->digimon             = params->digimon;
+    panel->modes[0]            = params->modes[0];
+    panel->modes[1]            = params->modes[1];
+    panel->modes[2]            = params->modes[2];
+    panel->modes[3]            = params->modes[3];
+    panel->modes[4]            = params->modes[4];
+    ((u16 *) &panel->unk1C)[0] = params->unk16;
+    ((u16 *) &panel->unk1C)[1] = params->unk18;
+    panel->bg                  = params->bg;
+    panel->tile                = params->tile;
+    panel->textFlags           = params->textFlags;
+    *(s16 *) panel->unk26      = 0x29;
     func_02030f18(&panel->texts[0], 0, sizeof(struct TextWindow));
     func_02030f18(&panel->texts[1], 0, sizeof(struct TextWindow));
     func_02030f18(&panel->texts[2], 0, sizeof(struct TextWindow));
@@ -243,7 +243,7 @@ void func_ov006_02290eac(s32 index, struct DigivolvePanelParams *params) {
     window = getWindow(panel->window);
     if (panel->textFlags & 1) {
         panel->sprite = createSubSprite(0x3C0, (s16) ((window->x + panel->x) * 8), (s16) ((window->y + panel->y) * 8),
-                                       ((u16 *) &panel->unk1C)[0], 0);
+                                        ((u16 *) &panel->unk1C)[0], 0);
         setSubSpriteBgPriority(panel->sprite, ((u16 *) &panel->unk1C)[1]);
         addSubSpriteFlags(panel->sprite, 0x10);
         return;

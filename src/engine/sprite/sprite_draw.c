@@ -47,7 +47,7 @@ s32 func_0203f768(struct CellAnimFile *anim, s32 animIndex, u16 time, struct Cel
     s32 frameCount = anim->entries[animIndex].frameCount;
     s32 total;
 
-    i = 0;
+    i     = 0;
     total = 0;
     for (; i < frameCount; i++) {
         total += anim->entries[animIndex].frames[i].duration;

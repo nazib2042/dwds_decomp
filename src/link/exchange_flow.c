@@ -38,7 +38,7 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
             }
             ((s16 *) exchange->unk54)[0] = getDigimonListCursor();
             ((s16 *) exchange->unk54)[1] = func_020adb8c();
-            chosen = getChosenDigimon();
+            chosen                       = getChosenDigimon();
             if (chosen == 0) {
                 return;
             }
@@ -47,7 +47,7 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
                     exchange->subState = 0x14;
                     return;
                 default:
-                    exchange->unk48 = chosen;
+                    exchange->unk48    = chosen;
                     exchange->subState = 0xA;
                     return;
             }
@@ -151,7 +151,7 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
             }
             ((s16 *) exchange->unk54)[0] = getDigimonListCursor();
             ((s16 *) exchange->unk54)[1] = func_020adb8c();
-            chosen = getChosenDigimon();
+            chosen                       = getChosenDigimon();
             if (chosen == 0) {
                 return;
             }
@@ -160,7 +160,7 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
                     exchange->subState = 0x14;
                     return;
                 default:
-                    exchange->unk48 = chosen;
+                    exchange->unk48    = chosen;
                     exchange->subState = 0xA;
                     return;
             }
@@ -264,7 +264,7 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
             }
             ((s16 *) exchange->unk54)[0] = getDigimonListCursor();
             ((s16 *) exchange->unk54)[1] = func_020adb8c();
-            chosen = getChosenDigimon();
+            chosen                       = getChosenDigimon();
             if (chosen == 0) {
                 return;
             }
@@ -273,7 +273,7 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
                     exchange->subState = 0x14;
                     return;
                 default:
-                    exchange->unk48 = chosen;
+                    exchange->unk48    = chosen;
                     exchange->subState = 0xA;
                     return;
             }
@@ -344,7 +344,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
         case 0:
             digimon = (struct Digimon *) getDigimon(exchange->unk48);
             func_02030f78(exchange->unk2C, digimon, sizeof(struct Digimon));
-            ((struct Digimon *) exchange->unk2C)->id = 0;
+            ((struct Digimon *) exchange->unk2C)->id     = 0;
             ((struct Digimon *) exchange->unk2C)->homeId = digimon->id;
             func_0206872c(exchange);
             openDigimonPanel(exchange->unk2C, 10, 0);
@@ -440,7 +440,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             }
             if (exchange->wait++ > 0xA) {
                 exchange->subState = 0x3C;
-                exchange->wait = 0;
+                exchange->wait     = 0;
             }
             break;
         case 60:
@@ -460,7 +460,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             if (*(s32 *) exchange->unk20 == 1) {
                 if (exchange->wait++ >= 0x1E) {
                     exchange->subState = 0x5A;
-                    exchange->wait = 0;
+                    exchange->wait     = 0;
                 }
                 return;
             }
@@ -474,7 +474,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             }
             func_02068bd8((struct Digimon *) getDigimon(exchange->unk48), exchange->unk28);
             exchange->state += 2;
-            exchange->wait = 0;
+            exchange->wait     = 0;
             exchange->subState = 0;
             break;
         case 90:
@@ -513,7 +513,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
         case 0:
             digimon = (struct Digimon *) getDigimon(exchange->unk48);
             func_02030f78(exchange->unk2C, digimon, sizeof(struct Digimon));
-            ((struct Digimon *) exchange->unk2C)->id = 0;
+            ((struct Digimon *) exchange->unk2C)->id     = 0;
             ((struct Digimon *) exchange->unk2C)->homeId = digimon->id;
             func_0206872c(exchange);
             openDigimonPanel(exchange->unk2C, 10, 0);
@@ -604,7 +604,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             }
             if (exchange->wait++ > 0xA) {
                 exchange->subState = 0x3C;
-                exchange->wait = 0;
+                exchange->wait     = 0;
             }
             break;
         case 60:
@@ -624,7 +624,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             if (*(s32 *) exchange->unk20 == 1) {
                 if (exchange->wait++ >= 0x1E) {
                     exchange->subState = 0x5A;
-                    exchange->wait = 0;
+                    exchange->wait     = 0;
                 }
                 return;
             }
@@ -638,7 +638,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             }
             receiveTrainingGuest((struct Digimon *) getDigimon(exchange->unk48), (struct Digimon *) exchange->unk28);
             exchange->state += 2;
-            exchange->wait = 0;
+            exchange->wait     = 0;
             exchange->subState = 0;
             break;
         case 90:
@@ -766,7 +766,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             }
             if (exchange->wait++ > 0xA) {
                 exchange->subState = 0x3C;
-                exchange->wait = 0;
+                exchange->wait     = 0;
             }
             break;
         case 60:
@@ -786,7 +786,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             if (*(s32 *) exchange->unk20 == 1) {
                 if (exchange->wait++ >= 0x1E) {
                     exchange->subState = 0x5A;
-                    exchange->wait = 0;
+                    exchange->wait     = 0;
                 }
                 return;
             }
@@ -798,14 +798,13 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
                 exchange->subState = 9999;
                 break;
             }
-            func_02030f78(exchange->unk34, getDigimon(((struct Digimon *) exchange->unk28)->homeId),
-                          sizeof(struct Digimon));
+            func_02030f78(exchange->unk34, getDigimon(((struct Digimon *) exchange->unk28)->homeId), sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk34)->id = 0;
             func_02030f78(exchange->unk38, exchange->unk28, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk38)->id = 0;
             receiveTrainedDigimon((struct Digimon *) getDigimon(exchange->unk48), (struct Digimon *) exchange->unk28);
             exchange->state += 2;
-            exchange->wait = 0;
+            exchange->wait     = 0;
             exchange->subState = 0;
             break;
         case 90:
@@ -867,7 +866,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             }
             if (exchange->wait++ > 0xA) {
                 exchange->subState = 0xA;
-                exchange->wait = 0;
+                exchange->wait     = 0;
             }
             return;
         case 10:
@@ -906,13 +905,13 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             }
             if (*(s32 *) exchange->unk20 == 4) {
                 exchange->subState = 0x1E;
-                exchange->wait = 0;
+                exchange->wait     = 0;
                 return;
             }
             if (*(s32 *) exchange->unk20 == 3) {
                 if (exchange->wait++ >= 0x12C) {
                     exchange->subState = 0x5A;
-                    exchange->wait = 0;
+                    exchange->wait     = 0;
                 }
                 return;
             }
@@ -1110,19 +1109,19 @@ void func_02064e84(struct Exchange *exchange, s32 unk) {
             if (*(s32 *) exchange->unk20 == 8) {
                 func_020ac6f8();
                 exchange->subState = 0x14;
-                exchange->wait = 0;
+                exchange->wait     = 0;
                 return;
             }
             switch (func_020ac6b8()) {
                 case 0:
                     func_020ac6f8();
                     exchange->subState = 0xA;
-                    exchange->wait = 0;
+                    exchange->wait     = 0;
                     return;
                 case 1:
                     func_020ac6f8();
                     exchange->subState = 0x14;
-                    exchange->wait = 0;
+                    exchange->wait     = 0;
                     return;
             }
             return;
@@ -1147,7 +1146,7 @@ void func_02064e84(struct Exchange *exchange, s32 unk) {
             } else if (*(s32 *) exchange->unk20 == 8) {
                 func_020ac6f8();
                 exchange->subState = 0x14;
-                exchange->wait = 0;
+                exchange->wait     = 0;
             }
             if ((getPadPressed() & 2) != 0) {
                 func_020ac6f8();

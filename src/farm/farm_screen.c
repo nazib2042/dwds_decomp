@@ -99,8 +99,8 @@ void func_ov005_02288e40(s32 index) {
     s16 eventIndex;
     u16 text[16];
 
-    window = (struct Window *) getWindow(data_021e5c8c);
-    event  = &FARM_EVENTS[index];
+    window     = (struct Window *) getWindow(data_021e5c8c);
+    event      = &FARM_EVENTS[index];
     eventIndex = (s16) index;
     func_020a6990(data_021e5c8c, 5, 2, 8, 2, func_0209d320(eventIndex), 0, 2, 0);
     func_020a6990(data_021e5c8c, 2, 4, 0xB, 6, func_0209d304(eventIndex), 0x10, 2, 0);
@@ -108,8 +108,8 @@ void func_ov005_02288e40(s32 index) {
     func_020a6990(data_021e5c8c, 8, 0xA, 5, 2, text, 0x52, 2, 8);
     func_0209d0ec(event->unk0, 4, text);
     func_020a6990(data_021e5c8c, 8, 0xC, 5, 2, text, 0x5C, 2, 8);
-    func_020a8744((u16) (index + 0x18F), (s16) ((window->x + 3) * 8 - 4), (s16) ((window->y + 4) * 8 - 0x10), 0,
-                 0, 0x80, 2, 0, data_021e5c8c, 0);
+    func_020a8744((u16) (index + 0x18F), (s16) ((window->x + 3) * 8 - 4), (s16) ((window->y + 4) * 8 - 0x10), 0, 0, 0x80, 2, 0,
+                  data_021e5c8c, 0);
 }
 
 /* Closes the window of func_ov005_02289044. */
@@ -139,9 +139,9 @@ void func_ov005_02288d08(u16 slot, s16 x, s16 y) {
     }
     for (i = 0; i < 16; i++) {
         /* match depends on the casts: they zero-extend getRandom's u16 result. */
-        indexA = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
-        indexB = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
-        temp = data_ov005_022a1d34[indexB];
+        indexA                      = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
+        indexB                      = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
+        temp                        = data_ov005_022a1d34[indexB];
         data_ov005_022a1d34[indexB] = data_ov005_022a1d34[indexA];
         data_ov005_022a1d34[indexA] = temp;
     }
@@ -168,9 +168,9 @@ void func_ov005_02288bf0(u16 slot, s16 x, s16 y) {
     }
     for (i = 0; i < 16; i++) {
         /* match depends on the casts: they zero-extend getRandom's u16 result. */
-        indexA = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
-        indexB = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
-        temp = data_021e5cd0[indexB];
+        indexA                = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
+        indexB                = (s32) getRandom(kind->capacity[farm->capacityLevel - 1]);
+        temp                  = data_021e5cd0[indexB];
         data_021e5cd0[indexB] = data_021e5cd0[indexA];
         data_021e5cd0[indexA] = temp;
     }
@@ -745,9 +745,9 @@ void tickFarmScreen(void) {
             func_020a9c40(1, -1, 0xF);
             func_020a9c40(2, -1, 0xF);
             func_ov005_022867bc(screen);
-            screen->unk32 = func_020a9e08(7, -1, 0xB);
+            screen->unk32   = func_020a9e08(7, -1, 0xB);
             screen->gfxSlot = func_020aa220(8, -1, 0xB);
-            screen->unk34 = func_020a9e08(0x5E, -1, 0xD);
+            screen->unk34   = func_020a9e08(0x5E, -1, 0xD);
             func_ov005_022865e0(screen);
             if (screen->farm == 0) {
                 screen->state = 0x1F4;
@@ -795,12 +795,12 @@ void tickFarmScreen(void) {
             fadeOutMainPalette(0, 0x100, 0, 0, 8);
             fadeOutMainPalette(0x900, 0x100, 0, 0, 8);
             fadeOutMainPalette(0xA00, 0x300, 0, 0, 8);
-            screen->wait = 4;
+            screen->wait  = 4;
             screen->state = 0x2710;
             break;
         case 0x2BC:
             screen->state = 0x12C;
-            screen->wait = 8;
+            screen->wait  = 8;
             break;
         case 0x2710:
             if (getGameFlag(0x66) != 0) {
@@ -1018,7 +1018,7 @@ s32 func_ov005_02287070(s32 id, s32 *digimon) {
     if (id == 0) {
         return -1;
     }
-    place = getFarmPlaceById(id);
+    place    = getFarmPlaceById(id);
     *digimon = func_020b492c(id, 0x8);
     if (*digimon != 0) {
         setDigimonFlags(*digimon, 0x1000);
@@ -1129,31 +1129,31 @@ void func_ov005_02286888(void) {
         case 1:
             task->fade -= 2;
             if (task->fade < 1) {
-                task->fade = 0;
+                task->fade  = 0;
                 task->state = 0x1F4;
             }
             func_ov005_022863c4(task->fade);
             break;
         case 0x1F4:
             func_ov005_02286514(screen->window);
-            stage = getFarmGoodsDataById(task->item);
-            slot  = findGoodsInFarm(task->farm, task->item);
+            stage       = getFarmGoodsDataById(task->item);
+            slot        = findGoodsInFarm(task->farm, task->item);
             task->unk22 = (s16) (stage / 3);
             if (task->unk22 < 0x53) {
                 rowIndex = goods->unkC;
-                pos = rowIndex;
-                actor1 = data_ov005_022a1dbc[slot][0];
-                actor2 = data_ov005_022a1dbe[slot][0];
+                pos      = rowIndex;
+                actor1   = data_ov005_022a1dbc[slot][0];
+                actor2   = data_ov005_022a1dbe[slot][0];
             } else {
-                rowIndex = 0;
-                pos = 8;
+                rowIndex    = 0;
+                pos         = 8;
                 task->actor = (u16) func_020c7ed8(0x1B4, layout->unk44[0], layout->unk44[1], 0x28);
-                actor1 = task->actor;
-                actor2 = 0xFFFF;
+                actor1      = task->actor;
+                actor2      = 0xFFFF;
             }
-            variant = data_ov005_022953b6[task->unk22 * 2];
-            script  = data_ov005_02295270[farm->kind * 9 + rowIndex][variant];
-            thread  = startEventScript(script);
+            variant      = data_ov005_022953b6[task->unk22 * 2];
+            script       = data_ov005_02295270[farm->kind * 9 + rowIndex][variant];
+            thread       = startEventScript(script);
             task->thread = thread;
             func_02094e14(task->thread, 0, layout->goodsPos[pos][0]);
             func_02094e14(task->thread, 1, layout->goodsPos[pos][1]);
@@ -1176,13 +1176,13 @@ void func_ov005_02286888(void) {
             script = data_ov005_022953b4[task->unk22 * 2];
             slot   = findGoodsInFarm(task->farm, task->item);
             if (task->unk22 < 0x53) {
-                pos = goods->unkC;
+                pos    = goods->unkC;
                 actor1 = data_ov005_022a1dbc[slot][0];
                 actor2 = data_ov005_022a1dbe[slot][0];
             } else {
                 actor1 = task->actor;
                 actor2 = 0xFFFF;
-                pos = 8;
+                pos    = 8;
             }
             task->thread = startEventScript(script);
             func_02094e14(task->thread, 0, layout->goodsPos[pos][0]);
@@ -1305,23 +1305,23 @@ void func_ov005_022865e0(struct FarmScreen *screen) {
     struct Rect rect;
     struct FarmDayTimer *timer;
 
-    farm = getGroupById(screen->farm);
-    params.flags = 0;
-    params.x = 0;
-    params.y = 0;
-    params.gfxSlot = screen->gfxSlot;
-    params.unk8 = 0;
-    params.unkA = 0;
-    params.width = 0x20;
-    params.height = 0x18;
-    params.unk10 = 0;
-    params.unk12 = 0;
-    params.unk14 = 0x12;
-    params.unk16 = 0xFFFF;
-    params.unk18 = 0xFFFF;
+    farm            = getGroupById(screen->farm);
+    params.flags    = 0;
+    params.x        = 0;
+    params.y        = 0;
+    params.gfxSlot  = screen->gfxSlot;
+    params.unk8     = 0;
+    params.unkA     = 0;
+    params.width    = 0x20;
+    params.height   = 0x18;
+    params.unk10    = 0;
+    params.unk12    = 0;
+    params.unk14    = 0x12;
+    params.unk16    = 0xFFFF;
+    params.unk18    = 0xFFFF;
     params.callback = NULL;
-    screen->window = func_020a91c4(&params);
-    window = (struct Window *) getWindow(screen->window);
+    screen->window  = func_020a91c4(&params);
+    window          = (struct Window *) getWindow(screen->window);
     if (screen->farm == 0) {
         rect.x = 0x20;
         rect.y = 0;
@@ -1329,16 +1329,16 @@ void func_ov005_022865e0(struct FarmScreen *screen) {
         rect.x = 0;
         rect.y = 0;
     }
-    rect.width = 0x20;
+    rect.width  = 0x20;
     rect.height = 0x18;
     func_020a8974(screen->window, screen->unk32, rect, 0, 0);
     if (screen->farm != 0) {
         window->sprites[0] = createLoopingSubSprite(0x1C2, 0xFF, 0xC, 0xE, 0, 0x40, 1, 0);
         func_020a68cc(screen->window, 0x15, 0x15, 9, 2, farm->name, 0, 0xB, 3, 2, 4);
-        timer = createTask(&tickFarmDayTimer, 0x125);
-        timer->state = 0;
-        timer->wait = 0;
-        timer->window = screen->window;
+        timer             = createTask(&tickFarmDayTimer, 0x125);
+        timer->state      = 0;
+        timer->wait       = 0;
+        timer->window     = screen->window;
         screen->timerTask = getTaskId(timer);
     } else {
         screen->timerTask = 0;
@@ -1377,10 +1377,10 @@ void func_ov005_02286488(u8 window) {
     struct Window *w;
     struct Rect rect;
 
-    w = (struct Window *) getWindow(window);
-    rect.x = 0;
-    rect.y = 0;
-    rect.width = 0x20;
+    w           = (struct Window *) getWindow(window);
+    rect.x      = 0;
+    rect.y      = 0;
+    rect.width  = 0x20;
     rect.height = 0x18;
     func_020a89f4(window, w->gfxSlot, rect, 0, 0);
     redrawWindow(window);
@@ -1432,9 +1432,9 @@ void func_ov005_022862d4(struct FarmScreen *screen) {
         count++;
     }
     for (i = 0; i < count * 2; i++) {
-        a = getRandom((u16) count);
-        b = getRandom((u16) count);
-        temp = screen->actors[a];
+        a                 = getRandom((u16) count);
+        b                 = getRandom((u16) count);
+        temp              = screen->actors[a];
         screen->actors[a] = screen->actors[b];
         screen->actors[b] = temp;
     }
@@ -1588,7 +1588,7 @@ void func_ov005_0228586c(struct FarmTask *task, s32 flags) {
     s32 selected;
     s32 value;
 
-    held       = getPadHeld();
+    held = getPadHeld();
     getPadFastRepeat();
     pressed    = getPadPressed();
     actorIndex = task->unk4C;
@@ -1805,8 +1805,7 @@ void func_ov005_0228586c(struct FarmTask *task, s32 flags) {
             pauseSubActorWander(actor);
             task->picked = (s16) selected;
         }
-selectedDone:
-        ;
+    selectedDone:;
     }
     if (task->icon != 0xFFFF) {
         setSubSpritePos(task->icon, task->iconX, task->iconY);

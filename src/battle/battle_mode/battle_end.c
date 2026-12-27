@@ -176,7 +176,6 @@ extern struct TouchRect data_ov002_02258c7c[5];
 extern s16 data_ov002_02258d6c[][2];
 extern s32 data_ov002_02258e2c[];
 
-
 struct BattleBgLoads {
     /* 0x0000 */ u8 pad0[0x1B88];
     /* 0x1B88 */ u8 mainLoaded[4];
@@ -234,29 +233,29 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     T16->unk24++;
                     BATTLE->messageTimer = 0;
                     for (i = 0; i < POPUP_COUNT; i++) {
-                        BATTLE->popups[i].active = -1;
+                        BATTLE->popups[i].active                         = -1;
                         ((struct BattleShake *) BATTLE->unk683C)[i].unit = -1;
-                        BATTLE->flashes[i].unit = -1;
+                        BATTLE->flashes[i].unit                          = -1;
                     }
                     for (i = 0; i < 6; i++) {
-                        BATTLE->animResets[i] = -1;
+                        BATTLE->animResets[i]    = -1;
                         BATTLE->removals[i].unit = -1;
                     }
                     for (i = 0; i < 4; i++) {
-                        ((struct BattleBgLoads *) BATTLE)->mainLoaded[i] = 0xFF;
-                        ((struct BattleBgLoads *) BATTLE)->subLoaded[i] = 0xFF;
-                        ((struct BattleBgView *) BATTLE)->state.mainPalette[i] = 0xFF;
-                        ((struct BattleBgView *) BATTLE)->state.mainEffect[i] = 0xFF;
-                        ((struct BattleBgView *) BATTLE)->state.subPalette[i] = 0xFF;
-                        ((struct BattleBgView *) BATTLE)->state.subEffect[i] = 0xFF;
+                        ((struct BattleBgLoads *) BATTLE)->mainLoaded[i]               = 0xFF;
+                        ((struct BattleBgLoads *) BATTLE)->subLoaded[i]                = 0xFF;
+                        ((struct BattleBgView *) BATTLE)->state.mainPalette[i]         = 0xFF;
+                        ((struct BattleBgView *) BATTLE)->state.mainEffect[i]          = 0xFF;
+                        ((struct BattleBgView *) BATTLE)->state.subPalette[i]          = 0xFF;
+                        ((struct BattleBgView *) BATTLE)->state.subEffect[i]           = 0xFF;
                         ((struct BattleBgView *) BATTLE)->state.mainOffsets[i].x.value = 0;
                         ((struct BattleBgView *) BATTLE)->state.mainOffsets[i].y.value = 0;
-                        ((struct BattleBgView *) BATTLE)->state.subOffsets[i].x.value = 0;
-                        ((struct BattleBgView *) BATTLE)->state.subOffsets[i].y.value = 0;
-                        ((struct BattleBgView *) BATTLE)->state.main[i].frames = 0;
-                        ((struct BattleBgView *) BATTLE)->state.sub[i].frames = 0;
+                        ((struct BattleBgView *) BATTLE)->state.subOffsets[i].x.value  = 0;
+                        ((struct BattleBgView *) BATTLE)->state.subOffsets[i].y.value  = 0;
+                        ((struct BattleBgView *) BATTLE)->state.main[i].frames         = 0;
+                        ((struct BattleBgView *) BATTLE)->state.sub[i].frames          = 0;
                     }
-                    BATTLE->unk545E = 0xFF;
+                    BATTLE->unk545E                                      = 0xFF;
                     ((struct BattleBgView *) BATTLE)->state.scrollFrames = 0;
                     disableTouchScroll();
                     startMainBgEffectTask();
@@ -314,7 +313,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     T16->unk24++;
                     mask = *T16->unk24++;
                     T16->unk24++;
-                    flags = *(u16 *) T16->unk24++;
+                    flags     = *(u16 *) T16->unk24++;
                     sharedSel = 0;
                     for (i = 0; i < 5; i++) {
                         if (mask & (0x10 >> i)) {
@@ -352,8 +351,8 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                                 }
                             }
                         } else {
-                            sumY = 0;
-                            sumX = 0;
+                            sumY   = 0;
+                            sumX   = 0;
                             weight = 0x20;
                             for (i = 0; i < 5; i++) {
                                 if (mask & (0x10 >> i)) {
@@ -388,9 +387,9 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                             }
                         }
                         if (sharedSel == 2) {
-                            found = 0;
+                            found      = 0;
                             sharedSlot = 0;
-                            sumY = 0;
+                            sumY       = 0;
                             for (i = 0; i < 5; i++) {
                                 if (mask & (0x10 >> i)) {
                                     found++;
@@ -399,7 +398,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                                         if (BATTLE->unk4F08[0x551] == 1) {
                                             func_ov001_021f9d58(pairedSlot, &otherX, &y);
                                         }
-                                        sumY = (s16) (sumY + y);
+                                        sumY       = (s16) (sumY + y);
                                         sharedSlot = (u8) (sharedSlot + 1);
                                     }
                                     if (found == 1) {
@@ -409,9 +408,9 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                             }
                             targetY = (s16) _s32_div_f(sumY, sharedSlot);
                         } else if (sharedSel == 4) {
-                            found = 0;
+                            found      = 0;
                             sharedSlot = 0;
-                            sumY = 0;
+                            sumY       = 0;
                             for (i = 0; i < 5; i++) {
                                 if (mask & (0x10 >> i)) {
                                     found++;
@@ -420,7 +419,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                                         if (BATTLE->unk4F08[0x551] == 1) {
                                             func_ov001_021f9d58(pairedSlot, &otherX, &y);
                                         }
-                                        sumY = (s16) (sumY + y);
+                                        sumY       = (s16) (sumY + y);
                                         sharedSlot = (u8) (sharedSlot + 1);
                                     }
                                     if (found == 2) {
@@ -449,8 +448,8 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                             s16 dx;
                             s16 dy;
 
-                            dx = (s16) (targetX - BATTLE_MAP_SCROLL.x[0].part.whole);
-                            dy = (s16) (targetY - BATTLE_MAP_SCROLL.y[0].part.whole);
+                            dx      = (s16) (targetX - BATTLE_MAP_SCROLL.x[0].part.whole);
+                            dy      = (s16) (targetY - BATTLE_MAP_SCROLL.y[0].part.whole);
                             targetX = (s16) (dx / 8);
                             targetY = (s16) (dy / 8);
                             setEffectTileOffset((s16) (targetX - 0x10), (s16) (targetY - 0xC));
@@ -473,17 +472,17 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     struct Popup *popup;
                     struct SpriteSlot *slot;
 
-                    unit = *T16->unk24++;
+                    unit  = *T16->unk24++;
                     value = *T16->unk24++;
                     popup = BATTLE->popups;
                     for (i = 0; i < POPUP_COUNT; i++, popup++) {
                         if (popup->active == -1) {
                             popup->active = (s8) unit;
                             if (value < 0x2712) {
-                                popup->slow = 0;
+                                popup->slow  = 0;
                                 popup->timer = 0x1E;
                             } else {
-                                popup->slow = 1;
+                                popup->slow  = 1;
                                 popup->timer = 0x3C;
                             }
                             popup->y.value = 0;
@@ -494,7 +493,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                                         break;
                                     }
                                 }
-                                slot = findSpriteSlot(func_0207d3e8((s8) unit));
+                                slot                = findSpriteSlot(func_0207d3e8((s8) unit));
                                 popup->x.part.whole = (s16) (slot->x.part.whole + 0x19);
                                 popup->y.part.whole = (s16) (slot->y.part.whole - 0x1C);
                             } else if (unit >= 6 && unit <= 11) {
@@ -531,7 +530,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     struct SpriteSlot *slot;
                     struct BattleChr *chr;
 
-                    unit = *T16->unk24++;
+                    unit   = *T16->unk24++;
                     exists = 0;
                     if (unit >= 6 && unit <= 11 && BATTLE->unk4F08[0x551] == 1) {
                         shake = (struct BattleShake *) BATTLE->unk683C;
@@ -549,50 +548,50 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     if (!exists) {
                         for (i = 0; i < 12; i++, shake++) {
                             if (shake->unit == -1) {
-                                shake->unit = (s8) unit;
+                                shake->unit  = (s8) unit;
                                 shake->timer = 0x1E;
                                 if (unit <= 5) {
-                                    slot = findSpriteSlot(func_0207d3e8((s8) unit));
-                                    shake->panelX.value = (s32) *((s32 *) &slot->x);
-                                    shake->panelY.value = (s32) *((s32 *) &slot->y);
+                                    slot                = findSpriteSlot(func_0207d3e8((s8) unit));
+                                    shake->panelX.value = (s32) * ((s32 *) &slot->x);
+                                    shake->panelY.value = (s32) * ((s32 *) &slot->y);
                                 } else if (unit >= 6 && unit <= 11) {
-                                    slot = findSpriteSlot(func_0207d3e8((s8) unit));
-                                    shake->panelX.value = (s32) *((s32 *) &slot->x);
-                                    shake->panelY.value = (s32) *((s32 *) &slot->y);
-                                    slot = findSpriteSlot(unit + 0x8A);
-                                    shake->spriteX.value = (s32) *((s32 *) &slot->x);
-                                    shake->spriteY.value = (s32) *((s32 *) &slot->y);
-                                    chr = getMainBattleChr(unit - 6);
-                                    shake->chrHead = *(u32 *) &chr->unk00;
-                                    shake->chrBody = *(u32 *) &chr->unk04;
+                                    slot                 = findSpriteSlot(func_0207d3e8((s8) unit));
+                                    shake->panelX.value  = (s32) * ((s32 *) &slot->x);
+                                    shake->panelY.value  = (s32) * ((s32 *) &slot->y);
+                                    slot                 = findSpriteSlot(unit + 0x8A);
+                                    shake->spriteX.value = (s32) * ((s32 *) &slot->x);
+                                    shake->spriteY.value = (s32) * ((s32 *) &slot->y);
+                                    chr                  = getMainBattleChr(unit - 6);
+                                    shake->chrHead       = *(u32 *) &chr->unk00;
+                                    shake->chrBody       = *(u32 *) &chr->unk04;
                                 }
                                 break;
                             }
                         }
                     } else {
                         sharedSlot = 0;
-                        enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
+                        enemy      = &BATTLE->units[FIRST_ENEMY_UNIT];
                         for (enemyIndex = FIRST_ENEMY_UNIT; enemyIndex < BATTLE_UNIT_COUNT; enemy++, enemyIndex++) {
                             if (enemy->unk00 != -1) {
                                 shake = (struct BattleShake *) BATTLE->unk683C;
                                 for (j = 0; j < 12; shake++, j++) {
                                     if (shake->unit == -1) {
-                                        shake->unit = (s8) enemyIndex;
+                                        shake->unit  = (s8) enemyIndex;
                                         shake->timer = 0x1E;
                                         if (enemy->unk04 != func_0207f8d0(enemy->unk04)) {
                                             shake->unit |= 0x80;
                                         } else {
-                                            slot = findSpriteSlot(func_0207d3e8((s8) enemyIndex));
-                                            shake->panelX.value = (s32) *((s32 *) &slot->x);
-                                            shake->panelY.value = (s32) *((s32 *) &slot->y);
-                                            slot = findSpriteSlot(enemyIndex + 0x8A);
-                                            shake->spriteX.value = (s32) *((s32 *) &slot->x);
-                                            shake->spriteY.value = (s32) *((s32 *) &slot->y);
+                                            slot                 = findSpriteSlot(func_0207d3e8((s8) enemyIndex));
+                                            shake->panelX.value  = (s32) * ((s32 *) &slot->x);
+                                            shake->panelY.value  = (s32) * ((s32 *) &slot->y);
+                                            slot                 = findSpriteSlot(enemyIndex + 0x8A);
+                                            shake->spriteX.value = (s32) * ((s32 *) &slot->x);
+                                            shake->spriteY.value = (s32) * ((s32 *) &slot->y);
                                         }
-                                        chr = getMainBattleChr(sharedSlot);
+                                        chr            = getMainBattleChr(sharedSlot);
                                         shake->chrHead = *(u32 *) &chr->unk00;
                                         shake->chrBody = *(u32 *) &chr->unk04;
-                                        sharedSlot = (u8) (sharedSlot + 1);
+                                        sharedSlot     = (u8) (sharedSlot + 1);
                                         break;
                                     }
                                 }
@@ -612,10 +611,10 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     struct BattleUnit *enemy;
                     struct Flash *flash;
 
-                    unit = *T16->unk24++;
-                    arg2 = *T16->unk24++;
-                    arg3 = *T16->unk24++;
-                    arg4 = *T16->unk24++;
+                    unit   = *T16->unk24++;
+                    arg2   = *T16->unk24++;
+                    arg3   = *T16->unk24++;
+                    arg4   = *T16->unk24++;
                     exists = 0;
                     if (unit >= FIRST_ENEMY_UNIT && unit <= LAST_ENEMY_UNIT && BATTLE->unk4F08[0x551] == 1) {
                         enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
@@ -643,7 +642,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                         flash = BATTLE->flashes;
                         for (i = 0; i < FLASH_COUNT; flash++, i++) {
                             if (flash->unit == -1) {
-                                flash->unit = (s8) unit;
+                                flash->unit  = (s8) unit;
                                 flash->timer = 0x1E;
                                 flash->color = (u16) (arg4 + ((arg2 << 10) + (arg3 << 5)));
                                 break;
@@ -661,7 +660,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                             flash = BATTLE->flashes;
                             for (j = 0; j < FLASH_COUNT; j++, flash++) {
                                 if (flash->unit == -1) {
-                                    flash->unit = (s8) k;
+                                    flash->unit  = (s8) k;
                                     flash->timer = 0x1E;
                                     flash->color = (u16) (arg4 + ((arg2 << 10) + (arg3 << 5)));
                                     break;
@@ -679,13 +678,13 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     s32 k;
                     s8 *reset;
 
-                    unit = *T16->unk24++;
-                    seq = *T16->unk24++;
+                    unit      = *T16->unk24++;
+                    seq       = *T16->unk24++;
                     loopLimit = *T16->unk24++;
-                    exists = 0;
+                    exists    = 0;
                     if (unit >= FIRST_ENEMY_UNIT && unit <= LAST_ENEMY_UNIT && BATTLE->unk4F08[0x551] == 1) {
                         sharedSlot = 0;
-                        enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
+                        enemy      = &BATTLE->units[FIRST_ENEMY_UNIT];
                         for (i = FIRST_ENEMY_UNIT; i <= LAST_ENEMY_UNIT; enemy++, i++) {
                             if (enemy->unk00 == -1) {
                                 continue;
@@ -712,8 +711,8 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                             if (*reset == -1) {
                                 /* match depends on the init order: the pointer
                                  * and bound load before sharedSlot is cleared. */
-                                j = FIRST_ENEMY_UNIT;
-                                enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
+                                j          = FIRST_ENEMY_UNIT;
+                                enemy      = &BATTLE->units[FIRST_ENEMY_UNIT];
                                 sharedSlot = 0;
                                 for (; j <= LAST_ENEMY_UNIT; j++, enemy++) {
                                     if (enemy->unk00 == -1) {
@@ -731,7 +730,7 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                         }
                     } else {
                         sharedSlot = 0;
-                        enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
+                        enemy      = &BATTLE->units[FIRST_ENEMY_UNIT];
                         for (k = FIRST_ENEMY_UNIT; k < BATTLE_UNIT_COUNT; enemy++, k++) {
                             if (enemy->unk00 == -1) {
                                 continue;
@@ -755,36 +754,36 @@ s32 func_ov002_02234168(struct BattleTask *task) {
                     s16 frames;
                     union Fixed16 scroll[2];
 
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
-                    frames = *T16->unk24++;
-                    scroll[1].value = 0;
+                    x                    = *T16->unk24++;
+                    y                    = *T16->unk24++;
+                    frames               = *T16->unk24++;
+                    scroll[1].value      = 0;
                     scroll[1].part.whole = y - 0x60;
-                    scroll[0].value = 0;
+                    scroll[0].value      = 0;
                     scroll[0].part.whole = x - 0x80;
                     scroll[0].value -= BATTLE_MAP_SCROLL.x[0].value;
                     scroll[1].value -= BATTLE_MAP_SCROLL.y[0].value;
-                    scroll[0].value = _s32_div_f(scroll[0].value, frames);
-                    scroll[1].value = _s32_div_f(scroll[1].value, frames);
-                    ((struct BattleBgView *) BATTLE)->state.scrollDx = scroll[0].value;
-                    ((struct BattleBgView *) BATTLE)->state.scrollDy = scroll[1].value;
+                    scroll[0].value                                      = _s32_div_f(scroll[0].value, frames);
+                    scroll[1].value                                      = _s32_div_f(scroll[1].value, frames);
+                    ((struct BattleBgView *) BATTLE)->state.scrollDx     = scroll[0].value;
+                    ((struct BattleBgView *) BATTLE)->state.scrollDy     = scroll[1].value;
                     ((struct BattleBgView *) BATTLE)->state.scrollFrames = (u8) frames;
                     break;
                 }
-                
-case 0xA: {
+
+                case 0xA: {
                     s32 i;
                     s16 unit;
                     struct BattleUnit *enemy;
                     struct UnitWait *removal;
 
-                    unit = *T16->unk24++;
+                    unit    = *T16->unk24++;
                     removal = BATTLE->removals;
                     for (i = 0; i < 6; i++, removal++) {
                         if (removal->unit == -1) {
                             enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
                             if (BATTLE->unk4F08[0x551] == 1) {
-                                j = FIRST_ENEMY_UNIT;
+                                j          = FIRST_ENEMY_UNIT;
                                 sharedSlot = 0;
                                 for (; j <= LAST_ENEMY_UNIT; j++, enemy++) {
                                     if (enemy->unk00 == -1) {
@@ -804,7 +803,7 @@ case 0xA: {
                                     goto caseA_exit;
                                 }
                             } else {
-                                j = FIRST_ENEMY_UNIT;
+                                j          = FIRST_ENEMY_UNIT;
                                 sharedSlot = 0;
                                 for (; j <= LAST_ENEMY_UNIT; j++, enemy++) {
                                     if (enemy->unk00 == -1) {
@@ -816,10 +815,11 @@ case 0xA: {
                                     sharedSlot = (u8) (sharedSlot + 1);
                                 }
                             }
-                            removal->unit = (s8) sharedSlot;
-                            removal->timer = 0xF;
+                            removal->unit   = (s8) sharedSlot;
+                            removal->timer  = 0xF;
                             removal->effect = (u8) fadeOutMainPalette(
-                                (s16) ((((struct BattleChr *) getMainBattleChr(sharedSlot))->palette << 8) + 0xA00), 0x100, 0x7FFF, 1, 1);
+                                (s16) ((((struct BattleChr *) getMainBattleChr(sharedSlot))->palette << 8) + 0xA00), 0x100,
+                                0x7FFF, 1, 1);
                             if (isLocalBattle()) {
                                 func_020a05e4(enemy->stats.id, 1);
                             }
@@ -827,10 +827,10 @@ case 0xA: {
                         }
                     }
                     func_ov002_02247b34(0x26, 0);
-caseA_exit:
+                caseA_exit:
                     break;
                 }
-                
+
                 case 0xB: {
                     s32 i;
                     s16 unit;
@@ -840,13 +840,13 @@ caseA_exit:
                     BOOL shouldClear;
                     s32 chr;
 
-                    unit = *T16->unk24++;
+                    unit   = *T16->unk24++;
                     reveal = BATTLE->reveals;
                     for (i = 0; i < 6; i++, reveal++) {
                         if (reveal->unit == -1) {
                             enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
                             if (BATTLE->unk4F08[0x551] == 1) {
-                                j = FIRST_ENEMY_UNIT;
+                                j          = FIRST_ENEMY_UNIT;
                                 sharedSlot = 0;
                                 for (; j <= LAST_ENEMY_UNIT; j++, enemy++) {
                                     if (enemy->unk00 == -1) {
@@ -866,7 +866,7 @@ caseA_exit:
                                     goto caseB_exit;
                                 }
                             } else {
-                                j = FIRST_ENEMY_UNIT;
+                                j          = FIRST_ENEMY_UNIT;
                                 sharedSlot = 0;
                                 for (; j <= LAST_ENEMY_UNIT; j++, enemy++) {
                                     if (enemy->unk00 == -1) {
@@ -878,10 +878,10 @@ caseA_exit:
                                     sharedSlot = (u8) (sharedSlot + 1);
                                 }
                             }
-                            reveal->unit = (s8) sharedSlot;
+                            reveal->unit  = (s8) sharedSlot;
                             reveal->timer = 0;
-                            localBattle = (BATTLE->unk4F08[0x551] == 0);
-                            chr = func_020a31d8(enemy->stats.id);
+                            localBattle   = (BATTLE->unk4F08[0x551] == 0);
+                            chr           = func_020a31d8(enemy->stats.id);
                             if (chr != 0xFFFF) {
                                 for (j = 0; j < 5; j++) {
                                     if ((0x10 >> j) == enemy->unk01) {
@@ -889,14 +889,14 @@ caseA_exit:
                                         break;
                                     }
                                 }
-                                placeMainBattleChr((u16) chr, -1, -1, (u16) sharedSlot, sharedSlot, sharedSel, BATTLE->unk4F08[0x551],
-                                                   localBattle);
+                                placeMainBattleChr((u16) chr, -1, -1, (u16) sharedSlot, sharedSlot, sharedSel,
+                                                   BATTLE->unk4F08[0x551], localBattle);
                                 playMainBattleChrSeq(sharedSlot, 0, -1);
                                 shouldClear = (BATTLE->unk4F08[0x551] == 1 && enemy->unk04 != func_0207f8d0(enemy->unk04));
                                 clearMainBattleChrFlags(sharedSlot, 0x10);
                                 reveal->effect = (u8) fadeInMainPalette(
-                                    (s16) ((((struct BattleChr *) getMainBattleChr(sharedSlot))->palette << 8) + 0xA00), 0x100, 0x7FFF,
-                                    1, 1);
+                                    (s16) ((((struct BattleChr *) getMainBattleChr(sharedSlot))->palette << 8) + 0xA00), 0x100,
+                                    0x7FFF, 1, 1);
                                 if (shouldClear) {
                                     clearMainBattleChrFlags(sharedSlot, 0x10);
                                 }
@@ -905,13 +905,13 @@ caseA_exit:
                         }
                     }
                     func_ov002_02247b34(0x27, 0);
-caseB_exit:
+                caseB_exit:
                     break;
                 }
                 case 0xC: {
                     s16 arg;
 
-                    arg = *T16->unk24++;
+                    arg                = *T16->unk24++;
                     BATTLE->unk45A4[1] = 1;
                     BATTLE->unk45A4[2] = (s8) arg;
                     BATTLE->unk45A4[3] = 1;
@@ -923,7 +923,7 @@ caseB_exit:
                 case 0xD: {
                     s16 arg;
 
-                    arg = *T16->unk24++;
+                    arg                = *T16->unk24++;
                     BATTLE->unk45A4[1] = 2;
                     BATTLE->unk45A4[2] = (s8) arg;
                     BATTLE->unk45A4[3] = 8;
@@ -933,7 +933,7 @@ caseB_exit:
                     s16 unit;
                     s16 value;
 
-                    unit = *T16->unk24++;
+                    unit  = *T16->unk24++;
                     value = *T16->unk24++;
                     if (unit <= 5) {
                         func_ov002_02245730();
@@ -958,8 +958,8 @@ caseB_exit:
                     s16 flag;
                     s16 value;
 
-                    unit = *T16->unk24++;
-                    flag = *T16->unk24++;
+                    unit  = *T16->unk24++;
+                    flag  = *T16->unk24++;
                     value = *T16->unk24++;
                     if (unit <= 5) {
                         func_ov002_02245730();
@@ -984,8 +984,8 @@ caseB_exit:
                     s16 flag;
                     s16 value;
 
-                    unit = *T16->unk24++;
-                    flag = *T16->unk24++;
+                    unit  = *T16->unk24++;
+                    flag  = *T16->unk24++;
                     value = *T16->unk24++;
                     if (unit <= 5) {
                         func_ov002_02245730();
@@ -1009,7 +1009,7 @@ caseB_exit:
                     s16 unit;
                     s16 value;
 
-                    unit = *T16->unk24++;
+                    unit  = *T16->unk24++;
                     value = *T16->unk24++;
                     func_ov002_0224d818(BATTLE, (s8) unit, value);
                     break;
@@ -1018,7 +1018,7 @@ caseB_exit:
                     s16 unit;
                     s16 value;
 
-                    unit = *T16->unk24++;
+                    unit  = *T16->unk24++;
                     value = *T16->unk24++;
                     func_ov002_0224d75c(BATTLE, (s8) unit, value);
                     break;
@@ -1031,99 +1031,99 @@ caseB_exit:
                     BATTLE->unk6BE4 = 1;
                     BATTLE->unk6BE5 = 0;
                     break;
-                                {
-                    s16 x16;
-                    s16 x15;
-                    s16 y16;
-                    s16 y15;
-case 0x15: {
-                    s16 file;
-                    s16 bg;
-                    s16 palette;
-                    struct BattleBg *data;
-                    struct BgGraphics *gfx;
+                    {
+                        s16 x16;
+                        s16 x15;
+                        s16 y16;
+                        s16 y15;
+                        case 0x15: {
+                            s16 file;
+                            s16 bg;
+                            s16 palette;
+                            struct BattleBg *data;
+                            struct BgGraphics *gfx;
 
-                    file = *T16->unk24++;
-                    bg = *T16->unk24++;
-                    x15 = *T16->unk24++;
-                    y15 = *T16->unk24++;
-                    palette = *T16->unk24++;
-                    ((struct BattleBgLoads *) BATTLE)->mainLoaded[bg] = (u8) file;
-                    data = &((struct BattleBgLoads *) BATTLE)->main[bg];
-                    gfx = &data->gfx;
-                    loadBattleBgGraphics(file, gfx);
-                    data->unk218 = loadMainBgChars((u8) bg, -1, (struct CharacterData *) gfx->chars);
-                    loadMainPalette((u16) (palette << 4),
-                                    (u16) (getPaletteSize((s32) gfx->paletteFile, gfx->palette) >> 1),
-                                    (s32) ((struct BgGraphics *) gfx)->palette->pRawData);
-                    copy.bg = (u8) bg;
-                    copy.unk2 = data->unk218;
-                    copy.unk4 = palette;
-                    copy.x = x15;
-                    copy.y = y15;
-                    copy.srcX = 0;
-                    copy.srcY = 0;
-                    copy.width = gfx->screen->width / 8;
-                    copy.height = gfx->screen->height / 8;
-                    copy.src = gfx->screen->data;
-                    copy.srcWidth = gfx->screen->width / 8;
-                    copy.srcHeight = gfx->screen->height / 8;
-                    copyMainBgScreenAndFlush((u8 *) &copy);
-                    ((struct BattleBgView *) BATTLE)->state.mainPalette[bg] = (u8) palette;
-                    break;
-                }
-                case 0x16: {
-                    s16 file;
-                    s16 bg;
-                    s16 palette;
-                    struct BattleBg *data;
-                    struct BgGraphics *gfx;
+                            file                                              = *T16->unk24++;
+                            bg                                                = *T16->unk24++;
+                            x15                                               = *T16->unk24++;
+                            y15                                               = *T16->unk24++;
+                            palette                                           = *T16->unk24++;
+                            ((struct BattleBgLoads *) BATTLE)->mainLoaded[bg] = (u8) file;
+                            data                                              = &((struct BattleBgLoads *) BATTLE)->main[bg];
+                            gfx                                               = &data->gfx;
+                            loadBattleBgGraphics(file, gfx);
+                            data->unk218 = loadMainBgChars((u8) bg, -1, (struct CharacterData *) gfx->chars);
+                            loadMainPalette((u16) (palette << 4),
+                                            (u16) (getPaletteSize((s32) gfx->paletteFile, gfx->palette) >> 1),
+                                            (s32) ((struct BgGraphics *) gfx)->palette->pRawData);
+                            copy.bg        = (u8) bg;
+                            copy.unk2      = data->unk218;
+                            copy.unk4      = palette;
+                            copy.x         = x15;
+                            copy.y         = y15;
+                            copy.srcX      = 0;
+                            copy.srcY      = 0;
+                            copy.width     = gfx->screen->width / 8;
+                            copy.height    = gfx->screen->height / 8;
+                            copy.src       = gfx->screen->data;
+                            copy.srcWidth  = gfx->screen->width / 8;
+                            copy.srcHeight = gfx->screen->height / 8;
+                            copyMainBgScreenAndFlush((u8 *) &copy);
+                            ((struct BattleBgView *) BATTLE)->state.mainPalette[bg] = (u8) palette;
+                            break;
+                        }
+                        case 0x16: {
+                            s16 file;
+                            s16 bg;
+                            s16 palette;
+                            struct BattleBg *data;
+                            struct BgGraphics *gfx;
 
-                    file = *T16->unk24++;
-                    bg = *T16->unk24++;
-                    x16 = *T16->unk24++;
-                    y16 = *T16->unk24++;
-                    palette = *T16->unk24++;
-                    ((struct BattleBgLoads *) BATTLE)->subLoaded[bg] = (u8) file;
-                    data = &((struct BattleBgLoads *) BATTLE)->sub[bg];
-                    gfx = &data->gfx;
-                    loadBattleBgGraphics(file, gfx);
-                    data->unk218 = loadSubBgChars((u8) bg, -1, (struct CharacterData *) gfx->chars);
-                    loadSubPalette((u16) (palette << 4),
-                                   (u16) (getPaletteSize((s32) gfx->paletteFile, gfx->palette) >> 1),
-                                   (s32) ((struct BgGraphics *) gfx)->palette->pRawData);
-                    copy.bg = (u8) bg;
-                    copy.unk2 = data->unk218;
-                    copy.unk4 = palette;
-                    copy.x = x16;
-                    copy.y = y16;
-                    copy.srcX = 0;
-                    copy.srcY = 0;
-                    copy.width = gfx->screen->width / 8;
-                    copy.height = gfx->screen->height / 8;
-                    copy.src = gfx->screen->data;
-                    copy.srcWidth = gfx->screen->width / 8;
-                    copy.srcHeight = gfx->screen->height / 8;
-                    copySubBgScreenAndFlush((u8 *) &copy);
-                    ((struct BattleBgView *) BATTLE)->state.subPalette[bg] = (u8) palette;
-                    break;
-                }
-                                }
-case 0x17: {
+                            file                                             = *T16->unk24++;
+                            bg                                               = *T16->unk24++;
+                            x16                                              = *T16->unk24++;
+                            y16                                              = *T16->unk24++;
+                            palette                                          = *T16->unk24++;
+                            ((struct BattleBgLoads *) BATTLE)->subLoaded[bg] = (u8) file;
+                            data                                             = &((struct BattleBgLoads *) BATTLE)->sub[bg];
+                            gfx                                              = &data->gfx;
+                            loadBattleBgGraphics(file, gfx);
+                            data->unk218 = loadSubBgChars((u8) bg, -1, (struct CharacterData *) gfx->chars);
+                            loadSubPalette((u16) (palette << 4),
+                                           (u16) (getPaletteSize((s32) gfx->paletteFile, gfx->palette) >> 1),
+                                           (s32) ((struct BgGraphics *) gfx)->palette->pRawData);
+                            copy.bg        = (u8) bg;
+                            copy.unk2      = data->unk218;
+                            copy.unk4      = palette;
+                            copy.x         = x16;
+                            copy.y         = y16;
+                            copy.srcX      = 0;
+                            copy.srcY      = 0;
+                            copy.width     = gfx->screen->width / 8;
+                            copy.height    = gfx->screen->height / 8;
+                            copy.src       = gfx->screen->data;
+                            copy.srcWidth  = gfx->screen->width / 8;
+                            copy.srcHeight = gfx->screen->height / 8;
+                            copySubBgScreenAndFlush((u8 *) &copy);
+                            ((struct BattleBgView *) BATTLE)->state.subPalette[bg] = (u8) palette;
+                            break;
+                        }
+                    }
+                case 0x17: {
                     s16 bg;
                     struct BattleBg *data;
                     struct BgGraphics *gfx;
 
                     T16->unk24++;
-                    bg = *T16->unk24++;
+                    bg   = *T16->unk24++;
                     data = &((struct BattleBgLoads *) BATTLE)->main[bg];
-                    gfx = &data->gfx;
+                    gfx  = &data->gfx;
                     func_020867fc(bg, 0, 0, 0x20, 0x18, 0);
                     func_0208577c(bg, data->unk218);
                     freeBattleBgGraphics(gfx);
-                    ((struct BattleBgLoads *) BATTLE)->mainLoaded[bg] = 0xFF;
+                    ((struct BattleBgLoads *) BATTLE)->mainLoaded[bg]       = 0xFF;
                     ((struct BattleBgView *) BATTLE)->state.mainPalette[bg] = 0xFF;
-                    ((struct BattleBgView *) BATTLE)->state.mainEffect[bg] = 0xFF;
+                    ((struct BattleBgView *) BATTLE)->state.mainEffect[bg]  = 0xFF;
                     break;
                 }
                 case 0x18: {
@@ -1132,15 +1132,15 @@ case 0x17: {
                     struct BgGraphics *gfx;
 
                     T16->unk24++;
-                    bg = *T16->unk24++;
+                    bg   = *T16->unk24++;
                     data = &((struct BattleBgLoads *) BATTLE)->sub[bg];
-                    gfx = &data->gfx;
+                    gfx  = &data->gfx;
                     func_02086758(bg, 0, 0, 0x20, 0x18, 0);
                     func_02085710(bg, data->unk218);
                     freeBattleBgGraphics(gfx);
-                    ((struct BattleBgLoads *) BATTLE)->subLoaded[bg] = 0xFF;
+                    ((struct BattleBgLoads *) BATTLE)->subLoaded[bg]       = 0xFF;
                     ((struct BattleBgView *) BATTLE)->state.subPalette[bg] = 0xFF;
-                    ((struct BattleBgView *) BATTLE)->state.subEffect[bg] = 0xFF;
+                    ((struct BattleBgView *) BATTLE)->state.subEffect[bg]  = 0xFF;
                     break;
                 }
                 case 0x19: {
@@ -1151,15 +1151,15 @@ case 0x17: {
                     s16 palette;
                     struct SpriteSlot *slot;
 
-                    sprite = *T16->unk24++;
-                    handle = *T16->unk24++;
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
+                    sprite  = *T16->unk24++;
+                    handle  = *T16->unk24++;
+                    x       = *T16->unk24++;
+                    y       = *T16->unk24++;
                     palette = *T16->unk24++;
                     if (x == -1 && y == -1) {
                         slot = findSpriteSlot(func_0207d3e8(((struct BattleEndScreenUnits *) BATTLE)->main));
-                        x = (s16) (slot->x.part.whole + 0x20);
-                        y = (s16) (slot->y.part.whole - 0x20);
+                        x    = (s16) (slot->x.part.whole + 0x20);
+                        y    = (s16) (slot->y.part.whole - 0x20);
                     }
                     queueSlotSprite((u16) sprite, x, y, (u16) palette, 0, handle);
                     showSlotSprite(handle);
@@ -1176,7 +1176,7 @@ case 0x17: {
                     s16 handle;
                     u16 animation;
 
-                    handle = *T16->unk24++;
+                    handle    = *T16->unk24++;
                     animation = *(u16 *) T16->unk24++;
                     setSlotSpriteAnimation(handle, animation);
                     break;
@@ -1186,8 +1186,8 @@ case 0x17: {
                     s16 y;
                     struct BattleUnit *unit;
 
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
+                    x    = *T16->unk24++;
+                    y    = *T16->unk24++;
                     unit = (struct BattleUnit *) ((u8 *) BATTLE + 0x2C70);
                     unit = &unit[((struct BattleEndScreenUnits *) BATTLE)->main];
                     if (((struct BattleUnit *) unit)->stats.id == 0xF1) {
@@ -1203,8 +1203,8 @@ case 0x17: {
                     s16 y;
                     struct BattleUnit *unit;
 
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
+                    x    = *T16->unk24++;
+                    y    = *T16->unk24++;
                     unit = &BATTLE->units[((struct BattleEndScreenUnits *) BATTLE)->main];
                     placeSubBattleChr((u16) func_020a31d8(unit->stats.id), x, y, 0, 0, 0, 0, 0);
                     clearSubBattleChrFlags(0, 0x10);
@@ -1220,11 +1220,11 @@ case 0x17: {
                     s16 d;
                     s16 e;
 
-                    a = *T16->unk24++;
-                    b = *T16->unk24++;
-                    c = *T16->unk24++;
-                    d = *T16->unk24++;
-                    e = *T16->unk24++;
+                    a               = *T16->unk24++;
+                    b               = *T16->unk24++;
+                    c               = *T16->unk24++;
+                    d               = *T16->unk24++;
+                    e               = *T16->unk24++;
                     BATTLE->unk545E = (u8) fadeInSubPalette(0xA00, 0x100, (u16) ((a << 10) | (b << 5) | c), d, e);
                     break;
                 }
@@ -1235,11 +1235,11 @@ case 0x17: {
                     s16 d;
                     s16 e;
 
-                    a = *T16->unk24++;
-                    b = *T16->unk24++;
-                    c = *T16->unk24++;
-                    d = *T16->unk24++;
-                    e = *T16->unk24++;
+                    a               = *T16->unk24++;
+                    b               = *T16->unk24++;
+                    c               = *T16->unk24++;
+                    d               = *T16->unk24++;
+                    e               = *T16->unk24++;
                     BATTLE->unk545E = (u8) fadeOutSubPalette(0xA00, 0x100, (u16) ((a << 10) | (b << 5) | c), d, e);
                     break;
                 }
@@ -1270,8 +1270,8 @@ case 0x17: {
                     s32 chr;
 
                     sharedSlot = 0;
-                    enemy = &BATTLE->units[FIRST_ENEMY_UNIT];
-                    seq = 0;
+                    enemy      = &BATTLE->units[FIRST_ENEMY_UNIT];
+                    seq        = 0;
                     for (unitIndex = FIRST_ENEMY_UNIT; unitIndex < BATTLE_UNIT_COUNT; enemy++, unitIndex++) {
                         if (enemy->unk00 != -1) {
                             if (getUnitStatus(enemy->unk00)->unk2 != 0) {
@@ -1283,8 +1283,8 @@ case 0x17: {
                                 }
                                 chr = func_020a31d8(enemy->stats.id);
                                 if (chr != 0xFFFF) {
-                                    placeMainBattleChr((u16) chr, -1, -1, (u16) sharedSlot,
-                                                       sharedSlot, sharedSel, BATTLE->unk4F08[0x551], localBattle);
+                                    placeMainBattleChr((u16) chr, -1, -1, (u16) sharedSlot, sharedSlot, sharedSel,
+                                                       BATTLE->unk4F08[0x551], localBattle);
                                     playMainBattleChrSeq(sharedSlot, seq, -1);
                                     clearMainBattleChrFlags(sharedSlot, 0x10);
                                 }
@@ -1300,13 +1300,13 @@ case 0x17: {
                     s16 y;
 
                     index = *T16->unk24++;
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
+                    x     = *T16->unk24++;
+                    y     = *T16->unk24++;
                     setMainBgOffset(index, x, y);
                     ((struct BattleBgView *) BATTLE)->state.mainOffsets[index].x.part.whole = x;
-                    ((struct BattleBgView *) BATTLE)->state.mainOffsets[index].x.part.frac = 0;
+                    ((struct BattleBgView *) BATTLE)->state.mainOffsets[index].x.part.frac  = 0;
                     ((struct BattleBgView *) BATTLE)->state.mainOffsets[index].y.part.whole = y;
-                    ((struct BattleBgView *) BATTLE)->state.mainOffsets[index].y.part.frac = 0;
+                    ((struct BattleBgView *) BATTLE)->state.mainOffsets[index].y.part.frac  = 0;
                     break;
                 }
                 case 0x26: {
@@ -1315,13 +1315,13 @@ case 0x17: {
                     s16 y;
 
                     index = *T16->unk24++;
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
+                    x     = *T16->unk24++;
+                    y     = *T16->unk24++;
                     setSubBgOffset(index, x, y);
                     ((struct BattleBgView *) BATTLE)->state.subOffsets[index].x.part.whole = x;
-                    ((struct BattleBgView *) BATTLE)->state.subOffsets[index].x.part.frac = 0;
+                    ((struct BattleBgView *) BATTLE)->state.subOffsets[index].x.part.frac  = 0;
                     ((struct BattleBgView *) BATTLE)->state.subOffsets[index].y.part.whole = y;
-                    ((struct BattleBgView *) BATTLE)->state.subOffsets[index].y.part.frac = 0;
+                    ((struct BattleBgView *) BATTLE)->state.subOffsets[index].y.part.frac  = 0;
                     break;
                 }
                 case 0x27: {
@@ -1330,8 +1330,8 @@ case 0x17: {
                     s16 y;
 
                     handle = *T16->unk24++;
-                    x = *T16->unk24++;
-                    y = *T16->unk24++;
+                    x      = *T16->unk24++;
+                    y      = *T16->unk24++;
                     setSlotSpritePosition(handle, x, y);
                     break;
                 }
@@ -1343,18 +1343,18 @@ case 0x17: {
                     s16 delay;
                     struct BattleBgScroll *scroll;
 
-                    index = *T16->unk24++;
-                    dx = *T16->unk24++;
-                    dy = *T16->unk24++;
-                    frames = *T16->unk24++;
-                    delay = *T16->unk24++;
-                    scroll = &((struct BattleBgView *) BATTLE)->state.main[index];
-                    scroll->frames = frames;
-                    scroll->delay = delay;
+                    index                 = *T16->unk24++;
+                    dx                    = *T16->unk24++;
+                    dy                    = *T16->unk24++;
+                    frames                = *T16->unk24++;
+                    delay                 = *T16->unk24++;
+                    scroll                = &((struct BattleBgView *) BATTLE)->state.main[index];
+                    scroll->frames        = frames;
+                    scroll->delay         = delay;
                     scroll->dx.part.whole = dx / 256;
-                    scroll->dx.part.frac = dx % 256;
+                    scroll->dx.part.frac  = dx % 256;
                     scroll->dy.part.whole = dy / 256;
-                    scroll->dy.part.frac = dy % 256;
+                    scroll->dy.part.frac  = dy % 256;
                     break;
                 }
                 case 0x29: {
@@ -1365,18 +1365,18 @@ case 0x17: {
                     s16 delay;
                     struct BattleBgScroll *scroll;
 
-                    index = *T16->unk24++;
-                    dx = *T16->unk24++;
-                    dy = *T16->unk24++;
-                    frames = *T16->unk24++;
-                    delay = *T16->unk24++;
-                    scroll = &((struct BattleBgView *) BATTLE)->state.sub[index];
-                    scroll->frames = frames;
-                    scroll->delay = delay;
+                    index                 = *T16->unk24++;
+                    dx                    = *T16->unk24++;
+                    dy                    = *T16->unk24++;
+                    frames                = *T16->unk24++;
+                    delay                 = *T16->unk24++;
+                    scroll                = &((struct BattleBgView *) BATTLE)->state.sub[index];
+                    scroll->frames        = frames;
+                    scroll->delay         = delay;
                     scroll->dx.part.whole = dx / 256;
-                    scroll->dx.part.frac = dx % 256;
+                    scroll->dx.part.frac  = dx % 256;
                     scroll->dy.part.whole = dy / 256;
-                    scroll->dy.part.frac = dy % 256;
+                    scroll->dy.part.frac  = dy % 256;
                     break;
                 }
                 case 0x2A: {
@@ -1388,15 +1388,15 @@ case 0x17: {
                     union Fixed16 dx;
                     union Fixed16 dy;
 
-                    handle = *T16->unk24++;
-                    dxArg = *T16->unk24++;
-                    dyArg = *T16->unk24++;
-                    frames = *(u16 *) T16->unk24++;
-                    delay = *(u16 *) T16->unk24++;
+                    handle        = *T16->unk24++;
+                    dxArg         = *T16->unk24++;
+                    dyArg         = *T16->unk24++;
+                    frames        = *(u16 *) T16->unk24++;
+                    delay         = *(u16 *) T16->unk24++;
                     dx.part.whole = dxArg / 256;
-                    dx.part.frac = dxArg % 256;
+                    dx.part.frac  = dxArg % 256;
                     dy.part.whole = dyArg / 256;
-                    dy.part.frac = dyArg % 256;
+                    dy.part.frac  = dyArg % 256;
                     moveSlotSprite(0, handle, dx, dy, frames, delay);
                     break;
                 }
@@ -1430,7 +1430,7 @@ case 0x17: {
                     s16 handle;
                     s16 priority;
 
-                    handle = *T16->unk24++;
+                    handle   = *T16->unk24++;
                     priority = *T16->unk24++;
                     setSlotSpritePriority(handle, (u8) priority);
                     break;
@@ -1443,14 +1443,15 @@ case 0x17: {
                     s16 interval;
                     s16 step;
 
-                    bg = *T16->unk24++;
-                    r = *T16->unk24++;
-                    g = *T16->unk24++;
-                    b = *T16->unk24++;
+                    bg       = *T16->unk24++;
+                    r        = *T16->unk24++;
+                    g        = *T16->unk24++;
+                    b        = *T16->unk24++;
                     interval = *T16->unk24++;
-                    step = *T16->unk24++;
-                    ((struct BattleBgView *) BATTLE)->state.mainEffect[bg] = (u8) fadeInMainPalette(
-                        (s16) (((struct BattleBgView *) BATTLE)->state.mainPalette[bg] << 4), 0x10, (u16) ((r << 10) | (g << 5) | b), interval, step);
+                    step     = *T16->unk24++;
+                    ((struct BattleBgView *) BATTLE)->state.mainEffect[bg] =
+                        (u8) fadeInMainPalette((s16) (((struct BattleBgView *) BATTLE)->state.mainPalette[bg] << 4), 0x10,
+                                               (u16) ((r << 10) | (g << 5) | b), interval, step);
                     break;
                 }
                 case 0x2F: {
@@ -1463,14 +1464,14 @@ case 0x17: {
                     u8 palette;
                     u16 color;
 
-                    bg = *T16->unk24++;
-                    r = *T16->unk24++;
-                    g = *T16->unk24++;
-                    b = *T16->unk24++;
+                    bg       = *T16->unk24++;
+                    r        = *T16->unk24++;
+                    g        = *T16->unk24++;
+                    b        = *T16->unk24++;
                     interval = *T16->unk24++;
-                    step = *T16->unk24++;
-                    palette = ((struct BattleBgView *) BATTLE)->state.subPalette[bg];
-                    color = (u16) ((r << 10) | (g << 5) | b);
+                    step     = *T16->unk24++;
+                    palette  = ((struct BattleBgView *) BATTLE)->state.subPalette[bg];
+                    color    = (u16) ((r << 10) | (g << 5) | b);
                     if (palette != 0xFF && (palette & 0x80)) {
                         ((struct BattleBgView *) BATTLE)->state.subEffect[bg] =
                             (u8) fadeInSubPalette((s16) (((palette & ~0x80) << 8) + 0x100), 0x100, color, interval, step);
@@ -1488,14 +1489,15 @@ case 0x17: {
                     s16 interval;
                     s16 step;
 
-                    bg = *T16->unk24++;
-                    r = *T16->unk24++;
-                    g = *T16->unk24++;
-                    b = *T16->unk24++;
+                    bg       = *T16->unk24++;
+                    r        = *T16->unk24++;
+                    g        = *T16->unk24++;
+                    b        = *T16->unk24++;
                     interval = *T16->unk24++;
-                    step = *T16->unk24++;
-                    ((struct BattleBgView *) BATTLE)->state.mainEffect[bg] = (u8) fadeOutMainPalette(
-                        (s16) (((struct BattleBgView *) BATTLE)->state.mainPalette[bg] << 4), 0x10, (u16) ((r << 10) | (g << 5) | b), interval, step);
+                    step     = *T16->unk24++;
+                    ((struct BattleBgView *) BATTLE)->state.mainEffect[bg] =
+                        (u8) fadeOutMainPalette((s16) (((struct BattleBgView *) BATTLE)->state.mainPalette[bg] << 4), 0x10,
+                                                (u16) ((r << 10) | (g << 5) | b), interval, step);
                     break;
                 }
                 case 0x31: {
@@ -1508,14 +1510,14 @@ case 0x17: {
                     u8 palette;
                     u16 color;
 
-                    bg = *T16->unk24++;
-                    r = *T16->unk24++;
-                    g = *T16->unk24++;
-                    b = *T16->unk24++;
+                    bg       = *T16->unk24++;
+                    r        = *T16->unk24++;
+                    g        = *T16->unk24++;
+                    b        = *T16->unk24++;
                     interval = *T16->unk24++;
-                    step = *T16->unk24++;
-                    palette = ((struct BattleBgView *) BATTLE)->state.subPalette[bg];
-                    color = (u16) ((r << 10) | (g << 5) | b);
+                    step     = *T16->unk24++;
+                    palette  = ((struct BattleBgView *) BATTLE)->state.subPalette[bg];
+                    color    = (u16) ((r << 10) | (g << 5) | b);
                     if (palette != 0xFF && (palette & 0x80)) {
                         ((struct BattleBgView *) BATTLE)->state.subEffect[bg] =
                             (u8) fadeOutSubPalette((s16) (((palette & ~0x80) << 8) + 0x100), 0x100, color, interval, step);
@@ -1530,7 +1532,7 @@ case 0x17: {
                     s16 speed;
                     s32 step;
 
-                    flag = *T16->unk24++;
+                    flag  = *T16->unk24++;
                     speed = *T16->unk24++;
                     if (flag == 0) {
                         step = _s32_div_f(0x20, speed);
@@ -1550,7 +1552,7 @@ case 0x17: {
                     s16 speed;
                     s32 step;
 
-                    flag = *T16->unk24++;
+                    flag  = *T16->unk24++;
                     speed = *T16->unk24++;
                     if (flag == 0) {
                         step = _s32_div_f(0x20, speed);
@@ -1570,7 +1572,7 @@ case 0x17: {
                     s16 speed;
                     s32 step;
 
-                    flag = *T16->unk24++;
+                    flag  = *T16->unk24++;
                     speed = *T16->unk24++;
                     if (flag == 0) {
                         step = _s32_div_f(0x20, speed);
@@ -1590,7 +1592,7 @@ case 0x17: {
                     s16 speed;
                     s32 step;
 
-                    flag = *T16->unk24++;
+                    flag  = *T16->unk24++;
                     speed = *T16->unk24++;
                     if (flag == 0) {
                         step = _s32_div_f(0x20, speed);
@@ -1686,8 +1688,8 @@ case 0x17: {
                 case 0x42: {
                     s16 frames;
 
-                    frames = *T16->unk24++;
-                    result = 1;
+                    frames     = *T16->unk24++;
+                    result     = 1;
                     T16->unk28 = (u16) frames;
                     break;
                 }
@@ -1743,11 +1745,13 @@ case 0x17: {
     {
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (((struct BattleBgView *) BATTLE)->state.mainEffect[i] != 0xFF && isMainPaletteEffectRunning(((struct BattleBgView *) BATTLE)->state.mainEffect[i]) == 0) {
+            if (((struct BattleBgView *) BATTLE)->state.mainEffect[i] != 0xFF &&
+                isMainPaletteEffectRunning(((struct BattleBgView *) BATTLE)->state.mainEffect[i]) == 0) {
                 stopMainPaletteEffects(((struct BattleBgView *) BATTLE)->state.mainEffect[i]);
                 ((struct BattleBgView *) BATTLE)->state.mainEffect[i] = 0xFF;
             }
-            if (((struct BattleBgView *) BATTLE)->state.subEffect[i] != 0xFF && isSubPaletteEffectRunning(((struct BattleBgView *) BATTLE)->state.subEffect[i]) == 0) {
+            if (((struct BattleBgView *) BATTLE)->state.subEffect[i] != 0xFF &&
+                isSubPaletteEffectRunning(((struct BattleBgView *) BATTLE)->state.subEffect[i]) == 0) {
                 stopSubPaletteEffects(((struct BattleBgView *) BATTLE)->state.subEffect[i]);
                 ((struct BattleBgView *) BATTLE)->state.subEffect[i] = 0xFF;
             }
@@ -1830,8 +1834,8 @@ void func_ov002_02233d2c(void) {
     struct BattleUnit *enemy;
 
     linked = 0;
-    i = 0;
-    shake = (struct BattleShake *) BATTLE->unk683C;
+    i      = 0;
+    shake  = (struct BattleShake *) BATTLE->unk683C;
     for (; i < 12; i++, shake++) {
         if (shake->unit == -1) {
             continue;
@@ -1970,9 +1974,9 @@ void func_ov002_02233a6c(void) {
     if (((struct BattleBgView *) BATTLE)->state.scrollFrames == 0) {
         return;
     }
-    deltaX = ((struct BattleBgView *) BATTLE)->state.scrollDx;
+    deltaX      = ((struct BattleBgView *) BATTLE)->state.scrollDx;
     nextX.value = BATTLE_MAP_SCROLL.x[0].value + deltaX;
-    deltaY = ((struct BattleBgView *) BATTLE)->state.scrollDy;
+    deltaY      = ((struct BattleBgView *) BATTLE)->state.scrollDy;
     nextY.value = BATTLE_MAP_SCROLL.y[0].value + deltaY;
     if (nextX.part.whole < 0 || *(u16 *) &BATTLE->maxScrollX < nextX.part.whole) {
         dx.value = 0;
@@ -2191,8 +2195,8 @@ void func_ov002_02231bc4(struct BattleTask *task) {
 
     switch (task->step) {
         case 0:
-            BATTLE_END_SCREEN->wait = 0xC;
-            task->step = 1;
+            BATTLE_END_SCREEN->wait        = 0xC;
+            task->step                     = 1;
             BATTLE_END_SCREEN->touchScroll = 0;
             queueSlotSprite(0xB, 0x100, 0x20, 0xD, 0, 0x23);
             /* fall through */
@@ -2215,24 +2219,24 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             }
             func_ov002_02247bf4();
             unitIndex = BATTLE->unitOrder[0][0];
-            unit = &BATTLE->units[unitIndex];
+            unit      = &BATTLE->units[unitIndex];
             for (i = 0; i < 5; i++) {
                 if (unit->unk01 & (0x10 >> i)) {
-                    BATTLE_SELECT->slot = i;
+                    BATTLE_SELECT->slot  = i;
                     BATTLE_SELECT->unitA = unitIndex;
                     break;
                 }
             }
             BATTLE_SELECT->unitB = BATTLE->unitOrder[0][3];
-            BATTLE_SELECT->flag = 0;
+            BATTLE_SELECT->flag  = 0;
             setMainBgPriorities(0, 1, 2, 3);
             setMainBattleChrsPriority(3);
             setBattleMainBlend(1, 0x32, 0xA, 0xC);
-            BATTLE->unk45A4[1] = 1;
-            BATTLE->unk45A4[2] = 6;
-            BATTLE->unk45A4[3] = 0;
+            BATTLE->unk45A4[1]      = 1;
+            BATTLE->unk45A4[2]      = 6;
+            BATTLE->unk45A4[3]      = 0;
             BATTLE_END_SCREEN->wait = 0x10;
-            task->step = 3;
+            task->step              = 3;
             break;
         }
         case 3: {
@@ -2248,10 +2252,10 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                 break;
             }
             changed = 0;
-            action = 0;
-            slot = BATTLE_SELECT->slot;
+            action  = 0;
+            slot    = BATTLE_SELECT->slot;
             if (BATTLE_SELECT->flag == 1 && (getTouchedRects(data_ov002_02258a88, 1) >> 8) != NO_RECT) {
-                action = 4;
+                action                         = 4;
                 BATTLE_END_SCREEN->touchScroll = 1;
             }
             touched = getTouchedRects(data_ov002_02258c7c, 5);
@@ -2267,7 +2271,7 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                     }
                     if (unit->unk01 & (0x10 >> (touched >> 8))) {
                         BATTLE_SELECT->unitA = unitIndex;
-                        action = 1;
+                        action               = 1;
                         break;
                     }
                 }
@@ -2284,10 +2288,10 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                         continue;
                     }
                     if ((unit->unk01 & (0x10 >> touchedLow)) && BATTLE_SELECT->unitA != unitIndex) {
-                        BATTLE_SELECT->unitA = unitIndex;
-                        changed = 1;
+                        BATTLE_SELECT->unitA           = unitIndex;
+                        changed                        = 1;
                         BATTLE_END_SCREEN->touchScroll = 1;
-                        slot = touchedLow;
+                        slot                           = touchedLow;
                         break;
                     }
                 }
@@ -2320,8 +2324,8 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                             continue;
                         }
                         if (unit->unk01 & (0x10 >> slot)) {
-                            BATTLE_SELECT->slot = slot;
-                            changed = 1;
+                            BATTLE_SELECT->slot  = slot;
+                            changed              = 1;
                             BATTLE_SELECT->unitA = unitIndex;
                             break;
                         }
@@ -2353,15 +2357,15 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                 func_ov002_0223a454();
                 sprite = findSpriteSlot(0x23);
                 setSlotSpritePosition(0x23, (s16) (sprite->x.part.whole - 0x10), sprite->y.part.whole);
-                dx.value = 0;
+                dx.value      = 0;
                 dx.part.whole = 8;
-                dy.value = 0;
+                dy.value      = 0;
                 moveSlotSprite(0, 0x23, dx, dy, 0xA, 0xC);
-                BATTLE_END_SCREEN->wait = 0xA;
-                BATTLE_END_SCREEN->sprite = 0x23;
+                BATTLE_END_SCREEN->wait       = 0xA;
+                BATTLE_END_SCREEN->sprite     = 0x23;
                 BATTLE_END_SCREEN->flashTimer = 0xC;
-                task->unk1E[1] = 8;
-                task->step = 0xE;
+                task->unk1E[1]                = 8;
+                task->step                    = 0xE;
             } else if (changed == 1) {
                 func_ov002_02247b34(0, 0);
                 func_ov002_0223a454();
@@ -2372,8 +2376,7 @@ void func_ov002_02231bc4(struct BattleTask *task) {
         case 4: {
             unit = &BATTLE->units[BATTLE_SELECT->unitB];
             func_ov002_0223a454();
-            func_ov002_0223a4ac(BATTLE->units[BATTLE_SELECT->unitB].unk01,
-                                BATTLE->units[BATTLE_SELECT->unitA].unk01);
+            func_ov002_0223a4ac(BATTLE->units[BATTLE_SELECT->unitB].unk01, BATTLE->units[BATTLE_SELECT->unitA].unk01);
             for (i = 0; i < 5; i++) {
                 if (unit->unk01 & (0x10 >> i)) {
                     BATTLE_SELECT->slot = i;
@@ -2387,10 +2390,10 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             s32 changed;
 
             changed = 0;
-            action = 0;
-            slot = BATTLE_SELECT->slot;
+            action  = 0;
+            slot    = BATTLE_SELECT->slot;
             if ((getTouchedRects(data_ov002_02258a90, 1) >> 8) != NO_RECT) {
-                action = 2;
+                action                         = 2;
                 BATTLE_END_SCREEN->touchScroll = 1;
             }
             touched = getTouchedRects(data_ov002_02258c64, 3);
@@ -2406,9 +2409,9 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                     }
                     if (unit->unk01 & (0x10 >> ((touched >> 8) + 2))) {
                         BATTLE_SELECT->unitB = unitIndex;
-                        slot = (u8) ((touched >> 8) + 2);
-                        BATTLE_SELECT->slot = slot;
-                        action = 1;
+                        slot                 = (u8) ((touched >> 8) + 2);
+                        BATTLE_SELECT->slot  = slot;
+                        action               = 1;
                         break;
                     }
                 }
@@ -2425,9 +2428,9 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                     }
                     if ((unit->unk01 & (0x10 >> ((u8) touched + 2))) && BATTLE_SELECT->unitB != unitIndex) {
                         BATTLE_SELECT->unitB = unitIndex;
-                        slot = (u8) ((u8) touched + 2);
-                        BATTLE_SELECT->slot = slot;
-                        changed = 1;
+                        slot                 = (u8) ((u8) touched + 2);
+                        BATTLE_SELECT->slot  = slot;
+                        changed              = 1;
                         break;
                     }
                 }
@@ -2460,8 +2463,8 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                             continue;
                         }
                         if (unit->unk01 & (0x10 >> slot)) {
-                            BATTLE_SELECT->slot = slot;
-                            changed = 1;
+                            BATTLE_SELECT->slot  = slot;
+                            changed              = 1;
                             BATTLE_SELECT->unitB = unitIndex;
                             break;
                         }
@@ -2474,16 +2477,15 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             if (action == 1) {
                 func_ov002_02247b34(1, 0);
                 func_ov002_0223a454();
-                func_ov002_0223a4ac(BATTLE->units[BATTLE_SELECT->unitB].unk01,
-                                    BATTLE->units[BATTLE_SELECT->unitA].unk01);
-                dy.value = 0;
+                func_ov002_0223a4ac(BATTLE->units[BATTLE_SELECT->unitB].unk01, BATTLE->units[BATTLE_SELECT->unitA].unk01);
+                dy.value      = 0;
                 dy.part.whole = 4;
-                dx.value = 0;
+                dx.value      = 0;
                 func_0207d5c4(0, BATTLE_SELECT->unitA, dx, dy, 0x10, 0);
                 dy.part.whole = -4;
                 func_0207d5c4(0, BATTLE_SELECT->unitB, dx, dy, 0x10, 0);
                 dx.part.whole = 8;
-                dy.value = 0;
+                dy.value      = 0;
                 moveSlotSprite(1, 0x24, dx, dy, 8, 0xC);
                 task->step = 6;
             } else if (action == 2) {
@@ -2494,20 +2496,19 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                 func_ov002_0223a4ac(0, BATTLE->units[BATTLE_SELECT->unitA].unk01);
                 dy.value = 0;
                 dx.value = 0;
-                sprite = findSpriteSlot(0x24);
+                sprite   = findSpriteSlot(0x24);
                 setSlotSpritePosition(0x24, (s16) (sprite->x.part.whole - 0x10), sprite->y.part.whole);
                 dx.part.whole = 8;
                 moveSlotSprite(1, 0x24, dx, dy, 0xA, 0xC);
-                BATTLE_END_SCREEN->wait = 0xA;
-                BATTLE_END_SCREEN->sprite = 0x24;
+                BATTLE_END_SCREEN->wait       = 0xA;
+                BATTLE_END_SCREEN->sprite     = 0x24;
                 BATTLE_END_SCREEN->flashTimer = 0xC;
-                task->unk1E[1] = 0xD;
-                task->step = 0xE;
+                task->unk1E[1]                = 0xD;
+                task->step                    = 0xE;
             } else if (changed == 1) {
                 func_ov002_02247b34(0, 0);
                 func_ov002_0223a454();
-                func_ov002_0223a4ac(BATTLE->units[BATTLE_SELECT->unitB].unk01,
-                                    BATTLE->units[BATTLE_SELECT->unitA].unk01);
+                func_ov002_0223a4ac(BATTLE->units[BATTLE_SELECT->unitB].unk01, BATTLE->units[BATTLE_SELECT->unitA].unk01);
             }
             break;
         }
@@ -2540,8 +2541,8 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                     dx.part.whole = 4;
                 }
                 dx.part.frac = 0;
-                dy.value = 0;
-                diff = data_ov002_02258c2c[slotB][0] - data_ov002_02258c2c[slotA][0];
+                dy.value     = 0;
+                diff         = data_ov002_02258c2c[slotB][0] - data_ov002_02258c2c[slotA][0];
                 if (diff < 0) {
                     diff = -diff;
                 }
@@ -2573,19 +2574,19 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                 if (BATTLE->unitOrder[0][j] == BATTLE_SELECT->unitB) {
                     s8 temp = BATTLE->unitOrder[0][pos];
 
-                    unitIndex = BATTLE->unitOrder[0][j];
-                    BATTLE->unitOrder[0][j] = temp;
-                    BATTLE->unitOrder[0][pos] = unitIndex;
-                    modes = BATTLE->units[unitIndex].unk01;
-                    BATTLE->units[unitIndex].unk01 = BATTLE->units[BATTLE_SELECT->unitA].unk01;
+                    unitIndex                                 = BATTLE->unitOrder[0][j];
+                    BATTLE->unitOrder[0][j]                   = temp;
+                    BATTLE->unitOrder[0][pos]                 = unitIndex;
+                    modes                                     = BATTLE->units[unitIndex].unk01;
+                    BATTLE->units[unitIndex].unk01            = BATTLE->units[BATTLE_SELECT->unitA].unk01;
                     BATTLE->units[BATTLE_SELECT->unitA].unk01 = modes;
                     break;
                 }
             }
-            unitIndex = BATTLE_SELECT->unitA;
+            unitIndex            = BATTLE_SELECT->unitA;
             BATTLE_SELECT->unitA = BATTLE_SELECT->unitB;
             BATTLE_SELECT->unitB = unitIndex;
-            unit = &BATTLE->units[BATTLE_SELECT->unitA];
+            unit                 = &BATTLE->units[BATTLE_SELECT->unitA];
             for (i = 0; i < 5; i++) {
                 if (unit->unk01 & (0x10 >> i)) {
                     BATTLE_SELECT->slot = i;
@@ -2601,8 +2602,8 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             if (i > 2) {
                 BATTLE_SELECT->flag = 0;
             } else {
-                dx.value = 0;
-                dy.value = 0;
+                dx.value      = 0;
+                dy.value      = 0;
                 dx.part.whole = -8;
                 showSlotSprite(0x23);
                 moveSlotSprite(0, 0x23, dx, dy, 8, 0);
@@ -2611,7 +2612,7 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             func_ov002_0223a454();
             func_ov002_0223a4ac(0, BATTLE->units[BATTLE_SELECT->unitA].unk01);
             BATTLE_END_SCREEN->wait = 8;
-            task->step = 3;
+            task->step              = 3;
             break;
         }
         case 8: {
@@ -2626,22 +2627,22 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             {
                 struct WindowParams *src = data_ov002_02258dec;
                 for (i = 0; i < 2; i++, mark++, src++) {
-                    params.flags = src->flags;
-                    params.x = src->x;
-                    params.y = src->y;
-                    params.gfxSlot = *(u8 *) &src->gfxSlot;
-                    params.unk8 = src->unk8;
-                    params.unkA = src->unkA;
-                    params.width = src->width;
-                    params.height = src->height;
-                    params.unk10 = src->unk10;
-                    params.unk12 = src->unk12;
-                    params.unk14 = src->unk14;
-                    params.unk16 = src->unk16;
-                    params.unk18 = src->unk18;
+                    params.flags    = src->flags;
+                    params.x        = src->x;
+                    params.y        = src->y;
+                    params.gfxSlot  = *(u8 *) &src->gfxSlot;
+                    params.unk8     = src->unk8;
+                    params.unkA     = src->unkA;
+                    params.width    = src->width;
+                    params.height   = src->height;
+                    params.unk10    = src->unk10;
+                    params.unk12    = src->unk12;
+                    params.unk14    = src->unk14;
+                    params.unk16    = src->unk16;
+                    params.unk18    = src->unk18;
                     params.callback = src->callback;
-                    mark->window = func_020a91c4(&params);
-                    window = getWindow(mark->window);
+                    mark->window    = func_020a91c4(&params);
+                    window          = getWindow(mark->window);
                     window->flags &= ~0xC000;
                 }
             }
@@ -2651,9 +2652,9 @@ void func_ov002_02231bc4(struct BattleTask *task) {
         case 9: {
             mark = (struct MarkWindow *) (BATTLE->unk675C + 4);
             for (i = 0; i < 2; i++, mark++) {
-                mark->mode = 1;
+                mark->mode  = 1;
                 mark->timer = 0xA;
-                window = getWindow(mark->window);
+                window      = getWindow(mark->window);
                 func_020a7c14(window->unk20, window->width, window->height, 0, 0);
                 redrawWindow(mark->window);
             }
@@ -2675,7 +2676,7 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             setButtonGroupCursor(BATTLE->unk675C[0xB], *(s32 *) BATTLE->unk675C);
             func_020a89f4(BATTLE->unk675C[7], 0, data_ov002_02258be4[3], 0, 0);
             redrawWindow(BATTLE->unk675C[7]);
-            task->step = 0xB;
+            task->step           = 0xB;
             BATTLE->unk675C[0xA] = 0;
             break;
         case 11: {
@@ -2685,9 +2686,9 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             closeButtonGroup(*(s32 *) BATTLE->unk675C);
             mark = (struct MarkWindow *) (BATTLE->unk675C + 4);
             for (i = 0; i < 2; i++, mark++) {
-                mark->mode = 2;
+                mark->mode  = 2;
                 mark->timer = 0xA;
-                window = getWindow(mark->window);
+                window      = getWindow(mark->window);
                 func_020a7c14(window->unk20, window->width, window->height, 0, 0x64);
                 redrawWindow(mark->window);
             }
@@ -2710,17 +2711,17 @@ void func_ov002_02231bc4(struct BattleTask *task) {
             if (action == 1) {
                 BATTLE->unk45A4[1] = 2;
                 BATTLE->unk45A4[2] = 6;
-                BATTLE->unk6BE4 = 1;
-                BATTLE->unk6BE5 = 0;
+                BATTLE->unk6BE4    = 1;
+                BATTLE->unk6BE5    = 0;
                 func_ov002_02245688();
                 func_ov002_02245730();
                 BATTLE_END_SCREEN->wait = 0x10;
-                task->step = 0xF;
+                task->step              = 0xF;
             } else if (action == 2) {
                 func_ov002_0223a454();
                 func_ov002_0223a4ac(0, BATTLE->units[BATTLE_SELECT->unitA].unk01);
                 BATTLE_END_SCREEN->wait = 0;
-                task->step = 0xD;
+                task->step              = 0xD;
             }
             break;
         }
@@ -2730,9 +2731,9 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                 break;
             }
             if (BATTLE_SELECT->flag == 1) {
-                dx.value = 0;
+                dx.value      = 0;
                 dx.part.whole = -8;
-                dy.value = 0;
+                dy.value      = 0;
                 moveSlotSprite(0, 0x23, dx, dy, 8, 0);
                 BATTLE_END_SCREEN->wait = 8;
             }
@@ -2770,7 +2771,7 @@ void func_ov002_02231bc4(struct BattleTask *task) {
                 releaseSlotSprite(0x23);
                 disableBattleMainBlend();
                 task->phase = 0xF;
-                task->step = 0;
+                task->step  = 0;
             }
             break;
     }
@@ -2790,66 +2791,66 @@ void func_ov002_02231bc4(struct BattleTask *task) {
  * declaration order of the case's locals, and on writing the turn advances as
  * turn++: together they give the original's stack slots and registers. */
 void func_ov002_0223140c(struct BattleTask *task) {
-s16 x;
-s16 y;
-union Fixed16 dx;
-union Fixed16 dy;
-union Fixed16 panelDy;
-union Fixed16 phase2Dy;
-union Fixed16 phase1Dy;
-union Fixed16 panelDx;
-union Fixed16 phase2Dx;
-union Fixed16 phase1Dx;
+    s16 x;
+    s16 y;
+    union Fixed16 dx;
+    union Fixed16 dy;
+    union Fixed16 panelDy;
+    union Fixed16 phase2Dy;
+    union Fixed16 phase1Dy;
+    union Fixed16 panelDx;
+    union Fixed16 phase2Dx;
+    union Fixed16 phase1Dx;
 
-switch (task->step) {
-    case 0: {
-        u16 frames;
+    switch (task->step) {
+        case 0: {
+            u16 frames;
 
-        y = data_ov002_0225a9e8[0].pos.y.part.whole;
-        dy.value      = 0;
-        dy.part.whole = 4;
-        dx.value      = 0;
-        frames        = (u16) _s32_div_f(data_ov002_02258a58[0] - y, dy.part.whole);
-        func_ov002_02246720(0, (u8) *(s32 *) ((u8 *) BATTLE + 0x6BE0), dx, dy, frames, 0);
-        task->step = 3;
-        break;
-    }
-    case 3: {
-        u8 panel;
-        s32 j;
-        s32 i;
-        u8 turn;
-        u16 frames;
-        u16 delay;
-        u8 oldTurn;
-        s32 skip;
-        struct BattleUnit *enemy;
-        s32 scan;
-        s32 random;
-        s32 distance;
-
-        if (func_ov002_022466fc(0) != 1) {
-            return;
+            y             = data_ov002_0225a9e8[0].pos.y.part.whole;
+            dy.value      = 0;
+            dy.part.whole = 4;
+            dx.value      = 0;
+            frames        = (u16) _s32_div_f(data_ov002_02258a58[0] - y, dy.part.whole);
+            func_ov002_02246720(0, (u8) * (s32 *) ((u8 *) BATTLE + 0x6BE0), dx, dy, frames, 0);
+            task->step = 3;
+            break;
         }
-        oldTurn = task->turn;
-        turn = (u8) (oldTurn + 1);
-        if (turn >= TURN_COUNT) {
-            turn = 0;
-        }
-        for (i = 0; i < TURN_COUNT; i++) {
-            for (j = 3; j < 6; j++) {
-                if (BATTLE->turns[turn].unit == BATTLE->unitOrder[0][j]) {
-                    break;
-                }
+        case 3: {
+            u8 panel;
+            s32 j;
+            s32 i;
+            u8 turn;
+            u16 frames;
+            u16 delay;
+            u8 oldTurn;
+            s32 skip;
+            struct BattleUnit *enemy;
+            s32 scan;
+            s32 random;
+            s32 distance;
+
+            if (func_ov002_022466fc(0) != 1) {
+                return;
             }
-            if (j < 6 || (BATTLE->units[BATTLE->turns[turn].unit].stats.hp <= 0 &&
-                          BATTLE->units[BATTLE->turns[turn].unit].stats.maxHp > 0)) {
-                turn++;
-                if (turn >= TURN_COUNT) {
-                    turn = 0;
-                }
-                continue;
+            oldTurn = task->turn;
+            turn    = (u8) (oldTurn + 1);
+            if (turn >= TURN_COUNT) {
+                turn = 0;
             }
+            for (i = 0; i < TURN_COUNT; i++) {
+                for (j = 3; j < 6; j++) {
+                    if (BATTLE->turns[turn].unit == BATTLE->unitOrder[0][j]) {
+                        break;
+                    }
+                }
+                if (j < 6 || (BATTLE->units[BATTLE->turns[turn].unit].stats.hp <= 0 &&
+                              BATTLE->units[BATTLE->turns[turn].unit].stats.maxHp > 0)) {
+                    turn++;
+                    if (turn >= TURN_COUNT) {
+                        turn = 0;
+                    }
+                    continue;
+                }
                 setFirstUnitPanelUnit(BATTLE->turns[turn].unit);
                 func_ov002_02246ca4(0, -0x10);
                 phase1Dx.value = 0;
@@ -2864,7 +2865,7 @@ switch (task->step) {
                 func_ov002_02247b34(0x2c, 0x14);
                 *((s8 *) BATTLE + 0x6B16) = -1;
                 task->turn                = turn;
-                    break;
+                break;
             }
             if (turn < oldTurn) {
                 distance = (u8) (turn + TURN_COUNT - oldTurn);
@@ -2885,10 +2886,10 @@ switch (task->step) {
             for (i = 4; i >= 0; i--) {
                 closeUnitPanel((u8) i);
             }
-            panel   = 0;
-            delay   = 1;
-            scan    = 0;
-            skip    = 0;
+            panel = 0;
+            delay = 1;
+            scan  = 0;
+            skip  = 0;
             for (; scan < TURN_COUNT; scan++) {
                 for (j = 3; j < 6; j++) {
                     if (BATTLE->turns[turn].unit == BATTLE->unitOrder[0][j]) {
@@ -2919,10 +2920,10 @@ switch (task->step) {
                             y = data_ov002_02258b28[panel][1];
                             setUnitPanelUnit(panel, BATTLE->turns[turn].unit);
                             func_ov002_022468c4(panel, x, y);
-                            panelDy.value = 0;
-                            panelDx.value = 0;
+                            panelDy.value      = 0;
+                            panelDx.value      = 0;
                             panelDy.part.whole = 4;
-                            frames = (u16) _s32_div_f(data_ov002_02258a58[panel + 1] - y, panelDy.part.whole);
+                            frames             = (u16) _s32_div_f(data_ov002_02258a58[panel + 1] - y, panelDy.part.whole);
                             func_ov002_02246720(0, panel, panelDx, panelDy, frames, delay);
                             func_ov002_02247b34(0x2c, (u16) (delay + frames));
                             delay = (u16) (delay + frames / 2);
@@ -2997,7 +2998,7 @@ switch (task->step) {
                 *(s32 *) (BATTLE->unk4568 + 4) -= BATTLE_MAP_SCROLL.y[0].value;
                 *(s32 *) (BATTLE->unk4568 + 4) /= 22;
                 *(u16 *) (BATTLE->unk4568 + 8) = 0x16;
-                BATTLE->unk4562                 = 2;
+                BATTLE->unk4562                = 2;
                 disableTouchScroll();
             }
             task->step = 4;
@@ -3078,7 +3079,7 @@ void func_ov002_02231084(struct BattleTask *task) {
                     if (stats->hp > 0 || stats->maxHp < 0) {
                         skip = 0;
                         if (remaining->unk00 >= FIRST_ENEMY_UNIT && BATTLE->unk4F08[0x551] == 1) {
-                            k = func_0207f8d0(BATTLE->units[BATTLE->turns[turn].unit].stats.id);
+                            k         = func_0207f8d0(BATTLE->units[BATTLE->turns[turn].unit].stats.id);
                             remaining = &BATTLE->units[FIRST_ENEMY_UNIT];
                             for (i = FIRST_ENEMY_UNIT; i <= LAST_ENEMY_UNIT; remaining++, i++) {
                                 if (remaining->unk00 == -1) {
@@ -3102,7 +3103,8 @@ void func_ov002_02231084(struct BattleTask *task) {
                                 dy.value      = 0;
                                 dx.value      = 0;
                                 dy.part.whole = 4;
-                                frames = (u16) _s32_div_f(data_ov002_02258a1c[panel + 1] - data_ov002_02258b28[4][1], dy.part.whole);
+                                frames        = (u16) _s32_div_f(data_ov002_02258a1c[panel + 1] - data_ov002_02258b28[4][1],
+                                                                 dy.part.whole);
                                 func_ov002_02246720(0, panel, dx, dy, frames, delay);
                                 func_ov002_02247b34(0x2C, (u16) (delay + frames));
                                 delay = (u16) (delay + frames / 2);
@@ -3175,7 +3177,7 @@ void func_ov002_02230abc(struct BattleTask *task) {
                 }
                 if (stats->hp == 0 && status->unk2 == 0) {
                     func_ov002_02246720(0, i, dx, dy, 0x11, delay);
-                    moved                              = 1;
+                    moved                           = 1;
                     *((s8 *) BATTLE + 0x6BE6 + (i)) = -1;
                 } else {
                     *((s8 *) BATTLE + 0x6BE6 + (i)) = signedUnit;
@@ -3251,9 +3253,9 @@ void func_ov002_02230abc(struct BattleTask *task) {
                     *((s8 *) BATTLE + 0x6BE6 + (j)) = -1;
                 } else {
                     *((s8 *) BATTLE + 0x6BE6 + (j)) = -1;
-                    targetX = data_ov002_02258b28[4][0];
-                    y       = data_ov002_02258b28[4][1];
-                    scan    = task->turn + 1;
+                    targetX                         = data_ov002_02258b28[4][0];
+                    y                               = data_ov002_02258b28[4][1];
+                    scan                            = task->turn + 1;
                     for (; scan < TURN_COUNT; scan++) {
                         for (i = 3; i < 6; i++) {
                             if (BATTLE->turns[scan].unit == BATTLE->unitOrder[0][i]) {
@@ -3298,10 +3300,10 @@ void func_ov002_02230abc(struct BattleTask *task) {
                 dy.value      = 0;
                 dx.value      = 0;
                 dy.part.whole = 4;
-                frames = (u16) _s32_div_f(data_ov002_02258a70[next] - y, dy.part.whole);
+                frames        = (u16) _s32_div_f(data_ov002_02258a70[next] - y, dy.part.whole);
                 func_ov002_02246720(0, panel, dx, dy, frames, delay);
                 func_ov002_02247b34(0x2C, (u16) (delay + frames));
-                delay = (u16) (delay + frames / 2);
+                delay   = (u16) (delay + frames / 2);
                 started = 1;
             }
             BATTLE->unk6BE5 = 2;

@@ -158,11 +158,11 @@ void func_02059028(void) {
                 continue;
             }
             if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
-                func_0205b8ac(display->sprites2[0], display->sprites2[1], display->sprites2[2],
-                              (u16) display->digimon->unk70, 1);
+                func_0205b8ac(display->sprites2[0], display->sprites2[1], display->sprites2[2], (u16) display->digimon->unk70,
+                              1);
             } else {
-                func_0205b8ac(display->sprites2[0], display->sprites2[1], display->sprites2[2],
-                              (u16) display->digimon->unk70, 0);
+                func_0205b8ac(display->sprites2[0], display->sprites2[1], display->sprites2[2], (u16) display->digimon->unk70,
+                              0);
             }
             stage = display->digimon->unk1E;
             func_020a4bf4((struct NumberSprite *) &display->gauge, (s16) (display->x + 7), (s16) (display->y + 0xC),
@@ -238,7 +238,7 @@ void func_02059028(void) {
                 freeWindowImage(&display->images[3]);
                 func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
             }
-            text          = func_0209cdf0(display->digimon->growth);
+            text = func_0209cdf0(display->digimon->growth);
             func_0204c77c(text);
             image         = &display->images[3];
             image->bg     = display->unkD8;

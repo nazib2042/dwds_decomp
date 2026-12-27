@@ -33,23 +33,23 @@ void func_020ac884(void) {
     switch (menu->state) {
         case 0:
             if (menu->flags & 0x800) {
-                menu->unk40[8] = 0;
-                menu->unk40[9] = 0;
-                menu->unk50[0] = 3;
-                menu->unk50[1] = 0x13;
-                menu->unk50[2] = 0x1A;
-                menu->unk50[3] = 5;
-                menu->textX = 1;
-                menu->textY = 1;
-                menu->textWidth = 0x1E;
+                menu->unk40[8]   = 0;
+                menu->unk40[9]   = 0;
+                menu->unk50[0]   = 3;
+                menu->unk50[1]   = 0x13;
+                menu->unk50[2]   = 0x1A;
+                menu->unk50[3]   = 5;
+                menu->textX      = 1;
+                menu->textY      = 1;
+                menu->textWidth  = 0x1E;
                 menu->textHeight = 0x10;
-                menu->unk58[0] = 0x1E;
-                menu->unk58[1] = 0x11;
-                params.unk8 = 0x20;
-                params.unkA = 1;
-                params.width = 0x20;
-                params.height = 0x18;
-                params.unk14 = 0x1E0;
+                menu->unk58[0]   = 0x1E;
+                menu->unk58[1]   = 0x11;
+                params.unk8      = 0x20;
+                params.unkA      = 1;
+                params.width     = 0x20;
+                params.height    = 0x18;
+                params.unk14     = 0x1E0;
             } else {
                 if (menu->flags & 0x200) {
                     menu->unk40[8] = 3;
@@ -66,24 +66,24 @@ void func_020ac884(void) {
                 menu->unk50[2] = 0x1A;
                 menu->unk50[3] = 5;
                 if (menu->flags & 0x4000) {
-                    menu->textX = 1;
-                    menu->textY = 2;
-                    menu->textWidth = 0x18;
+                    menu->textX      = 1;
+                    menu->textY      = 2;
+                    menu->textWidth  = 0x18;
                     menu->textHeight = 6;
-                    params.unk14 = 0xCE;
+                    params.unk14     = 0xCE;
                 } else {
-                    menu->textX = 3;
-                    menu->textY = 2;
-                    menu->textWidth = 0x14;
+                    menu->textX      = 3;
+                    menu->textY      = 2;
+                    menu->textWidth  = 0x14;
                     menu->textHeight = 6;
-                    params.unk14 = 0x86;
+                    params.unk14     = 0x86;
                 }
                 menu->unk58[0] = 0x17;
                 menu->unk58[1] = 8;
-                params.unk8 = 1;
-                params.unkA = 0;
-                params.width = 0x1A;
-                params.height = 0x10;
+                params.unk8    = 1;
+                params.unkA    = 0;
+                params.width   = 0x1A;
+                params.height  = 0x10;
             }
             if (menu->flags & 8) {
                 palette = -menu->palette;
@@ -92,30 +92,29 @@ void func_020ac884(void) {
             }
             if (menu->flags & 4) {
                 menu->gfxSlot = func_020a9e08(0x5E, -1, palette);
-                params.flags = 0xC;
+                params.flags  = 0xC;
             } else {
                 menu->gfxSlot = func_020a9da0(0x5E, -1, palette);
-                params.flags = 0xD;
+                params.flags  = 0xD;
             }
             if (menu->flags & 0x400) {
-                params.x = (s8) menu->unk40[8] - 0x20;
-                params.y = (s8) menu->unk40[9];
+                params.x      = (s8) menu->unk40[8] - 0x20;
+                params.y      = (s8) menu->unk40[9];
                 params.height = 9;
             } else {
                 params.x = (s8) menu->unk40[8];
                 params.y = (s8) menu->unk40[9] + 0x18;
             }
-            params.gfxSlot = (s8) menu->gfxSlot;
-            params.unk10 = 0;
-            params.unk12 = 0;
-            params.unk16 = 0xFFFF;
-            params.unk18 = 0xFFFF;
+            params.gfxSlot  = (s8) menu->gfxSlot;
+            params.unk10    = 0;
+            params.unk12    = 0;
+            params.unk16    = 0xFFFF;
+            params.unk18    = 0xFFFF;
             params.callback = NULL;
-            menu->window = func_020a91c4(&params);
-            window = getWindow(menu->window);
+            menu->window    = func_020a91c4(&params);
+            window          = getWindow(menu->window);
             if (!(menu->flags & 0x400)) {
-                func_020a8a98(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3],
-                              window->unk4);
+                func_020a8a98(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3], window->unk4);
             }
             func_020a68cc(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, menu->text, 0,
                           (u8) menu->palette, 3, 2, 0);
@@ -131,36 +130,34 @@ void func_020ac884(void) {
             window = getWindow(menu->window);
             func_020a8744(0x21A, 0x3E7, 0x3E7, (u16) menu->unk3D, 0, 0, 0, 0, menu->window, 0);
             if (menu->flags & 0x400) {
-                menu->wait = 0x78;
+                menu->wait  = 0x78;
                 menu->unk3E = -1;
                 menu->state = 0x320;
                 return;
             }
             if ((menu->flags & 2) == 0) {
                 if (menu->flags & 0x100) {
-                    menu->count = 1;
-                    menu->buttons = createButtonGroup(7, menu->cursor, func_020ac790);
-                    menu->unk40[0] = addRectButton((s16) ((window->x * 8) + 0x78),
-                                                   (s16) ((window->y * 8) + 0x60), 0x58, 0x20, 0, menu->buttons);
-                    rect.x = 1;
-                    rect.y = 0x15;
-                    rect.width = 0x1A;
-                    rect.height = 5;
+                    menu->count    = 1;
+                    menu->buttons  = createButtonGroup(7, menu->cursor, func_020ac790);
+                    menu->unk40[0] = addRectButton((s16) ((window->x * 8) + 0x78), (s16) ((window->y * 8) + 0x60), 0x58, 0x20,
+                                                   0, menu->buttons);
+                    rect.x         = 1;
+                    rect.y         = 0x15;
+                    rect.width     = 0x1A;
+                    rect.height    = 5;
                     func_020a8974(menu->window, (s8) menu->gfxSlot, rect, 0, 0xB);
                     redrawWindow(menu->window);
                 } else {
-                    menu->count = 2;
-                    menu->buttons = createButtonGroup(7, menu->cursor, func_020ac790);
+                    menu->count    = 2;
+                    menu->buttons  = createButtonGroup(7, menu->cursor, func_020ac790);
                     menu->unk40[0] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8),
-                                                   (s16) ((window->y + menu->unk50[1]) * 8), 0x60, 0x20, 0,
-                                                   menu->buttons);
+                                                   (s16) ((window->y + menu->unk50[1]) * 8), 0x60, 0x20, 0, menu->buttons);
                     menu->unk40[1] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8 + 0x70),
-                                                   (s16) ((window->y + menu->unk50[1]) * 8), 0x60, 0x20, 0,
-                                                   menu->buttons);
-                    rect.x = 1;
-                    rect.y = menu->cursor * 5 + 0xB;
-                    rect.width = 0x1A;
-                    rect.height = 5;
+                                                   (s16) ((window->y + menu->unk50[1]) * 8), 0x60, 0x20, 0, menu->buttons);
+                    rect.x         = 1;
+                    rect.y         = menu->cursor * 5 + 0xB;
+                    rect.width     = 0x1A;
+                    rect.height    = 5;
                     func_020a8974(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
                     redrawWindow(menu->window);
                 }
@@ -180,8 +177,7 @@ void func_020ac884(void) {
                 menu->state = 0x2BC;
                 return;
             }
-            func_020a869c(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8),
-                          (s16) ((window->y + menu->unk58[1]) * 8));
+            func_020a869c(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8), (s16) ((window->y + menu->unk58[1]) * 8));
             menu->state = 0x258;
             menu->unk3E = -1;
             break;
@@ -196,7 +192,7 @@ void func_020ac884(void) {
             }
             playSound(1);
             menu->result = 0;
-            menu->state = 0x2BC;
+            menu->state  = 0x2BC;
             break;
         case 0x2BC:
             break;

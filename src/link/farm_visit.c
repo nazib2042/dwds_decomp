@@ -122,22 +122,22 @@ void func_0209b11c(void) {
             task->state = 500;
             break;
         case 500:
-            task->gfxSlot2 = func_020aa1a4(0x5a, -1, 9);
-            params.flags       = 1;
-            params.x           = 3;
-            params.y           = 1;
-            params.gfxSlot     = task->gfxSlot2;
-            params.unk8        = 0;
-            params.unkA        = 0;
-            params.width       = 0x1a;
-            params.height      = 2;
-            params.unk10       = 0;
-            params.unk12       = 0;
-            params.unk14       = 0xffff;
-            params.unk16       = 0x34;
-            params.unk18       = 0xffff;
-            params.callback    = NULL;
-            task->window       = func_020a91c4(&params);
+            task->gfxSlot2  = func_020aa1a4(0x5a, -1, 9);
+            params.flags    = 1;
+            params.x        = 3;
+            params.y        = 1;
+            params.gfxSlot  = task->gfxSlot2;
+            params.unk8     = 0;
+            params.unkA     = 0;
+            params.width    = 0x1a;
+            params.height   = 2;
+            params.unk10    = 0;
+            params.unk12    = 0;
+            params.unk14    = 0xffff;
+            params.unk16    = 0x34;
+            params.unk18    = 0xffff;
+            params.callback = NULL;
+            task->window    = func_020a91c4(&params);
             func_020a8744(0x1d0, 0, 0xc0, 0, 0, 0, 0, 1, task->window, 0);
             func_020a8744(0x41d, 0x100, 0xc0, 1, 0, 0, 0, 0, task->window, 1);
             task->icon    = createLoopingMainSprite(0x1cf, task->iconX, task->iconY, 2, 0, 0, 0, 0);
@@ -255,10 +255,10 @@ void func_0209b11c(void) {
         case 900: {
             struct Task0209ae94 *visitTask;
 
-            visitTask         = (struct Task0209ae94 *) createTask(func_0209ae94, 0x10f);
-            visitTask->state  = 0;
-            visitTask->wait   = 0;
-            data_021da400     = getTaskId(visitTask);
+            visitTask        = (struct Task0209ae94 *) createTask(func_0209ae94, 0x10f);
+            visitTask->state = 0;
+            visitTask->wait  = 0;
+            data_021da400    = getTaskId(visitTask);
             task->state++;
             break;
         }
@@ -495,11 +495,11 @@ void func_0209ae94(void) {
             task->state++;
             break;
         case 502:
-            visit->x        = 0;
-            visit->y        = 0;
-            visit->iconX    = 0x80;
-            visit->iconY    = 0x60;
-            visit->farmId   = task->farm;
+            visit->x      = 0;
+            visit->y      = 0;
+            visit->iconX  = 0x80;
+            visit->iconY  = 0x60;
+            visit->farmId = task->farm;
             startSubMap();
             startSubActorTask();
             func_0209a420(visit->farmId, visit->x, visit->y);
@@ -628,10 +628,9 @@ void func_0209ac04(s32 id) {
         }
     }
     for (i = 0; i < count; i++) {
-        digimon = func_0209a5d8(data_ov005_022a1d9c[i]);
-        FARM_DIGIMON_ACTORS[i] = func_020c7ed8((u16) func_020a3224(digimon->unk4),
-                                                layout->digimonPos[data_021e5cd0[i]][0],
-                                                layout->digimonPos[data_021e5cd0[i]][1], (u16) (0x20 + i));
+        digimon                = func_0209a5d8(data_ov005_022a1d9c[i]);
+        FARM_DIGIMON_ACTORS[i] = func_020c7ed8((u16) func_020a3224(digimon->unk4), layout->digimonPos[data_021e5cd0[i]][0],
+                                               layout->digimonPos[data_021e5cd0[i]][1], (u16) (0x20 + i));
         setSubActorFlags(FARM_DIGIMON_ACTORS[i], 0x100);
         if (!(digimon->unk108 & 0x10)) {
             startSubActorWander(FARM_DIGIMON_ACTORS[i], 0x40, 0x30);
@@ -669,9 +668,8 @@ void func_0209aa78(s32 id) {
                 if (data->actors[j] == 0xffff) {
                     break;
                 }
-                data_ov005_022a1d5c[slot][j] = func_020c7ed8(
-                    data->actors[j], layout->goodsPos[goods->unkC][0], layout->goodsPos[goods->unkC][1],
-                    (u16) (0x10 + slot * 2 + j));
+                data_ov005_022a1d5c[slot][j] = func_020c7ed8(data->actors[j], layout->goodsPos[goods->unkC][0],
+                                                             layout->goodsPos[goods->unkC][1], (u16) (0x10 + slot * 2 + j));
                 if (j == 0) {
                     func_020c4bd4(data_ov005_022a1d5c[slot][0]);
                 }
@@ -731,7 +729,7 @@ void func_0209a694(void) {
             clearGameFlag(0x3fa);
             clearGameFlag(0x3fb);
             startEventScript(0x1ce);
-            value     = task->unk20;
+            value = task->unk20;
             /* match depends on the assignment order: the compiler interleaves
              * the modulo computations and the stores as in the binary. */
             digits[1] = value % 10;

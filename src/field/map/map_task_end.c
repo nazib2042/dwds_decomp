@@ -1,6 +1,7 @@
 #include "field/map/map_task_end.h"
 #include "engine/bg/bg_load.h"
 #include "engine/data.h"
+#include "engine/gfx/gfx_files.h"
 #include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/sprite/sprite_create.h"
@@ -15,9 +16,8 @@
 #include "field/map/ov000_021fbb2c.h"
 #include "field/map/ov000_021ff94c.h"
 #include "field/map/ov000_022001c4.h"
-#include "nitro/g2.h"
-#include "engine/gfx/gfx_files.h"
 #include "m2c_macros.h"
+#include "nitro/g2.h"
 #include "nitro/gx.h"
 
 struct MapFileNames {
@@ -83,29 +83,30 @@ void func_ov000_021feb6c(u16 map) {
     data_ov000_0220d8d0.palette = NULL;
     data_ov000_0220d8d0.chars   = NULL;
     data_ov000_0220d8d0.screen  = NULL;
-    data_ov000_0220d890 = NULL;
-    data_ov000_0220d894 = NULL;
-    data_ov000_0220d884 = NULL;
+    data_ov000_0220d890         = NULL;
+    data_ov000_0220d894         = NULL;
+    data_ov000_0220d884         = NULL;
     data_ov000_0220d8f4.palette = NULL;
     data_ov000_0220d8f4.chars   = NULL;
     data_ov000_0220d8f4.screen  = NULL;
-    data_ov000_0220d87c = NULL;
-    data_ov000_0220d880 = NULL;
-    data_ov000_0220d878 = NULL;
+    data_ov000_0220d87c         = NULL;
+    data_ov000_0220d880         = NULL;
+    data_ov000_0220d878         = NULL;
     data_ov000_0220d8b8.palette = NULL;
     data_ov000_0220d8b8.chars   = NULL;
     data_ov000_0220d8b8.screen  = NULL;
-    data_ov000_0220d888 = NULL;
-    data_ov000_0220d874 = NULL;
-    data_ov000_0220d8b4 = NULL;
+    data_ov000_0220d888         = NULL;
+    data_ov000_0220d874         = NULL;
+    data_ov000_0220d8b4         = NULL;
     data_021ab7b0               = NULL;
     joinPath(path, data_ov000_02206838, data_ov000_02209ba0[map]);
     func_02043fc4(&data_021ab7b0, path);
-    if (((struct MapFileData *) data_021ab7b0)->layers[0].unkA != 0 || ((struct MapFileData *) data_021ab7b0)->layers[1].unkA != 0 ||
+    if (((struct MapFileData *) data_021ab7b0)->layers[0].unkA != 0 ||
+        ((struct MapFileData *) data_021ab7b0)->layers[1].unkA != 0 ||
         ((struct MapFileData *) data_021ab7b0)->layers[2].unkA != 0) {
         mask = 0x20;
         if (((struct MapFileData *) data_021ab7b0)->layers[0].unkA == 0) {
-            mask  |= 4;
+            mask |= 4;
             planes = 0;
             if (((struct MapFileData *) data_021ab7b0)->layers[1].unkA == 0) {
                 mask |= 8;
@@ -161,7 +162,7 @@ void func_ov000_021feb6c(u16 map) {
         if (filesA->screen != NULL) {
             joinPath(path, data_ov000_0220685c, filesA->screen);
             func_02043fc4(&data_ov000_0220d8d0.screen, path);
-            data_ov000_0220d884        = data_ov000_0220d8d0.screen;
+            data_ov000_0220d884         = data_ov000_0220d8d0.screen;
             data_ov000_0220d884->width  = (u16) ((u32) data_ov000_0220d884->width >> 3);
             data_ov000_0220d884->height = (u16) ((u32) data_ov000_0220d884->height >> 3);
         }
@@ -180,7 +181,7 @@ void func_ov000_021feb6c(u16 map) {
         if (filesB->screen != NULL) {
             joinPath(path, data_ov000_02206880, filesB->screen);
             func_02043fc4(&data_ov000_0220d8f4.screen, path);
-            data_ov000_0220d878        = data_ov000_0220d8f4.screen;
+            data_ov000_0220d878         = data_ov000_0220d8f4.screen;
             data_ov000_0220d878->width  = (u16) ((u32) data_ov000_0220d878->width >> 3);
             data_ov000_0220d878->height = (u16) ((u32) data_ov000_0220d878->height >> 3);
         }
@@ -203,7 +204,7 @@ void func_ov000_021feb6c(u16 map) {
     }
     joinPath(path, data_ov000_022068a4, filesC->screen);
     func_02043fc4(&data_ov000_0220d8b8.screen, path);
-    data_ov000_0220d8b4        = data_ov000_0220d8b8.screen;
+    data_ov000_0220d8b4         = data_ov000_0220d8b8.screen;
     data_ov000_0220d8b4->width  = (u16) ((u32) data_ov000_0220d8b4->width >> 3);
     data_ov000_0220d8b4->height = (u16) ((u32) data_ov000_0220d8b4->height >> 3);
 }
@@ -224,29 +225,30 @@ void func_ov000_021fe598(u16 map) {
     data_ov000_0220d8e8.palette = NULL;
     data_ov000_0220d8e8.chars   = NULL;
     data_ov000_0220d8e8.screen  = NULL;
-    data_ov000_0220d898 = NULL;
-    data_ov000_0220d88c = NULL;
-    data_ov000_0220d89c = NULL;
+    data_ov000_0220d898         = NULL;
+    data_ov000_0220d88c         = NULL;
+    data_ov000_0220d89c         = NULL;
     data_ov000_0220d8dc.palette = NULL;
     data_ov000_0220d8dc.chars   = NULL;
     data_ov000_0220d8dc.screen  = NULL;
-    data_ov000_0220d8a0 = NULL;
-    data_ov000_0220d8a4 = NULL;
-    data_ov000_0220d8a8 = NULL;
+    data_ov000_0220d8a0         = NULL;
+    data_ov000_0220d8a4         = NULL;
+    data_ov000_0220d8a8         = NULL;
     data_ov000_0220d8c4.palette = NULL;
     data_ov000_0220d8c4.chars   = NULL;
     data_ov000_0220d8c4.screen  = NULL;
-    data_ov000_0220d8ac = NULL;
-    data_ov000_0220d8b0 = NULL;
-    data_ov000_0220d870 = NULL;
+    data_ov000_0220d8ac         = NULL;
+    data_ov000_0220d8b0         = NULL;
+    data_ov000_0220d870         = NULL;
     data_021ab7a8               = NULL;
     joinPath(path, data_ov000_022067c0, data_ov000_02209ba0[map]);
     func_02043fc4(&data_021ab7a8, path);
-    if (((struct MapFileData *) data_021ab7a8)->layers[0].unkA != 0 || ((struct MapFileData *) data_021ab7a8)->layers[1].unkA != 0 ||
+    if (((struct MapFileData *) data_021ab7a8)->layers[0].unkA != 0 ||
+        ((struct MapFileData *) data_021ab7a8)->layers[1].unkA != 0 ||
         ((struct MapFileData *) data_021ab7a8)->layers[2].unkA != 0) {
         mask = 0x20;
         if (((struct MapFileData *) data_021ab7a8)->layers[0].unkA == 0) {
-            mask  |= 4;
+            mask |= 4;
             planes = 0;
             if (((struct MapFileData *) data_021ab7a8)->layers[1].unkA == 0) {
                 mask |= 8;
@@ -302,7 +304,7 @@ void func_ov000_021fe598(u16 map) {
         if (filesA->screen != NULL) {
             joinPath(path, data_ov000_022067e4, filesA->screen);
             func_02043fc4(&data_ov000_0220d8e8.screen, path);
-            data_ov000_0220d89c       = data_ov000_0220d8e8.screen;
+            data_ov000_0220d89c         = data_ov000_0220d8e8.screen;
             data_ov000_0220d89c->width  = (u16) ((u32) data_ov000_0220d89c->width >> 3);
             data_ov000_0220d89c->height = (u16) ((u32) data_ov000_0220d89c->height >> 3);
         }
@@ -321,7 +323,7 @@ void func_ov000_021fe598(u16 map) {
         if (filesB->screen != NULL) {
             joinPath(path, data_ov000_02206808, filesB->screen);
             func_02043fc4(&data_ov000_0220d8dc.screen, path);
-            data_ov000_0220d8a8        = data_ov000_0220d8dc.screen;
+            data_ov000_0220d8a8         = data_ov000_0220d8dc.screen;
             data_ov000_0220d8a8->width  = (u16) ((u32) data_ov000_0220d8a8->width >> 3);
             data_ov000_0220d8a8->height = (u16) ((u32) data_ov000_0220d8a8->height >> 3);
         }
@@ -344,7 +346,7 @@ void func_ov000_021fe598(u16 map) {
     }
     joinPath(path, data_ov000_0220682c, filesC->screen);
     func_02043fc4(&data_ov000_0220d8c4.screen, path);
-    data_ov000_0220d870        = data_ov000_0220d8c4.screen;
+    data_ov000_0220d870         = data_ov000_0220d8c4.screen;
     data_ov000_0220d870->width  = (u16) ((u32) data_ov000_0220d870->width >> 3);
     data_ov000_0220d870->height = (u16) ((u32) data_ov000_0220d870->height >> 3);
 }

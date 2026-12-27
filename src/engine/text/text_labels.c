@@ -89,8 +89,8 @@ s32 func_0209e9cc(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 heigh
      * original reads POWCNT1 there, which gives its prologue loads and register
      * use. */
     (void) GX_GetDispSelect();
-    window = getWindow(windowIndex);
-    task   = createTask(func_0209e66c, 0x11D);
+    window         = getWindow(windowIndex);
+    task           = createTask(func_0209e66c, 0x11D);
     task->state    = 0;
     task->wait     = 0;
     task->counter  = 0;
@@ -143,7 +143,7 @@ s32 func_0209e9cc(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 heigh
     if ((task->flags & 4) == 0) {
         task->buttons = createButtonGroup(0, 0, func_0209e5e0);
         addRectButton(0, 0, 0x100, 0xC0, 0, task->buttons);
-        group = findTask(task->buttons);
+        group          = findTask(task->buttons);
         group->work[0] = (s16) getTaskId(task);
     }
     return getTaskId(task);
@@ -175,7 +175,7 @@ void func_0209e66c(void) {
                 return;
             }
             task->counter = task->interval;
-            task->index = (u16) func_020a5338(&task->image, task->text, (u16) (task->index & 0xFFF), (s16) task->limit);
+            task->index   = (u16) func_020a5338(&task->image, task->text, (u16) (task->index & 0xFFF), (s16) task->limit);
             if (task->flags & 2) {
                 func_020a5c6c(&task->image, task->x, task->y, task->window);
             } else {
@@ -200,13 +200,13 @@ void func_0209e66c(void) {
             return;
         case 500:
             if (task->flags & 1) {
-                task->sprite = (u16) createLoopingMainSprite(
-                    0x21A, (s16) ((window->x + task->x + task->image.width) * 8),
-                    (s16) ((window->y + task->y + task->image.height - 1) * 8), 0xF, 0, 1, 0, 0);
+                task->sprite =
+                    (u16) createLoopingMainSprite(0x21A, (s16) ((window->x + task->x + task->image.width) * 8),
+                                                  (s16) ((window->y + task->y + task->image.height - 1) * 8), 0xF, 0, 1, 0, 0);
             } else {
-                task->sprite = (u16) createLoopingSubSprite(
-                    0x21A, (s16) ((window->x + task->x + task->image.width) * 8),
-                    (s16) ((window->y + task->y + task->image.height - 1) * 8), 0xF, 0, 1, 0, 0);
+                task->sprite =
+                    (u16) createLoopingSubSprite(0x21A, (s16) ((window->x + task->x + task->image.width) * 8),
+                                                 (s16) ((window->y + task->y + task->image.height - 1) * 8), 0xF, 0, 1, 0, 0);
             }
             task->state++;
             return;
@@ -277,12 +277,12 @@ void *func_0209e344(void *text) {
     u16 *arg;
     struct Digimon *digimon;
 
-    out = (u16 *) allocVramTransferData(0x202);
-    i = 0;
-    done = FALSE;
-    count = 0;
-    argIndex = 0;
-    nameIndex = 0;
+    out          = (u16 *) allocVramTransferData(0x202);
+    i            = 0;
+    done         = FALSE;
+    count        = 0;
+    argIndex     = 0;
+    nameIndex    = 0;
     pendingIndex = 0;
     argCopyIndex = 0;
     digimonIndex = 0;
@@ -298,7 +298,7 @@ void *func_0209e344(void *text) {
             case 0xFFF5:
             case 0xFFF6:
             case 0xFFF7:
-                arg = getTextArg((s16) (((u16 *) text)[i] - 0xFFF0));
+                arg      = getTextArg((s16) (((u16 *) text)[i] - 0xFFF0));
                 argIndex = 0;
                 while (arg[argIndex] != 0xFFFF && arg[argIndex] != 0xFFFE) {
                     out[count++] = arg[argIndex++];
@@ -314,7 +314,7 @@ void *func_0209e344(void *text) {
                 break;
             case 0xFFEC:
                 if (M2C_FIELD(&data_021df5f8, s32 *, 0x43C) == 0) {
-                    arg = getTextArg((s16) pendingIndex);
+                    arg          = getTextArg((s16) pendingIndex);
                     argCopyIndex = 0;
                     while (arg[argCopyIndex] != 0xFFFF && arg[argCopyIndex] != 0xFFFE) {
                         out[count++] = arg[argCopyIndex++];
@@ -337,7 +337,7 @@ void *func_0209e344(void *text) {
             case 0xFFFE:
             case 0xFFFF:
                 out[count++] = ((u16 *) text)[i++];
-                done = TRUE;
+                done         = TRUE;
                 break;
             default:
                 out[count++] = ((u16 *) text)[i++];
@@ -413,16 +413,16 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadMainPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
-    task = createTask(func_0209dad0, 0x401);
-    task->x.part.whole   = x;
-    task->x.part.frac    = 0;
-    task->y.part.whole   = y;
-    task->y.part.frac    = 0;
-    task->unk28          = arg4;
+    task                         = createTask(func_0209dad0, 0x401);
+    task->x.part.whole           = x;
+    task->x.part.frac            = 0;
+    task->y.part.whole           = y;
+    task->y.part.frac            = 0;
+    task->unk28                  = arg4;
     M2C_FIELD(task, u16 *, 0x2A) = arg5;
     M2C_FIELD(task, s16 *, 0x2C) = (s16) palette;
-    chars = func_0209e344(text);
-    task->count = 0;
+    chars                        = func_0209e344(text);
+    task->count                  = 0;
     while (chars[task->count] != 0xFFFF) {
         task->count++;
     }
@@ -438,15 +438,14 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
         do {
             frame = func_020a5ecc(arg6, chars[i]);
             if (chars[i] != 0) {
-                entry = &task->sprites[count];
+                entry                    = &task->sprites[count];
                 entry->attr.halfwords[0] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[0];
                 entry->attr.halfwords[1] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[1];
-                entry->attr.halfwords[2] =
-                    (u16) (((union OamAttr *) data_02117bb0)[slot->oam].halfwords[2] | (task->tiles + count) | (arg5 << 10) |
-                           (palette << 12));
+                entry->attr.halfwords[2] = (u16) (((union OamAttr *) data_02117bb0)[slot->oam].halfwords[2] |
+                                                  (task->tiles + count) | (arg5 << 10) | (palette << 12));
                 entry->attr.halfwords[3] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[3];
-                entry->x = cursorX;
-                entry->y = 0;
+                entry->x                 = cursorX;
+                entry->y                 = 0;
                 putMainBgChars(4, (s16) (task->tiles + count), spriteSize, (s32) (frame + 1));
                 count++;
             }
@@ -480,16 +479,16 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadSubPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
-    task = createTask(func_0209d9d8, 0x401);
-    task->x.part.whole   = x;
-    task->x.part.frac    = 0;
-    task->y.part.whole   = y;
-    task->y.part.frac    = 0;
-    task->unk28          = arg4;
+    task                         = createTask(func_0209d9d8, 0x401);
+    task->x.part.whole           = x;
+    task->x.part.frac            = 0;
+    task->y.part.whole           = y;
+    task->y.part.frac            = 0;
+    task->unk28                  = arg4;
     M2C_FIELD(task, u16 *, 0x2A) = arg5;
     M2C_FIELD(task, s16 *, 0x2C) = (s16) palette;
-    chars = func_0209e344(text);
-    task->count = 0;
+    chars                        = func_0209e344(text);
+    task->count                  = 0;
     while (chars[task->count] != 0xFFFF) {
         task->count++;
     }
@@ -505,15 +504,14 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 arg4, u16 arg5, s32
         do {
             frame = func_020a5e88(font, chars[i]);
             if (chars[i] != 0) {
-                entry = &task->sprites[count];
+                entry                    = &task->sprites[count];
                 entry->attr.halfwords[0] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[0];
                 entry->attr.halfwords[1] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[1];
-                entry->attr.halfwords[2] =
-                    (u16) (((union OamAttr *) data_02117bb0)[slot->oam].halfwords[2] | (task->tiles + count) | (arg5 << 10) |
-                           (palette << 12));
+                entry->attr.halfwords[2] = (u16) (((union OamAttr *) data_02117bb0)[slot->oam].halfwords[2] |
+                                                  (task->tiles + count) | (arg5 << 10) | (palette << 12));
                 entry->attr.halfwords[3] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[3];
-                entry->x = cursorX;
-                entry->y = 0;
+                entry->x                 = cursorX;
+                entry->y                 = 0;
                 putSubBgChars(4, (s16) (task->tiles + count), spriteSize, (s32) (frame + 1));
                 count++;
             }

@@ -1,9 +1,4 @@
 #include "link/link_status.h"
-#include "link/link_screen.h"
-#include "link/link_transfer.h"
-#include "link/training_menu.h"
-#include "link/wifi.h"
-#include "link/exchange_start.h"
 #include "engine/data.h"
 #include "engine/input/touch.h"
 #include "engine/libs.h"
@@ -15,6 +10,11 @@
 #include "engine/text/text_banks.h"
 #include "engine/ui/digimon_list.h"
 #include "engine/window/message_box.h"
+#include "link/exchange_start.h"
+#include "link/link_screen.h"
+#include "link/link_transfer.h"
+#include "link/training_menu.h"
+#include "link/wifi.h"
 #include "nitro/pad.h"
 
 /* The bg_load.h row drawers take an s32 y, but the link code narrows its
@@ -310,8 +310,8 @@ void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
     s32 y;
     u16 *text;
 
-    bit = 1 << (index + 1);
-    row = (struct LinkPartnerRow *) session->unk24;
+    bit  = 1 << (index + 1);
+    row  = (struct LinkPartnerRow *) session->unk24;
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
@@ -324,14 +324,14 @@ void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
                 data_02135764[3] = name[3];
                 data_02135764[4] = name[4];
                 data_02135764[5] = name[5];
-                *state = 2;
+                *state           = 2;
             }
             if (*state < 3) {
                 if (*state < 2) {
                     session->unk4A &= ~bit;
                     *state = 2;
                 } else {
-                    y = index * 2 + 7;
+                    y      = index * 2 + 7;
                     *state = 3;
                     func_02042ee0(4, y, 0x18, 2);
                     func_02042be8(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
@@ -355,7 +355,7 @@ void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
     }
     if (*state != 1) {
         *state = 1;
-        y = index * 2 + 7;
+        y      = index * 2 + 7;
         func_02042ee0(4, y, 0x18, 2);
         func_02042be8(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 6);
         func_02042be8(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
@@ -371,8 +371,8 @@ void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
     s32 y;
     u16 *text;
 
-    bit = 1 << (index + 1);
-    row = (struct LinkPartnerRow *) session->unk24;
+    bit  = 1 << (index + 1);
+    row  = (struct LinkPartnerRow *) session->unk24;
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
@@ -385,14 +385,14 @@ void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
                 data_02135770[3] = name[3];
                 data_02135770[4] = name[4];
                 data_02135770[5] = name[5];
-                *state = 2;
+                *state           = 2;
             }
             if (*state < 3) {
                 if (*state < 2) {
                     session->unk4A &= ~bit;
                     *state = 2;
                 } else {
-                    y = index * 2 + 7;
+                    y      = index * 2 + 7;
                     *state = 3;
                     func_02042ee0(4, y, 0x18, 2);
                     func_02042be8(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
@@ -416,7 +416,7 @@ void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
     }
     if (*state != 1) {
         *state = 1;
-        y = index * 2 + 7;
+        y      = index * 2 + 7;
         func_02042ee0(4, y, 0x18, 2);
         func_02042be8(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 5);
         func_02042be8(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
@@ -434,8 +434,8 @@ void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
     s32 y;
     u16 *text;
 
-    bit = 1 << (index + 1);
-    row = (struct LinkPartnerRow *) session->unk24;
+    bit  = 1 << (index + 1);
+    row  = (struct LinkPartnerRow *) session->unk24;
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
@@ -448,14 +448,14 @@ void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
                 data_0213577c[3] = name[3];
                 data_0213577c[4] = name[4];
                 data_0213577c[5] = name[5];
-                *state = 2;
+                *state           = 2;
             }
             if (*state < 3) {
                 if (*state < 2) {
                     session->unk4A &= ~bit;
                     *state = 2;
                 } else {
-                    y = index * 2 + 7;
+                    y      = index * 2 + 7;
                     *state = 3;
                     func_02042ee0(4, y, 0x18, 2);
                     func_02042be8(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
@@ -482,7 +482,7 @@ void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
     }
     if (*state != 1) {
         *state = 1;
-        y = index * 2 + 7;
+        y      = index * 2 + 7;
         func_02042ee0(4, y, 0x18, 2);
         func_02042be8(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 5);
         func_02042be8(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
@@ -500,8 +500,8 @@ void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
     struct ShortText *dst;
     struct ShortText *src;
 
-    bit = 1 << (index + 1);
-    row = (struct LinkPartnerRow *) session->unk24;
+    bit  = 1 << (index + 1);
+    row  = (struct LinkPartnerRow *) session->unk24;
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
@@ -514,27 +514,27 @@ void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
                 data_0213574c[3] = name[3];
                 data_0213574c[4] = name[4];
                 data_0213574c[5] = name[5];
-                *state = 2;
+                *state           = 2;
             }
             if (*state < 3) {
                 if (*state < 2) {
                     session->unk4A &= ~bit;
                     *state = 2;
                 } else {
-                    y = index * 2 + 7;
+                    y      = index * 2 + 7;
                     *state = 3;
                     func_02042ee0(4, y, 0x18, 2);
                     func_02042d58(4, y, name, 2, (u16) session->work->unk17A[0]);
                     text = (u16 *) allocVramTransferData(0x1C);
                     formatNumber(row->wins, 3, text + 3, 0);
                     formatNumber(row->losses, 3, text + 10, 0);
-                    dst = (struct ShortText *) text;
+                    dst                       = (struct ShortText *) text;
                     *(struct ShortText *) dst = *(struct ShortText *) func_0209cd08(0x39);
-                    src = (struct ShortText *) func_0209cd08(0x3A);
-                    dst = (struct ShortText *) ((u8 *) dst + 0xE);
+                    src                       = (struct ShortText *) func_0209cd08(0x3A);
+                    dst                       = (struct ShortText *) ((u8 *) dst + 0xE);
                     *(struct ShortText *) dst = *(struct ShortText *) src;
-                    text[6]                          = 0xB;
-                    text[13]                         = 0xFFFF;
+                    text[6]                   = 0xB;
+                    text[13]                  = 0xFFFF;
                     func_02042d58(0xC, y, text, 2, (u16) (session->work->unk17A[0] + 0xA));
                 }
             }
@@ -551,7 +551,7 @@ void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
     }
     if (*state != 1) {
         *state = 1;
-        y = index * 2 + 7;
+        y      = index * 2 + 7;
         func_02042ee0(4, y, 0x18, 2);
         func_02042d58(4, y, data_0211695c, 2, (u16) session->work->unk17A[0]);
         func_02042d58(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC));
@@ -566,11 +566,11 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
     s32 valid;
     s32 y;
 
-    bit = 1 << (index + 1);
-    row = (struct LinkPartnerRow *) session->unk24;
+    bit  = 1 << (index + 1);
+    row  = (struct LinkPartnerRow *) session->unk24;
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
-        valid = func_020ff5cc(row->friendData.bytes);
+        valid   = func_020ff5cc(row->friendData.bytes);
         name[5] = 0xFFFF;
         if (func_0206e4d4(name) != 0 && valid != 0) {
             if (name[0] != data_02135758[0] || name[1] != data_02135758[1] || name[2] != data_02135758[2] ||
@@ -581,14 +581,14 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
                 data_02135758[3] = name[3];
                 data_02135758[4] = name[4];
                 data_02135758[5] = name[5];
-                *state = 2;
+                *state           = 2;
             }
             if (*state < 3) {
                 if (*state < 2) {
                     session->unk4A &= ~bit;
                     *state = 2;
                 } else {
-                    y = index * 2 + 7;
+                    y      = index * 2 + 7;
                     *state = 3;
                     func_02042ee0(4, y, 0x18, 2);
                     func_02042ce8(4, y, name, 2, (u16) session->work->unk17A[0], 0);
@@ -610,7 +610,7 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
     }
     if (*state != 1) {
         *state = 1;
-        y = index * 2 + 7;
+        y      = index * 2 + 7;
         func_02042ee0(4, y, 0x18, 2);
         func_02042d58(4, y, data_0211695c, 2, (u16) session->work->unk17A[0]);
         func_02042d58(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC));
@@ -867,13 +867,13 @@ void func_0206b480(struct LinkSession *session, s32 index, s32 *state) {
                     text = (u16 *) allocVramTransferData(0x1C);
                     formatNumber(row->wins, 3, text + 3, 0);
                     formatNumber(row->losses, 3, text + 10, 0);
-                    dst = (struct ShortText *) text;
+                    dst                       = (struct ShortText *) text;
                     *(struct ShortText *) dst = *(struct ShortText *) func_0209cd08(0x39);
-                    src = (struct ShortText *) func_0209cd08(0x3A);
-                    dst = (struct ShortText *) ((u8 *) dst + 0xE);
+                    src                       = (struct ShortText *) func_0209cd08(0x3A);
+                    dst                       = (struct ShortText *) ((u8 *) dst + 0xE);
                     *(struct ShortText *) dst = *(struct ShortText *) src;
-                    text[6]                             = 0xB;
-                    text[13]                            = 0xFFFF;
+                    text[6]                   = 0xB;
+                    text[13]                  = 0xFFFF;
                     func_02042d58(0xC, y, text, 2, (u16) (x + 0xA));
                 }
             } else {

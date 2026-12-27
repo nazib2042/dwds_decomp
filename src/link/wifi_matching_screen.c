@@ -1,7 +1,7 @@
 #define LINK_WIFI_MATCHING_SCREEN_SOURCE
 #include "link/wifi_matching_screen.h"
-#include "engine/bg/bg_load.h"
 #include "engine/bg/bg_layers.h"
+#include "engine/bg/bg_load.h"
 #include "engine/bg/bg_screen_task.h"
 #include "engine/data.h"
 #include "engine/input/touch.h"
@@ -227,8 +227,7 @@ void runWifiMatching(void) {
                 return;
             }
             if (matching->unk38 == 0) {
-                copyRosterFriendRow((struct WifiData *) data_021db618, (s32) matching->partner->friendData,
-                                    matching->partner);
+                copyRosterFriendRow((struct WifiData *) data_021db618, (s32) matching->partner->friendData, matching->partner);
             }
             openFarmMessage(0xC4, 1, 8, 0xA, 0xF, 6);
             matching->unk28++;
@@ -301,8 +300,7 @@ void runWifiMatching(void) {
                 return;
             }
             if (matching->unk38 == 0) {
-                copyRosterFriendRow((struct WifiData *) data_021db618, (s32) matching->partner->friendData,
-                                    matching->partner);
+                copyRosterFriendRow((struct WifiData *) data_021db618, (s32) matching->partner->friendData, matching->partner);
             }
             matching->unk28 = 0x236E;
             break;
@@ -502,10 +500,9 @@ void func_02077b7c(struct WifiMatching *matching) {
             func_020ac6f8();
             break;
         case 0x64: {
-            struct WifiData *wifi = (struct WifiData *) data_021db618;
-            *(struct FriendData *) matching->profile->friendData =
-                *(struct FriendData *) func_020b51c4(wifi);
-            *(s64 *) matching->profile->unk28 = func_020fee60(wifi);
+            struct WifiData *wifi                                = (struct WifiData *) data_021db618;
+            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
+            *(s64 *) matching->profile->unk28                    = func_020fee60(wifi);
             matching->unk28++;
             break;
         }
@@ -542,10 +539,9 @@ void func_02077b7c(struct WifiMatching *matching) {
             break;
         }
         case 0xD4: {
-            struct WifiData *wifi = (struct WifiData *) data_021db618;
-            *(struct FriendData *) matching->profile->friendData =
-                *(struct FriendData *) func_020b51c4(wifi);
-            *(s64 *) matching->profile->unk28 = func_020fee60(wifi);
+            struct WifiData *wifi                                = (struct WifiData *) data_021db618;
+            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
+            *(s64 *) matching->profile->unk28                    = func_020fee60(wifi);
             matching->unk28 += 3;
             break;
         }
@@ -614,10 +610,9 @@ void func_02077b7c(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0x1F5: {
-            struct WifiData *wifi = (struct WifiData *) data_021db618;
-            *(struct FriendData *) matching->profile->friendData =
-                *(struct FriendData *) func_020b51c4(wifi);
-            *(s64 *) matching->profile->unk28 = func_020fee60(wifi);
+            struct WifiData *wifi                                = (struct WifiData *) data_021db618;
+            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
+            *(s64 *) matching->profile->unk28                    = func_020fee60(wifi);
             matching->unk28++;
             break;
         }

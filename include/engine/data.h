@@ -614,9 +614,9 @@ struct SaveData {
 /* farm_screen.c's accesses through SAVE use the struct-typed symbol directly,
  * so the fields use base+offset loads and stores. */
 extern struct SaveData data_021db5f8;
-#define SAVE (&data_021db5f8)
+    #define SAVE (&data_021db5f8)
 #else
-#define SAVE ((struct SaveData *) &data_021db5f8)
+    #define SAVE ((struct SaveData *) &data_021db5f8)
 #endif
 
 /* NitroSystem's NNSG2dScreenData: a background's map of tiles. */

@@ -25,7 +25,6 @@ struct MapFileData {
     u16 unk28;
 };
 
-
 void func_ov000_021fd41c(void);
 
 /* Updates the main screen's map scroll from its leader and its layers' scroll
@@ -63,10 +62,8 @@ void func_ov000_021fd41c(void) {
                 MAIN_MAP_STATE.stepY     = 0;
             }
         }
-        MAIN_MAP_STATE.x.part.whole = data_ov000_0220d860 +
-                                     (actor->x - 0x80 - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E));
-        MAIN_MAP_STATE.y.part.whole = data_ov000_0220d86c +
-                                     (actor->y - 0x60 - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42));
+        MAIN_MAP_STATE.x.part.whole = data_ov000_0220d860 + (actor->x - 0x80 - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E));
+        MAIN_MAP_STATE.y.part.whole = data_ov000_0220d86c + (actor->y - 0x60 - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42));
         if (M2C_FIELD(data_021ab7b0, u16 *, 0x6) == 0) {
             MAIN_MAP_STATE.layerX[0].part.whole =
                 data_ov000_0220d860 + (actor->x - 0x80 - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E));
@@ -75,10 +72,8 @@ void func_ov000_021fd41c(void) {
         } else {
             dx = M2C_FIELD(data_021ab7b0, s16 *, 2);
             dy = M2C_FIELD(data_021ab7b0, s16 *, 4);
-            MAIN_MAP_STATE.layerX[0].value +=
-                (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-            MAIN_MAP_STATE.layerY[0].value +=
-                (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+            MAIN_MAP_STATE.layerX[0].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+            MAIN_MAP_STATE.layerY[0].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
         }
         if (M2C_FIELD(data_021ab7b0, u16 *, 0x12) == 0) {
             MAIN_MAP_STATE.layerX[1].part.whole =
@@ -88,10 +83,8 @@ void func_ov000_021fd41c(void) {
         } else {
             dx = M2C_FIELD(data_021ab7b0, s16 *, 14);
             dy = M2C_FIELD(data_021ab7b0, s16 *, 16);
-            MAIN_MAP_STATE.layerX[1].value +=
-                (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-            MAIN_MAP_STATE.layerY[1].value +=
-                (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+            MAIN_MAP_STATE.layerX[1].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+            MAIN_MAP_STATE.layerY[1].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
         }
         if (M2C_FIELD(data_021ab7b0, u16 *, 0x1e) == 0) {
             MAIN_MAP_STATE.layerX[2].part.whole =
@@ -101,10 +94,8 @@ void func_ov000_021fd41c(void) {
         } else {
             dx = M2C_FIELD(data_021ab7b0, s16 *, 26);
             dy = M2C_FIELD(data_021ab7b0, s16 *, 28);
-            MAIN_MAP_STATE.layerX[2].value +=
-                (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-            MAIN_MAP_STATE.layerY[2].value +=
-                (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+            MAIN_MAP_STATE.layerX[2].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+            MAIN_MAP_STATE.layerY[2].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
         }
         if (actor->velX > 0) {
             data_ov000_0220d860++;
@@ -162,8 +153,8 @@ void func_ov000_021fd41c(void) {
         MAIN_MAP_STATE.distanceY = 0;
         MAIN_MAP_STATE.stepY     = 0;
     }
-    x = MAIN_MAP_STATE.targetX.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E);
-    y = MAIN_MAP_STATE.targetY.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42);
+    x                           = MAIN_MAP_STATE.targetX.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E);
+    y                           = MAIN_MAP_STATE.targetY.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42);
     MAIN_MAP_STATE.x.part.whole = x;
     MAIN_MAP_STATE.y.part.whole = y;
     if (M2C_FIELD(data_021ab7b0, u16 *, 0x6) == 0) {
@@ -172,36 +163,26 @@ void func_ov000_021fd41c(void) {
     } else {
         dx = M2C_FIELD(data_021ab7b0, s16 *, 2);
         dy = M2C_FIELD(data_021ab7b0, s16 *, 4);
-        MAIN_MAP_STATE.layerX[0].value +=
-            (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-        MAIN_MAP_STATE.layerY[0].value +=
-            (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+        MAIN_MAP_STATE.layerX[0].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+        MAIN_MAP_STATE.layerY[0].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
     }
     if (M2C_FIELD(data_021ab7b0, u16 *, 0x12) == 0) {
-        MAIN_MAP_STATE.layerX[1].part.whole =
-            MAIN_MAP_STATE.targetX.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E);
-        MAIN_MAP_STATE.layerY[1].part.whole =
-            MAIN_MAP_STATE.targetY.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42);
+        MAIN_MAP_STATE.layerX[1].part.whole = MAIN_MAP_STATE.targetX.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E);
+        MAIN_MAP_STATE.layerY[1].part.whole = MAIN_MAP_STATE.targetY.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42);
     } else {
         dx = M2C_FIELD(data_021ab7b0, s16 *, 14);
         dy = M2C_FIELD(data_021ab7b0, s16 *, 16);
-        MAIN_MAP_STATE.layerX[1].value +=
-            (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-        MAIN_MAP_STATE.layerY[1].value +=
-            (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+        MAIN_MAP_STATE.layerX[1].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+        MAIN_MAP_STATE.layerY[1].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
     }
     if (M2C_FIELD(data_021ab7b0, u16 *, 0x1e) == 0) {
-        MAIN_MAP_STATE.layerX[2].part.whole =
-            MAIN_MAP_STATE.targetX.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E);
-        MAIN_MAP_STATE.layerY[2].part.whole =
-            MAIN_MAP_STATE.targetY.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42);
+        MAIN_MAP_STATE.layerX[2].part.whole = MAIN_MAP_STATE.targetX.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x3E);
+        MAIN_MAP_STATE.layerY[2].part.whole = MAIN_MAP_STATE.targetY.part.whole - M2C_FIELD(&MAIN_MAP_STATE, s16 *, 0x42);
     } else {
         dx = M2C_FIELD(data_021ab7b0, s16 *, 26);
         dy = M2C_FIELD(data_021ab7b0, s16 *, 28);
-        MAIN_MAP_STATE.layerX[2].value +=
-            (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-        MAIN_MAP_STATE.layerY[2].value +=
-            (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+        MAIN_MAP_STATE.layerX[2].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+        MAIN_MAP_STATE.layerY[2].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
     }
 }
 
@@ -247,10 +228,8 @@ void func_ov000_021fcb90(void) {
             SUB_MAP_STATE.distanceY = 0;
             SUB_MAP_STATE.stepY     = 0;
         }
-        SUB_MAP_STATE.x.part.whole = data_ov000_0220d868 +
-                                     (actor->x - 0x80 - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E));
-        SUB_MAP_STATE.y.part.whole = data_ov000_0220d864 +
-                                     (actor->y - 0x60 - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42));
+        SUB_MAP_STATE.x.part.whole = data_ov000_0220d868 + (actor->x - 0x80 - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E));
+        SUB_MAP_STATE.y.part.whole = data_ov000_0220d864 + (actor->y - 0x60 - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42));
         if (M2C_FIELD(data_021ab7a8, u16 *, 0x6) == 0) {
             SUB_MAP_STATE.layerX[0].part.whole =
                 data_ov000_0220d868 + (actor->x - 0x80 - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E));
@@ -259,10 +238,8 @@ void func_ov000_021fcb90(void) {
         } else {
             dx = M2C_FIELD(data_021ab7a8, s16 *, 2);
             dy = M2C_FIELD(data_021ab7a8, s16 *, 4);
-            SUB_MAP_STATE.layerX[0].value +=
-                (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-            SUB_MAP_STATE.layerY[0].value +=
-                (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+            SUB_MAP_STATE.layerX[0].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+            SUB_MAP_STATE.layerY[0].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
         }
         if (M2C_FIELD(data_021ab7a8, u16 *, 0x12) == 0) {
             SUB_MAP_STATE.layerX[1].part.whole =
@@ -272,10 +249,8 @@ void func_ov000_021fcb90(void) {
         } else {
             dx = M2C_FIELD(data_021ab7a8, s16 *, 14);
             dy = M2C_FIELD(data_021ab7a8, s16 *, 16);
-            SUB_MAP_STATE.layerX[1].value +=
-                (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-            SUB_MAP_STATE.layerY[1].value +=
-                (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+            SUB_MAP_STATE.layerX[1].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+            SUB_MAP_STATE.layerY[1].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
         }
         if (M2C_FIELD(data_021ab7a8, u16 *, 0x1e) == 0) {
             SUB_MAP_STATE.layerX[2].part.whole =
@@ -285,10 +260,8 @@ void func_ov000_021fcb90(void) {
         } else {
             dx = M2C_FIELD(data_021ab7a8, s16 *, 26);
             dy = M2C_FIELD(data_021ab7a8, s16 *, 28);
-            SUB_MAP_STATE.layerX[2].value +=
-                (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-            SUB_MAP_STATE.layerY[2].value +=
-                (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+            SUB_MAP_STATE.layerX[2].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+            SUB_MAP_STATE.layerY[2].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
         }
         if (actor->velX > 0) {
             data_ov000_0220d868++;
@@ -346,8 +319,8 @@ void func_ov000_021fcb90(void) {
         SUB_MAP_STATE.distanceY = 0;
         SUB_MAP_STATE.stepY     = 0;
     }
-    x = SUB_MAP_STATE.targetX.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E);
-    y = SUB_MAP_STATE.targetY.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42);
+    x                          = SUB_MAP_STATE.targetX.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E);
+    y                          = SUB_MAP_STATE.targetY.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42);
     SUB_MAP_STATE.x.part.whole = x;
     SUB_MAP_STATE.y.part.whole = y;
     if (M2C_FIELD(data_021ab7a8, u16 *, 0x6) == 0) {
@@ -356,36 +329,26 @@ void func_ov000_021fcb90(void) {
     } else {
         dx = M2C_FIELD(data_021ab7a8, s16 *, 2);
         dy = M2C_FIELD(data_021ab7a8, s16 *, 4);
-        SUB_MAP_STATE.layerX[0].value +=
-            (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-        SUB_MAP_STATE.layerY[0].value +=
-            (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+        SUB_MAP_STATE.layerX[0].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+        SUB_MAP_STATE.layerY[0].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
     }
     if (M2C_FIELD(data_021ab7a8, u16 *, 0x12) == 0) {
-        SUB_MAP_STATE.layerX[1].part.whole =
-            SUB_MAP_STATE.targetX.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E);
-        SUB_MAP_STATE.layerY[1].part.whole =
-            SUB_MAP_STATE.targetY.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42);
+        SUB_MAP_STATE.layerX[1].part.whole = SUB_MAP_STATE.targetX.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E);
+        SUB_MAP_STATE.layerY[1].part.whole = SUB_MAP_STATE.targetY.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42);
     } else {
         dx = M2C_FIELD(data_021ab7a8, s16 *, 14);
         dy = M2C_FIELD(data_021ab7a8, s16 *, 16);
-        SUB_MAP_STATE.layerX[1].value +=
-            (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-        SUB_MAP_STATE.layerY[1].value +=
-            (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+        SUB_MAP_STATE.layerX[1].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+        SUB_MAP_STATE.layerY[1].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
     }
     if (M2C_FIELD(data_021ab7a8, u16 *, 0x1e) == 0) {
-        SUB_MAP_STATE.layerX[2].part.whole =
-            SUB_MAP_STATE.targetX.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E);
-        SUB_MAP_STATE.layerY[2].part.whole =
-            SUB_MAP_STATE.targetY.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42);
+        SUB_MAP_STATE.layerX[2].part.whole = SUB_MAP_STATE.targetX.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x3E);
+        SUB_MAP_STATE.layerY[2].part.whole = SUB_MAP_STATE.targetY.part.whole - M2C_FIELD(&SUB_MAP_STATE, s16 *, 0x42);
     } else {
         dx = M2C_FIELD(data_021ab7a8, s16 *, 26);
         dy = M2C_FIELD(data_021ab7a8, s16 *, 28);
-        SUB_MAP_STATE.layerX[2].value +=
-            (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
-        SUB_MAP_STATE.layerY[2].value +=
-            (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
+        SUB_MAP_STATE.layerX[2].value += (dx / 100) * 0x10000 - (dx % 100) * 0x10000 / 100;
+        SUB_MAP_STATE.layerY[2].value += (dy / 100) * 0x10000 + (dy % 100) * 0x10000 / 100;
     }
 }
 
@@ -518,8 +481,7 @@ void tickMainMap(void) {
         copy.dest = (void *) func_020db72c();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
-        setMainBgOffset(2, (s16) (MAIN_MAP_STATE.layerX[0].part.whole & 7),
-                        (s16) (MAIN_MAP_STATE.layerY[0].part.whole & 7));
+        setMainBgOffset(2, (s16) (MAIN_MAP_STATE.layerX[0].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[0].part.whole & 7));
     }
     if (data_ov000_0220d878 != NULL) {
         void *buffer = data_021b0d68;
@@ -530,8 +492,7 @@ void tickMainMap(void) {
         copy.dest = (void *) func_020db620();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
-        setMainBgOffset(3, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7),
-                        (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));
+        setMainBgOffset(3, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));
     }
     if (data_ov000_0220d8b4 != NULL) {
         void *buffer = data_021b1d68;
@@ -542,7 +503,6 @@ void tickMainMap(void) {
         copy.dest = (void *) func_020db7d8();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
-        setMainBgOffset(1, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7),
-                        (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));
+        setMainBgOffset(1, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));
     }
 }
