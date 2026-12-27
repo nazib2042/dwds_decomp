@@ -12,6 +12,10 @@ src/battle/battle_mode/battle_map.c:
     complete
     .text       start:0x0222bac8 end:0x0222c3bc
 
+src/battle/battle_mode/ov002_0222c3bc.c:
+    complete
+    .text       start:0x0222c3bc end:0x02230abc
+
 src/battle/battle_mode/turn_order.c:
     complete
     .text       start:0x02247240 end:0x0224b4d4

@@ -1,11 +1,19 @@
 #ifndef BATTLE_BATTLE_MODE_OV002_0222C3BC_H
 #define BATTLE_BATTLE_MODE_OV002_0222C3BC_H
 
-/* The part of the battle after the map that is not in C yet (0x0222c3bc to
- * 0x02230abc); its first function sets the map's scroll back to the start. */
+/* The battle's setup and end flow after the map: its background layers, the
+ * reward screen, the status windows and the map scroll. */
 
 #include "types.h"
 
-s32 resetMapScroll();
+struct BattleTask;
+
+void func_ov002_0222e578(struct BattleTask *task);
+void func_ov002_0222dcc0(s8 arg0);
+void func_ov002_0222d8f8(void);
+void func_ov002_0222d710(void);
+void func_ov002_0222c5a4(struct BattleTask *task);
+void func_ov002_0222c3fc(struct BattleTask *task);
+void resetMapScroll(void);
 
 #endif /* BATTLE_BATTLE_MODE_OV002_0222C3BC_H */
