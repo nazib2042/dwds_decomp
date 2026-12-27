@@ -40,9 +40,9 @@ The counts below are from 2026-10-09.
 
 ## Splitting
 
-- [ ] Name the 8 files still named after their address once their code
-  says what they are: 3 in `menus/digimon/` (overlay 6), 3 in `field/map/`
-  (overlay 0) and 2 in `battle/battle_mode/` (overlay 2). Move them with
+- [x] Name the address-based files once their code says what they are: the
+  three in `menus/digimon/` (overlay 6), the four in `field/map/` (overlay
+  0) and the three in `battle/battle_mode/` (overlay 2), moved with
   `tools/move_sources.py`.
 - [ ] Check the cuts of the game's code into files: they follow the local
   calls and the `.data` references (the `.rodata` of the game isn't in the
@@ -69,7 +69,7 @@ The counts below are from 2026-10-09.
   objects.
 - [x] Check 1.2/sp3 against 1.2/sp4: sp4 matches all 3,665 game functions;
   1.2/sp3 matched 3,573 and missed 92, so sp4 is kept.
-- [ ] dsd's analysis doesn't see the soft-float routines' extra entry
+- [x] dsd's analysis doesn't see the soft-float routines' extra entry
   points (calls into the middle of `func_0202bab0`, `func_0202cfd8`,
   `func_0202dbd8`, `func_0202e00c`, and the fall-through into
   `0x0202E208`); `dsd init` needed `--allow-unknown-function-calls`. Give
