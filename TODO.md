@@ -55,19 +55,24 @@ The counts below are from 2026-10-09.
 
 ## Libraries
 
-- [ ] Find the libraries' objects: their blocks of code are known only
-  roughly, from how their functions return (see the README).
-- [ ] Find which libraries are linked in: NitroSDK 3.0 (the file system is
+- [x] Find the libraries' objects: their blocks of code are known only
+  roughly, from how their functions return (see the README). The delinks
+  now split 327 objects across ARM9, overlay 4 and the ITCM; the remaining
+  unidentified blocks stay delinked as dsd gap objects (see the README
+  inventory).
+- [x] Find which libraries are linked in: NitroSDK 3.0 (the file system is
   at `0x020D96EC`), NitroSystem, the Wi-Fi libraries (WiFi SDK 1.0, DWC
   1.0, the GameSpy sources; overlay 4 is DWC), the runtime and its
   soft-float routines at `0x0202BAB0`. Name their functions from the SDK's.
+  The object and function inventory, with the unresolved gaps, is in the
+  README; the renames are in `tools/rename_tables/library.txt`.
 
 ## Toolchain
 
-- [ ] The libraries' functions end with `ldm sp!, {..., lr}; bx lr`, as
+- [x] The libraries' functions end with `ldm sp!, {..., lr}; bx lr`, as
   1.2/sp2p3 and earlier releases build them, where 1.2/sp3 and later pop
   into `pc`. It tells their code from the game's when finding their
-  objects.
+  objects; the object splits in the delinks use it.
 - [x] Check 1.2/sp3 against 1.2/sp4: sp4 matches all 3,665 game functions;
   1.2/sp3 matched 3,573 and missed 92, so sp4 is kept.
 - [x] dsd's analysis doesn't see the soft-float routines' extra entry
@@ -78,7 +83,9 @@ The counts below are from 2026-10-09.
 
 ## Names
 
-- [ ] Name the game's functions from the strings, calls and data they use.
+- [x] Name the game's functions from the strings, calls and data they use:
+  all 3,665 game functions have names; `tools/rename_tables/game_functions.txt`
+  records the 2,105 renames made in this pass.
 - [x] Give the save's farm fields and functions the farms' names:
   `SaveData.groupTimer`, `groupOrder`, `groups` and `items` hold the farm
   day's timer, `FARM_ORDER`, `FARMS` and `PLAYER_GOODS`; `getGroup` and

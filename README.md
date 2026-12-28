@@ -24,12 +24,14 @@ function decompiled to C replaces its piece of the original while
 report to `build/usa/report.json`, and `python tools/progress.py` summarizes
 it.
 
-As of 2026-12-27, all 3665 of the game's functions are C and match (100%):
-1,065,540 of its 1,065,540 bytes of code (100%) in 555 of 555 files. These
-figures count the game alone, the ARM9 program's game code and overlays 0, 1,
-2, 5 and 6, from objdiff's report and the functions' sizes in `symbols.txt`.
-`tools/progress.py` also prints objdiff's totals for all modules (3,665 of
-7,386 functions), which include the libraries.
+As of 2026-12-28, all 3,665 of the game's functions are C, named and match
+(100%): 1,065,540 of its 1,065,540 bytes of code (100%) in 555 of 555 files.
+These figures count the game alone, the ARM9 program's game code and overlays
+0, 1, 2, 5 and 6, from objdiff's report and the functions' sizes in
+`symbols.txt`. `tools/progress.py` also prints objdiff's totals for all
+modules (3,665 of 7,386 functions), which include the libraries. The game
+function renames are recorded in `tools/rename_tables/game_functions.txt`;
+only unresolved library functions keep `func_*`.
 
 ## The ROM
 
@@ -50,8 +52,9 @@ its two tightly coupled memories and seven overlays; nothing is compressed.
 | `ov005` | `0x0227B480` | `0x26880` | the farms; shares its address with `ov006` |
 | `ov006` | `0x0227B480` | `0x23FA0` | the Digimon menus |
 
-Inside the ARM9 program, the code is in these blocks (the boundaries are
-approximate until the objects are split):
+Inside the ARM9 program, the code is in these blocks (the library objects
+are split in the delinks where identified; unassigned library code stays in
+gap objects):
 
 | Address | What |
 |---|---|
@@ -65,6 +68,34 @@ approximate until the objects are split):
 | `0x020C2070` | the game's code |
 | `0x020D6124` | NitroSDK (the file system at `0x020D96EC`) and the Wi-Fi libraries |
 | `0x0210396C` | `.rodata`, then `.data` at `0x021285E0` and `.bss` at `0x0213A540` |
+
+## Libraries
+
+The game links NitroSDK 3.0, NitroSystem, the Wi-Fi libraries (WiFi SDK 1.0,
+DWC 1.0 and the GameSpy sources), MSL and the runtime; overlay 4 is DWC and
+the ITCM is NitroSDK. They stay delinked from the original. Their functions
+are declared in `include/engine/libs.h` and renamed to the SDK names where
+the linked code matches the library builds. The delink files split the
+libraries into 327 objects across the ARM9 program, overlay 4 and the ITCM,
+and the rename tables are in `tools/rename_tables/`.
+
+| Library | Module | Objects | Functions | Named | Unnamed | Code bytes |
+|---|---|---:|---:|---:|---:|---:|
+| NitroSDK | ARM9 | 100 | 720 | 718 | 2 | 96,940 |
+| NitroSystem | ARM9 | 36 | 241 | 241 | 0 | 29,300 |
+| NitroWiFi | ARM9 | 25 | 378 | 365 | 13 | 70,356 |
+| NitroDWC | ARM9 | 57 | 892 | 862 | 30 | 178,108 |
+| NitroSDK extras | ARM9 | 9 | 9 | 9 | 0 | 1,428 |
+| MSL | ARM9 | 17 | 171 | 143 | 28 | 67,764 |
+| NitroDWC | ov004 | 82 | 1,106 | 1,106 | 0 | 158,644 |
+| NitroSDK | ITCM | 1 | 10 | 10 | 0 | 1,516 |
+| **Total** | | **327** | **3,527** | **3,454** | **73** | **604,056** |
+
+The 22 remaining ARM9 gap objects (`_dsd_gap@main_0` to `_dsd_gap@main_21`)
+hold 194 more library functions (163 still unnamed), including the
+60-function wireless library at `0x020B6BD8`; they stay as dsd gap objects.
+In all, 3,485 of the 3,721 library functions are named and 236 keep
+`func_*`.
 
 ## Building
 
@@ -110,9 +141,10 @@ On Windows `configure.py` runs the compilers directly, without wibo.
   (build 2.0.0.87, April 2006) at `-O4,p`, for the game's code. 1.2/sp4
   matches all 3,665 game functions; a comparison with 1.2/sp3 matched 3,573
   and missed 92, so sp4 is kept. The 2.0 releases don't match. The libraries
-  at the start and end of the ARM9 program and overlay 4 come from an older
-  1.2 release (sp2p3 or earlier): they end their functions with
-  `ldm sp!, {..., lr}; bx lr` where 1.2/sp3 and later pop into `pc`.
+  at the start and end of the ARM9 program, overlay 4 and the ITCM come from
+  an older 1.2 release (sp2p3 or earlier): they end their functions with
+  `ldm sp!, {..., lr}; bx lr` where 1.2/sp3 and later pop into `pc`. These
+  return patterns locate their objects in the delinks.
 - **Delinking, linking and checking:**
   [dsd](https://github.com/AetiasHax/ds-decomp) (`config/usa/arm9/`),
   with `mwldarm` as the linker.
