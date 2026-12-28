@@ -16,21 +16,21 @@ extern u8 data_021e31f8[];
 
 struct ScriptThread;
 
-void func_ov000_021fbd2c(void);
-void func_ov000_021fbe30(s32 offset);
+void clearEventFlag3E9(void);
+void storeEventScriptOffset(s32 offset);
 void stopSubMap(void);
 void stopMainMap(void);
-void func_ov000_021fc028(void);
+void startMainMapScrollEffects(void);
 void tickSubMap(void);
-void func_ov000_021fbdf8(void);
-void func_ov000_021fbef8(void);
-void func_ov000_021fbb2c(s16 x, s16 y, s32 value);
-void func_ov000_021fbcfc(s32 index, s16 value);
-void func_ov000_021fbd14(s32 index, s16 value);
-void func_ov000_021fbd40(struct ScriptThread *thread);
+void saveSubMapState(void);
+void startSubMapScrollEffects(void);
+void scrollMainMapTo(s16 x, s16 y, s32 value);
+void setSubMapExtraValue(s32 index, s16 value);
+void setMainMapExtraValue(s32 index, s16 value);
+void restoreSubMapForThread(struct ScriptThread *thread);
 void restoreSubMap(void);
-void func_ov000_021fbe88(void);
-void func_ov000_021fbec0(void);
+void stopSubMapScrollEffects(void);
+void stopMainMapScrollEffects(void);
 
 #define data_021abbee (SUB_MAP_STATE.x.part.whole)
 #define data_021abbf2 (SUB_MAP_STATE.y.part.whole)

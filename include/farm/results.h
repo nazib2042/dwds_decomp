@@ -11,14 +11,14 @@ struct Results;
 
 struct Results *getResults(void);
 s32 isResultsOpen(void);
-void func_ov005_0227dad4(void);
-void func_ov005_0227dad8(struct Results *results);
-void func_ov005_0227d9e8(u8 window, u8 window2, s32 owner);
+void doNothingOnResults(void);
+void processFarmDigimonDay(struct Results *results);
+void drawResultsHeader(u8 window, u8 window2, s32 owner);
 void settleFarmFood(struct Results *results);
 void closeResults(void);
 void openFarmFoodInfo(s32 owner, s8 unk28, s16 unk2A);
-void func_ov005_0227dd28(void);
-void func_ov005_0227d914(void);
+void tickResultsScreenTask(void);
+void runFarmDayResults(void);
 struct Digimon *getDigimonBeforeDay(s32 digimon);
 void ageFarmGoods(struct Results *results);
 

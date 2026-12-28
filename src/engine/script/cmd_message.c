@@ -21,24 +21,24 @@
 #include "field/map/map_files.h"
 #include "field/map/map_state.h"
 
-/* Command 0x111: calls func_ov000_02201524. */
-s32 func_0208a744(struct ScriptThread *thread) {
-    func_ov000_02201524();
+/* Command 0x111: calls resetMainMapHitRect. */
+s32 cmdResetMainMapHitTracker(struct ScriptThread *thread) {
+    resetMainMapHitRect();
     return 1;
 }
 
-/* Command 0x112: calls func_ov000_0220150c. */
-s32 func_0208a72c(struct ScriptThread *thread) {
-    func_ov000_0220150c();
+/* Command 0x112: calls resetSubMapHitRect. */
+s32 cmdResetSubMapHitTracker(struct ScriptThread *thread) {
+    resetSubMapHitRect();
     return 1;
 }
 
-/* Command 0x113: starts func_0208a3c0's task with global variable 10 and
+/* Command 0x113: starts runFarmResultsTask's task with global variable 10 and
  * ends the thread's frame. */
-s32 func_0208a6ec(struct ScriptThread *thread) {
+s32 cmdShowFarmResults(struct ScriptThread *thread) {
     struct FarmResultsTask *task;
 
-    task        = createTask(&func_0208a3c0, 0x107);
+    task        = createTask(&runFarmResultsTask, 0x107);
     task->state = 0;
     task->wait  = 0;
     task->unk64 = getScriptGlobal(SCRIPT_GLOBAL(10));
@@ -47,10 +47,10 @@ s32 func_0208a6ec(struct ScriptThread *thread) {
 
 /* Leaves the field for the farm results: fades both screens out, ends the
  * map, its actors and the sprites, pauses the scripts and shows the results
- * (func_ov005_0227d914 when unk64 is set, else openResults until
+ * (runFarmDayResults when unk64 is set, else openResults until
  * isResultsOpen says they are done); then loads the overlays 2, 1 and
  * 4 again, fades in, resumes the scripts and sets global variable 9 to 1. */
-void func_0208a3c0(void) {
+void runFarmResultsTask(void) {
     s32 wait;
     struct FarmResultsTask *task;
 
@@ -72,8 +72,8 @@ void func_0208a3c0(void) {
             task->state = task->state + 1;
             return;
         case 1:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state = task->state + 1;
             return;
         case 2:
@@ -87,7 +87,7 @@ void func_0208a3c0(void) {
         case 3:
             pauseScripts();
             if (task->unk64 != 0) {
-                func_ov005_0227d914();
+                runFarmDayResults();
                 task->wait  = 8;
                 task->state = 0x2710;
                 return;
@@ -119,16 +119,16 @@ void func_0208a3c0(void) {
             return;
         case 0x2712:
             resumeScripts();
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             setScriptGlobal(SCRIPT_GLOBAL(9), 1);
             endTask(task);
             return;
     }
 }
 
-/* Command 0xAC: prints a text (three operands, as func_0208ed28's task
+/* Command 0xAC: prints a text (three operands, as runMainMessageTask's task
  * takes them) in the sub message window and sleeps until it ends. */
-s32 func_0208a31c(struct ScriptThread *thread) {
+s32 cmdPrintMainMessageText(struct ScriptThread *thread) {
     struct MessageWindowTask *window;
     s16 text;
     s16 nameText;
@@ -139,7 +139,7 @@ s32 func_0208a31c(struct ScriptThread *thread) {
     text           = readOperand(thread);
     nameText       = readOperand(thread);
     unk2A          = readOperand(thread);
-    task           = createTask(&func_0208ed28, 0x107);
+    task           = createTask(&runMainMessageTask, 0x107);
     task->state    = 0;
     task->wait     = 0;
     task->flags    = 0;
@@ -154,9 +154,9 @@ s32 func_0208a31c(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Command 0xAD: prints a text (three operands, as func_0208ebb4's task
+/* Command 0xAD: prints a text (three operands, as runSubMessageTask's task
  * takes them) in the main message window and sleeps until it ends. */
-s32 func_0208a278(struct ScriptThread *thread) {
+s32 cmdPrintSubMessageText(struct ScriptThread *thread) {
     struct MessageWindowTask *window;
     s16 text;
     s16 nameText;
@@ -167,7 +167,7 @@ s32 func_0208a278(struct ScriptThread *thread) {
     text           = readOperand(thread);
     nameText       = readOperand(thread);
     unk2A          = readOperand(thread);
-    task           = createTask(&func_0208ebb4, 0x107);
+    task           = createTask(&runSubMessageTask, 0x107);
     task->state    = 0;
     task->wait     = 0;
     task->flags    = 0;
@@ -182,11 +182,11 @@ s32 func_0208a278(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Creates the message task func_0208ed28 (the sub message window) and fills
- * in the text, name, window and thread, like func_0208a278: when game flag
+/* Creates the message task runMainMessageTask (the sub message window) and fills
+ * in the text, name, window and thread, like cmdPrintSubMessageText: when game flag
  * 0x68 is set, the name is the second operand and text ids shift by 0x373;
  * otherwise the text is the first operand and they shift by 0x36F. */
-s32 func_0208a184(struct ScriptThread *thread) {
+s32 cmdPrintMainMessageConditional(struct ScriptThread *thread) {
     struct MessageWindowTask *window;
     s16 text;
     s16 nameText;
@@ -197,7 +197,7 @@ s32 func_0208a184(struct ScriptThread *thread) {
     text        = readOperand(thread);
     nameText    = readOperand(thread);
     unk2A       = readOperand(thread);
-    task        = createTask(func_0208ed28, 0x107);
+    task        = createTask(runMainMessageTask, 0x107);
     task->state = 0;
     task->wait  = 0;
     task->flags = 0;
@@ -218,8 +218,8 @@ s32 func_0208a184(struct ScriptThread *thread) {
     return 0;
 }
 
-/* The same for the main message window, func_0208ebb4 and data_021e33dc. */
-s32 func_0208a090(struct ScriptThread *thread) {
+/* The same for the main message window, runSubMessageTask and data_021e33dc. */
+s32 cmdPrintSubMessageConditional(struct ScriptThread *thread) {
     struct MessageWindowTask *window;
     s16 text;
     s16 nameText;
@@ -230,7 +230,7 @@ s32 func_0208a090(struct ScriptThread *thread) {
     text        = readOperand(thread);
     nameText    = readOperand(thread);
     unk2A       = readOperand(thread);
-    task        = createTask(func_0208ebb4, 0x107);
+    task        = createTask(runSubMessageTask, 0x107);
     task->state = 0;
     task->wait  = 0;
     task->flags = 0;
@@ -253,13 +253,13 @@ s32 func_0208a090(struct ScriptThread *thread) {
 
 /* Command 0x11A: slides in the window of data_021d8cb0 (mode 0-3), if there is
  * one, and sleeps until it is in place. */
-s32 func_02089fec(struct ScriptThread *thread) {
+s32 cmdSlideInMainScreenWindow(struct ScriptThread *thread) {
     s16 mode;
     struct WindowSlideTask *task;
 
     mode = readOperand(thread);
     if (data_021d8cb0 != -1) {
-        task = createTask(func_02089f28, 0x107);
+        task = createTask(slideInMainScreenWindowTask, 0x107);
         if (mode == 0) {
             task->state = 500;
         }
@@ -283,13 +283,13 @@ s32 func_02089fec(struct ScriptThread *thread) {
 
 /* Command 0x11B: slides in the window of data_021d8c9c (mode 0-3), if there is
  * one, and sleeps until it is in place. */
-s32 func_02089f48(struct ScriptThread *thread) {
+s32 cmdSlideInSubScreenWindow(struct ScriptThread *thread) {
     s16 mode;
     struct WindowSlideTask *task;
 
     mode = readOperand(thread);
     if (data_021d8c9c != -1) {
-        task = createTask(func_02089f08, 0x107);
+        task = createTask(slideInSubScreenWindowTask, 0x107);
         if (mode == 0) {
             task->state = 500;
         }

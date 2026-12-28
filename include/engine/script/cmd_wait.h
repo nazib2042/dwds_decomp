@@ -8,17 +8,17 @@
 
 struct ScriptThread;
 
-s32 func_0208dc20(struct ScriptThread *thread);
-s32 func_0208dc3c(struct ScriptThread *thread);
-s32 func_0208dc58(struct ScriptThread *thread);
-s32 func_0208dc74(struct ScriptThread *thread);
-s32 func_0208dc90(struct ScriptThread *thread);
-s32 func_0208dcb4(struct ScriptThread *thread);
-s32 func_0208dd14(struct ScriptThread *thread);
-s32 func_0208de28(struct ScriptThread *thread);
-s32 func_0208de80(struct ScriptThread *thread);
-s32 func_0208dcd8(struct ScriptThread *thread);
-s32 func_0208dd4c(struct ScriptThread *thread);
-s32 func_0208d8b8(struct ScriptThread *thread);
+s32 cmdResumeSubPaletteEffects(struct ScriptThread *thread);
+s32 cmdResumeMainPaletteEffects(struct ScriptThread *thread);
+s32 cmdPauseSubPaletteEffects(struct ScriptThread *thread);
+s32 cmdPauseMainPaletteEffects(struct ScriptThread *thread);
+s32 cmdWakeChildThread(struct ScriptThread *thread);
+s32 cmdSuspendChildThread(struct ScriptThread *thread);
+s32 cmdWaitForButtons(struct ScriptThread *thread);
+s32 cmdCopyChildVar(struct ScriptThread *thread);
+s32 cmdSetChildVar(struct ScriptThread *thread);
+s32 cmdWaitForEventFlag(struct ScriptThread *thread);
+s32 cmdJumpIfGoodsFull(struct ScriptThread *thread);
+s32 cmdSetThreadSpritePos(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_CMD_WAIT_H */

@@ -222,7 +222,7 @@ s32 gainExp(struct Digimon *digimon, const s32 *exp) {
 }
 
 /* The sum of (i + 2) / 2 for i from start up to end. */
-s32 func_0207f9d0(s32 start, s32 end) {
+s32 sumLevelUpScore(s32 start, s32 end) {
     s32 i;
     s32 total = 0;
 
@@ -232,13 +232,13 @@ s32 func_0207f9d0(s32 start, s32 end) {
     return total;
 }
 
-/* Adds func_0207f9d0's sum to the counter of func_020a0864. */
-void func_0207f9b8(s32 start, s32 end) {
-    func_020a0864(func_0207f9d0(start, end));
+/* Adds sumLevelUpScore's sum to the counter of addSaveUnk3E38. */
+void addLevelUpScore(s32 start, s32 end) {
+    addSaveUnk3E38(sumLevelUpScore(start, end));
 }
 
 /* How many ids the group of data_02135834 the id is in has, or -1. */
-s32 func_0207f930(s32 id) {
+s32 getSpeciesGroupCount(s32 id) {
     u32 row;
     s32 i;
     s32 count;
@@ -259,7 +259,7 @@ s32 func_0207f930(s32 id) {
 }
 
 /* The first id of the group of data_02135834 the id is in, or the id itself. */
-s32 func_0207f8d0(s32 id) {
+s32 getSpeciesGroupFirstId(s32 id) {
     u32 row;
     s32 i;
 
@@ -296,7 +296,7 @@ u16 getTouchedRects(const struct TouchRect *rects, s32 count) {
 
 /* Whether the Digimon's equipment is one of the full sets in data_02116998.
  * kind 0 is one of the player's Digimon, any other one of the link partner's. */
-s32 func_0207f6c0(s32 kind, s32 id) {
+s32 hasFullEquipSet(s32 kind, s32 id) {
     struct EquipSets sets = data_02116998;
     struct Digimon *digimon;
     struct EquipSlot *slot;
@@ -341,9 +341,9 @@ s32 func_0207f6c0(s32 kind, s32 id) {
 }
 
 /* The attack the Digimon's equipment adds, the set bonuses included when
- * func_0207f6c0 finds a full set. */
+ * hasFullEquipSet finds a full set. */
 s32 getEquipAttack(s32 kind, s32 id) {
-    u8 fullSet = func_0207f6c0(kind, id) == 1;
+    u8 fullSet = hasFullEquipSet(kind, id) == 1;
     s32 total  = 0;
     u16 item;
     struct ItemData *data;
@@ -377,7 +377,7 @@ s32 getEquipAttack(s32 kind, s32 id) {
 
 /* The defense the Digimon's equipment adds, set bonuses included. */
 s32 getEquipDefense(s32 kind, s32 id) {
-    u8 fullSet = func_0207f6c0(kind, id) == 1;
+    u8 fullSet = hasFullEquipSet(kind, id) == 1;
     s32 total  = 0;
     u16 item;
     struct ItemData *data;
@@ -411,7 +411,7 @@ s32 getEquipDefense(s32 kind, s32 id) {
 
 /* The spirit the Digimon's equipment adds, set bonuses included. */
 s32 getEquipSpirit(s32 kind, s32 id) {
-    u8 fullSet = func_0207f6c0(kind, id) == 1;
+    u8 fullSet = hasFullEquipSet(kind, id) == 1;
     s32 total  = 0;
     u16 item;
     struct ItemData *data;
@@ -445,7 +445,7 @@ s32 getEquipSpirit(s32 kind, s32 id) {
 
 /* The speed the Digimon's equipment adds, set bonuses included. */
 s32 getEquipSpeed(s32 kind, s32 id) {
-    u8 fullSet = func_0207f6c0(kind, id) == 1;
+    u8 fullSet = hasFullEquipSet(kind, id) == 1;
     s32 total  = 0;
     u16 item;
     struct ItemData *data;

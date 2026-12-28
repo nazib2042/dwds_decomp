@@ -40,7 +40,7 @@
 
 /* The task tickFarmTask starts on state 0x14: it marks the farm's digimon
  * with sprites, previews the one picked, and runs its event script. */
-void func_ov005_022920f0(void) {
+void tickFarmDigimonInteractionTask(void) {
     struct FarmTask *parent;
     struct Task022920f0 *task;
     u16 pressed;
@@ -55,36 +55,36 @@ void func_ov005_022920f0(void) {
     }
     switch (task->state) {
         case 0:
-            func_0209fa00();
-            func_ov005_02291fac(FARM_TASK_ID);
+            updateQuestEventFlags();
+            createFarmTaskSprites(FARM_TASK_ID);
             parent->unk4C = 0;
             parent->unk4E = 0;
-            func_ov005_02280d24(0, 9, 0);
+            openFarmDigimonPanelById(0, 9, 0);
             task->state = 300;
             break;
         case 300:
             if ((pressed & PAD_BUTTON_B) != 0 || isSpriteTapped(parent->unk38) != 0) {
                 playSound(3);
-                func_ov005_02291f0c(FARM_TASK_ID, 0);
+                freeFarmTaskSprites(FARM_TASK_ID, 0);
                 task->state = 10000;
             } else if ((pressed & PAD_BUTTON_A) != 0 || getTouchTap() != 0) {
                 if (parent->picked != -1) {
                     playSound(1);
                     task->digimon = data_ov005_022a1d9c[parent->picked];
                     task->actor   = FARM_DIGIMON_ACTORS[parent->picked];
-                    func_ov005_0227fe6c(task->digimon);
-                    func_ov005_02291f0c(FARM_TASK_ID, 1);
+                    showDigimonInFarmPanelById(task->digimon);
+                    freeFarmTaskSprites(FARM_TASK_ID, 1);
                     task->state = 500;
                     return;
                 }
             }
             task->unk26 = 0;
-            func_ov005_0228586c(parent, 0x100);
+            handleFarmScreenInput(parent, 0x100);
             if ((pressed & 0x300) != 0) {
                 task->wait = 1;
             }
             if (parent->picked != -1) {
-                func_ov005_0227fe6c(data_ov005_022a1d9c[parent->picked]);
+                showDigimonInFarmPanelById(data_ov005_022a1d9c[parent->picked]);
             }
             break;
         case 500: {
@@ -93,11 +93,11 @@ void func_ov005_022920f0(void) {
             actor->frameTime = 0;
             actor->animation = 0x10;
             setTextArg(0, getDigimonName(task->digimon));
-            if ((func_020a2ca8(task->digimon) & 8) != 0 || SAVE->unk443C == 0) {
+            if ((getDigimonStatusBitsById(task->digimon) & 8) != 0 || SAVE->unk443C == 0) {
                 task->thread = startEventScript(0x1a9);
-                func_02094e14(task->thread, 0, findDigimonIndex(task->digimon));
-                func_02094e14(task->thread, 1, task->actor);
-                task->quest = func_020a020c();
+                setScriptThreadVar(task->thread, 0, findDigimonIndex(task->digimon));
+                setScriptThreadVar(task->thread, 1, task->actor);
+                task->quest = getFirstSetQuestIndex();
                 task->state++;
             } else {
                 task->state = 600;
@@ -113,23 +113,23 @@ void func_ov005_022920f0(void) {
                 case 0:
                     break;
                 case 1:
-                    func_020a2d48(task->digimon, 8);
+                    setDigimonStatusBitsById(task->digimon, 8);
                     SAVE->unk443C = task->digimon;
-                    func_020a0278(func_020a020c());
+                    setFlag2BC(getFirstSetQuestIndex());
                     task->state = 10000;
                     break;
                 case 2:
-                    func_020a2d1c(task->digimon, 8);
+                    clearDigimonStatusBitsById(task->digimon, 8);
                     SAVE->unk443C = 0;
                     task->state   = 10000;
                     break;
                 case 3: {
                     struct QuestRecord *entry;
 
-                    func_020a2d1c(task->digimon, 8);
-                    entry = func_020a0258(task->quest);
-                    func_020a0864(entry->points);
-                    func_020a0908(task->digimon, 0x32);
+                    clearDigimonStatusBitsById(task->digimon, 8);
+                    entry = getQuestRecord(task->quest);
+                    addSaveUnk3E38(entry->points);
+                    addDigimonUnk70(task->digimon, 0x32);
                     addItem(entry->item, 1);
                     addMoney(entry->money);
                     SAVE->unk443C = 0;
@@ -137,7 +137,7 @@ void func_ov005_022920f0(void) {
                     break;
                 }
                 case 4:
-                    func_020a2d1c(task->digimon, 8);
+                    clearDigimonStatusBitsById(task->digimon, 8);
                     SAVE->unk443C = 0;
                     task->state   = 10000;
                     break;
@@ -148,20 +148,20 @@ void func_ov005_022920f0(void) {
                     task->state = 600;
                     break;
             }
-            func_0209fa00();
+            updateQuestEventFlags();
             break;
         case 600:
-            task->event = func_ov005_02285644(task->digimon, getFarmId((s8) task->slot));
-            func_ov005_02284fd4(task->actor, task->digimon, getFarmId((s8) task->slot), task->event);
+            task->event = pickFarmDigimonEvent(task->digimon, getFarmId((s8) task->slot));
+            openDigimonNameWindow(task->actor, task->digimon, getFarmId((s8) task->slot), task->event);
             task->state++;
             break;
         case 601: {
             struct Farm *farm;
 
-            if (func_ov005_02285034() != 0) {
+            if (isDigimonNameWindowOpen() != 0) {
                 break;
             }
-            func_ov005_02291f08(task->actor, task->digimon, task->event);
+            doNothingOnFarmEvent(task->actor, task->digimon, task->event);
             switch (task->event) {
                 case 0x3a:
                 case 0x3b:
@@ -170,7 +170,7 @@ void func_ov005_022920f0(void) {
                 case 0x3d:
                 case 0x3e:
                 case 0x3f:
-                    func_020b4a58(getFarmId((s8) task->slot), 0x20);
+                    clearFarmDigimonFlags(getFarmId((s8) task->slot), 0x20);
                     break;
                 case 0x40:
                 case 0x41:
@@ -182,7 +182,7 @@ void func_ov005_022920f0(void) {
                 case 0x47:
                 case 0x48:
                 case 0x49:
-                    func_020b4a58(getFarmId((s8) task->slot), 0x40);
+                    clearFarmDigimonFlags(getFarmId((s8) task->slot), 0x40);
                     break;
                 case 0x22:
                     setDigimonFlags(task->digimon, 0x80);
@@ -198,7 +198,7 @@ void func_ov005_022920f0(void) {
                     break;
                 case 0x4e:
                     farm = findDigimonFarm(task->digimon);
-                    if (func_020b4ab8(farm->id, task->digimon, 0x20) != 0) {
+                    if (setFlagsOnOtherFarmDigimon(farm->id, task->digimon, 0x20) != 0) {
                         farm->unk64 = task->digimon;
                     }
                     clearDigimonFlags(task->digimon, 0xffff);
@@ -210,7 +210,7 @@ void func_ov005_022920f0(void) {
             }
             resumeSubActorWander(FARM_DIGIMON_ACTORS[parent->picked]);
             parent->picked = -1;
-            func_ov005_02291fac(FARM_TASK_ID);
+            createFarmTaskSprites(FARM_TASK_ID);
             task->wait  = 8;
             task->state = 300;
             break;
@@ -218,8 +218,8 @@ void func_ov005_022920f0(void) {
         case 10000:
             resumeSubActorWander(FARM_DIGIMON_ACTORS[parent->picked]);
             parent->picked = -1;
-            func_020aa308(0, 1);
-            func_ov005_0227fd00();
+            setSubWindowBackgrounds(0, 1);
+            closeFarmDigimonPanel();
             endTask(task);
             data_021e5ca4 = 0;
             break;
@@ -228,7 +228,7 @@ void func_ov005_022920f0(void) {
 
 /* Makes the sprites of tickFarmTask's task: the icon, the back and confirm
  * sprites, and the marks over its digimon. */
-void func_ov005_02291fac(s32 id) {
+void createFarmTaskSprites(s32 id) {
     struct FarmTask *task = findTask(id);
     s32 i;
 
@@ -240,59 +240,59 @@ void func_ov005_02291fac(s32 id) {
         task->marks[i] = 0xffff;
         if (data_ov005_022a1d9c[i] != 0) {
             task->marks[i] = createLoopingMainSprite(0x1f4, 0x3e7, 0x3e7, 0, 0, 0x40, 1,
-                                                     (func_020a2ca8(data_ov005_022a1d9c[i]) & 8) ? 1 : 0);
+                                                     (getDigimonStatusBitsById(data_ov005_022a1d9c[i]) & 8) ? 1 : 0);
         }
     }
 }
 
 /* Frees the sprites of tickFarmTask's task id, and the pick of its digimon
  * unless keepPicked. */
-void func_ov005_02291f0c(s32 id, s32 keepPicked) {
+void freeFarmTaskSprites(s32 id, s32 keepPicked) {
     struct FarmTask *task = findTask(id);
     s32 i;
 
-    func_ov005_0228c798(&task->icon);
-    func_ov005_0228c798(&task->unk3A);
-    func_ov005_0228c798(&task->unk38);
+    freeSubSpriteSlot(&task->icon);
+    freeSubSpriteSlot(&task->unk3A);
+    freeSubSpriteSlot(&task->unk38);
     if (keepPicked == 0 && task->picked != -1) {
         resumeSubActorWander(FARM_DIGIMON_ACTORS[task->picked]);
         task->picked = -1;
     }
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (task->marks[i] != 0xFFFF) {
-            func_ov005_0228c798(&task->marks[i]);
+            freeSubSpriteSlot(&task->marks[i]);
         }
     }
 }
 
 /* Does nothing. */
-void func_ov005_02291f08(u16 actor, s32 digimon, s16 event) {}
+void doNothingOnFarmEvent(u16 actor, s32 digimon, s16 event) {}
 
 /* Frees the actors of the farm's digimon and makes them again
- * (func_ov005_0228ad10). */
-void func_ov005_02291ee0(void) {
-    func_ov005_0228ac88();
+ * (createFarmDigimonSubActors). */
+void rebuildFarmDigimonActors(void) {
+    freeFarmDigimonSubActors();
     findFarmSlot(data_ov005_022a1d0c);
-    func_ov005_0228ad10();
+    createFarmDigimonSubActors();
 }
 
 /* These checks give 1 when the digimon id can be used, or a negative reason
  * why not; the farm task (tickFarmTask) runs them for its menus. This one
- * fails with -6 when id is already in func_020a2d60's list of 10 ids and -7
+ * fails with -6 when id is already in getDigimonPartySlot's list of 10 ids and -7
  * when 6 of them are in use: probably the party, whose texts are "Already in
  * your party" and "Your party is full". The ones below fail with -5 when id is
  * the only one in the list. */
-s32 func_ov005_02291e50(s32 id) {
+s32 checkDigimonCanJoinParty(s32 id) {
     struct Digimon *digimon = getDigimon(id);
     u16 status;
 
-    if (func_020a2d60(id) != -1) {
+    if (getDigimonPartySlot(id) != -1) {
         return -6;
     }
-    if (func_020a2c6c() >= 6) {
+    if (countPartyDigimon() >= 6) {
         return -7;
     }
-    status = func_020a2c9c(digimon);
+    status = getDigimonStatusBits(digimon);
     if (status & 8) {
         return -1;
     }
@@ -309,14 +309,14 @@ s32 func_ov005_02291e50(s32 id) {
 }
 
 /* The same without the check for a full party. */
-s32 func_ov005_02291dd4(s32 id) {
+s32 checkDigimonCanJoinPartyNoLimit(s32 id) {
     struct Digimon *digimon = getDigimon(id);
     u16 status;
 
-    if (func_020a2d60(id) != -1) {
+    if (getDigimonPartySlot(id) != -1) {
         return -6;
     }
-    status = func_020a2c9c(digimon);
+    status = getDigimonStatusBits(digimon);
     if (status & 8) {
         return -1;
     }
@@ -334,13 +334,13 @@ s32 func_ov005_02291dd4(s32 id) {
 
 /* Fails with -1 for status bit 8, -5 for the list's only digimon and -13 for
  * status bit 4. */
-s32 func_ov005_02291d70(s32 id) {
-    u16 status = func_020a2c9c(getDigimon(id));
+s32 checkDigimonCanMoveToFarm(s32 id) {
+    u16 status = getDigimonStatusBits(getDigimon(id));
 
     if (status & 8) {
         return -1;
     }
-    if (func_020a2d60(id) != -1 && func_020a2c6c() == 1) {
+    if (getDigimonPartySlot(id) != -1 && countPartyDigimon() == 1) {
         return -5;
     }
     if (status & 4) {
@@ -351,11 +351,11 @@ s32 func_ov005_02291d70(s32 id) {
 
 /* Fails with -1 for status bit 8, -5 for the list's only digimon and -8 when
  * getDigimonPlace gives 2 for it. */
-s32 func_ov005_02291d18(s32 id) {
-    if (func_020a2c9c(getDigimon(id)) & 8) {
+s32 checkDigimonCanMoveElsewhere(s32 id) {
+    if (getDigimonStatusBits(getDigimon(id)) & 8) {
         return -1;
     }
-    if (func_020a2d60(id) != -1 && func_020a2c6c() == 1) {
+    if (getDigimonPartySlot(id) != -1 && countPartyDigimon() == 1) {
         return -5;
     }
     if (getDigimonPlace(id) == 2) {
@@ -365,11 +365,11 @@ s32 func_ov005_02291d18(s32 id) {
 }
 
 /* Fails with -9 for status bit 8 and -5 for the list's only digimon. */
-s32 func_ov005_02291cd0(s32 id) {
-    if (func_020a2c9c(getDigimon(id)) & 8) {
+s32 checkDigimonCanDelete(s32 id) {
+    if (getDigimonStatusBits(getDigimon(id)) & 8) {
         return -9;
     }
-    if (func_020a2d60(id) != -1 && func_020a2c6c() == 1) {
+    if (getDigimonPartySlot(id) != -1 && countPartyDigimon() == 1) {
         return -5;
     }
     return 1;
@@ -377,7 +377,7 @@ s32 func_ov005_02291cd0(s32 id) {
 
 /* Closes the screen of tickFarmTask's task, fading out, and gives it back
  * state 0. */
-void func_ov005_02291a34(void) {
+void tickDigiconvertTransitionTask(void) {
     struct Task02291a34 *task = (struct Task02291a34 *) getCurrentTask();
     struct FarmTask *parent   = findTask(FARM_TASK_ID);
 
@@ -405,13 +405,13 @@ void func_ov005_02291a34(void) {
             data_021e5cac = 0;
             freeTextBank();
             closeAllWindows();
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             freeMainSprites();
             freeSubSprites();
             endMainActorTask();
             endSubActorTask();
             stopSubMapTask();
-            func_ov005_02289a34();
+            freeFarmMapBackground();
             fadeOutMainPalette(0, 0x100, 0, 0, 4);
             fadeOutMainPalette(0x900, 0x100, 0, 0, 4);
             fadeOutMainPalette(0xA00, 0x300, 0, 0, 4);
@@ -422,13 +422,13 @@ void func_ov005_02291a34(void) {
             task->state++;
             break;
         case 1:
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             task->state++;
             break;
         case 2:
             loadOverlay(3);
-            func_02044654();
+            loadBattleCharsAndOpenDigiconvert();
             task->state = 300;
             break;
         case 300:

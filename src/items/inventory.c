@@ -20,9 +20,9 @@ s32 addItem(u16 item, s16 amount) {
     if (item < ITEM_ID_WEAPONS) {
         while (remaining > 0) {
             if (amount > 0) {
-                result = func_0205c728(item, 1);
+                result = adjustItemStock(item, 1);
             } else if (amount < 0) {
-                result = func_0205c728(item, -1);
+                result = adjustItemStock(item, -1);
             }
             if (result == NULL) {
                 return remaining;
@@ -274,7 +274,7 @@ struct EquipSlot *unequipWeapon(s32 owner) {
         return NULL;
     }
     slot->owner = 0;
-    func_0205bf38(owner, slot->item);
+    removeEquipmentSkill(owner, slot->item);
     return slot;
 }
 
@@ -403,7 +403,7 @@ struct EquipSlot *unequipArmor(s32 owner) {
         return NULL;
     }
     slot->owner = 0;
-    func_0205bf38(owner, slot->item);
+    removeEquipmentSkill(owner, slot->item);
     return slot;
 }
 

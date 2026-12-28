@@ -9,7 +9,7 @@
 
 /* Makes a caption at x, y that moves to unk10 and returns its task id, or -1
  * if all four captions are in use. */
-s32 func_02045808(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11) {
+s32 startCaption(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11) {
     /* match depends on the declaration order: it gives the original's
      * register allocation. */
     s32 i;
@@ -30,9 +30,9 @@ s32 func_02045808(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11) {
     if (i == 4) {
         return -1;
     }
-    task                = createTask(&func_0204551c, 0x120);
+    task                = createTask(&tickCaption, 0x120);
     CAPTION_TASK_IDS[i] = getTaskId(task);
-    task->text          = func_0209df00(text, x, x, (u16) data_021b4978, 0, 0, 6, 0);
+    task->text          = startMainSpriteTextTask(text, x, x, (u16) data_021b4978, 0, 0, 6, 0);
     task->x.value       = 0;
     task->x.part.whole  = x;
     task->y             = y;
@@ -52,7 +52,7 @@ s32 func_02045808(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11) {
         task->unk28 -= spriteText->unk3C;
         pos.value      = 0;
         pos.part.whole = y;
-        func_0209d9a8(task->text, task->x, pos);
+        setSpriteTextPosition(task->text, task->x, pos);
     }
     offset.value = 0;
     for (frame = 0; frame >= -30000; frame--) {
@@ -85,7 +85,7 @@ void closeCaption(s32 id) {
         return;
     }
     task = findTask(id);
-    func_0209d954(task->text);
+    freeMainSpriteText(task->text);
     endTaskById(id);
     CAPTION_TASK_IDS[slot] = -1;
 }
@@ -115,7 +115,7 @@ s32 findCaption(s32 id) {
 }
 
 /* Runs a caption: moves it, waits, moves it to its end and then closes it. */
-void func_0204551c(void) {
+void tickCaption(void) {
     struct CaptionTask *task;
     union Fixed16 step;
     union Fixed16 y;
@@ -139,7 +139,7 @@ void func_0204551c(void) {
                 task->state++;
             }
             y.part.whole = task->y;
-            func_0209d9a8(task->text, task->x, y);
+            setSpriteTextPosition(task->text, task->x, y);
             task->frame++;
             return;
         case 1:
@@ -171,7 +171,7 @@ void func_0204551c(void) {
                 task->state++;
             }
             y.part.whole = task->y;
-            func_0209d9a8(task->text, task->x, y);
+            setSpriteTextPosition(task->text, task->x, y);
             task->frame++;
             return;
         case 3:
@@ -262,7 +262,7 @@ s32 freeResources(struct Resource *resource) {
 
 /* Calls the updaters of the resources in a list that are in use and are not
  * marked as skipped (unkC bit 0). */
-s32 func_02045304(struct Resource *resource) {
+s32 tickCaptionResources(struct Resource *resource) {
     if (resource != NULL && resource->id != 0) {
         do {
             if (resource->id != RESOURCE_FREE && !(resource->unkC & 1)) {
@@ -297,14 +297,14 @@ void freeResource(struct Resource *resource) {
 
 /* Starts the tasks that flush both screens' OAM, clears the OAM shadows and
  * affine parameters and sets their free counters. */
-void func_0204514c(void) {
+void setupOamTasks(void) {
     struct Task *task;
 
     task                 = createTask(&flushMainOam, 0xF001);
     task->onEnd          = NULL;
     task                 = createTask(&flushSubOam, 0xF001);
     task->onEnd          = NULL;
-    task                 = createTask(&func_02045084, 0x101);
+    task                 = createTask(&setupOam, 0x101);
     task->onEnd          = NULL;
     data_021b3d74        = 0x7F;
     MAIN_OAM_AFFINE_NEXT = 0x1F;
@@ -319,7 +319,7 @@ void func_0204514c(void) {
 }
 
 /* Sets up both screens' OAM shadows, keys and affine parameters. */
-void func_02045084(void) {
+void setupOam(void) {
     MIi_CpuClear32(0xC0, MAIN_OAM, sizeof(MAIN_OAM));
     MIi_CpuClear16(0xFF, MAIN_OAM_KEYS, sizeof(MAIN_OAM_KEYS));
     memset(MAIN_OAM_AFFINE, 0, sizeof(MAIN_OAM_AFFINE));

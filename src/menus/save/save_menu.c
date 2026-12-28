@@ -52,7 +52,7 @@ void freeSaveMenu(struct SaveMenu *menu) {
         freeWindowImage(&work->message);
         memset(&menu->work->message, 0, sizeof(struct TextWindow));
     }
-    func_02062b28();
+    freeSaveMenuFonts();
     block = menu->work;
     heapFree(block);
     block = menu->choice;
@@ -83,19 +83,19 @@ void runSaveMenu(void) {
     menu        = (struct SaveMenu *) getCurrentTask();
     menu->unk58 = runSaveWriter();
     if ((menu->unk58 == 0 || menu->unk58 == -1) && SAVE_MENU_UNMAPPED(menu)->state == 0x3F3) {
-        func_0208786c();
-        func_020878d4();
+        clearDisplayFlag4();
+        clearDisplayFlag2();
         MIi_CpuClear32(0, &PLAY_TIME, 8);
         PLAY_TIME.area                  = 0xFFFF;
         SAVE_MENU_UNMAPPED(menu)->state = 0x270F;
     }
     switch (SAVE_MENU_UNMAPPED(menu)->state) {
         case 0:
-            func_02062b48();
+            loadSaveMenuFonts();
             SAVE_MENU_UNMAPPED(menu)->sprite0 = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
             SAVE_MENU_UNMAPPED(menu)->sprite1 = createMainSprite(0x229, 0xA4, 0xB0, 0xE, 0);
-            func_02063564(menu);
-            func_0206323c(menu);
+            setupSaveMenuBackgrounds(menu);
+            drawSaveMenuTamerInfo(menu);
             printPlayTime(menu);
             fadeInMainPalette(0, 0x100, 0, 0, 4);
             fadeInMainPalette(0x900, 0x100, 0, 0, 4);
@@ -120,7 +120,7 @@ void runSaveMenu(void) {
             break;
         case 0x3F2:
             closeBackButton();
-            func_0206267c();
+            requestSaveWriter1And3();
             playTime       = SAVE->playTime;
             PLAY_TIME.area = data_021e0bf8.eventScript;
             PLAY_TIME.rank = SAVE->unk3E34;
@@ -133,9 +133,9 @@ void runSaveMenu(void) {
             }
             break;
         case 0x3F4:
-            func_0206323c(menu);
+            drawSaveMenuTamerInfo(menu);
             printPlayTime(menu);
-            func_02062908(menu, 2);
+            drawSaveSlotMessage(menu, 2);
             SAVE_MENU_UNMAPPED(menu)->state++;
             break;
         case 0x3F5:
@@ -145,7 +145,7 @@ void runSaveMenu(void) {
                 SAVE_MENU_UNMAPPED(menu)->state = 0x2332;
                 return;
             }
-            if ((getPadPressed() & 2) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+            if ((getPadPressed() & 2) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
                 playSound(3);
                 SAVE_MENU_UNMAPPED(menu)->state = 0x2332;
             }
@@ -155,14 +155,14 @@ void runSaveMenu(void) {
             break;
         case 0x270F:
             if (menu->unk58 == 0) {
-                func_02087884();
-                func_020878ec();
-                func_02062908(menu, 3);
+                setDisplayFlag4();
+                setDisplayFlag2();
+                drawSaveSlotMessage(menu, 3);
                 SAVE_MENU_UNMAPPED(menu)->state++;
             } else if (menu->unk58 == -1) {
-                func_0208786c();
-                func_020878d4();
-                func_02062908(menu, 5);
+                clearDisplayFlag4();
+                clearDisplayFlag2();
+                drawSaveSlotMessage(menu, 5);
                 SAVE_MENU_UNMAPPED(menu)->state = 0x2719;
             }
             break;
@@ -173,14 +173,14 @@ void runSaveMenu(void) {
                 SAVE_MENU_UNMAPPED(menu)->state = 0x2332;
                 return;
             }
-            if ((getPadPressed() & 2) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+            if ((getPadPressed() & 2) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
                 playSound(3);
                 SAVE_MENU_UNMAPPED(menu)->state = 0x2332;
             }
             break;
         case 0x2719:
-            func_0208786c();
-            func_020878d4();
+            clearDisplayFlag4();
+            clearDisplayFlag2();
             break;
         case 0x384:
             fadeOutMainPalette(0, 0x100, 0, 0, 4);
@@ -209,18 +209,19 @@ void runSaveMenu(void) {
 
 /* Sets up the save menu's backgrounds, palette effects, message and background
  * offsets. */
-void func_02063564(struct SaveMenu *menu) {
-    func_02042a6c(&menu->work->bgs[0], 0xF, 0, 0);
-    func_0204252c(&menu->work->bgs[0], 0, 0xE, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20);
-    menu->unk50 = func_02083e78(2, 0xE, 6, 1, 10000);
-    menu->unk54 = func_02083ea8(0xE2, 0xE, 6, 1, 10000);
-    func_02042918(&menu->work->bgs[2], 0x61, 1, 6, 0, 0, 0x20, 0, 0x20, 0x18, 0x40, 0x40);
-    func_02042668(&menu->work->bgs[3], 0x5E, 2, 3, 3, 0x10, 1, 0xB, 0x1A, 4, 0x40, 0x20, (s32) (s16) (menu->chars[5] + 1));
-    func_02042aa8(&menu->work->bgs[1], 4, 2, 2);
+void setupSaveMenuBackgrounds(struct SaveMenu *menu) {
+    loadSubBgGraphicsDefault(&menu->work->bgs[0], 0xF, 0, 0);
+    putMainBgGraphics(&menu->work->bgs[0], 0, 0xE, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20);
+    menu->unk50 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
+    menu->unk54 = startMainPaletteFlash(0xE2, 0xE, 6, 1, 10000);
+    loadMainBgGraphicsEntry(&menu->work->bgs[2], 0x61, 1, 6, 0, 0, 0x20, 0, 0x20, 0x18, 0x40, 0x40);
+    loadMainBgGraphicsEntryWithSlot(&menu->work->bgs[3], 0x5E, 2, 3, 3, 0x10, 1, 0xB, 0x1A, 4, 0x40, 0x20,
+                                    (s32) (s16) (menu->chars[5] + 1));
+    loadMainBgGraphicsDefault(&menu->work->bgs[1], 4, 2, 2);
     if (PLAY_TIME.area == 0xFFFF) {
-        func_02062908(menu, 0);
+        drawSaveSlotMessage(menu, 0);
     } else {
-        func_02062908(menu, 4);
+        drawSaveSlotMessage(menu, 4);
     }
     setMainBgOffset(0, 0, 0);
     setMainBgOffset(1, 0, 0);
@@ -234,12 +235,12 @@ void func_02063564(struct SaveMenu *menu) {
 
 /* Draws the save menu's tamer information: the player name (or a placeholder
  * when there is no area), the rank and area texts and their message. */
-void func_0206323c(struct SaveMenu *menu) {
+void drawSaveMenuTamerInfo(struct SaveMenu *menu) {
     struct TextWindow window;
     u16 *text;
     void *format;
 
-    func_020a5848();
+    setTextFlag80();
     if (PLAY_TIME.area != 0xFFFF) {
         window.unk4   = 2;
         window.unkA   = menu->chars[1];
@@ -249,15 +250,15 @@ void func_0206323c(struct SaveMenu *menu) {
         window.unk1C  = allocVramTransferData(0x140);
         window.unk20  = allocVramTransferData(0x14);
         window.flags  = 0;
-        func_020a6b10(&window);
-        func_020a5338(&window, &PLAYER_NAME, 0, 0x270F);
-        func_020a5d1c(0x17, 7, &window);
+        initTextCanvas(&window);
+        printTextToCanvas(&window, &PLAYER_NAME, 0, 0x270F);
+        drawWindowImage(0x17, 7, &window);
         if (window.width != 0 && window.height != 0) {
             freeWindowImage(&window);
             CLEAR(&window, sizeof(window));
         }
         setTextArg(0, getTamerRankName(PLAY_TIME.rank));
-        setTextArg(1, func_0209fc30(PLAY_TIME.area));
+        setTextArg(1, getAreaNameById(PLAY_TIME.area));
     } else {
         text    = (u16 *) allocVramTransferData(0x12);
         text[0] = text[1] = text[2] = text[3] = text[4] = 0x18;
@@ -270,9 +271,9 @@ void func_0206323c(struct SaveMenu *menu) {
         window.unk1C                                    = allocVramTransferData(0x140);
         window.unk20                                    = allocVramTransferData(0x14);
         window.flags                                    = 0;
-        func_020a6b10(&window);
-        func_020a5338(&window, text, 0, 0x270F);
-        func_020a5d1c(0x17, 7, &window);
+        initTextCanvas(&window);
+        printTextToCanvas(&window, text, 0, 0x270F);
+        drawWindowImage(0x17, 7, &window);
         if (window.width != 0 && window.height != 0) {
             freeWindowImage(&window);
             CLEAR(&window, sizeof(window));
@@ -282,8 +283,8 @@ void func_0206323c(struct SaveMenu *menu) {
         setTextArg(0, text);
         setTextArg(1, text);
     }
-    format        = func_0209cd08(0x4A);
-    format        = func_0209e344(format);
+    format        = getMenuHelpText(0x4A);
+    format        = expandText(format);
     window.unk4   = 2;
     window.unkA   = menu->chars[2];
     window.font   = 2;
@@ -292,14 +293,14 @@ void func_0206323c(struct SaveMenu *menu) {
     window.unk1C  = allocVramTransferData(0xE40);
     window.unk20  = allocVramTransferData(0xE4);
     window.flags  = 0;
-    func_020a6b10(&window);
-    func_020a5338(&window, format, 0, 0x270F);
-    func_020a5d1c(0xA, 0xA, &window);
+    initTextCanvas(&window);
+    printTextToCanvas(&window, format, 0, 0x270F);
+    drawWindowImage(0xA, 0xA, &window);
     if (window.width != 0 && window.height != 0) {
         freeWindowImage(&window);
         CLEAR(&window, sizeof(window));
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* The play time, PLAY_TIME, in ticks of 1/64 s; also as hours, minutes
@@ -335,7 +336,7 @@ void printPlayTime(struct SaveMenu *menu) {
     menu->hours   = hours;
     menu->minutes = minutes;
     menu->seconds = seconds;
-    func_020a5848();
+    setTextFlag80();
     buf = (u16 *) allocVramTransferData(6);
     formatNumber(hours, 2, buf, 1);
     setTextArg(0, buf);
@@ -345,8 +346,8 @@ void printPlayTime(struct SaveMenu *menu) {
     buf = (u16 *) allocVramTransferData(6);
     formatNumber(seconds, 2, buf, 1);
     setTextArg(2, buf);
-    text          = func_0209cd08(0x4B);
-    text          = func_0209e344(text);
+    text          = getMenuHelpText(0x4B);
+    text          = expandText(text);
     window.unk4   = 2;
     window.unkA   = menu->chars[3];
     window.width  = 8;
@@ -355,21 +356,23 @@ void printPlayTime(struct SaveMenu *menu) {
     window.unk1C  = allocVramTransferData(0x200);
     window.unk20  = allocVramTransferData(0x20);
     window.flags  = 2;
-    func_020a6b10(&window);
-    func_020a5338(&window, text, 0, 0x270F);
-    func_020a5d1c(0x15, 0xE, &window);
+    initTextCanvas(&window);
+    printTextToCanvas(&window, text, 0, 0x270F);
+    drawWindowImage(0x15, 0xE, &window);
     if (window.width != 0 && window.height != 0) {
         freeWindowImage(&window);
         CLEAR(&window, sizeof(window));
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Draws the Yes/No window's frame with the cursor on Yes or on No. */
 void drawSaveChoiceFrame(struct SaveMenu *menu) {
     if (*menu->choice == 0) {
-        func_020422ac(&menu->work->bgs[3], 2, 3, 3, 0x10, 1, 0xB, 0x1A, 4, 0x40, 0x20, (s32) (s16) (menu->chars[5] + 1));
+        putMainBgGraphicsWithSlot(&menu->work->bgs[3], 2, 3, 3, 0x10, 1, 0xB, 0x1A, 4, 0x40, 0x20,
+                                  (s32) (s16) (menu->chars[5] + 1));
         return;
     }
-    func_020422ac(&menu->work->bgs[3], 2, 3, 3, 0x10, 1, 0x10, 0x1A, 4, 0x40, 0x20, (s32) (s16) (menu->chars[5] + 1));
+    putMainBgGraphicsWithSlot(&menu->work->bgs[3], 2, 3, 3, 0x10, 1, 0x10, 0x1A, 4, 0x40, 0x20,
+                              (s32) (s16) (menu->chars[5] + 1));
 }

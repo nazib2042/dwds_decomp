@@ -58,7 +58,7 @@ const u32 data_0210ad00[4] = {
     (u32) G2_GetBG3CharPtr,
 };
 const u32 data_0210ad60[8] = {
-    (u32) G2_GetBG0CharPtr, (u32) G2_GetBG1CharPtr, (u32) G2_GetBG2CharPtr, (u32) G2_GetBG3CharPtr,
+    (u32) G2_GetBG0CharPtr,  (u32) G2_GetBG1CharPtr,  (u32) G2_GetBG2CharPtr,  (u32) G2_GetBG3CharPtr,
     (u32) G2S_GetBG0CharPtr, (u32) G2S_GetBG1CharPtr, (u32) G2S_GetBG2CharPtr, (u32) G2S_GetBG3CharPtr,
 };
 u32 data_0212888c[12] = {

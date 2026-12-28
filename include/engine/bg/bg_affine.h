@@ -26,17 +26,17 @@ extern void *data_0213537c[]; /* the background graphics entries, each a list of
 struct FieldMenuTask;
 
 void endMenuDigivolveTask(void);
-void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, u16 flags);
+void drawFieldMenuEntryName(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, u16 flags);
 void setSubBg3Center(s32 x, s32 y);
 void setMainBg3Center(s32 x, s32 y);
 void scrollSubBg3(s32 x, s32 y);
 void scrollMainBg3(s32 x, s32 y);
-void *func_0204871c(s32 index);
+void *getBgGraphicsFiles(s32 index);
 void tickSubBgAffine(void);
 void tickMainBgAffine(void);
-void func_02048034(s32 species, s32 target);
+void startMenuDigivolveTaskWithUnk50(s32 species, s32 target);
 void startMenuDigivolveTask(s32 species, s32 target);
-void func_0204801c(s32 species, s32 target);
+void startMenuDigivolveWithUnk50(s32 species, s32 target);
 void startMenuDigivolve(s32 species, s32 target);
 s32 isSubBg3Affine(void);
 s32 isMainBg3Affine(void);

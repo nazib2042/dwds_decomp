@@ -26,14 +26,14 @@ s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 hand
 
 /* match depends on the u16 return type: display_modes.h declares it s32, which
  * would truncate each caller's id. */
-u16 func_020a31c4(s32 species);
+u16 getSpeciesUnkC(s32 species);
 
-/* text_object.h does not declare func_020a5a2c yet. */
-void func_020a5a2c(void *picture, s16 x, s16 y);
+/* text_object.h does not declare drawTextCanvasSprites yet. */
+void drawTextCanvasSprites(void *picture, s16 x, s16 y);
 
 /* Sets up the panel's number sprites with the given number of digits. The
  * second is left only for the panels with one number. */
-void func_0207dfc0(struct UnitPanel *panel, s32 digits) {
+void initUnitPanelNumbers(struct UnitPanel *panel, s32 digits) {
     struct NumberSprite *number;
 
     number          = &panel->numbers[0];
@@ -48,7 +48,7 @@ void func_0207dfc0(struct UnitPanel *panel, s32 digits) {
     number->unk10   = 1;
     number->unk14   = 0;
     number->unk16   = 0;
-    func_020a5134(number);
+    initNumberSprite(number);
     if (panel->flags & UNIT_PANEL_ONE_NUMBER) {
         return;
     }
@@ -64,20 +64,20 @@ void func_0207dfc0(struct UnitPanel *panel, s32 digits) {
     number->unk10   = 1;
     number->unk14   = 0;
     number->unk16   = 0;
-    func_020a5134(number);
+    initNumberSprite(number);
 }
 
 /* Frees the sprite VRAM of the panel's numbers. */
 void freeUnitPanelNumbers(struct UnitPanel *panel) {
     if (!(panel->flags & UNIT_PANEL_ONE_NUMBER)) {
-        func_020a4c9c(&panel->numbers[1]);
+        freeNumberTiles(&panel->numbers[1]);
     }
-    func_020a4c9c(&panel->numbers[0]);
+    freeNumberTiles(&panel->numbers[0]);
 }
 
 /* Sets the panel's positions to the origin and its position to (x, y), shifted
  * up for the panels of the later layouts. */
-void func_0207dee8(struct UnitPanel *panel, s16 x, s16 y) {
+void initUnitPanelPosition(struct UnitPanel *panel, s16 x, s16 y) {
     s32 offset;
 
     /* match depends on the chained assignments: the rightmost field stores the
@@ -103,8 +103,8 @@ void func_0207dee8(struct UnitPanel *panel, s16 x, s16 y) {
 }
 
 /* Hands the unit to a free panel slot. */
-void func_0207debc(s8 unit) {
-    struct UnitPanel *panel = &UNIT_PANELS[func_0207d3a0(unit)];
+void bindUnitPanel(s8 unit) {
+    struct UnitPanel *panel = &UNIT_PANELS[allocUnitPanelSlot(unit)];
 
     panel->unit       = unit;
     panel->sprites[1] = 0xFF;
@@ -112,7 +112,7 @@ void func_0207debc(s8 unit) {
 
 /* Shows the unit's panel at (x, y): picks its sprite and number of digits,
  * sets up its two numbers, its three sprites and its text. */
-void func_0207d990(s8 unit, s16 x, s16 y) {
+void showUnitPanelAt(s8 unit, s16 x, s16 y) {
     s32 digits;
     s32 kind;
     s32 spriteId;
@@ -142,13 +142,13 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
     if (panel->unit <= 5) {
         spriteId      = 0x151;
         digimon       = getDigimon(status->unk14);
-        speciesSprite = func_020a31c4(digimon->species);
+        speciesSprite = getSpeciesUnkC(digimon->species);
         animation     = digimon->unk1A;
         kind          = 1;
         digits        = 4;
         oneNumber     = FALSE;
     } else if (!(getBattleFlags() & BATTLE_FLAG_LINK)) {
-        kind = func_0207f930(status->unk14);
+        kind = getSpeciesGroupCount(status->unk14);
         if (kind == 2) {
             spriteId = 0x153;
             digits   = 0xA;
@@ -166,28 +166,28 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
             digits   = 4;
             kind     = 1;
         }
-        enemy = func_020a14e8(status->unk14);
+        enemy = getEnemyData(status->unk14);
         /* The enemy record's id at 0 is a halfword. */
-        speciesSprite = func_020a31c4(*(u16 *) enemy);
+        speciesSprite = getSpeciesUnkC(*(u16 *) enemy);
         animation     = enemy->unk03;
         oneNumber     = TRUE;
     } else {
         spriteId      = 0x152;
         digimon       = findLinkPartyDigimon(status->unk14);
-        speciesSprite = func_020a31c4(digimon->species);
+        speciesSprite = getSpeciesUnkC(digimon->species);
         animation     = digimon->unk1A;
         kind          = 1;
         oneNumber     = TRUE;
         digits        = 4;
     }
     panel->unk4 = kind;
-    func_0207dee8(panel, x, y);
+    initUnitPanelPosition(panel, x, y);
     queueSlotSprite(spriteId, panel->pos.x.part.whole, panel->pos.y.part.whole, 2, 0, panel->sprites[0]);
     showSlotSprite(panel->sprites[0]);
     if (oneNumber == TRUE) {
         panel->flags |= UNIT_PANEL_ONE_NUMBER;
     }
-    func_0207dfc0(panel, digits);
+    initUnitPanelNumbers(panel, digits);
     /* match depends on the explicit layout if-chains: some layouts share their
      * offsets, but the original still compares each kind. */
     if (panel->unk4 == 1) {
@@ -213,7 +213,7 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
     panel->numbers[0].unk10        = status->unk6;
     panel->numbers[0].x            = panel->numberPos0.x.part.whole;
     panel->numbers[0].y            = panel->numberPos0.y.part.whole;
-    func_020a4980(&panel->numbers[0]);
+    redrawNumberSprites(&panel->numbers[0]);
     if (panel->unit <= 5) {
         if (panel->unk4 == 1) {
             offsetX = 0x10;
@@ -238,7 +238,7 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
         panel->numbers[1].unk10        = status->unkC;
         panel->numbers[1].x            = panel->numberPos1.x.part.whole;
         panel->numbers[1].y            = panel->numberPos1.y.part.whole;
-        func_020a4980(&panel->numbers[1]);
+        redrawNumberSprites(&panel->numbers[1]);
     }
     panel->sprites[1] = index + 0x15;
     if (panel->unk4 == 1) {
@@ -313,13 +313,13 @@ void func_0207d990(s8 unit, s16 x, s16 y) {
     }
     panel->textPos.x.part.whole = panel->pos.x.part.whole + offsetX;
     panel->textPos.y.part.whole = panel->pos.y.part.whole + offsetY;
-    func_020a522c(&panel->text, text);
-    func_020a5a2c(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
+    printRawText(&panel->text, text);
+    drawTextCanvasSprites(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
     panel->flags |= UNIT_PANEL_USED | UNIT_PANEL_SKIP_DRAW;
 }
 
 /* Takes the unit's panel off the screen and frees what it uses. */
-void func_0207d920(s8 unit) {
+void hideUnitPanel(s8 unit) {
     s32 index               = findUnitPanel(unit);
     struct UnitPanel *panel = &UNIT_PANELS[index];
 
@@ -331,12 +331,12 @@ void func_0207d920(s8 unit) {
     releaseSlotSprite(panel->sprites[0]);
     freeUnitPanelNumbers(panel);
     panel->flags &= ~UNIT_PANEL_USED;
-    func_0207d358(unit);
+    freeUnitPanelSlot(unit);
 }
 
 /* Sets up the panel's sprites' and text's positions around its position at
  * (x, y), for its layout. */
-void func_0207d638(s8 unit, s16 x, s16 y) {
+void layoutUnitPanelAt(s8 unit, s16 x, s16 y) {
     struct UnitPanel *panel = &UNIT_PANELS[findUnitPanel(unit)];
     s32 offsetX;
     s32 offsetY;
@@ -375,7 +375,7 @@ void func_0207d638(s8 unit, s16 x, s16 y) {
     }
     panel->numberPos0.x.part.whole = panel->pos.x.part.whole + offsetX;
     panel->numberPos0.y.part.whole = panel->pos.y.part.whole + offsetY;
-    func_020a4ad4(&panel->numbers[0], panel->numberPos0.x.part.whole, panel->numberPos0.y.part.whole);
+    setNumberPosition(&panel->numbers[0], panel->numberPos0.x.part.whole, panel->numberPos0.y.part.whole);
     if (panel->unit <= 5) {
         if (panel->unk4 == 1) {
             offsetX = 0x10;
@@ -395,7 +395,7 @@ void func_0207d638(s8 unit, s16 x, s16 y) {
         }
         panel->numberPos1.x.part.whole = panel->pos.x.part.whole + offsetX;
         panel->numberPos1.y.part.whole = panel->pos.y.part.whole + offsetY;
-        func_020a4ad4(&panel->numbers[1], panel->numberPos1.x.part.whole, panel->numberPos1.y.part.whole);
+        setNumberPosition(&panel->numbers[1], panel->numberPos1.x.part.whole, panel->numberPos1.y.part.whole);
     }
     if (panel->unk4 == 1) {
         offsetX = 0;
@@ -453,12 +453,12 @@ void func_0207d638(s8 unit, s16 x, s16 y) {
     }
     panel->textPos.x.part.whole = panel->pos.x.part.whole + offsetX;
     panel->textPos.y.part.whole = panel->pos.y.part.whole + offsetY;
-    func_020a58c0(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
+    repositionTextCanvasSprites(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
 }
 
 /* Moves the unit's panel by (dx, dy) a frame after delay frames, for the given
  * number of frames, closing it when it stops if closeAfterMove is 1. */
-void func_0207d5c4(s32 closeAfterMove, s8 unit, union Fixed16 dx, union Fixed16 dy, u16 frames, u16 delay) {
+void startUnitPanelMove(s32 closeAfterMove, s8 unit, union Fixed16 dx, union Fixed16 dy, u16 frames, u16 delay) {
     struct UnitPanel *panel = &UNIT_PANELS[findUnitPanel(unit)];
 
     panel->velocity.x = dx;
@@ -482,7 +482,7 @@ s32 isUnitPanelStill(s8 unit) {
 /* Sets the priority of the unit's panel and marks it changed. match depends on
  * the u16 parameter: it stores value without narrowing, while the header keeps
  * s32 for the callers that pass a whole word. */
-void func_0207d524(s8 unit, u16 value) {
+void applyUnitPanelPriority(s8 unit, u16 value) {
     struct UnitPanel *panel = &UNIT_PANELS[findUnitPanel(unit)];
 
     setSlotSpritePriority(panel->sprites[0], value);
@@ -495,7 +495,7 @@ void func_0207d524(s8 unit, u16 value) {
 }
 
 /* Sets up the unit's status for the Digimon id, with its maximum HP and MP. */
-void func_0207d404(s8 unit, s32 id, s16 maxHp, s16 maxMp) {
+void initUnitPanelStatus(s8 unit, s32 id, s16 maxHp, s16 maxMp) {
     struct UnitStatus *status;
     struct Digimon *digimon;
 
@@ -535,12 +535,12 @@ void func_0207d404(s8 unit, s32 id, s16 maxHp, s16 maxMp) {
 }
 
 /* The OBJ palette of the unit's panel: 5 on, one per panel. */
-u8 func_0207d3e8(s8 unit) {
+u8 getUnitPanelPalette(s8 unit) {
     return findUnitPanel(unit) + 5;
 }
 
 /* Hands the unit to the first free panel slot and returns it, or -1. */
-s32 func_0207d3a0(s8 unit) {
+s32 allocUnitPanelSlot(s8 unit) {
     s8 i;
 
     for (i = 0; i < UNIT_PANEL_COUNT; i++) {
@@ -553,7 +553,7 @@ s32 func_0207d3a0(s8 unit) {
 }
 
 /* Frees the unit's panel slot and returns whether it had one. */
-s32 func_0207d358(s8 unit) {
+s32 freeUnitPanelSlot(s8 unit) {
     s8 i;
 
     for (i = 0; i < UNIT_PANEL_COUNT; i++) {
@@ -578,7 +578,7 @@ s32 findUnitPanel(s8 unit) {
 }
 
 /* Redraws the unit's panel: its numbers, text and sprite animation. */
-void func_0207d0fc(s8 unit) {
+void redrawUnitPanel(s8 unit) {
     struct UnitPanel *panel   = &UNIT_PANELS[findUnitPanel(unit)];
     struct UnitStatus *status = &UNIT_STATUS[panel->unit];
     struct Digimon *digimon;
@@ -587,12 +587,12 @@ void func_0207d0fc(s8 unit) {
     u8 animation;
 
     if (status->unk0 > 0 && status->shown0 <= 0) {
-        func_020846bc((findUnitPanel(unit) + 5) * 0x10 + 0x900, 0x10, -11);
+        shiftMainPalette((findUnitPanel(unit) + 5) * 0x10 + 0x900, 0x10, -11);
         markMainPalettesDirty();
         panel->flags |= UNIT_PANEL_TIMER;
         status->shownUnk10 = status->unk10 = 0xFF;
     } else if (status->unk0 <= 0 && status->shown0 > 0) {
-        func_020846bc((findUnitPanel(unit) + 5) * 0x10 + 0x900, 0x10, 0);
+        shiftMainPalette((findUnitPanel(unit) + 5) * 0x10 + 0x900, 0x10, 0);
         markMainPalettesDirty();
         panel->flags &= ~UNIT_PANEL_TIMER;
         status->shownUnk10 = status->unk10 = 0xFF;
@@ -600,26 +600,26 @@ void func_0207d0fc(s8 unit) {
     panel->numbers[0].value = status->shown0;
     panel->numbers[0].x     = panel->numberPos0.x.part.whole;
     panel->numbers[0].y     = panel->numberPos0.y.part.whole;
-    func_020a4980(&panel->numbers[0]);
+    redrawNumberSprites(&panel->numbers[0]);
     if (panel->unit <= 5) {
         panel->numbers[1].value = status->shown1;
         panel->numbers[1].x     = panel->numberPos1.x.part.whole;
         panel->numbers[1].y     = panel->numberPos1.y.part.whole;
-        func_020a4980(&panel->numbers[1]);
+        redrawNumberSprites(&panel->numbers[1]);
     }
     if (!(panel->flags & UNIT_PANEL_TEXT_AFTER_MOVE)) {
         /* match depends on reading the byte at 0x12: data.h declares unk12 a u16. */
         formatNumber(((u8 *) status)[0x12], 2, text, 0);
         text[2] = 0xFFFF;
-        func_020a522c(&panel->text, text);
-        func_020a5a2c(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
+        printRawText(&panel->text, text);
+        drawTextCanvasSprites(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
     }
     panel->flags |= UNIT_PANEL_SKIP_DRAW;
     if (panel->unit <= 5) {
         digimon   = getDigimon(status->unk14);
         animation = digimon->unk1A;
     } else if (!(getBattleFlags() & BATTLE_FLAG_LINK)) {
-        enemy     = func_020a14e8(status->unk14);
+        enemy     = getEnemyData(status->unk14);
         animation = enemy->unk03;
     } else {
         digimon   = findLinkPartyDigimon(status->unk14);

@@ -11,7 +11,7 @@
 
 /* Command: moves a sub actor (walkSubActorTo) to the middle of one of the sub
  * map's rectangles, keeping its y, unless event flag 0x3E9 is set. */
-s32 func_020926b4(struct ScriptThread *thread) {
+s32 cmdWalkSubActorToRectX(struct ScriptThread *thread) {
     u16 id;
     u8 unk1;
     u16 index;
@@ -43,9 +43,9 @@ s32 func_020926b4(struct ScriptThread *thread) {
     return 1;
 }
 
-/* Command 0xA0: moves a sub actor (func_020c45f0) to its own x and the middle
+/* Command 0xA0: moves a sub actor (walkMainActorTo) to its own x and the middle
  * of the y range of one of the map's rectangles (getMainMapRect). */
-s32 func_02092590(struct ScriptThread *thread) {
+s32 cmdWalkMainActorToRectY(struct ScriptThread *thread) {
     u16 id;
     u8 unk1;
     u16 index;
@@ -69,7 +69,7 @@ s32 func_02092590(struct ScriptThread *thread) {
         top *= 8;
         right += 8;
         bottom += 8;
-        func_020c45f0(id, unk1, actor->x, (s16) ((bottom + top) / 2), mode);
+        walkMainActorTo(id, unk1, actor->x, (s16) ((bottom + top) / 2), mode);
     }
     thread->pc += 4;
     return 1;
@@ -78,7 +78,7 @@ s32 func_02092590(struct ScriptThread *thread) {
 /* Command: moves a sub actor (walkSubActorTo) to its own x and the middle of
  * the y range of one of the sub map's rectangles, unless event flag 0x3E9 is
  * set. */
-s32 func_02092454(struct ScriptThread *thread) {
+s32 cmdWalkSubActorToRectY(struct ScriptThread *thread) {
     u16 id;
     u8 unk1;
     u16 index;
@@ -110,9 +110,9 @@ s32 func_02092454(struct ScriptThread *thread) {
     return 1;
 }
 
-/* Command 0xC6: moves a sub actor (func_020c45f0) to another one's place plus
+/* Command 0xC6: moves a sub actor (walkMainActorTo) to another one's place plus
  * an offset. */
-s32 func_0209235c(struct ScriptThread *thread) {
+s32 cmdWalkMainActorToActorOffset(struct ScriptThread *thread) {
     u16 id;
     u8 unk1;
     u16 target;
@@ -132,14 +132,14 @@ s32 func_0209235c(struct ScriptThread *thread) {
         thread->pc += 6;
         return 1;
     }
-    func_020c45f0(id, unk1, (s16) (actor->x + dx), (s16) (actor->y + dy), mode);
+    walkMainActorTo(id, unk1, (s16) (actor->x + dx), (s16) (actor->y + dy), mode);
     thread->pc += 6;
     return 1;
 }
 
 /* Command: moves a sub actor (walkSubActorTo) to another sub actor's place
  * plus an offset, unless event flag 0x3E9 is set. */
-s32 func_0209224c(struct ScriptThread *thread) {
+s32 cmdWalkSubActorToActorOffset(struct ScriptThread *thread) {
     u16 id;
     u8 unk1;
     u16 target;
@@ -167,7 +167,7 @@ s32 func_0209224c(struct ScriptThread *thread) {
 }
 
 /* Command 0x46: waits until isMainActorWalkDone says a sub actor is done. */
-s32 func_02092204(struct ScriptThread *thread) {
+s32 cmdWaitForMainActorWalk(struct ScriptThread *thread) {
     u16 id;
 
     id = resolveOperand(thread, *thread->pc);
@@ -181,7 +181,7 @@ s32 func_02092204(struct ScriptThread *thread) {
 
 /* Command 0x47: waits until isSubActorWalkDone says a main actor is done, unless
  * event flag 0x3E9 is set. */
-s32 func_020921a0(struct ScriptThread *thread) {
+s32 cmdWaitForSubActorWalk(struct ScriptThread *thread) {
     if (getGameFlag(0x3E9) == 0) {
         if (isSubActorWalkDone((u16) resolveOperand(thread, thread->pc[0])) == 0) {
             thread->pc -= 1;
@@ -192,53 +192,53 @@ s32 func_020921a0(struct ScriptThread *thread) {
     return 1;
 }
 
-/* Command 0x48: func_020c257c on a sub actor with a value. */
-s32 func_0209214c(struct ScriptThread *thread) {
+/* Command 0x48: scrollMainMapToActor on a sub actor with a value. */
+s32 cmdScrollMainMapToActor(struct ScriptThread *thread) {
     u16 id;
 
     id = resolveOperand(thread, thread->pc[0]);
-    func_020c257c(id, resolveOperand(thread, thread->pc[1]));
+    scrollMainMapToActor(id, resolveOperand(thread, thread->pc[1]));
     thread->pc += 2;
     return 1;
 }
 
-/* Command 0x49: func_020c2440 on a main actor with a value. */
-s32 func_020920e0(struct ScriptThread *thread) {
+/* Command 0x49: scrollSubMapToActor on a main actor with a value. */
+s32 cmdScrollSubMapToActor(struct ScriptThread *thread) {
     u16 first;
 
     if (getGameFlag(0x3E9) == 0) {
         first = resolveOperand(thread, thread->pc[0]);
-        func_020c2440(first, resolveOperand(thread, thread->pc[1]));
+        scrollSubMapToActor(first, resolveOperand(thread, thread->pc[1]));
     }
     thread->pc += 2;
     return 1;
 }
 
 /* Command 0x4A: clears flag 0x2 of a sub actor and MAIN_MAP_STATE's words at
- * 0x3C-0x4E (func_020c2404). */
-s32 func_020920ac(struct ScriptThread *thread) {
-    func_020c2404((u16) resolveOperand(thread, *thread->pc));
+ * 0x3C-0x4E (clearMainActorScroll). */
+s32 cmdClearMainActorScroll(struct ScriptThread *thread) {
+    clearMainActorScroll((u16) resolveOperand(thread, *thread->pc));
     thread->pc += 1;
     return 1;
 }
 
-/* Command 0x4B: the same for a main actor and SUB_MAP_STATE (func_020c23c8). */
-s32 func_02092060(struct ScriptThread *thread) {
+/* Command 0x4B: the same for a main actor and SUB_MAP_STATE (clearSubActorScroll). */
+s32 cmdClearSubActorScroll(struct ScriptThread *thread) {
     if (getGameFlag(0x3E9) == 0) {
-        func_020c23c8((u16) resolveOperand(thread, thread->pc[0]));
+        clearSubActorScroll((u16) resolveOperand(thread, thread->pc[0]));
     }
     thread->pc += 1;
     return 1;
 }
 
-/* Command 0xD0: func_ov000_021fbb2c with three operands. */
-s32 func_02091fe8(struct ScriptThread *thread) {
+/* Command 0xD0: scrollMainMapTo with three operands. */
+s32 cmdScrollMainMapTo(struct ScriptThread *thread) {
     s16 x;
     s16 y;
 
     x = (u16) resolveOperand(thread, thread->pc[0]);
     y = (u16) resolveOperand(thread, thread->pc[1]);
-    func_ov000_021fbb2c(x, y, resolveOperand(thread, thread->pc[2]));
+    scrollMainMapTo(x, y, resolveOperand(thread, thread->pc[2]));
     thread->pc += 3;
     return 1;
 }

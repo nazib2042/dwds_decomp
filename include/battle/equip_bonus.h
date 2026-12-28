@@ -17,7 +17,7 @@ extern struct ItemCacheEntry ITEM_CACHE[ITEM_CACHE_COUNT];
  * of battle/ability_bonus.c's. */
 enum DigimonKind {
     DIGIMON_KIND_OWN,   /* one of the player's: getDigimon */
-    DIGIMON_KIND_ENEMY, /* a record of /dat/en/: func_020a14e8; no equipment */
+    DIGIMON_KIND_ENEMY, /* a record of /dat/en/: getEnemyData; no equipment */
     DIGIMON_KIND_LINK   /* one of the link partner's party: findLinkPartyDigimon */
 };
 
@@ -72,7 +72,7 @@ static inline u16 getEquippedItem2(s32 kind, s32 id) {
 void registerItemCacheReset(void);
 struct ItemData *getItemData(u16 id);
 s32 getEquipStatusResist(s32 kind, s32 id, s32 status);
-s32 func_0207ea48(s32 kind, s32 id, s32 index);
+s32 getEquipSkillResist(s32 kind, s32 id, s32 index);
 s32 getEquipExpBonus(s32 kind, s32 id);
 s32 getEquipBitsBonus(s32 kind, s32 id);
 s32 getEquipSkillDamage(s32 kind, s32 id);

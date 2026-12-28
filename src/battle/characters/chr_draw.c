@@ -427,7 +427,7 @@ void freeSubBattleChrTiles(s16 offset) {
 }
 
 /* The same, offset by the character's unk1C and unk1E. */
-void func_ov001_021fa008(u16 place, s16 *x, s16 *y) {
+void getChrPlacePosWithUnk1COffset(u16 place, s16 *x, s16 *y) {
     s32 i;
     struct BattleChr *chr;
 
@@ -464,7 +464,7 @@ void func_ov001_021fa008(u16 place, s16 *x, s16 *y) {
 
 /* Puts the place's position in x and y, offset by the unk18 and unk1A of the
  * character in use there when there is one. */
-void func_ov001_021f9ea8(u16 place, s16 *x, s16 *y) {
+void getChrPlacePosWithUnk18Offset(u16 place, s16 *x, s16 *y) {
     s32 i;
     struct BattleChr *chr;
 
@@ -501,7 +501,7 @@ void func_ov001_021f9ea8(u16 place, s16 *x, s16 *y) {
 
 /* Whether a character in use and not hidden sits at place, and puts the place's
  * position in x and y with the character's vertical offset when one does. */
-u8 func_ov001_021f9d58(u16 place, s16 *x, s16 *y) {
+u8 findVisibleChrPlacePos(u16 place, s16 *x, s16 *y) {
     s32 i;
     struct BattleChr *chr;
 

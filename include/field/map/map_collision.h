@@ -9,16 +9,16 @@
 
 struct Actor;
 
-s32 func_ov000_022008c8(s32 *rect, s32 *pos, struct Actor *actor, s32 offset, u8 mode);
-void func_ov000_022001c4(u32 index);
-void func_ov000_02200450(s32 *rect);
-void func_ov000_02200528(s32 *rect);
-void func_ov000_02200600(s32 *rect);
-void func_ov000_022006d4(s32 *rect);
-void func_ov000_022007a8(void);
-void func_ov000_02200838(void);
-void func_ov000_022011cc(s32 *rect, s32 *pos, struct Actor *actor);
-void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor);
+s32 resolveMapCollision(s32 *rect, s32 *pos, struct Actor *actor, s32 offset, u8 mode);
+void setMainActorCollision(u32 index);
+void clearSubCollisionRectBits(s32 *rect);
+void clearMainCollisionRectBits(s32 *rect);
+void setSubCollisionRectBits(s32 *rect);
+void setMainCollisionRectBits(s32 *rect);
+void freeSubMapCollisionBuffers(void);
+void freeMainMapCollisionBuffers(void);
+void resolveSubActorCollision(s32 *rect, s32 *pos, struct Actor *actor);
+void resolveMainActorCollision(s32 *rect, s32 *pos, struct Actor *actor);
 
 extern s32 data_ov000_0220d900;
 extern s32 data_ov000_0220d904;

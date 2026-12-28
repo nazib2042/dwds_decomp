@@ -14,7 +14,7 @@
 
 /* Frees the battle map's files, its layers' files and puts its scroll back to
  * the start. */
-void func_ov002_0222b86c(void) {
+void freeBattleMap(void) {
     s32 i;
 
     getCurrentTask();
@@ -65,7 +65,7 @@ void func_ov002_0222b86c(void) {
 
 /* Updates the battle map's layers, their scroll and the screen backgrounds'
  * offsets each frame. */
-void func_ov002_0222b5d8(void) {
+void updateBattleMapScroll(void) {
     struct VramCopy copy;
     s16 *x0;
     s16 *y0;
@@ -76,7 +76,7 @@ void func_ov002_0222b5d8(void) {
     findTask(data_ov002_0225a770);
     getCurrentTask();
     CLEAR(&copy, sizeof(copy));
-    func_ov002_0222b288();
+    updateMapLayerAnims();
     BATTLE_MAP_SCROLL.y[1].part.whole = BATTLE_MAP_SCROLL.y[0].part.whole;
     scale = _s32_div_f(BATTLE_MAP_SCROLL.x[0].part.whole * 1000, BATTLE_MAP_SCROLL.width[0] * 8 - 256);
     BATTLE_MAP_SCROLL.x[1].part.whole = (u32) (scale * (BATTLE_MAP_SCROLL.width[1] * 8 - 256)) / 1000;
@@ -109,8 +109,9 @@ void func_ov002_0222b5d8(void) {
         *y1 = BATTLE_MAP_SCROLL.height[1] * 8 - 192;
     }
     if (data_ov002_0225a774 != NULL) {
-        func_0204306c(data_ov002_0225a774->data, data_021afd68, BATTLE_MAP_SCROLL.x[0].part.whole >> 3,
-                      BATTLE_MAP_SCROLL.y[0].part.whole >> 3, BATTLE_MAP_SCROLL.width[0], BATTLE_MAP_SCROLL.height[0]);
+        copyWrappedMapLayerWindow(data_ov002_0225a774->data, data_021afd68, BATTLE_MAP_SCROLL.x[0].part.whole >> 3,
+                                  BATTLE_MAP_SCROLL.y[0].part.whole >> 3, BATTLE_MAP_SCROLL.width[0],
+                                  BATTLE_MAP_SCROLL.height[0]);
         copy.src  = data_021afd68;
         copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
@@ -119,8 +120,9 @@ void func_ov002_0222b5d8(void) {
     if (data_ov002_0225a768 != NULL) {
         void *buffer = data_021b0d68;
 
-        func_0204306c(data_ov002_0225a768->data, buffer, BATTLE_MAP_SCROLL.x[1].part.whole >> 3,
-                      BATTLE_MAP_SCROLL.y[1].part.whole >> 3, BATTLE_MAP_SCROLL.width[1], BATTLE_MAP_SCROLL.height[1]);
+        copyWrappedMapLayerWindow(data_ov002_0225a768->data, buffer, BATTLE_MAP_SCROLL.x[1].part.whole >> 3,
+                                  BATTLE_MAP_SCROLL.y[1].part.whole >> 3, BATTLE_MAP_SCROLL.width[1],
+                                  BATTLE_MAP_SCROLL.height[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
@@ -143,7 +145,7 @@ void tickMapScrollTask(void) {
             scrollMapByTouch();
             break;
     }
-    func_ov002_0222b5d8();
+    updateBattleMapScroll();
 }
 
 /* While allowed, a touch near an edge of the screen scrolls the map toward it. */
@@ -183,7 +185,7 @@ void enableTouchScroll(void) {
 
 /* Finds the step of a layer's animation that the given frame is in, or
  * 0xFFFF if its list ends first. */
-u16 func_ov002_0222b488(struct BattleMapLayerAnim *anim, u16 frame) {
+u16 findMapLayerAnimStep(struct BattleMapLayerAnim *anim, u16 frame) {
     u16 i    = 0;
     u16 time = 0;
 
@@ -200,7 +202,7 @@ u16 func_ov002_0222b488(struct BattleMapLayerAnim *anim, u16 frame) {
 
 /* Steps the battle map's animated layers and queues the tiles of each step
  * that changed to VRAM. */
-void func_ov002_0222b288(void) {
+void updateMapLayerAnims(void) {
     /* match depends on the separate anim2: it gives the original's registers
      * for the second loop. */
     struct VramCopy copy = {0};
@@ -216,7 +218,7 @@ void func_ov002_0222b288(void) {
             continue;
         }
         data  = data_021ab8e8[i].chars->data;
-        frame = func_ov002_0222b488(anim, data_021ab8e8[i].time);
+        frame = findMapLayerAnimStep(anim, data_021ab8e8[i].time);
         if (frame == 0xFFFF) {
             data_021ab8e8[i].time = 0;
             frame                 = 0;
@@ -236,7 +238,7 @@ void func_ov002_0222b288(void) {
             continue;
         }
         data  = data_021ab868[i].chars->data;
-        frame = func_ov002_0222b488(anim2, data_021ab868[i].time);
+        frame = findMapLayerAnimStep(anim2, data_021ab868[i].time);
         if (frame == 0xFFFF) {
             data_021ab868[i].time = 0;
             frame                 = 0;
@@ -262,7 +264,7 @@ void setMapScroll(s16 x, s16 y) {
 }
 
 /* Scrolls the map by the given amount. */
-void func_ov002_0222b240(union Fixed16 dx, union Fixed16 dy) {
+void scrollMapBy(union Fixed16 dx, union Fixed16 dy) {
     BATTLE_MAP_SCROLL.x[0].value += dx.value;
     BATTLE_MAP_SCROLL.y[0].value += dy.value;
 }

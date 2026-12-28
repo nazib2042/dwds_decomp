@@ -12,11 +12,11 @@
 #include "engine/window/window_draw.h"
 
 /* The message window's button callback, defined in message_box.c. */
-void func_020ac790(s16 touched, s16 cursor, struct ButtonGroup *group);
+void messageWindowButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group);
 
 /* The message window's task: opens its window above the text it shows, sets
  * up its buttons and cursor rectangle, and waits for a choice. */
-void func_020ac884(void) {
+void runMessageWindowTask(void) {
     struct Menu *menu;
     struct Window *window;
     struct WindowParams params;
@@ -91,10 +91,10 @@ void func_020ac884(void) {
                 palette = menu->palette;
             }
             if (menu->flags & 4) {
-                menu->gfxSlot = func_020a9e08(0x5E, -1, palette);
+                menu->gfxSlot = loadMainFontFileBgA(0x5E, -1, palette);
                 params.flags  = 0xC;
             } else {
-                menu->gfxSlot = func_020a9da0(0x5E, -1, palette);
+                menu->gfxSlot = loadSubFontFileBgA(0x5E, -1, palette);
                 params.flags  = 0xD;
             }
             if (menu->flags & 0x400) {
@@ -111,24 +111,24 @@ void func_020ac884(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            menu->window    = func_020a91c4(&params);
+            menu->window    = createWindow(&params);
             window          = getWindow(menu->window);
             if (!(menu->flags & 0x400)) {
-                func_020a8a98(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3], window->unk4);
+                fillWindowMap24(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3], window->unk4);
             }
-            func_020a68cc(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, menu->text, 0,
-                          (u8) menu->palette, 3, 2, 0);
-            func_020a8e04(menu->window, (s8) menu->unk40[8], (s8) menu->unk40[9], 4, 2);
+            drawWindowTextBg2(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, menu->text, 0,
+                              (u8) menu->palette, 3, 2, 0);
+            setWindowRedrawRectWithSize(menu->window, (s8) menu->unk40[8], (s8) menu->unk40[9], 4, 2);
             menu->state++;
             break;
         case 1:
-            if (func_020a8dcc(menu->window) == 0) {
+            if (hasWindowFlag200(menu->window) == 0) {
                 menu->state = 0xC8;
             }
             break;
         case 0xC8:
             window = getWindow(menu->window);
-            func_020a8744(0x21A, 0x3E7, 0x3E7, (u16) menu->unk3D, 0, 0, 0, 0, menu->window, 0);
+            createWindowSprite(0x21A, 0x3E7, 0x3E7, (u16) menu->unk3D, 0, 0, 0, 0, menu->window, 0);
             if (menu->flags & 0x400) {
                 menu->wait  = 0x78;
                 menu->unk3E = -1;
@@ -138,18 +138,18 @@ void func_020ac884(void) {
             if ((menu->flags & 2) == 0) {
                 if (menu->flags & 0x100) {
                     menu->count    = 1;
-                    menu->buttons  = createButtonGroup(7, menu->cursor, func_020ac790);
+                    menu->buttons  = createButtonGroup(7, menu->cursor, messageWindowButtonCallback);
                     menu->unk40[0] = addRectButton((s16) ((window->x * 8) + 0x78), (s16) ((window->y * 8) + 0x60), 0x58, 0x20,
                                                    0, menu->buttons);
                     rect.x         = 1;
                     rect.y         = 0x15;
                     rect.width     = 0x1A;
                     rect.height    = 5;
-                    func_020a8974(menu->window, (s8) menu->gfxSlot, rect, 0, 0xB);
+                    drawWindowFrame24(menu->window, (s8) menu->gfxSlot, rect, 0, 0xB);
                     redrawWindow(menu->window);
                 } else {
                     menu->count    = 2;
-                    menu->buttons  = createButtonGroup(7, menu->cursor, func_020ac790);
+                    menu->buttons  = createButtonGroup(7, menu->cursor, messageWindowButtonCallback);
                     menu->unk40[0] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8),
                                                    (s16) ((window->y + menu->unk50[1]) * 8), 0x60, 0x20, 0, menu->buttons);
                     menu->unk40[1] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8 + 0x70),
@@ -158,7 +158,7 @@ void func_020ac884(void) {
                     rect.y         = menu->cursor * 5 + 0xB;
                     rect.width     = 0x1A;
                     rect.height    = 5;
-                    func_020a8974(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
+                    drawWindowFrame24(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
                     redrawWindow(menu->window);
                 }
                 if (menu->flags & 4) {
@@ -168,7 +168,7 @@ void func_020ac884(void) {
                     menu->unk3E = ((s32(*)(s32, s32, s32, s32, s16, s16, s16)) startMainPaletteBlink)(
                         (s16) ((menu->palette * 0x10) + 0xF), 1, 0x7FFF, 0x64, 0, 2, 0x2710);
                 } else {
-                    menu->unk3E = func_020839c8((s16) ((menu->palette * 0x10) + 0xF), 1, 0x7FFF, 0x64, 0, 2, 0x2710);
+                    menu->unk3E = startSubPaletteBlink((s16) ((menu->palette * 0x10) + 0xF), 1, 0x7FFF, 0x64, 0, 2, 0x2710);
                 }
                 menu->state = 0x1F4;
                 return;
@@ -177,7 +177,8 @@ void func_020ac884(void) {
                 menu->state = 0x2BC;
                 return;
             }
-            func_020a869c(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8), (s16) ((window->y + menu->unk58[1]) * 8));
+            setWindowSpritePosition(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8),
+                                    (s16) ((window->y + menu->unk58[1]) * 8));
             menu->state = 0x258;
             menu->unk3E = -1;
             break;
@@ -197,16 +198,16 @@ void func_020ac884(void) {
         case 0x2BC:
             break;
         case 0x320:
-            func_020a8e04(menu->window, (s16) ((s8) menu->unk40[8] + 0x1E), (s8) menu->unk40[9], 4, 0);
+            setWindowRedrawRectWithSize(menu->window, (s16) ((s8) menu->unk40[8] + 0x1E), (s8) menu->unk40[9], 4, 0);
             menu->state++;
             break;
         case 0x321:
-            if (func_020a8dcc(menu->window) != 0) {
+            if (hasWindowFlag200(menu->window) != 0) {
                 return;
             }
             /* fall through */
         case 0x2710:
-            func_020ac6f8();
+            closeMessageWindow();
             break;
     }
 }

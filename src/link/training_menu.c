@@ -43,7 +43,7 @@ void closeLinkPrompt(struct LinkSession *session) {
         freeMainSprite(session->work->cursorSprite);
         session->work->cursorSprite = -1;
     }
-    func_02042ee0(3, 7, 0x1C, 0xB);
+    clearMainBgArea(3, 7, 0x1C, 0xB);
 }
 
 /* The two-button prompt's buttons' callback: moves the cursor, and on a pick
@@ -95,15 +95,15 @@ void onLinkPromptButton(s32 touched, s32 cursor, struct ButtonGroup *group) {
 
 /* Opens the training choice's prompt: draws its message, makes its two choice
  * sprites and their buttons, and shows the sprite of the choice picked. */
-void func_0206e7e0(struct LinkSession *session) {
+void openTrainingChoicePrompt(struct LinkSession *session) {
     struct LinkSession *s;
     s32 i;
 
     if (session->buttons != -1) {
         return;
     }
-    func_02042be8(0, 0x10, func_0209cd08(0x3C), 0, session->work->unk178, 4, 0x20);
-    func_02042ee0(4, 7, 0x18, 8);
+    drawMainBgTextWidth(0, 0x10, getMenuHelpText(0x3C), 0, session->work->unk178, 4, 0x20);
+    clearMainBgArea(4, 7, 0x18, 8);
     for (i = 0; i < 2; i++) {
         if (session->work->sprites[i] == -1) {
             session->work->sprites[i] = createMainSprite(0x410, data_02135788[i * 4], data_02135788[i * 4 + 1], 2, 0);
@@ -112,9 +112,9 @@ void func_0206e7e0(struct LinkSession *session) {
     }
     session->choice[1] = 0;
     session->choice[0] = session->choice[1];
-    session->buttons   = createButtonGroup(0, session->choice[0], func_0206e514);
+    session->buttons   = createButtonGroup(0, session->choice[0], onTrainingChoiceButton);
     for (i = 0; i < 2; i++) {
-        func_020b139c(session->work->sprites[i], 0, session->buttons);
+        addSpriteButton(session->work->sprites[i], 0, session->buttons);
     }
     findTask(session->buttons);
     setMainSpriteAnim(session->work->sprites[session->choice[0]], session->choice[0] * 2 + 1, -1);
@@ -141,7 +141,7 @@ void freeLinkSessionButtons(struct LinkSession *session) {
 /* The training choice's buttons' callback: moves the cursor, draws the
  * choice's message and sprites, and on a pick goes on to the next session
  * state with its answer, or on B leaves the prompt by nine states. */
-void func_0206e514(s32 touched, s32 cursor, struct ButtonGroup *group) {
+void onTrainingChoiceButton(s32 touched, s32 cursor, struct ButtonGroup *group) {
     s32 id;
     struct LinkSession *session;
     s32 changed;
@@ -165,11 +165,11 @@ void func_0206e514(s32 touched, s32 cursor, struct ButtonGroup *group) {
         changed = 1;
     }
     if (changed != 0) {
-        func_02042ee0(5, 0x10, 0x18, 2);
+        clearMainBgArea(5, 0x10, 0x18, 2);
         if (session->choice[0] == 0) {
-            func_02042be8(0, 0x10, func_0209cd08(0x3C), 0, session->work->unk178, 4, 0x20);
+            drawMainBgTextWidth(0, 0x10, getMenuHelpText(0x3C), 0, session->work->unk178, 4, 0x20);
         } else if (session->choice[0] == 1) {
-            func_02042be8(0, 0x10, func_0209cd08(0x3E), 0, session->work->unk178, 4, 0x20);
+            drawMainBgTextWidth(0, 0x10, getMenuHelpText(0x3E), 0, session->work->unk178, 4, 0x20);
         }
         setMainSpriteAnim(session->work->sprites[0], 0, -1);
         setMainSpriteAnim(session->work->sprites[1], 2, -1);
@@ -199,7 +199,7 @@ void func_0206e514(s32 touched, s32 cursor, struct ButtonGroup *group) {
 
 /* Whether the first 32 characters of a text have its end 0xFFFF before any
  * character from 0x200 up. */
-s32 func_0206e4d4(u16 *text) {
+s32 isShortTextTerminated(u16 *text) {
     s32 i;
     u16 c;
 
@@ -217,7 +217,7 @@ s32 func_0206e4d4(u16 *text) {
 
 /* Returns the width of the first of up to 32 characters of a text, in tiles
  * of 8 pixels and rounded up, 0 for a null text. */
-s32 func_0206e434(s32 font, u16 *text) {
+s32 measureShortTextWidth(s32 font, u16 *text) {
     s32 i;
     u16 total;
     u16 c;
@@ -232,7 +232,7 @@ s32 func_0206e434(s32 font, u16 *text) {
         if (c == 0xFFFF || c == 0xFFFD) {
             break;
         }
-        total += func_020a5e34(font, c);
+        total += getMainGlyphWidth(font, c);
     }
     rem = total % 8;
     total /= 8;
@@ -243,20 +243,20 @@ s32 func_0206e434(s32 font, u16 *text) {
 }
 
 /* Shows message 0x98 with a choice and goes on by the answer. */
-void func_0206e38c(struct LinkSession *session) {
+void stepLinkStartPrompt(struct LinkSession *session) {
     switch (session->step) {
         case 0:
             openFarmMessage(0x98, 1, 8, 5, 5, 4);
             session->step += 1;
             break;
         case 1:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     session->state += 1;
                     break;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     session->state += 9;
                     break;
             }

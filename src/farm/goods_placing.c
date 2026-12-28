@@ -36,7 +36,7 @@
 
 /* The farm's goods list task: shows the farm's goods, lets the player sort and pick one, and opens
  * its panel or deletes it. */
-void func_ov005_0228e23c(void) {
+void tickFarmGoodsListTask(void) {
     struct Task0228e23c *task;
     struct Farm *farm;
     struct Window *window;
@@ -57,7 +57,7 @@ void func_ov005_0228e23c(void) {
     }
     switch (task->state) {
         case 0:
-            task->gfxSlot = func_020aa1a4(0x53, -1, 0xB);
+            task->gfxSlot = loadSubFontFileSlot(0x53, -1, 0xB);
             if (task->unk50 == 0) {
                 task->sprite = createLoopingMainSprite(0x1D0, 0, 0xC0, 8, 0, 0x80, 2, 2);
             } else {
@@ -77,7 +77,7 @@ void func_ov005_0228e23c(void) {
             task->state = 0x64;
         case 0x64:
             farm = getFarm(task->slot);
-            func_020aa2e4(&unk15, &unk14);
+            getSubWindowBackgrounds(&unk15, &unk14);
             restoreSubPalette(0xC0, 0x10);
             for (i = 0; i < 8; i++) {
                 task->entries[i] = 0xFF;
@@ -107,7 +107,7 @@ void func_ov005_0228e23c(void) {
             params.unk16       = 0x138;
             params.unk18       = 6;
             params.callback    = NULL;
-            data_021e5c94      = func_020a91c4(&params);
+            data_021e5c94      = createWindow(&params);
             window             = getWindow(data_021e5c94);
             window->sprites[0] = createLoopingMainSprite(0x1D7, 0x88, 4, 0, 0, (s16) ((unk14 + 1) << 6), (u16) (unk14 + 1), 0);
             window->sprites[1] = createLoopingMainSprite(0x1DA, 0x10, 0x88, 1, 0, (s16) ((unk14 + 1) << 6), (u16) (unk14 + 1),
@@ -131,14 +131,14 @@ void func_ov005_0228e23c(void) {
             data_ov005_022a1e00.map    = (void *) -1;
             data_ov005_022a1e00.unk24  = 0x7E;
             data_ov005_022a1e00.unk26  = 1;
-            func_020a6b10(&data_ov005_022a1e00);
+            initTextCanvas(&data_ov005_022a1e00);
             formatNumber(task->count, 2, text, 0);
             text[2] = 0xB;
             formatNumber(0x32, 2, text + 3, 0);
-            func_020a5304(&data_ov005_022a1e00, text);
-            func_020a5a2c(&data_ov005_022a1e00, 0x3E7, 0x3E7);
-            func_ov005_0228bb40((u8) task->sort, task->count, task->order);
-            func_ov005_0228b650(data_021e5c94, task->sort, task->scroll, task->count, task->order, task->sprites, 0, 0xC, 2);
+            printExpandedText(&data_ov005_022a1e00, text);
+            drawTextCanvasSprites(&data_ov005_022a1e00, 0x3E7, 0x3E7);
+            sortGoodsEntries((u8) task->sort, task->count, task->order);
+            drawGoodsListRows(data_021e5c94, task->sort, task->scroll, task->count, task->order, task->sprites, 0, 0xC, 2);
             task->state++;
             break;
         case 0x65:
@@ -147,18 +147,18 @@ void func_ov005_0228e23c(void) {
             break;
         case 0xC8:
             window        = getWindow(data_021e5c94);
-            data_021e5cac = createButtonGroup(1, (s16) (task->cursor + 3), func_ov005_0228c1c0);
-            task->buttonActions[func_020b139c(task->sprite, 8, data_021e5cac)]       = 0;
-            task->buttonActions[func_020b139c(window->sprites[4], 8, data_021e5cac)] = 1;
-            task->buttonActions[func_020b139c(window->sprites[5], 8, data_021e5cac)] = 2;
+            data_021e5cac = createButtonGroup(1, (s16) (task->cursor + 3), onGoodsListButton);
+            task->buttonActions[addSpriteButton(task->sprite, 8, data_021e5cac)]       = 0;
+            task->buttonActions[addSpriteButton(window->sprites[4], 8, data_021e5cac)] = 1;
+            task->buttonActions[addSpriteButton(window->sprites[5], 8, data_021e5cac)] = 2;
             for (i = 0; i < 6 && i < task->count; i++) {
                 task->buttonActions[addRectButton((s16) (window->x * 8), (s16) ((window->y + 1 + i * 2) * 8), 0xE0, 0x10, 0,
                                                   data_021e5cac)] = i + 3;
             }
-            task->buttonActions[func_020b139c(window->sprites[1], 8, data_021e5cac)] = 9;
-            task->buttonActions[func_020b139c(window->sprites[2], 8, data_021e5cac)] = 10;
+            task->buttonActions[addSpriteButton(window->sprites[1], 8, data_021e5cac)] = 9;
+            task->buttonActions[addSpriteButton(window->sprites[2], 8, data_021e5cac)] = 10;
             if (task->count != 0) {
-                data_021e5c98 = func_020839c8((s16) (task->cursor + 0xCA), 1, 0x7FFF, 0x50, 1, 2, 0x2710);
+                data_021e5c98 = startSubPaletteBlink((s16) (task->cursor + 0xCA), 1, 0x7FFF, 0x50, 1, 2, 0x2710);
             }
             data_021e5ca8 = -1;
             task->state   = 0x12C;
@@ -200,7 +200,7 @@ void func_ov005_0228e23c(void) {
                             data_021e5c98 = -1;
                         }
                         for (i = 0; i < 0x12; i++) {
-                            func_ov005_0228c798(&task->sprites[i]);
+                            freeSubSpriteSlot(&task->sprites[i]);
                         }
                         closeWindowAndClear(&data_021e5c94);
                         task->state = 0x1F4;
@@ -222,7 +222,7 @@ void func_ov005_0228e23c(void) {
             }
             break;
         case 0x1F4:
-            placement          = (struct GoodsPlacement *) createTask(func_ov005_0228da2c, 0x10F);
+            placement          = (struct GoodsPlacement *) createTask(tickGoodsPlacementTask, 0x10F);
             data_021e5cc4      = getTaskId(placement);
             placement->state   = 0;
             placement->wait    = 0;
@@ -235,22 +235,22 @@ void func_ov005_0228e23c(void) {
             if (data_021e5ca8 == -1) {
                 break;
             }
-            func_ov005_0228c7f0();
+            closeGoodsPanel();
             task->state = 0x64;
             task->wait  = 8;
             break;
         case 0x258:
-            setTextArg(0, func_0209d378(getFarmGoodsDataById(task->selected)));
+            setTextArg(0, getFarmGoodsName(getFarmGoodsDataById(task->selected)));
             openFarmMessage(0x5F, 1, -1, 0xD, 9, 0);
             task->state++;
             break;
         case 0x259:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case -1:
                     break;
                 case 0:
-                    func_020ac6f8();
-                    func_ov005_0228c7f0();
+                    closeMessageWindow();
+                    closeGoodsPanel();
                     deleteFarmGoods(task->selected);
                     closeButtonGroup(data_021e5cac);
                     data_021e5cac = 0;
@@ -259,7 +259,7 @@ void func_ov005_0228e23c(void) {
                         data_021e5c98 = -1;
                     }
                     for (i = 0; i < 0x12; i++) {
-                        func_ov005_0228c798(&task->sprites[i]);
+                        freeSubSpriteSlot(&task->sprites[i]);
                     }
                     closeWindowAndClear(&data_021e5c94);
                     task->cursor = 0;
@@ -269,7 +269,7 @@ void func_ov005_0228e23c(void) {
                     break;
                 case 1:
                 case 0x270F:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     resumeButtonGroup(data_021e5cac);
                     data_021e5ca8 = -1;
                     task->state   = 0x12C;
@@ -282,10 +282,10 @@ void func_ov005_0228e23c(void) {
             task->state++;
             break;
         case 0x515:
-            if (func_020ac6b8() == -1) {
+            if (getMessageWindowResult() == -1) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             task->wait = 8;
             task->state++;
             break;
@@ -299,11 +299,11 @@ void func_ov005_0228e23c(void) {
                 stopSubPaletteEffects(data_021e5c98);
                 data_021e5c98 = -1;
             }
-            func_ov005_0228c798((u16 *) &task->sprite);
+            freeSubSpriteSlot((u16 *) &task->sprite);
             for (i = 0; i < 0x12; i++) {
-                func_ov005_0228c798(&task->sprites[i]);
+                freeSubSpriteSlot(&task->sprites[i]);
             }
-            func_ov005_0228c7f0();
+            closeGoodsPanel();
             closeWindowAndClear(&data_021e5c94);
             freeWindowImage(&data_ov005_022a1e00);
             releaseGfxSlot(task->gfxSlot);
@@ -318,7 +318,7 @@ void func_ov005_0228e23c(void) {
 
 /* The task of placing a good on the farm's layout: shows the layout's spots and actors, and places
  * the good where picked. */
-void func_ov005_0228da2c(void) {
+void tickGoodsPlacementTask(void) {
     struct FarmTaskState *farm;
     struct Task0228e23c *list;
     struct GoodsPlacement *task;
@@ -349,7 +349,7 @@ void func_ov005_0228da2c(void) {
             task->unk48 = 0;
             task->unk4A = 0;
             task->spot  = -1;
-            func_ov005_0228ac88();
+            freeFarmDigimonSubActors();
             group        = getFarm(farm->slot);
             kind         = getFarmKind(group->kind);
             task->layout = kind->layouts[group->layoutLevel - 1];
@@ -362,10 +362,10 @@ void func_ov005_0228da2c(void) {
                 task->buttons[i] = 0xFF;
             }
             task->result  = -1;
-            data_021e5cac = createButtonGroup(1, 0, func_ov005_0228d830);
-            func_ov005_0228d930(0x80, 0x60, task, farm);
+            data_021e5cac = createButtonGroup(1, 0, onGoodsPlacementButton);
+            createGoodsPlacementActors(0x80, 0x60, task, farm);
             getSubMapView(&viewX.value, &viewY.value, NULL, NULL);
-            task->buttons[0] = func_020b139c(list->sprite, 8, data_021e5cac);
+            task->buttons[0] = addSpriteButton(list->sprite, 8, data_021e5cac);
             for (i = 0; i < 8; i++) {
                 task->marks[i] = 0xFFFF;
                 if (data_ov005_022a1d5c[i][0] != 0xFFFF) {
@@ -374,9 +374,9 @@ void func_ov005_0228da2c(void) {
                 if (list->entries[i] == 0xFF) {
                     task->marks[i] = createSubSprite(0x1C3, (s16) (layout->goodsPos[i][0] - viewX.part.whole),
                                                      (s16) (layout->goodsPos[i][1] - viewY.part.whole), 0, 0);
-                    func_0203e848(task->marks[i], 0xFA);
+                    setSubSpriteUnk1D(task->marks[i], 0xFA);
                     setSubSpriteBgPriority(task->marks[i], 2);
-                    task->buttons[i + 9] = func_020b139c(task->marks[i], 8, data_021e5cac);
+                    task->buttons[i + 9] = addSpriteButton(task->marks[i], 8, data_021e5cac);
                 }
             }
             task->state++;
@@ -402,9 +402,9 @@ void func_ov005_0228da2c(void) {
                 }
             }
             if (task->unk46 == 1) {
-                func_ov005_0228586c((struct FarmTask *) farm, 0x244);
+                handleFarmScreenInput((struct FarmTask *) farm, 0x244);
             } else {
-                func_ov005_0228586c((struct FarmTask *) farm, 0x204);
+                handleFarmScreenInput((struct FarmTask *) farm, 0x204);
             }
             if (pressed & 0x300) {
                 task->unk48 = 0;
@@ -412,7 +412,7 @@ void func_ov005_0228da2c(void) {
                 task->unk4A = 1;
             }
             getSubMapView(&viewX.value, &viewY.value, NULL, NULL);
-            task->spot = func_ov005_0228d758(layout->goodsPos, 8, task, list, farm);
+            task->spot = findNearestFreeGoodsSpot(layout->goodsPos, 8, task, list, farm);
             if (task->unk46 == 1) {
                 if (getTouchHeld() != 0) {
                     if (task->spot != -1) {
@@ -465,18 +465,18 @@ void func_ov005_0228da2c(void) {
             break;
         case 0x1F5:
             freeSubSprite(task->unk42);
-            func_ov005_0228a8b8();
+            freeGoodsSubActors();
             getFarmLayout((s8) task->layout);
-            func_ov005_022860ec(task->slot, task->goodsId, (s8) task->spot);
+            addFarmGoodsToFarm(task->slot, task->goodsId, (s8) task->spot);
             task->wait = 8;
             task->state++;
             break;
         case 0x1F6:
-            func_ov005_0228d8f8(task);
+            freeGoodsPlacementActors(task);
             task->state = 0x2711;
             break;
         case 0x2710:
-            func_ov005_0228d8f8(task);
+            freeGoodsPlacementActors(task);
             task->state++;
         case 0x2711:
             closeButtonGroup(data_021e5cac);
@@ -494,13 +494,13 @@ void func_ov005_0228da2c(void) {
                 task->state = 0x2714;
                 break;
             }
-            func_ov005_0228ac88();
-            func_ov005_0228a8b8();
+            freeFarmDigimonSubActors();
+            freeGoodsSubActors();
             task->state = 0x2713;
             break;
         case 0x2713:
-            func_ov005_0228a980(findFarmSlot(data_ov005_022a1d0c));
-            func_ov005_0228ad10(findFarmSlot(data_ov005_022a1d0c));
+            createGoodsSubActors(findFarmSlot(data_ov005_022a1d0c));
+            createFarmDigimonSubActors(findFarmSlot(data_ov005_022a1d0c));
             task->state++;
             break;
         case 0x2714:
@@ -511,7 +511,7 @@ void func_ov005_0228da2c(void) {
 }
 
 /* Places the goods data's actors at (x, y) on the sub map and records the farm icon's position. */
-void func_ov005_0228d930(s16 x, s16 y, struct GoodsPlacement *task, struct FarmTaskState *farm) {
+void createGoodsPlacementActors(s16 x, s16 y, struct GoodsPlacement *task, struct FarmTaskState *farm) {
     struct FarmLayout *layout;
     struct FarmGoodsData *data;
     struct Actor *actor;
@@ -520,7 +520,7 @@ void func_ov005_0228d930(s16 x, s16 y, struct GoodsPlacement *task, struct FarmT
     s32 i;
 
     layout      = getFarmLayout((s8) task->layout);
-    data        = func_ov005_02293c14(task->goodsId);
+    data        = getFarmGoodsDataForId(task->goodsId);
     farm->iconX = x;
     farm->iconY = y;
     for (i = 0; i < 2; i++) {
@@ -528,16 +528,17 @@ void func_ov005_0228d930(s16 x, s16 y, struct GoodsPlacement *task, struct FarmT
     }
     getSubMapView(&viewX.value, &viewY.value, NULL, NULL);
     for (i = 0; i < 2 && data->actors[i] != 0xFFFF; i++) {
-        task->actors[i] = func_020c7ed8(data->actors[i], (s16) (x + viewX.part.whole), (s16) (y + viewY.part.whole), 0x28);
-        actor           = getSubActor(task->actors[i]);
-        actor->unk80    = 1;
-        actor->unk82    = 0x40;
+        task->actors[i] =
+            createSubActorInFreeSlot(data->actors[i], (s16) (x + viewX.part.whole), (s16) (y + viewY.part.whole), 0x28);
+        actor        = getSubActor(task->actors[i]);
+        actor->unk80 = 1;
+        actor->unk82 = 0x40;
         setActorAnimation(actor, 0);
     }
 }
 
 /* Frees the actors of the goods being placed. */
-void func_ov005_0228d8f8(struct GoodsPlacement *placement) {
+void freeGoodsPlacementActors(struct GoodsPlacement *placement) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -546,14 +547,14 @@ void func_ov005_0228d8f8(struct GoodsPlacement *placement) {
         if (actor == 0xFFFF) {
             return;
         }
-        func_020c6fb8(actor);
+        endSubActor(actor);
     }
 }
 
 /* The handler of the placing's touch buttons: B or button 0 cancels, A or a
  * touch picks the spot under the stylus. Plays sound 3 to cancel and 1 to
  * pick. */
-void func_ov005_0228d830(s16 touched, s16 cursor, struct ButtonGroup *buttons) {
+void onGoodsPlacementButton(s16 touched, s16 cursor, struct ButtonGroup *buttons) {
     struct GoodsPlacement *placement;
     u16 keys;
 
@@ -582,8 +583,8 @@ void func_ov005_0228d830(s16 touched, s16 cursor, struct ButtonGroup *buttons) {
 
 /* Finds the free layout spot nearest the farm's icon within 0x100 pixels of the sub map view, or
  * -1. */
-s32 func_ov005_0228d758(s16 (*positions)[2], s32 count, struct GoodsPlacement *task, struct Task0228e23c *list,
-                        struct FarmTaskState *farm) {
+s32 findNearestFreeGoodsSpot(s16 (*positions)[2], s32 count, struct GoodsPlacement *task, struct Task0228e23c *list,
+                             struct FarmTaskState *farm) {
     union Fixed16 viewX;
     union Fixed16 viewY;
     s32 i;
@@ -624,7 +625,7 @@ void openGoodsPanel(s32 goodsId, s8 view, s8 palette) {
         setGoodsPanelGoods(goodsId);
         return;
     }
-    panel         = createTask(func_ov005_0228d164, 0x10F);
+    panel         = createTask(tickGoodsPanelTask, 0x10F);
     data_021e5cb8 = getTaskId(panel);
     panel->state  = 0;
     panel->wait   = 0;

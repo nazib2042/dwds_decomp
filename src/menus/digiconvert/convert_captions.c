@@ -50,12 +50,12 @@ void tickConvert(void) {
     switch (task->state) {
         case 0x0:
             playBgm(0x1B);
-            func_02046f90(task);
+            showConvertSceneBackground(task);
             task->windows[0] = createMenuWindow(2, 1, 0x10, 7);
             task->windows[1] = createMenuWindow(0, 1, 1, 7);
             task->windows[2] = createMenuWindow(0xF, 1, 6, 0);
-            func_02046b38(task->species, 0x50, 0x10);
-            func_02046dc4(task);
+            setScanDigits(task->species, 0x50, 0x10);
+            showConvertedDigimon(task);
             playMovie((s16) task->unk2A, starts[task->unk2A], lasts[task->unk2A], -1);
             initMainBattleChrs(0x200);
             task->unk34 = createMainSprite(0x255, 0x80, 0x56, 0, 0);
@@ -87,7 +87,7 @@ void tickConvert(void) {
             break;
         case 0xA:
             clearMainSpriteFlags(task->unk34, 0x10);
-            func_020846bc((s16) ((task->unk26 << 4) + 0x900), 0x10, 0x1F);
+            shiftMainPalette((s16) ((task->unk26 << 4) + 0x900), 0x10, 0x1F);
             markMainPalettesDirty();
             task->state++;
             break;
@@ -98,7 +98,7 @@ void tickConvert(void) {
         case 0x14:
             task->unk22++;
             fade = (s16) (0x1F - task->unk22 / 2);
-            func_020846bc((s16) ((task->unk26 << 4) + 0x900), 0x10, fade);
+            shiftMainPalette((s16) ((task->unk26 << 4) + 0x900), 0x10, fade);
             markMainPalettesDirty();
             if (fade > 0) {
                 return;
@@ -111,7 +111,7 @@ void tickConvert(void) {
             break;
         case 0x1E:
             playSound(9);
-            task->unk40 = func_02045808(func_02045a54(0x14, -1), 0x100, 0, 8, -0x100, 0);
+            task->unk40 = startCaption(buildConvertCaption(0x14, -1), 0x100, 0, 8, -0x100, 0);
             task->state++;
             break;
         case 0x1F:
@@ -129,8 +129,8 @@ void tickConvert(void) {
         case 0x29:
             task->unk22++;
             fade = (s16) (task->unk22 / 3);
-            func_020846bc((s16) ((task->unk26 << 4) + 0x900), 0x10, fade);
-            func_020846bc(0x100, 0x100, fade);
+            shiftMainPalette((s16) ((task->unk26 << 4) + 0x900), 0x10, fade);
+            shiftMainPalette(0x100, 0x100, fade);
             markMainPalettesDirty();
             if (fade < 0x1F) {
                 return;
@@ -155,7 +155,7 @@ void tickConvert(void) {
             break;
         case 0x33:
             clearMainBattleChrFlags(1, 0x10);
-            func_020846bc((s16) ((task->unk28 << 8) + 0xA00), 0x100, 0x1F);
+            shiftMainPalette((s16) ((task->unk28 << 8) + 0xA00), 0x100, 0x1F);
             markMainPalettesDirty();
             task->state++;
             break;
@@ -166,7 +166,7 @@ void tickConvert(void) {
         case 0x3C:
             task->unk22++;
             fade = (s16) (0x1F - task->unk22);
-            func_020846bc(0x100, 0x100, fade);
+            shiftMainPalette(0x100, 0x100, fade);
             markMainPalettesDirty();
             if (fade > 0) {
                 return;
@@ -188,7 +188,7 @@ void tickConvert(void) {
         case 0x41:
             task->unk22++;
             fade = (s16) (0x1F - task->unk22);
-            func_020846bc((s16) ((task->unk28 << 8) + 0xA00), 0x100, fade);
+            shiftMainPalette((s16) ((task->unk28 << 8) + 0xA00), 0x100, fade);
             markMainPalettesDirty();
             if (fade > 0) {
                 return;
@@ -201,8 +201,8 @@ void tickConvert(void) {
             break;
         case 0x46:
             playSound(9);
-            task->unk40 = func_02045808(func_02045a54(0x15, task->species), 0x100, 0, 8, -0x100, 1);
-            task->unk44 = func_02045808(func_02045a54(0x16, task->species), 0, 0xAC, 0xF8, 0x200, 1);
+            task->unk40 = startCaption(buildConvertCaption(0x15, task->species), 0x100, 0, 8, -0x100, 1);
+            task->unk44 = startCaption(buildConvertCaption(0x16, task->species), 0, 0xAC, 0xF8, 0x200, 1);
             task->state++;
             break;
         case 0x47:
@@ -213,7 +213,7 @@ void tickConvert(void) {
             }
             break;
         case 0x50:
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             fadeOutSubPalette(0, 0x100, 0xFFFF, 0, 0x10);
             fadeOutSubPalette(0x900, 0x100, 0xFFFF, 0, 0x10);
             fadeOutSubPalette(0x100, 0x7FD, 0xFFFF, 0, 0x10);
@@ -221,7 +221,7 @@ void tickConvert(void) {
             task->state++;
             break;
         case 0x51:
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             if (isSubPaletteEffectRunning(-1) == 1) {
                 return;
             }
@@ -232,7 +232,7 @@ void tickConvert(void) {
             task->state++;
             break;
         case 0x52:
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             if (isSubPaletteEffectRunning(-1) == 1) {
                 return;
             }
@@ -243,7 +243,7 @@ void tickConvert(void) {
             task->state++;
             break;
         case 0x53:
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             if (isSubPaletteEffectRunning(-1) == 1) {
                 return;
             }
@@ -254,7 +254,7 @@ void tickConvert(void) {
             task->state++;
             break;
         case 0x54:
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             if (isSubPaletteEffectRunning(-1) == 1) {
                 return;
             }
@@ -265,7 +265,7 @@ void tickConvert(void) {
             task->state++;
             break;
         case 0x55:
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             if (isSubPaletteEffectRunning(-1) == 1) {
                 return;
             }
@@ -275,7 +275,7 @@ void tickConvert(void) {
             }
             createConvertedDigimon(task);
             clearScanPercent(task->species);
-            func_02046a18(task->species);
+            decrementScanPercentage(task->species);
             task->unk22 = 0;
             task->state++;
             break;
@@ -338,19 +338,19 @@ s32 getConvertedDigimon(void) {
 /* Makes the caption of index from the species' name and stage.
  * match depends on: copying the table as a struct gives the original's
  * halfword pair copy loop. */
-void *func_02045a54(s32 index, s32 species) {
+void *buildConvertCaption(s32 index, s32 species) {
     struct Array30 {
         u16 ids[30];
     };
     struct Array30 local = *(struct Array30 *) data_0210adc8;
     void *text;
 
-    text = func_0209cd08(local.ids[index]);
+    text = getMenuHelpText(local.ids[index]);
     if (species != -1) {
         setTextArg(0, getSpeciesShortName(species));
         setTextArg(1, getStageName((u16) getSpeciesStage(species)));
     }
-    return func_0209e344(text);
+    return expandText(text);
 }
 
 /* Empties the captions' slots. */
@@ -362,13 +362,13 @@ void initCaptions(void) {
     }
 }
 
-/* Sets up the sub screen's text slot 6 for the captions (func_020a9c40). */
+/* Sets up the sub screen's text slot 6 for the captions (loadMainFontEntry). */
 void initCaptionText(s32 unk0, s16 unk1) {
-    func_020a9c40(6, (s8) unk0, (s8) (unk1 + 0x10));
+    loadMainFontEntry(6, (s8) unk0, (s8) (unk1 + 0x10));
     data_021b4978 = unk1;
 }
 
 /* Frees the captions' text slot. */
 void freeCaptionText(void) {
-    func_020a98a8(6);
+    releaseMainGfxSlotsWithFile(6);
 }

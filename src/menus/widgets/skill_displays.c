@@ -151,7 +151,7 @@ struct SpeciesSkillLevels {
 };
 
 /* Opens the ability display of a skill in a window. */
-void func_02056940(s16 index, struct Params02056940 *params) {
+void openAbilityDisplay(s16 index, struct Params02056940 *params) {
     struct AbilityDisplayLayout *display = (struct AbilityDisplayLayout *) &ABILITY_DISPLAY[index];
     struct Window *window;
     struct SkillData *skill;
@@ -167,7 +167,7 @@ void func_02056940(s16 index, struct Params02056940 *params) {
     display->textX         = params->unk6;
     display->textY         = params->unk8;
     display->item          = params->item;
-    skill                  = func_020a1268(display->item);
+    skill                  = getSkillData(display->item);
     display->spritePalette = params->unkC;
     display->iconPalette   = params->unk10;
     display->palette       = params->unkE;
@@ -192,8 +192,8 @@ void func_02056940(s16 index, struct Params02056940 *params) {
             }
             if (skill != NULL) {
                 display->sprite =
-                    func_020a0d10(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
-                                  (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette, 0xFFFF);
+                    createSubSkillIconSprite(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
+                                             (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette, 0xFFFF);
             }
             display->sprite2 = createSubSprite(0x3C6, (s16) ((window->x + (display->x + 4)) * TILE_SIZE + 3),
                                                (s16) ((window->y + display->y) * TILE_SIZE), display->palette, 0);
@@ -206,9 +206,9 @@ void func_02056940(s16 index, struct Params02056940 *params) {
                 setMainSpriteAnim(display->sprites[i], 0, -1);
             }
             if (skill != NULL) {
-                display->sprite =
-                    func_020a0d88(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
-                                  (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette, 0xFFFF);
+                display->sprite = createMainSkillIconSprite(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
+                                                            (s16) ((window->y + (display->y + 4)) * TILE_SIZE),
+                                                            display->iconPalette, 0xFFFF);
             }
             display->sprite2 = createMainSprite(0x3C6, (s16) ((window->x + (display->x + 4)) * TILE_SIZE + 3),
                                                 (s16) ((window->y + display->y) * TILE_SIZE), display->palette, 0);
@@ -222,8 +222,8 @@ void func_02056940(s16 index, struct Params02056940 *params) {
                 setSubSpriteAnim(display->sprites[i], 0, -1);
             }
             if (skill != NULL) {
-                display->sprite = func_020a0d10(skill->unk04, (s16) ((display->x + 0xD) * TILE_SIZE),
-                                                (s16) ((display->y + 4) * TILE_SIZE), display->iconPalette, 0xFFFF);
+                display->sprite = createSubSkillIconSprite(skill->unk04, (s16) ((display->x + 0xD) * TILE_SIZE),
+                                                           (s16) ((display->y + 4) * TILE_SIZE), display->iconPalette, 0xFFFF);
             }
             display->sprite2 = createSubSprite(0x3C6, (s16) ((display->x + 4) * TILE_SIZE + 3), (s16) (display->y * TILE_SIZE),
                                                display->palette, 0);
@@ -235,8 +235,9 @@ void func_02056940(s16 index, struct Params02056940 *params) {
                 setMainSpriteAnim(display->sprites[i], 0, -1);
             }
             if (skill != NULL) {
-                display->sprite = func_020a0d88(skill->unk04, (s16) ((display->x + 0xD) * TILE_SIZE),
-                                                (s16) ((display->y + 4) * TILE_SIZE), display->iconPalette, 0xFFFF);
+                display->sprite =
+                    createMainSkillIconSprite(skill->unk04, (s16) ((display->x + 0xD) * TILE_SIZE),
+                                              (s16) ((display->y + 4) * TILE_SIZE), display->iconPalette, 0xFFFF);
             }
             display->sprite2 = createMainSprite(0x3C6, (s16) ((display->x + 4) * TILE_SIZE + 3),
                                                 (s16) (display->y * TILE_SIZE), display->palette, 0);
@@ -294,7 +295,7 @@ void freeAbilityDisplaySprites(s16 index) {
 }
 
 /* Sets the ability display's unkA and has it drawn again. */
-void func_02056788(s16 index, u16 value) {
+void setAbilityDisplayItem(s16 index, u16 value) {
     struct AbilityDisplay *display = &ABILITY_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -305,7 +306,7 @@ void func_02056788(s16 index, u16 value) {
 
 /* Redraws the ability display: places its sprites, then, when it changed, its
  * palette, icon and images. */
-void func_02055de4(void) {
+void redrawAbilityDisplay(void) {
     /* match depends on the declaration order and on text holding both the
      * skill text and the number buffers: they give the original registers. */
     struct Window *window;
@@ -319,7 +320,7 @@ void func_02055de4(void) {
     if (!(display->flags & PANEL_IN_USE)) {
         return;
     }
-    skill = func_020a1268(display->item);
+    skill = getSkillData(display->item);
     if (skill == NULL) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             addSubSpriteFlags(display->sprite, 0x10);
@@ -422,21 +423,23 @@ void func_02055de4(void) {
     }
     if (skill != NULL) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
-            func_020a0d10(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
-                          (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette, (u16) display->sprite);
+            createSubSkillIconSprite(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
+                                     (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette,
+                                     (u16) display->sprite);
             range = (struct SkillRangeBits *) &skill->range;
             colorCompareRows((u8) range->cool, (u8) range->row0, (u8) range->row1, (u8) range->row2, (u8) range->row3,
                              (u8) range->row4, display->palette, 1);
         } else {
-            func_020a0d88(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
-                          (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette, (u16) display->sprite);
+            createMainSkillIconSprite(skill->unk04, (s16) ((window->x + (display->x + 0xD)) * TILE_SIZE),
+                                      (s16) ((window->y + (display->y + 4)) * TILE_SIZE), display->iconPalette,
+                                      (u16) display->sprite);
             range = (struct SkillRangeBits *) &skill->range;
             colorCompareRows((u8) range->cool, (u8) range->row0, (u8) range->row1, (u8) range->row2, (u8) range->row3,
                              (u8) range->row4, display->palette, 0);
         }
     }
-    func_020a8a98(display->window, display->x, display->y, 0xE, 0xB, 0);
-    func_020a5848();
+    fillWindowMap24(display->window, display->x, display->y, 0xE, 0xB, 0);
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
@@ -459,9 +462,9 @@ void func_02055de4(void) {
     image->pixels = allocVramTransferData(0x280);
     image->map    = allocVramTransferData(0x28);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, display->textX, display->textY, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, display->textX, display->textY, display->window);
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
         memset(&display->images[1], 0, sizeof(struct WindowImage));
@@ -484,9 +487,9 @@ void func_02055de4(void) {
     image->pixels = allocVramTransferData(0x100);
     image->map    = allocVramTransferData(0x10);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, (s16) (display->x + 0xB), display->y, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) (display->x + 0xB), display->y, display->window);
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
         memset(&display->images[2], 0, sizeof(struct WindowImage));
@@ -514,9 +517,9 @@ void func_02055de4(void) {
     image->pixels = allocVramTransferData(0x100);
     image->map    = allocVramTransferData(0x10);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, (s16) (display->x + 5), (s16) (display->y + 2), display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) (display->x + 5), (s16) (display->y + 2), display->window);
     if (display->images[3].width != 0 && display->images[3].height != 0) {
         freeWindowImage(&display->images[3]);
         memset(&display->images[3], 0, sizeof(struct WindowImage));
@@ -532,15 +535,15 @@ void func_02055de4(void) {
         image->pixels = allocVramTransferData(0x9C0);
         image->map    = allocVramTransferData(0x9C);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 1), (s16) (display->y + 5), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 1), (s16) (display->y + 5), display->window);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Opens the ability list display of a Digimon in a window. */
-void func_02054e00(s16 index, struct Params02054e00 *params) {
+void openAbilityListDisplay(s16 index, struct Params02054e00 *params) {
     /* match depends on the declaration order, the -2 row values and on text
      * holding the value pointers: they give the original stack and registers. */
     struct SpeciesData *species;
@@ -578,14 +581,14 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
         window = getWindow(display->window);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->skills[i]);
+                skill = getSkillData(display->digimon->skills[i]);
                 if (skill != NULL) {
-                    display->icons[i] = func_020a0d10(skill->unk04, (s16) ((window->x + (display->x + 2)) * TILE_SIZE),
-                                                      (s16) ((window->y + (display->y + 3)) * TILE_SIZE + i * 0x10),
-                                                      display->iconPalette, 0xFFFF);
-                    display->rows[i]  = createSubSprite(0x3C6, (s16) ((window->x + (display->x + 0x11)) * TILE_SIZE),
-                                                        (s16) ((window->y + (display->y + 1)) * TILE_SIZE + i * 0x10),
-                                                        display->palettes[i], 0);
+                    display->icons[i] = createSubSkillIconSprite(
+                        skill->unk04, (s16) ((window->x + (display->x + 2)) * TILE_SIZE),
+                        (s16) ((window->y + (display->y + 3)) * TILE_SIZE + i * 0x10), display->iconPalette, 0xFFFF);
+                    display->rows[i] = createSubSprite(0x3C6, (s16) ((window->x + (display->x + 0x11)) * TILE_SIZE),
+                                                       (s16) ((window->y + (display->y + 1)) * TILE_SIZE + i * 0x10),
+                                                       display->palettes[i], 0);
                 }
             }
             display->sprites[0] = createSubSprite(0x3CB, (s16) ((window->x + (display->x + 0xE)) * TILE_SIZE),
@@ -603,14 +606,14 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
                                                (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), display->palette6, 0);
         } else {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->skills[i]);
+                skill = getSkillData(display->digimon->skills[i]);
                 if (skill != NULL) {
-                    display->icons[i] = func_020a0d88(skill->unk04, (s16) ((window->x + (display->x + 2)) * TILE_SIZE),
-                                                      (s16) ((window->y + (display->y + 3)) * TILE_SIZE + i * 0x10),
-                                                      display->iconPalette, 0xFFFF);
-                    display->rows[i]  = createMainSprite(0x3C6, (s16) ((window->x + (display->x + 0x11)) * TILE_SIZE),
-                                                         (s16) ((window->y + (display->y + 1)) * TILE_SIZE + i * 0x10),
-                                                         display->palettes[i], 0);
+                    display->icons[i] = createMainSkillIconSprite(
+                        skill->unk04, (s16) ((window->x + (display->x + 2)) * TILE_SIZE),
+                        (s16) ((window->y + (display->y + 3)) * TILE_SIZE + i * 0x10), display->iconPalette, 0xFFFF);
+                    display->rows[i] = createMainSprite(0x3C6, (s16) ((window->x + (display->x + 0x11)) * TILE_SIZE),
+                                                        (s16) ((window->y + (display->y + 1)) * TILE_SIZE + i * 0x10),
+                                                        display->palettes[i], 0);
                 }
             }
             display->sprites[0] = createMainSprite(0x3CB, (s16) ((window->x + (display->x + 0xE)) * TILE_SIZE),
@@ -630,11 +633,11 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
     } else {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->skills[i]);
+                skill = getSkillData(display->digimon->skills[i]);
                 if (skill != NULL) {
-                    display->icons[i] =
-                        func_020a0d10(skill->unk04, (s16) ((display->x + 2) * TILE_SIZE),
-                                      (s16) ((display->y + 3) * TILE_SIZE + i * 0x10), display->iconPalette, 0xFFFF);
+                    display->icons[i] = createSubSkillIconSprite(skill->unk04, (s16) ((display->x + 2) * TILE_SIZE),
+                                                                 (s16) ((display->y + 3) * TILE_SIZE + i * 0x10),
+                                                                 display->iconPalette, 0xFFFF);
                     display->rows[i] =
                         createSubSprite(0x3C6, (s16) ((display->x + 0x11) * TILE_SIZE),
                                         (s16) ((display->y + 1) * TILE_SIZE + i * 0x10), display->palettes[i], 0);
@@ -655,11 +658,11 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
                                                (s16) ((display->y + 0xE) * TILE_SIZE), display->palette6, 0);
         } else {
             for (i = 0; i < 6; i++) {
-                skill = func_020a1268(display->digimon->skills[i]);
+                skill = getSkillData(display->digimon->skills[i]);
                 if (skill != NULL) {
-                    display->icons[i] =
-                        func_020a0d88(skill->unk04, (s16) ((display->x + 2) * TILE_SIZE),
-                                      (s16) ((display->y + 3) * TILE_SIZE + i * 0x10), display->iconPalette, 0xFFFF);
+                    display->icons[i] = createMainSkillIconSprite(skill->unk04, (s16) ((display->x + 2) * TILE_SIZE),
+                                                                  (s16) ((display->y + 3) * TILE_SIZE + i * 0x10),
+                                                                  display->iconPalette, 0xFFFF);
                     display->rows[i] =
                         createMainSprite(0x3C6, (s16) ((display->x + 0x11) * TILE_SIZE),
                                          (s16) ((display->y + 1) * TILE_SIZE + i * 0x10), display->palettes[i], 0);
@@ -681,7 +684,7 @@ void func_02054e00(s16 index, struct Params02054e00 *params) {
         }
     }
     for (i = 0; i < 6; i++) {
-        skill = func_020a1268(display->digimon->skills[i]);
+        skill = getSkillData(display->digimon->skills[i]);
         if (skill != NULL) {
             if (display->digimon->unk62[i] == NO_ITEM) {
                 if (display->digimon->level >= *((u8 *) ((u32) species + i) + 0x34)) {
@@ -832,7 +835,7 @@ void closeAbilityListDisplay(s16 index) {
 }
 
 /* Frees the ability list display's sprites. */
-void func_02054cb8(s16 index) {
+void freeAbilityListDisplaySprites(s16 index) {
     struct AbilityListDisplayLayout *display = (struct AbilityListDisplayLayout *) &ABILITY_LIST_DISPLAY[index];
     s32 i;
 
@@ -863,7 +866,7 @@ void func_02054cb8(s16 index) {
 }
 
 /* Fills the ability list display's rows and texts from its Digimon. */
-void func_020549a8(s16 index, struct Digimon *digimon) {
+void fillAbilityListDisplay(s16 index, struct Digimon *digimon) {
     /* match depends on the declaration order and on text holding both value
      * pointers: the compiler hoists the pointer loads out of the two loops. */
     struct SpeciesData *species;
@@ -880,7 +883,7 @@ void func_020549a8(s16 index, struct Digimon *digimon) {
     display->digimon = digimon;
     species          = loadSpeciesData(digimon->species);
     for (i = 0; i < 6; i++) {
-        skill = func_020a1268(display->digimon->skills[i]);
+        skill = getSkillData(display->digimon->skills[i]);
         if (skill != NULL) {
             if (display->digimon->unk62[i] == NO_ITEM) {
                 if (display->digimon->level >= *((u8 *) ((u32) species + i) + 0x34)) {
@@ -941,7 +944,7 @@ void func_020549a8(s16 index, struct Digimon *digimon) {
 }
 
 /* Toggles the ability list display's secondary rows and has it filled again. */
-void func_02054808(s16 index, struct Digimon *digimon) {
+void toggleAbilityListDisplay(s16 index, struct Digimon *digimon) {
     struct AbilityListDisplayLayout *display = (struct AbilityListDisplayLayout *) &ABILITY_LIST_DISPLAY[index];
     s32 i;
 
@@ -982,12 +985,12 @@ void func_02054808(s16 index, struct Digimon *digimon) {
             clearMainSpriteFlags(display->sprites[3], 0x10);
         }
     }
-    func_020549a8(index, digimon);
+    fillAbilityListDisplay(index, digimon);
 }
 
 /* Redraws the ability list display: places its sprites, then, when it
  * changed, its palette, icons and text lists. */
-void func_02053bf4(void) {
+void redrawAbilityListDisplay(void) {
     struct SpeciesData *species;
     struct AbilityListDisplayLayout *display = (struct AbilityListDisplayLayout *) &ABILITY_LIST_DISPLAY[0];
     struct Window *window;
@@ -1046,7 +1049,7 @@ void func_02053bf4(void) {
             }
         } else {
             for (i = 0; i < 6; i++) {
-                func_020a1268(display->digimon->skills[i]);
+                getSkillData(display->digimon->skills[i]);
                 sprite = getMainSprite(display->icons[i]);
                 if (sprite != NULL) {
                     sprite->x = (display->x + 2) * TILE_SIZE;
@@ -1187,7 +1190,7 @@ void func_02053bf4(void) {
         for (i = 0; i < 6; i++) {
             u16 *color;
             u16 *base;
-            skill = func_020a1268(display->digimon->skills[i]);
+            skill = getSkillData(display->digimon->skills[i]);
             color = getSubPaletteColor((s16) (display->palettes[i] * 0x10 + 0x900));
             /* The game takes the main palette base on the sub screen too. */
             base = getMainPaletteBase((s16) (display->palettes[i] * 0x10 + 0x900));
@@ -1215,7 +1218,7 @@ void func_02053bf4(void) {
         for (i = 0; i < 6; i++) {
             u16 *color;
             u16 *base;
-            skill = func_020a1268(display->digimon->skills[i]);
+            skill = getSkillData(display->digimon->skills[i]);
             color = getMainPaletteColor((s16) (display->palettes[i] * 0x10 + 0x900));
             base  = getMainPaletteBase((s16) (display->palettes[i] * 0x10 + 0x900));
             MIi_CpuCopy16(base, color, 0x20);
@@ -1239,7 +1242,7 @@ void func_02053bf4(void) {
             }
         }
     }
-    func_020a8a98(display->window, display->x, display->y, 0x1C, 0xE, 0);
+    fillWindowMap24(display->window, display->x, display->y, 0x1C, 0xE, 0);
     redrawTextList(display->textLists[0]);
     redrawTextList(display->textLists[1]);
     if (display->toggle == 0) {
@@ -1250,7 +1253,7 @@ void func_02053bf4(void) {
 }
 
 /* Opens the move display of a move in a window. */
-void func_020539ac(s16 index, struct Params020539ac *params) {
+void openMoveDisplay(s16 index, struct Params020539ac *params) {
     struct MoveDisplayLayout *display = (struct MoveDisplayLayout *) &MOVE_DISPLAY[index];
     struct Window *window;
 
@@ -1265,7 +1268,7 @@ void func_020539ac(s16 index, struct Params020539ac *params) {
     display->textY  = params->unk8;
     display->item   = params->unkA;
     display->unkC   = params->unkC;
-    func_020a1250(display->item);
+    getAbilityData(display->item);
     display->palette     = params->unk10;
     display->bgPriority  = params->unk12;
     display->imageBg     = params->unk14;
@@ -1337,7 +1340,7 @@ void freeMoveDisplaySprite(s16 index) {
 }
 
 /* Sets the move display's unkA and unkC and has it drawn again. */
-void func_02053868(s16 index, u16 value, s32 source) {
+void setMoveDisplayMoveAndSpecies(s16 index, u16 value, s32 source) {
     struct MoveDisplayLayout *display = (struct MoveDisplayLayout *) &MOVE_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -1349,7 +1352,7 @@ void func_02053868(s16 index, u16 value, s32 source) {
 
 /* Redraws the move display: places its sprite, then, when it changed, its
  * palette and images. */
-void func_020534b4(void) {
+void redrawMoveDisplay(void) {
     struct MoveDisplayLayout *display = (struct MoveDisplayLayout *) &MOVE_DISPLAY[0];
     struct Window *window;
     struct WindowImage *image;
@@ -1359,7 +1362,7 @@ void func_020534b4(void) {
     if (!(display->flags & PANEL_IN_USE)) {
         return;
     }
-    func_020a1250(display->item);
+    getAbilityData(display->item);
     if (display->window == 0xFF) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             sprite = getSubSprite(display->sprite);
@@ -1386,12 +1389,12 @@ void func_020534b4(void) {
         return;
     }
     display->flags &= ~PANEL_CHANGED;
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
     if (display->item == 0xFFFF) {
         redrawWindow(display->window);
         return;
     }
-    func_020a5848();
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
@@ -1406,9 +1409,9 @@ void func_020534b4(void) {
     image->pixels = allocVramTransferData(0x240);
     image->map    = allocVramTransferData(0x24);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, display->textX, display->textY, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, display->textX, display->textY, display->window);
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
         memset(&display->images[1], 0, sizeof(struct WindowImage));
@@ -1423,9 +1426,9 @@ void func_020534b4(void) {
     image->pixels = allocVramTransferData(0x1180);
     image->map    = allocVramTransferData(0x118);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, display->x, display->y, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, display->x, display->y, display->window);
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
         memset(&display->images[2], 0, sizeof(struct WindowImage));
@@ -1445,15 +1448,15 @@ void func_020534b4(void) {
         image->pixels = allocVramTransferData(0x200);
         image->map    = allocVramTransferData(0x20);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 5), (s16) (display->y + 0xA), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 5), (s16) (display->y + 0xA), display->window);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Opens the move list display of a Digimon in a window. */
-void func_02053200(s16 index, struct Params02053200 *params) {
+void openMoveListDisplay(s16 index, struct Params02053200 *params) {
     /* match depends on the declaration order and the inverted test below:
      * they give display, i, params and the -1 constant their registers. */
     s32 i;
@@ -1494,7 +1497,7 @@ void func_02053200(s16 index, struct Params02053200 *params) {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (func_020a1250((u16) display->digimon->abilities[i]) != NULL) {
+        if (getAbilityData((u16) display->digimon->abilities[i]) != NULL) {
             display->names[i]     = getAbilityName(display->digimon->abilities[i]);
             display->namesRows[i] = i;
         } else {
@@ -1547,7 +1550,7 @@ void freeMoveListDisplaySprite(s16 index) {
 }
 
 /* Fills the move list display's ability names from its Digimon. */
-void func_020530ec(s16 index, struct Digimon *digimon) {
+void fillMoveListDisplay(s16 index, struct Digimon *digimon) {
     /* match depends on the declaration order and the inverted test below:
      * they give display r4, i r5 and the -1 constant r6. */
     s32 i;
@@ -1559,7 +1562,7 @@ void func_020530ec(s16 index, struct Digimon *digimon) {
     display->flags |= PANEL_CHANGED;
     display->digimon = digimon;
     for (i = 0; i < 4; i++) {
-        if (func_020a1250((u16) display->digimon->abilities[i]) != NULL) {
+        if (getAbilityData((u16) display->digimon->abilities[i]) != NULL) {
             display->names[i]     = getAbilityName(display->digimon->abilities[i]);
             display->namesRows[i] = i;
         } else {

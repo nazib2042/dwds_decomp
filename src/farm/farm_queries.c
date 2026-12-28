@@ -65,7 +65,7 @@ void countFarmDigimonByStage(s32 id, s32 *counts, s32 unk) {
 }
 
 /* How many digimon of the farm with an id have value in their species. */
-s32 func_ov005_02294d9c(s32 id, s32 value) {
+s32 countFarmDigimonWithSpecies(s32 id, s32 value) {
     struct Farm *farm = getFarmById(id);
     s32 member;
     s32 i;
@@ -84,8 +84,8 @@ s32 func_ov005_02294d9c(s32 id, s32 value) {
     return count;
 }
 
-/* How many digimon of the farm with an id have bit 1 of func_020a2ca8. */
-s32 func_ov005_02294d4c(s32 id) {
+/* How many digimon of the farm with an id have bit 1 of getDigimonStatusBitsById. */
+s32 countFarmDigimonWithStatusBit1(s32 id) {
     struct Farm *farm = getFarmById(id);
     s32 member;
     s32 i;
@@ -95,7 +95,7 @@ s32 func_ov005_02294d4c(s32 id) {
         return 0;
     }
     for (i = 0, count = 0; i < FARM_SLOT_COUNT && (member = farm->digimon[i]) != 0; i++) {
-        if (func_020a2ca8(member) & 2) {
+        if (getDigimonStatusBitsById(member) & 2) {
             count++;
         }
     }
@@ -175,7 +175,7 @@ struct Farm *findDigimonFarm(s32 id) {
 }
 
 /* The farm the digimon of a record is in, or NULL. */
-struct Farm *func_ov005_02294be4(s16 index) {
+struct Farm *findFarmOfDigimonAt(s16 index) {
     return findDigimonFarm(((struct Digimon *) getDigimonAt(index))->id);
 }
 

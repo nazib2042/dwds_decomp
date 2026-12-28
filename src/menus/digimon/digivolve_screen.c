@@ -61,7 +61,7 @@ struct ShortName {
     u8 bytes[0x10];
 };
 
-/* What func_ov006_02290eac sets a status panel up from. */
+/* What showDigivolvePanel sets a status panel up from. */
 struct DigivolvePanelParams {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -75,14 +75,14 @@ struct DigivolvePanelParams {
     /* 0x1E */ u16 textFlags;
 };
 
-/* A digivolve condition in a species' record (func_020a137c). */
+/* A digivolve condition in a species' record (loadDigivolutionData). */
 struct DigivolveCondition {
     /* 0x0 */ s32 type;
     /* 0x4 */ s16 value;
     /* 0x6 */ s16 unk6;
 };
 
-/* A species' digivolution record (func_020a137c): the three next forms and
+/* A species' digivolution record (loadDigivolutionData): the three next forms and
  * three conditions for each. */
 struct DigivolutionRecord {
     /* 0x0 */ s32 nextSpecies[3];
@@ -97,8 +97,8 @@ void openDigivolveScreen(struct Digimon *digimon) {
     loadOverlay(3);
     closeDebugPrint();
     stopDebugPrint();
-    func_ov006_022905bc();
-    func_020a3454(7);
+    resetDigivolveWindowFrames();
+    setupDisplayModeScreens(7);
     startMainActorTaskWithVram(0x180);
     startSubActorTaskWithVram(0x180);
     screen                    = (struct DigivolveScreen *) createTask(tickDigivolveScreen, 0x11B);
@@ -145,14 +145,14 @@ void openDigivolveScreen(struct Digimon *digimon) {
 
 /* Sets up the digivolution screen again after a screen opened over it has
  * closed. */
-void func_ov006_02297714(void) {
+void restoreDigivolveScreen(void) {
     struct DigivolveScreen *screen;
     s32 i;
 
-    func_ov006_022905bc();
+    resetDigivolveWindowFrames();
     closeDebugPrint();
     stopDebugPrint();
-    func_020a3454(7);
+    setupDisplayModeScreens(7);
     startMainActorTaskWithVram(0x180);
     startSubActorTaskWithVram(0x180);
     screen             = DIGIVOLVE_SCREEN;
@@ -198,8 +198,8 @@ void closeDigivolveScreen(struct DigivolveScreen *screen) {
     void *block;
 
     closeBackButton();
-    func_ov006_02291d78(screen);
-    func_ov006_022938f0(screen);
+    clearDigivolvePreviewText(screen);
+    hideDigivolveSelectedName(screen);
     freeMainSprites();
     freeSubSprites();
     deleteMainActors();
@@ -244,16 +244,16 @@ void closeDigivolveScreen(struct DigivolveScreen *screen) {
     heapFree(block);
     block = screen->menu;
     heapFree(block);
-    func_ov006_02296e1c();
+    clearDigivolveScreens();
     freeTextBank();
 }
 
 /* The lighter teardown of closeDigivolveScreen, which keeps the tree. */
-void func_ov006_022974fc(struct DigivolveScreen *screen) {
+void freeDigivolveScreenKeepingTree(struct DigivolveScreen *screen) {
     closeBackButton();
     freeMainSprites();
     deleteMainActors();
-    func_ov006_02296fbc(screen);
+    freeDigivolveMainBgs(screen);
     if (screen->treeButtons != -1) {
         closeButtonGroup(screen->treeButtons);
         screen->treeButtons = -1;
@@ -270,7 +270,7 @@ void func_ov006_022974fc(struct DigivolveScreen *screen) {
         closeWindow(screen->unk58);
         screen->unk58 = 0xFF;
     }
-    func_ov006_02296dbc();
+    clearDigivolveMainScreen();
     freeTextBank();
 }
 
@@ -288,19 +288,19 @@ void onDigivolveScreenEnd(void) {}
 void loadDigivolveScreenBgs(struct DigivolveScreen *screen) {
     const char **files;
 
-    files                           = func_0204871c(3);
+    files                           = getBgGraphicsFiles(3);
     screen->work->bg[0].paletteFile = loadPaletteFile(&screen->work->bg[0].palette, files[0]);
     screen->work->bg[0].charFile    = loadCharFile(&screen->work->bg[0].chars, files[1]);
     screen->work->bg[0].screenFile  = loadScreenFile(&screen->work->bg[0].screen, files[2]);
     screen->work->bg[1].paletteFile = loadPaletteFile(&screen->work->bg[1].palette, files[0]);
     screen->work->bg[1].charFile    = loadCharFile(&screen->work->bg[1].chars, files[1]);
     screen->work->bg[1].screenFile  = loadScreenFile(&screen->work->bg[1].screen, files[2]);
-    files                           = func_0204871c(4);
+    files                           = getBgGraphicsFiles(4);
     screen->work->bg[2].paletteFile = loadPaletteFile(&screen->work->bg[2].palette, files[0]);
     screen->work->bg[2].charFile    = loadCharFile(&screen->work->bg[2].chars, files[1]);
     screen->work->bg[2].screenFile  = loadScreenFile(&screen->work->bg[2].screen, files[2]);
-    func_020aa308(0, 1);
-    func_020aa340(0, 1);
+    setSubWindowBackgrounds(0, 1);
+    setMainWindowBackgrounds(0, 1);
     loadSubWindowFrame00InSlot(1, 2);
     loadMainWindowFrame00InSlot(0, 2);
 }
@@ -368,9 +368,9 @@ void freeDigivolveScreenBgs(struct DigivolveScreen *screen) {
     GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
 }
 
-/* The part of freeDigivolveScreenBgs that func_ov006_022974fc needs: the main
+/* The part of freeDigivolveScreenBgs that freeDigivolveScreenKeepingTree needs: the main
  * screen's palette effect, backgrounds 0 and 2 and the main window frame. */
-void func_ov006_02296fbc(struct DigivolveScreen *screen) {
+void freeDigivolveMainBgs(struct DigivolveScreen *screen) {
     void *file;
 
     if (screen->mainPaletteEffect != -1) {
@@ -414,32 +414,32 @@ void func_ov006_02296fbc(struct DigivolveScreen *screen) {
  * font_dg with palette 24 and font_b01 on the main screen, font_dg, font00,
  * font_s2, font_n and font_s on the sub screen. */
 void loadDigivolveScreenFonts(void) {
-    func_020a9c40(1, 2, 15);
-    func_020a9c40(2, 3, 15);
-    func_020a9c40(1, 9, 24);
-    func_020a9c40(6, 10, 25);
-    func_020a9ae0(1, 4, 15);
-    func_020a9ae0(2, 5, 15);
-    func_020a9ae0(5, 6, 15);
-    func_020a9ae0(3, 7, 15);
-    func_020a9ae0(4, 8, 15);
+    loadMainFontEntry(1, 2, 15);
+    loadMainFontEntry(2, 3, 15);
+    loadMainFontEntry(1, 9, 24);
+    loadMainFontEntry(6, 10, 25);
+    loadSubFontEntry(1, 4, 15);
+    loadSubFontEntry(2, 5, 15);
+    loadSubFontEntry(5, 6, 15);
+    loadSubFontEntry(3, 7, 15);
+    loadSubFontEntry(4, 8, 15);
 }
 
 /* Unloads the fonts of loadDigivolveScreenFonts. */
 void unloadDigivolveScreenFonts(void) {
-    func_020a98a8(2);
-    func_020a98a8(1);
-    func_020a98a8(6);
-    func_020a9844(1);
-    func_020a9844(5);
-    func_020a9844(2);
-    func_020a9844(3);
-    func_020a9844(4);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(6);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(3);
+    releaseSubGfxSlotsWithFile(4);
 }
 
 /* Clears both screens' backgrounds and sprites and switches their blending
  * off, as clearScreens does with the blending in another order. */
-void func_ov006_02296e1c(void) {
+void clearDigivolveScreens(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -458,8 +458,8 @@ void func_ov006_02296e1c(void) {
     G2S_BlendNone();
 }
 
-/* The main screen's half of func_ov006_02296e1c. */
-void func_ov006_02296dbc(void) {
+/* The main screen's half of clearDigivolveScreens. */
+void clearDigivolveMainScreen(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -472,12 +472,12 @@ void func_ov006_02296dbc(void) {
 
 /* Puts the backgrounds' graphics on the screens, starts a palette effect on
  * each screen and sets every background's offset to 0. */
-void func_ov006_02296c3c(struct DigivolveScreen *screen) {
-    func_0204252c(&screen->work->bg[0], 3, 0, 0, 0, 0, 0, 32, 32, 32, 32);
-    screen->mainPaletteEffect = func_02083ea8(6, 10, 4, 1, 10000);
-    func_020423f0(&screen->work->bg[0], 3, 0, 0, 0, 0, 0, 32, 32, 32, 32);
-    screen->subPaletteEffect = func_02083e78(6, 10, 4, 1, 10000);
-    func_020422ac(&screen->work->bg[2], 0, 5, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+void uploadDigivolveBackgrounds(struct DigivolveScreen *screen) {
+    putMainBgGraphics(&screen->work->bg[0], 3, 0, 0, 0, 0, 0, 32, 32, 32, 32);
+    screen->mainPaletteEffect = startMainPaletteFlash(6, 10, 4, 1, 10000);
+    putSubBgGraphics(&screen->work->bg[0], 3, 0, 0, 0, 0, 0, 32, 32, 32, 32);
+    screen->subPaletteEffect = startSubPaletteFlash(6, 10, 4, 1, 10000);
+    putMainBgGraphicsWithSlot(&screen->work->bg[2], 0, 5, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
     setMainBgOffset(0, 0, 0);
     setMainBgOffset(1, 0, 0);
     setMainBgOffset(2, 0, 0);
@@ -507,10 +507,10 @@ void tickDigivolveScreen(void) {
     screen = (struct DigivolveScreen *) getCurrentTask();
     switch (screen->state) {
         case 0:
-            func_ov006_02296c3c(screen);
-            screen->unk56              = func_ov006_022903a8(0, 1, 0, 0);
-            screen->statusWindow       = func_ov006_022903a8(2, 1, 1, 8);
-            screen->previewWindow      = func_ov006_022903a8(2, 1, 0x10, 8);
+            uploadDigivolveBackgrounds(screen);
+            screen->unk56              = createDigivolveScreenWindow(0, 1, 0, 0);
+            screen->statusWindow       = createDigivolveScreenWindow(2, 1, 1, 8);
+            screen->previewWindow      = createDigivolveScreenWindow(2, 1, 0x10, 8);
             screen->work->unk134       = createSubSprite(0x3A9, 0, 0, 0xF, 0);
             screen->work->cursorSprite = createMainSprite(0x201, 0, 0, 0xD, 0);
             addMainSpriteFlags(screen->work->cursorSprite, SPRITE_HIDDEN);
@@ -524,18 +524,18 @@ void tickDigivolveScreen(void) {
                 addMainSpriteFlags(screen->work->unk108[i], SPRITE_HIDDEN);
                 setMainSpriteBgPriority(screen->work->unk108[i], 3);
             }
-            func_ov006_02294894(screen);
-            func_ov006_02294830(screen);
-            func_ov006_02294614(screen);
-            func_ov006_02294510(screen);
-            func_ov006_02294440(screen);
-            func_ov006_0229434c(screen);
-            func_ov006_022941ac(screen, 0);
-            func_ov006_02293f48(screen);
-            func_ov006_02292ff8(screen);
-            func_ov006_02292494(screen);
-            func_ov006_02293920(screen);
-            func_ov006_0229542c(screen);
+            copyDigivolveHistoryForms(screen);
+            showDigivolveNextColumnForms(screen);
+            createDigivolveHistoryLinks(screen);
+            createDigivolveNextSprites(screen);
+            createDigivolveStageSprites(screen);
+            createDigivolveNextIconSprites(screen);
+            layoutDigivolveHistoryForms(screen, 0);
+            layoutDigivolveNextColumn(screen);
+            setupDigivolveStatusViews(screen);
+            drawDigivolveConditions(screen);
+            redrawDigivolveSelectedName(screen);
+            rebuildDigivolveTreeButtons(screen);
             fadeInMainPalette(0, 0x100, 0, 0, 4);
             fadeInMainPalette(0x900, 0x100, 0, 0, 4);
             fadeInSubPalette(0, 0x100, 0, 0, 4);
@@ -546,26 +546,26 @@ void tickDigivolveScreen(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 break;
             }
-            func_ov006_02291c84();
+            drawDigivolveHeaderText();
             createBackButton((s16 *) &screen->state, 0x2332, 0x10, 0xA8, 0x30, 0x10, 2);
             screen->state = 0xA;
             break;
         case 0x3F2:
-            func_ov006_02294690(screen);
-            func_ov006_02295404(screen);
-            func_ov006_02293f48(screen);
+            updateDigivolveNextForms(screen);
+            closeDigivolveTreeButtons(screen);
+            layoutDigivolveNextColumn(screen);
             screen->state++;
             break;
         case 0x3F3:
-            func_ov006_0229542c(screen);
+            rebuildDigivolveTreeButtons(screen);
             screen->state = 0xA;
             break;
         case 0x7DA:
             playSound(1);
-            func_ov006_02291c84();
-            func_ov006_022953f4(screen);
-            screen->menuWindow = func_ov006_022903a8(1, 0, -7, 3);
-            func_ov006_02295068(screen);
+            drawDigivolveHeaderText();
+            pauseDigivolveTreeButtons(screen);
+            screen->menuWindow = createDigivolveScreenWindow(1, 0, -7, 3);
+            createDigivolveMenuSprites(screen);
             screen->state++;
             break;
         case 0x7DB:
@@ -582,7 +582,7 @@ void tickDigivolveScreen(void) {
             }
             break;
         case 0x7DD:
-            func_ov006_02294da0(screen);
+            rebuildDigivolveMenuButtons(screen);
             createBackButton((s16 *) &screen->state, 0x238C, 0x10, 0xA8, 0x30, 0x10, 2);
             screen->state = 0x64;
             break;
@@ -602,7 +602,7 @@ void tickDigivolveScreen(void) {
             }
             break;
         case 0x2334:
-            func_ov006_02295404(screen);
+            closeDigivolveTreeButtons(screen);
             closeBackButton();
             screen->state++;
             break;
@@ -613,8 +613,8 @@ void tickDigivolveScreen(void) {
             return;
         case 0x44C:
             closeBackButton();
-            func_ov006_02295034(screen);
-            func_ov006_02294d78(screen);
+            freeDigivolveMenuSprites(screen);
+            closeDigivolveMenuButtons(screen);
             close.window = screen->menuWindow;
             close.flags  = 2;
             startWindowClose(&close);
@@ -651,8 +651,8 @@ void tickDigivolveScreen(void) {
         case 0x238C:
             playSound(3);
             closeBackButton();
-            func_ov006_02295034(screen);
-            func_ov006_02294d78(screen);
+            freeDigivolveMenuSprites(screen);
+            closeDigivolveMenuButtons(screen);
             close.window = screen->menuWindow;
             close.flags  = 2;
             startWindowClose(&close);
@@ -671,7 +671,7 @@ void tickDigivolveScreen(void) {
             screen->state++;
             break;
         case 0x238F:
-            func_ov006_022953e4(screen);
+            resumeDigivolveTreeButtons(screen);
             createBackButton((s16 *) &screen->state, 0x2332, 0x10, 0xA8, 0x30, 0x10, 2);
             screen->state = 0xA;
             break;
@@ -689,7 +689,7 @@ void tickDigivolveScreen(void) {
             }
             return;
         case 0x7B:
-            func_ov006_02297714();
+            restoreDigivolveScreen();
             return;
         case 0x96:
             slide.window = screen->statusWindow;
@@ -740,12 +740,12 @@ void tickDigivolveScreen(void) {
             break;
         case 0x98:
             askDigivolve(screen);
-            func_ov006_02291d78(screen);
-            func_ov006_022928f0(screen, 0);
+            clearDigivolvePreviewText(screen);
+            showDigivolveComparisonPanels(screen, 0);
             screen->state = 0x9B;
             break;
         case 0x9B:
-            func_ov006_022949ac(screen);
+            handleDigivolveAnswer(screen);
             break;
         case 0x47E:
             fadeOutMainPalette(0, 0x100, 0, 0, 4);
@@ -755,12 +755,12 @@ void tickDigivolveScreen(void) {
             break;
         case 0x47F:
             if (isMainPaletteEffectRunning(-1) != 1) {
-                func_ov006_02295404(screen);
+                closeDigivolveTreeButtons(screen);
                 screen->state++;
             }
             break;
         case 0x480:
-            func_ov006_022974fc(screen);
+            freeDigivolveScreenKeepingTree(screen);
             screen->state++;
             return;
         case 0x481:
@@ -782,11 +782,11 @@ void tickDigivolveScreen(void) {
             if (isSubPaletteEffectRunning(-1) == 1) {
                 break;
             }
-            added = func_020a23e4(screen->digimon, screen->species, (s16 *) &screen->unk30);
+            added = digivolveDigimon(screen->digimon, screen->species, (s16 *) &screen->unk30);
             unequipWeapon(screen->digimon->id);
             unequipArmor(screen->digimon->id);
             unequipAccessory(screen->digimon->id);
-            func_020a0fd8(screen->species);
+            setSpeciesFlags640And7D0(screen->species);
             closeDigivolveScreen(screen);
             if (added != 0) {
                 screen->state = 0x190;
@@ -795,13 +795,13 @@ void tickDigivolveScreen(void) {
             }
             return;
         case 0x868:
-            func_ov006_02297714();
+            restoreDigivolveScreen();
             return;
         case 0x23BE:
-            func_ov006_02290ccc(0);
-            func_ov006_02290ccc(1);
-            func_ov006_02290d38(0);
-            func_ov006_02290d38(1);
+            freeDigivolvePanelSprite(0);
+            freeDigivolvePanelSprite(1);
+            redrawDigivolvePanelWindow(0);
+            redrawDigivolvePanelWindow(1);
             screen->state++;
             break;
         case 0x23BF:
@@ -823,7 +823,7 @@ void tickDigivolveScreen(void) {
             clearMainSpriteFlags(screen->work->unk12C, SPRITE_HIDDEN);
             clearMainSpriteFlags(screen->work->menuSprite, SPRITE_HIDDEN);
             clearMainSpriteFlags(screen->work->unk138, SPRITE_HIDDEN);
-            func_020422ac(&screen->work->bg[2], 0, 5, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20, 0x380);
+            putMainBgGraphicsWithSlot(&screen->work->bg[2], 0, 5, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20, 0x380);
             screen->state++;
             break;
         case 0x23C0:
@@ -840,7 +840,7 @@ void tickDigivolveScreen(void) {
             screen->state++;
             break;
         case 0x23C1:
-            func_ov006_02292494(screen);
+            drawDigivolveConditions(screen);
             screen->state = 0x7DA;
             break;
         case 0xC8:
@@ -892,12 +892,12 @@ void tickDigivolveScreen(void) {
             break;
         case 0xCA:
             askDegenerate(screen);
-            func_ov006_02291d78(screen);
-            func_ov006_022928f0(screen, 1);
+            clearDigivolvePreviewText(screen);
+            showDigivolveComparisonPanels(screen, 1);
             screen->state = 0xCD;
             break;
         case 0xCD:
-            func_ov006_022948f4(screen);
+            handleDegenerateAnswer(screen);
             break;
         case 0x4B0:
             fadeOutMainPalette(0, 0x100, 0, 0, 4);
@@ -907,16 +907,16 @@ void tickDigivolveScreen(void) {
             break;
         case 0x4B1:
             if (isMainPaletteEffectRunning(-1) != 1) {
-                func_ov006_02295404(screen);
+                closeDigivolveTreeButtons(screen);
                 screen->state++;
             }
             break;
         case 0x4B2:
-            func_ov006_022974fc(screen);
+            freeDigivolveScreenKeepingTree(screen);
             screen->state++;
             return;
         case 0x4B3:
-            func_0204801c(screen->digimon->species, screen->species);
+            startMenuDigivolveWithUnk50(screen->digimon->species, screen->species);
             screen->state++;
             return;
         case 0x4B4:
@@ -934,11 +934,11 @@ void tickDigivolveScreen(void) {
             if (isSubPaletteEffectRunning(-1) == 1) {
                 break;
             }
-            added = func_020a1f30(screen->digimon, screen->species, (s16 *) &screen->unk30);
+            added = convertDigimonSpecies(screen->digimon, screen->species, (s16 *) &screen->unk30);
             unequipWeapon(screen->digimon->id);
             unequipArmor(screen->digimon->id);
             unequipAccessory(screen->digimon->id);
-            func_020a0fd8(screen->species);
+            setSpeciesFlags640And7D0(screen->species);
             closeDigivolveScreen(screen);
             if (added != 0) {
                 screen->state = 0x190;
@@ -947,13 +947,13 @@ void tickDigivolveScreen(void) {
             }
             return;
         case 0x89A:
-            func_ov006_02297714();
+            restoreDigivolveScreen();
             return;
         case 0x23F0:
-            func_ov006_02290ccc(0);
-            func_ov006_02290ccc(1);
-            func_ov006_02290d38(0);
-            func_ov006_02290d38(1);
+            freeDigivolvePanelSprite(0);
+            freeDigivolvePanelSprite(1);
+            redrawDigivolvePanelWindow(0);
+            redrawDigivolvePanelWindow(1);
             screen->state++;
             break;
         case 0x23F1:
@@ -975,7 +975,7 @@ void tickDigivolveScreen(void) {
             clearMainSpriteFlags(screen->work->unk12C, SPRITE_HIDDEN);
             clearMainSpriteFlags(screen->work->menuSprite, SPRITE_HIDDEN);
             clearMainSpriteFlags(screen->work->unk138, SPRITE_HIDDEN);
-            func_020422ac(&screen->work->bg[2], 0, 5, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20, 0x380);
+            putMainBgGraphicsWithSlot(&screen->work->bg[2], 0, 5, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20, 0x380);
             screen->state++;
             break;
         case 0x23F2:
@@ -992,7 +992,7 @@ void tickDigivolveScreen(void) {
             screen->state++;
             break;
         case 0x23F3:
-            func_ov006_02292494(screen);
+            drawDigivolveConditions(screen);
             screen->state = 0x7DA;
             break;
         case 0x12C:
@@ -1020,7 +1020,7 @@ void tickDigivolveScreen(void) {
             }
             return;
         case 0x192:
-            func_ov006_02297714();
+            restoreDigivolveScreen();
             return;
         /* The idle states fall through to the screen's common update. */
         case 2:
@@ -1028,17 +1028,17 @@ void tickDigivolveScreen(void) {
         case 0x64:
             break;
     }
-    func_ov006_02294fb8(screen);
-    func_ov006_022934ec(screen);
-    func_ov006_0229393c(screen);
-    func_ov006_02291090();
-    func_ov006_022905dc();
-    func_ov006_02292be4(screen);
+    layoutDigivolveMenuChoices(screen);
+    scrollDigivolveTreeToSelection(screen);
+    layoutDigivolveTree(screen);
+    updateDigivolveStatViews();
+    drawDigivolveStatPanels();
+    updateDigivolvePanelAttachments(screen);
 }
 
 /* Rebuilds the tree's button group over the actors it shows and picks the
  * actor of the cursor's button. */
-void func_ov006_0229542c(struct DigivolveScreen *screen) {
+void rebuildDigivolveTreeButtons(struct DigivolveScreen *screen) {
     struct ButtonGroup *group;
     struct Button *button;
     struct Actor *actor;
@@ -1049,7 +1049,7 @@ void func_ov006_0229542c(struct DigivolveScreen *screen) {
         closeButtonGroup(screen->treeButtons);
         screen->treeButtons = -1;
     }
-    screen->treeButtons = createButtonGroup(0x32, screen->tree->cursor, func_ov006_022951f4);
+    screen->treeButtons = createButtonGroup(0x32, screen->tree->cursor, handleDigivolveTreeButtons);
     for (i = 0; i < 5; i++) {
         if (screen->work->historyActors[i] != 0xFFFF) {
             addObjectButton((s16) screen->work->historyActors[i], 0x40, screen->treeButtons);
@@ -1066,7 +1066,7 @@ void func_ov006_0229542c(struct DigivolveScreen *screen) {
     *(u8 *) group->work = 0;
     button              = getButton(screen->tree->cursor, screen->treeButtons);
     actor               = getMainActor(button->sprite);
-    screen->species     = func_020a31e8(actor->kind);
+    screen->species     = findSpeciesByKey(actor->kind);
     screen->selected    = button->sprite;
     screen->chosen      = button->sprite;
     fixMainActorFacing(button->sprite);
@@ -1074,7 +1074,7 @@ void func_ov006_0229542c(struct DigivolveScreen *screen) {
 }
 
 /* Closes the tree's button group. */
-void func_ov006_02295404(struct DigivolveScreen *screen) {
+void closeDigivolveTreeButtons(struct DigivolveScreen *screen) {
     if (screen->treeButtons != -1) {
         closeButtonGroup(screen->treeButtons);
         screen->treeButtons = -1;
@@ -1082,22 +1082,22 @@ void func_ov006_02295404(struct DigivolveScreen *screen) {
 }
 
 /* Pauses the tree's buttons. */
-void func_ov006_022953f4(struct DigivolveScreen *screen) {
+void pauseDigivolveTreeButtons(struct DigivolveScreen *screen) {
     pauseButtonGroup(screen->treeButtons);
 }
 
 /* Resumes the tree's buttons. */
-void func_ov006_022953e4(struct DigivolveScreen *screen) {
+void resumeDigivolveTreeButtons(struct DigivolveScreen *screen) {
     resumeButtonGroup(screen->treeButtons);
 }
 
 /* Whether the form selected can be picked. */
-u8 func_ov006_02295378(struct DigivolveScreen *screen) {
+u8 canPickDigivolveForm(struct DigivolveScreen *screen) {
     struct DigimonHistory *history;
     s32 stage;
 
-    stage   = func_020a30d4(getSpeciesStage(screen->species));
-    history = func_ov006_02294684(screen);
+    stage   = getSpeciesEffectiveStage(getSpeciesStage(screen->species));
+    history = getDigivolveHistoryRecord(screen);
     if (stage >= 3) {
         return history->unk0 == 0;
     }
@@ -1106,7 +1106,7 @@ u8 func_ov006_02295378(struct DigivolveScreen *screen) {
 
 /* The tree's button callback: moves the cursor, updates the actors and
  * starts the menu or leaves the screen. */
-void func_ov006_022951f4(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleDigivolveTreeButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct DigivolveScreen *screen;
     struct Button *button;
     struct Actor *oldActor;
@@ -1142,18 +1142,18 @@ void func_ov006_022951f4(s16 touched, s16 cursor, struct ButtonGroup *group) {
         if (button != NULL) {
             newActor         = getMainActor(button->sprite);
             oldActor         = getMainActor(screen->selected);
-            screen->species  = func_020a31e8(newActor->kind);
+            screen->species  = findSpeciesByKey(newActor->kind);
             screen->selected = button->sprite;
             fixMainActorFacing(screen->selected);
             setActorAnimation(oldActor, 7);
             fixMainActorFacing(button->sprite);
             setActorAnimation(newActor, 0x11);
-            func_ov006_02292dcc(screen);
-            func_ov006_02293920(screen);
+            showDigivolveSelectedForm(screen);
+            redrawDigivolveSelectedName(screen);
         }
     }
     if ((getPadPressed() & PAD_BUTTON_A) != 0 || takeButtonGroupTap(taskId) != 0) {
-        if (func_ov006_02295378(screen) != 0) {
+        if (canPickDigivolveForm(screen) != 0) {
             screen->chosen = screen->selected;
             screen->state  = 0x3F2;
         }
@@ -1166,7 +1166,7 @@ void func_ov006_022951f4(s16 touched, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Makes the menu's four choice sprites and sets each one's look. */
-void func_ov006_02295068(struct DigivolveScreen *screen) {
+void createDigivolveMenuSprites(struct DigivolveScreen *screen) {
     /* match depends on the struct copy: it emits the four halfword loads
      * before the stores. */
     struct DigivolveMenuKinds kinds = data_ov006_0229f240;
@@ -1182,14 +1182,14 @@ void func_ov006_02295068(struct DigivolveScreen *screen) {
             }
         }
         if (i == 1) {
-            if (func_ov006_02293484(screen) != 0 && func_ov006_02293418(screen) != 0) {
+            if (canDigivolveToSelectedForm(screen) != 0 && meetsAllDigivolveConditions(screen) != 0) {
                 setMainSpriteAnim(screen->work->menuSprites[i], 0, -1);
             } else {
                 setMainSpriteAnim(screen->work->menuSprites[i], 2, -1);
             }
         }
         if (i == 2) {
-            if (func_ov006_0229336c(screen) != 0) {
+            if (canDigivolveBack(screen) != 0) {
                 setMainSpriteAnim(screen->work->menuSprites[i], 0, -1);
             } else {
                 setMainSpriteAnim(screen->work->menuSprites[i], 2, -1);
@@ -1199,7 +1199,7 @@ void func_ov006_02295068(struct DigivolveScreen *screen) {
 }
 
 /* Frees the sprites of the menu's four choices. */
-void func_ov006_02295034(struct DigivolveScreen *screen) {
+void freeDigivolveMenuSprites(struct DigivolveScreen *screen) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1209,7 +1209,7 @@ void func_ov006_02295034(struct DigivolveScreen *screen) {
 
 /* Lines the menu's four choices up in the menu window, two tiles in and a
  * row of 16 pixels each. */
-void func_ov006_02294fb8(struct DigivolveScreen *screen) {
+void layoutDigivolveMenuChoices(struct DigivolveScreen *screen) {
     struct Window *window;
     s32 i;
     struct Sprite *sprite;
@@ -1228,12 +1228,12 @@ void func_ov006_02294fb8(struct DigivolveScreen *screen) {
 }
 
 /* Rebuilds the menu's button group and its choice sprites' looks. */
-void func_ov006_02294da0(struct DigivolveScreen *screen) {
+void rebuildDigivolveMenuButtons(struct DigivolveScreen *screen) {
     s32 i;
 
-    screen->menuButtons = createButtonGroup(0x34, screen->menu->cursor, func_ov006_02294a68);
+    screen->menuButtons = createButtonGroup(0x34, screen->menu->cursor, handleDigivolveMenuButtons);
     for (i = 0; i < 4; i++) {
-        func_020b139c((s16) screen->work->menuSprites[i], 0, screen->menuButtons);
+        addSpriteButton((s16) screen->work->menuSprites[i], 0, screen->menuButtons);
     }
     for (i = 0; i < 4; i++) {
         setMainSpriteAnim(screen->work->menuSprites[i], 0, -1);
@@ -1243,12 +1243,12 @@ void func_ov006_02294da0(struct DigivolveScreen *screen) {
             }
         }
         if (i == 1) {
-            if (func_ov006_02293484(screen) == 0 || func_ov006_02293418(screen) == 0) {
+            if (canDigivolveToSelectedForm(screen) == 0 || meetsAllDigivolveConditions(screen) == 0) {
                 setMainSpriteAnim(screen->work->menuSprites[i], 2, -1);
             }
         }
         if (i == 2) {
-            if (func_ov006_0229336c(screen) == 0) {
+            if (canDigivolveBack(screen) == 0) {
                 setMainSpriteAnim(screen->work->menuSprites[i], 2, -1);
             }
         }
@@ -1260,19 +1260,19 @@ void func_ov006_02294da0(struct DigivolveScreen *screen) {
         }
     }
     if (screen->menu->cursor == 1) {
-        if (func_ov006_02293484(screen) == 0 || func_ov006_02293418(screen) == 0) {
+        if (canDigivolveToSelectedForm(screen) == 0 || meetsAllDigivolveConditions(screen) == 0) {
             setMainSpriteAnim(screen->work->menuSprites[screen->menu->cursor], 3, -1);
         }
     }
     if (screen->menu->cursor == 2) {
-        if (func_ov006_0229336c(screen) == 0) {
+        if (canDigivolveBack(screen) == 0) {
             setMainSpriteAnim(screen->work->menuSprites[screen->menu->cursor], 3, -1);
         }
     }
 }
 
 /* Closes the menu's button group. */
-void func_ov006_02294d78(struct DigivolveScreen *screen) {
+void closeDigivolveMenuButtons(struct DigivolveScreen *screen) {
     if (screen->menuButtons != -1) {
         closeButtonGroup(screen->menuButtons);
         screen->menuButtons = -1;
@@ -1281,7 +1281,7 @@ void func_ov006_02294d78(struct DigivolveScreen *screen) {
 
 /* The menu's button callback: updates the choice cursor and picks the choice
  * when A or its buttons are used. */
-void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleDigivolveMenuButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     /* match depends on the declaration order: it gives the original's
      * registers. */
     s32 taskId;
@@ -1307,12 +1307,12 @@ void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 }
             }
             if (i == 1) {
-                if (func_ov006_02293484(screen) == 0 || func_ov006_02293418(screen) == 0) {
+                if (canDigivolveToSelectedForm(screen) == 0 || meetsAllDigivolveConditions(screen) == 0) {
                     setMainSpriteAnim(screen->work->menuSprites[i], 2, -1);
                 }
             }
             if (i == 2) {
-                if (func_ov006_0229336c(screen) == 0) {
+                if (canDigivolveBack(screen) == 0) {
                     setMainSpriteAnim(screen->work->menuSprites[i], 2, -1);
                 }
             }
@@ -1324,12 +1324,12 @@ void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group) {
             }
         }
         if (screen->menu->cursor == 1) {
-            if (func_ov006_02293484(screen) == 0 || func_ov006_02293418(screen) == 0) {
+            if (canDigivolveToSelectedForm(screen) == 0 || meetsAllDigivolveConditions(screen) == 0) {
                 setMainSpriteAnim(screen->work->menuSprites[screen->menu->cursor], 3, -1);
             }
         }
         if (screen->menu->cursor == 2) {
-            if (func_ov006_0229336c(screen) == 0) {
+            if (canDigivolveBack(screen) == 0) {
                 setMainSpriteAnim(screen->work->menuSprites[screen->menu->cursor], 3, -1);
             }
         }
@@ -1348,7 +1348,7 @@ void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group) {
             /* match depends on the guarded branch: it keeps the second
              * changed = 0xFF block out of line. */
             if (getGameFlag(0x384) == 0) {
-                if (func_ov006_02293484(screen) == 0 || func_ov006_02293418(screen) == 0) {
+                if (canDigivolveToSelectedForm(screen) == 0 || meetsAllDigivolveConditions(screen) == 0) {
                     break;
                 }
                 playSound(1);
@@ -1361,7 +1361,7 @@ void func_ov006_02294a68(s16 touched, s16 cursor, struct ButtonGroup *group) {
             /* match depends on the guarded branch: it keeps the second
              * changed = 0xFF block out of line. */
             if (getGameFlag(0x384) == 0) {
-                if (func_ov006_0229336c(screen) == 0) {
+                if (canDigivolveBack(screen) == 0) {
                     break;
                 }
                 playSound(1);
@@ -1391,14 +1391,14 @@ void askDigivolve(struct DigivolveScreen *screen) {
 
 /* Waits for the answer to 0x72, and goes on to the state for
  * the first answer or for the second. */
-void func_ov006_022949ac(struct DigivolveScreen *screen) {
-    switch (func_020ac6b8()) {
+void handleDigivolveAnswer(struct DigivolveScreen *screen) {
+    switch (getMessageWindowResult()) {
         case 0:
-            func_020ac6f8();
+            closeMessageWindow();
             screen->state = 0x47E;
             return;
         case 1:
-            func_020ac6f8();
+            closeMessageWindow();
             screen->state = 0x23BE;
             return;
     }
@@ -1413,37 +1413,37 @@ void askDegenerate(struct DigivolveScreen *screen) {
 
 /* Waits for the answer to 0x73, and goes on to the state for
  * the first answer or for the second. */
-void func_ov006_022948f4(struct DigivolveScreen *screen) {
-    switch (func_020ac6b8()) {
+void handleDegenerateAnswer(struct DigivolveScreen *screen) {
+    switch (getMessageWindowResult()) {
         case 0:
-            func_020ac6f8();
+            closeMessageWindow();
             screen->state = 0x4B0;
             return;
         case 1:
-            func_020ac6f8();
+            closeMessageWindow();
             screen->state = 0x23F0;
             return;
     }
 }
 
 /* Copies the three forms the species can take next into next. */
-void func_ov006_022948c8(s32 *next, s32 species) {
+void copyDigivolveNextForms(s32 *next, s32 species) {
     s32 *forms;
     s32 i;
 
     /* The record starts with the three forms the species can take next. */
-    forms = (s32 *) func_020a137c(species);
+    forms = (s32 *) loadDigivolutionData(species);
     for (i = 0; i < 3; i++) {
         next[i] = forms[i];
     }
 }
 
 /* Copies the forms the digimon has had, from its record, into the tree. */
-void func_ov006_02294894(struct DigivolveScreen *screen) {
+void copyDigivolveHistoryForms(struct DigivolveScreen *screen) {
     struct DigimonHistory *history;
     s32 i;
 
-    history = func_ov006_02294684(screen);
+    history = getDigivolveHistoryRecord(screen);
     for (i = 0; i < 5; i++) {
         screen->work->history[i] = history->forms[i];
     }
@@ -1451,22 +1451,22 @@ void func_ov006_02294894(struct DigivolveScreen *screen) {
 
 /* Shows only the next forms of the form selected, in the column after its
  * stage. */
-void func_ov006_02294830(struct DigivolveScreen *screen) {
+void showDigivolveNextColumnForms(struct DigivolveScreen *screen) {
     s32 stage;
     s32 column;
 
-    stage = func_020a30d4(getSpeciesStage(screen->species));
+    stage = getSpeciesEffectiveStage(getSpeciesStage(screen->species));
     memset(screen->work->next, -1, sizeof(screen->work->next));
     column = stage + 1;
     if (column >= 5) {
         return;
     }
-    func_ov006_022948c8(&screen->work->next[column * 3], screen->species);
+    copyDigivolveNextForms(&screen->work->next[column * 3], screen->species);
 }
 
 /* Shows the next forms of the form selected in the tree, and hides those
  * that no longer hang from it. */
-void func_ov006_02294690(struct DigivolveScreen *screen) {
+void updateDigivolveNextForms(struct DigivolveScreen *screen) {
     /* match depends on the declaration order: it gives the original's
      * registers. */
     s32 i;
@@ -1476,9 +1476,9 @@ void func_ov006_02294690(struct DigivolveScreen *screen) {
     s32 stage;
     s32 ownStage;
 
-    relation = func_ov006_0229376c(screen);
-    stage    = func_020a30d4(getSpeciesStage(screen->species));
-    ownStage = func_020a30d4(getSpeciesStage(screen->digimon->species));
+    relation = getDigivolveSelectedActorGroup(screen);
+    stage    = getSpeciesEffectiveStage(getSpeciesStage(screen->species));
+    ownStage = getSpeciesEffectiveStage(getSpeciesStage(screen->digimon->species));
     if (relation == 0) {
         memset(screen->work->next, -1, sizeof(screen->work->next));
     } else if (relation == 1) {
@@ -1496,7 +1496,7 @@ void func_ov006_02294690(struct DigivolveScreen *screen) {
     if (stage >= 5) {
         return;
     }
-    func_ov006_022948c8(&screen->work->next[stage * 3], screen->species);
+    copyDigivolveNextForms(&screen->work->next[stage * 3], screen->species);
     if (relation != 0) {
         return;
     }
@@ -1521,13 +1521,13 @@ void func_ov006_02294690(struct DigivolveScreen *screen) {
 }
 
 /* The digimon's record of the forms it has had. */
-struct DigimonHistory *func_ov006_02294684(struct DigivolveScreen *screen) {
+struct DigimonHistory *getDigivolveHistoryRecord(struct DigivolveScreen *screen) {
     return &screen->digimon->history;
 }
 
 /* Makes the links drawn between each form the digimon has had and the one
  * before, hidden. */
-void func_ov006_02294614(struct DigivolveScreen *screen) {
+void createDigivolveHistoryLinks(struct DigivolveScreen *screen) {
     s32 i;
 
     for (i = 1; i < 5; i++) {
@@ -1538,7 +1538,7 @@ void func_ov006_02294614(struct DigivolveScreen *screen) {
 
 /* Makes the tree's next-form sprites of one look: 0x1FF in the selected
  * form's column and 0x200 in the columns after. */
-void func_ov006_02294510(struct DigivolveScreen *screen) {
+void createDigivolveNextSprites(struct DigivolveScreen *screen) {
     s32 i;
 
     for (i = 1; i < 5; i++) {
@@ -1553,11 +1553,11 @@ void func_ov006_02294510(struct DigivolveScreen *screen) {
 
 /* Makes the tree's stage sprites, one for each column: the look of 0x1FA for
  * the digimon's own stage, that of 0x1FB for the others. */
-void func_ov006_02294440(struct DigivolveScreen *screen) {
+void createDigivolveStageSprites(struct DigivolveScreen *screen) {
     s32 i;
     s32 stage;
 
-    stage = func_020a30d4(getSpeciesStage(screen->digimon->species));
+    stage = getSpeciesEffectiveStage(getSpeciesStage(screen->digimon->species));
     for (i = 0; i < 5; i++) {
         if (stage == i) {
             screen->work->stageSprites[i] = createMainSprite(0x1FA, 0, 0, 11, 0);
@@ -1571,7 +1571,7 @@ void func_ov006_02294440(struct DigivolveScreen *screen) {
 
 /* Makes the tree's next-form icon sprites, one for each form the selected
  * one can take next. */
-void func_ov006_0229434c(struct DigivolveScreen *screen) {
+void createDigivolveNextIconSprites(struct DigivolveScreen *screen) {
     s32 i;
 
     for (i = 1; i < 5; i++) {
@@ -1586,7 +1586,7 @@ void func_ov006_0229434c(struct DigivolveScreen *screen) {
 
 /* Lays out the digimon's forms: makes their actors, hidden their links from
  * the second form on, and shows the icons of the forms it has had. */
-void func_ov006_022941ac(struct DigivolveScreen *screen, s32 resetSelection) {
+void layoutDigivolveHistoryForms(struct DigivolveScreen *screen, s32 resetSelection) {
     /* match depends on the declaration order: it gives the original's
      * registers. */
     struct DigivolveOffsets offsets = data_ov006_0229f274;
@@ -1601,10 +1601,10 @@ void func_ov006_022941ac(struct DigivolveScreen *screen, s32 resetSelection) {
         screen->work->historyX[i] = offsets.values[i * 2];
         screen->work->historyY[i] = offsets.values[i * 2 + 1];
         if (screen->work->history[i] != -1) {
-            kind                           = (u16) func_020a3224(screen->work->history[i]);
+            kind                           = (u16) getSpeciesKey(screen->work->history[i]);
             x                              = screen->work->scrollX + screen->work->historyX[i];
             y                              = screen->work->scrollY + screen->work->historyY[i];
-            screen->work->historyActors[i] = func_020c8410(kind, x, y, (u16) i);
+            screen->work->historyActors[i] = createMainActorInFreeSlot(kind, x, y, (u16) i);
             if (i > 0) {
                 clearMainSpriteFlags(screen->work->historyLinks[i], SPRITE_HIDDEN);
             }
@@ -1624,7 +1624,7 @@ void func_ov006_022941ac(struct DigivolveScreen *screen, s32 resetSelection) {
 
 /* Lays out the forms selected's column can take next: removes the old actors
  * and shows the new ones. */
-void func_ov006_02293f48(struct DigivolveScreen *screen) {
+void layoutDigivolveNextColumn(struct DigivolveScreen *screen) {
     /* match depends on the declaration order: it gives the original's
      * registers. */
     struct DigivolveNextOffsets offsets = data_ov006_0229f254;
@@ -1638,29 +1638,29 @@ void func_ov006_02293f48(struct DigivolveScreen *screen) {
     s32 kind;
 
     stage    = screen->species;
-    relation = func_ov006_0229376c(screen);
+    relation = getDigivolveSelectedActorGroup(screen);
     stage    = getSpeciesStage(stage);
-    column   = func_020a30d4(stage) + 1;
+    column   = getSpeciesEffectiveStage(stage) + 1;
     if (column >= 5) {
         return;
     }
     if (relation == 0) {
-        func_ov006_02293ea0(screen);
+        removeAllDigivolveNextActors(screen);
     } else if (relation == 1) {
-        func_ov006_02293dd8(screen, stage);
+        removeDigivolveNextActorsAfterStage(screen, stage);
     }
     actor = getMainActor(screen->selected);
     base  = column * 3;
     index = base;
     for (i = 0; i < 3; i++) {
         if (screen->work->next[index] != -1) {
-            kind                       = func_020a3224(screen->work->next[index]);
+            kind                       = getSpeciesKey(screen->work->next[index]);
             screen->work->nextX[index] = actor->x - screen->work->scrollX + offsets.values[i * 2];
             screen->work->nextY[index] = actor->y - screen->work->scrollY + offsets.values[i * 2 + 1];
             /* The game passes nextX for the actor's y as well. */
             screen->work->nextActors[index] =
-                func_020c8410((u16) kind, (s16) (screen->work->scrollX + screen->work->nextX[index]),
-                              (s16) (screen->work->scrollY + screen->work->nextX[index]), (u16) (index + 5));
+                createMainActorInFreeSlot((u16) kind, (s16) (screen->work->scrollX + screen->work->nextX[index]),
+                                          (s16) (screen->work->scrollY + screen->work->nextX[index]), (u16) (index + 5));
             screen->work->nextFrom[column] = screen->selected;
             if (column > 0) {
                 clearMainSpriteFlags(screen->work->unk74[index], SPRITE_HIDDEN);
@@ -1678,7 +1678,7 @@ void func_ov006_02293f48(struct DigivolveScreen *screen) {
 }
 
 /* Takes down every next form's actor and hides its sprites. */
-void func_ov006_02293ea0(struct DigivolveScreen *screen) {
+void removeAllDigivolveNextActors(struct DigivolveScreen *screen) {
     s32 i;
     s32 j;
     s32 index;
@@ -1687,7 +1687,7 @@ void func_ov006_02293ea0(struct DigivolveScreen *screen) {
         for (j = 0; j < 3; j++) {
             index = i * 3 + j;
             if (screen->work->nextActors[index] != 0xFFFF) {
-                func_020c7060(screen->work->nextActors[index]);
+                endMainActor(screen->work->nextActors[index]);
                 screen->work->nextActors[index] = 0xFFFF;
                 addMainSpriteFlags(screen->work->unk74[index], SPRITE_HIDDEN);
                 addMainSpriteFlags(screen->work->unkC4[index], SPRITE_HIDDEN);
@@ -1699,18 +1699,18 @@ void func_ov006_02293ea0(struct DigivolveScreen *screen) {
 
 /* Takes down the next form actors from the column after stage down and hides
  * their sprites. */
-void func_ov006_02293dd8(struct DigivolveScreen *screen, s32 stage) {
+void removeDigivolveNextActorsAfterStage(struct DigivolveScreen *screen, s32 stage) {
     s16 first;
     s32 i;
     s32 j;
     s32 index;
 
-    first = func_020a30d4(stage) + 1;
+    first = getSpeciesEffectiveStage(stage) + 1;
     for (i = first; i < 5; i++) {
         for (j = 0; j < 3; j++) {
             index = i * 3 + j;
             if (screen->work->nextActors[index] != 0xFFFF) {
-                func_020c7060(screen->work->nextActors[index]);
+                endMainActor(screen->work->nextActors[index]);
                 screen->work->nextActors[index] = 0xFFFF;
                 addMainSpriteFlags(screen->work->unk74[index], SPRITE_HIDDEN);
                 addMainSpriteFlags(screen->work->unkC4[index], SPRITE_HIDDEN);
@@ -1723,7 +1723,7 @@ void func_ov006_02293dd8(struct DigivolveScreen *screen, s32 stage) {
 /* Lays out the tree's actors and sprites: the forms the digimon has had along
  * the left, the three next forms of each along the right, the cursor on the
  * form selected and the five icons of the first status window. */
-void func_ov006_0229393c(struct DigivolveScreen *screen) {
+void layoutDigivolveTree(struct DigivolveScreen *screen) {
     struct DigivolveWork *work;
     struct Sprite *sprite;
     struct Actor *actor;
@@ -1746,14 +1746,14 @@ void func_ov006_0229393c(struct DigivolveScreen *screen) {
                     sprite->x = screen->work->scrollX + screen->work->historyX[i] - 0x38;
                     sprite->y = screen->work->scrollY + screen->work->historyY[i];
                     setMainSpriteBgPriority(screen->work->historyLinks[i], 2);
-                    func_0203e878(screen->work->historyLinks[i], 0x43);
+                    setMainSpriteUnk1D(screen->work->historyLinks[i], 0x43);
                 }
                 sprite = getMainSprite(screen->work->stageSprites[i]);
                 if (sprite != NULL) {
                     sprite->x = screen->work->scrollX + screen->work->historyX[i] - 0x10;
                     sprite->y = screen->work->scrollY + screen->work->historyY[i] - 8;
                     setMainSpriteBgPriority(screen->work->stageSprites[i], 2);
-                    func_0203e878(screen->work->stageSprites[i], 0x43);
+                    setMainSpriteUnk1D(screen->work->stageSprites[i], 0x43);
                 }
                 actor->x     = screen->work->scrollX + screen->work->historyX[i];
                 actor->y     = screen->work->scrollY + screen->work->historyY[i];
@@ -1771,14 +1771,14 @@ void func_ov006_0229393c(struct DigivolveScreen *screen) {
                         sprite->x = screen->work->scrollX + screen->work->nextX[index] - 0x10;
                         sprite->y = screen->work->scrollY + screen->work->nextY[index] + 8;
                         setMainSpriteBgPriority(screen->work->unk74[index], 2);
-                        func_0203e878(screen->work->unk74[index], 0x43);
+                        setMainSpriteUnk1D(screen->work->unk74[index], 0x43);
                     }
                     sprite = getMainSprite(screen->work->unkC4[index]);
                     if (sprite != NULL) {
                         sprite->x = screen->work->scrollX + screen->work->nextX[index] - 0x10;
                         sprite->y = screen->work->scrollY + screen->work->nextY[index] - 8;
                         setMainSpriteBgPriority(screen->work->unkC4[index], 2);
-                        func_0203e878(screen->work->unkC4[index], 0x43);
+                        setMainSpriteUnk1D(screen->work->unkC4[index], 0x43);
                     }
                     actor->x     = screen->work->scrollX + screen->work->nextX[index];
                     actor->y     = screen->work->scrollY + screen->work->nextY[index];
@@ -1796,11 +1796,11 @@ void func_ov006_0229393c(struct DigivolveScreen *screen) {
             sprite->x = actor->x + 0x10;
             sprite->y = actor->y - 0x20;
             clearMainSpriteFlags(screen->work->cursorSprite, 0x10);
-            func_ov006_022937ec(screen);
+            drawDigivolveSelectedName(screen);
             if (screen->work->nameLabel != -1) {
                 x.part.whole = sprite->x + 8;
                 y.part.whole = sprite->y;
-                func_0209d9a8(screen->work->nameLabel, x, y);
+                setSpriteTextPosition(screen->work->nameLabel, x, y);
             }
         }
     }
@@ -1816,7 +1816,7 @@ void func_ov006_0229393c(struct DigivolveScreen *screen) {
 }
 
 /* Has the name of the form selected drawn again, unless it is being drawn. */
-void func_ov006_02293920(struct DigivolveScreen *screen) {
+void redrawDigivolveSelectedName(struct DigivolveScreen *screen) {
     struct DigivolveWork *work = screen->work;
 
     if (work->nameLabelState == 0) {
@@ -1825,19 +1825,19 @@ void func_ov006_02293920(struct DigivolveScreen *screen) {
 }
 
 /* Takes the name of the form selected down, if it is up. */
-void func_ov006_022938f0(struct DigivolveScreen *screen) {
+void hideDigivolveSelectedName(struct DigivolveScreen *screen) {
     s32 label = screen->work->nameLabel;
 
     if (label == -1) {
         return;
     }
-    func_0209d954(label);
+    freeMainSpriteText(label);
     screen->work->nameLabel = -1;
 }
 
 /* Draws the name of the form selected next to the cursor, a frame after
  * taking the old one down. */
-void func_ov006_022937ec(struct DigivolveScreen *screen) {
+void drawDigivolveSelectedName(struct DigivolveScreen *screen) {
     void *name;
     struct Sprite *cursor;
     struct DigivolveWork *work;
@@ -1846,7 +1846,7 @@ void func_ov006_022937ec(struct DigivolveScreen *screen) {
         case 0:
             return;
         case 10:
-            func_ov006_022938f0(screen);
+            hideDigivolveSelectedName(screen);
             work = screen->work;
             work->nameLabelState++;
             return;
@@ -1857,7 +1857,8 @@ void func_ov006_022937ec(struct DigivolveScreen *screen) {
                 screen->work->nameLabelState = 0;
                 return;
             }
-            screen->work->nameLabel = func_0209df00(name, cursor->x + 8, cursor->y, 8, cursor->unk1D - 1, cursor->unk1C, 1, 0);
+            screen->work->nameLabel =
+                startMainSpriteTextTask(name, cursor->x + 8, cursor->y, 8, cursor->unk1D - 1, cursor->unk1C, 1, 0);
             screen->work->nameLabelState = 0;
             return;
     }
@@ -1865,7 +1866,7 @@ void func_ov006_022937ec(struct DigivolveScreen *screen) {
 
 /* Where the actor selected is in the tree: 0 among the forms the digimon has
  * had, 1 among the next forms, -1 neither. */
-s32 func_ov006_0229376c(struct DigivolveScreen *screen) {
+s32 getDigivolveSelectedActorGroup(struct DigivolveScreen *screen) {
     s32 i;
     s32 j;
     s32 actor;
@@ -1889,7 +1890,7 @@ s32 func_ov006_0229376c(struct DigivolveScreen *screen) {
 
 /* Scrolls the tree toward the actor selected, until it is in the middle of
  * the screen or the tree's edge is reached. */
-void func_ov006_022934ec(struct DigivolveScreen *screen) {
+void scrollDigivolveTreeToSelection(struct DigivolveScreen *screen) {
     struct Actor *actor;
     s32 doneX;
     s32 doneY;
@@ -1962,12 +1963,12 @@ void func_ov006_022934ec(struct DigivolveScreen *screen) {
 
 /* Whether the form selected is one the digimon itself can take next: a stage
  * up, in the column that hangs from the digimon's form. */
-u8 func_ov006_02293484(struct DigivolveScreen *screen) {
+u8 canDigivolveToSelectedForm(struct DigivolveScreen *screen) {
     s32 stage;
     s32 targetStage;
 
-    stage       = func_020a30d4(getSpeciesStage(screen->digimon->species));
-    targetStage = func_020a30d4(getSpeciesStage(screen->species));
+    stage       = getSpeciesEffectiveStage(getSpeciesStage(screen->digimon->species));
+    targetStage = getSpeciesEffectiveStage(getSpeciesStage(screen->species));
     /* Allocated and never used. */
     allocVramTransferData(12);
     if (stage != targetStage - 1) {
@@ -1977,12 +1978,12 @@ u8 func_ov006_02293484(struct DigivolveScreen *screen) {
 }
 
 /* Whether the digimon meets all three conditions of the form selected. */
-s32 func_ov006_02293418(struct DigivolveScreen *screen) {
+s32 meetsAllDigivolveConditions(struct DigivolveScreen *screen) {
     u8 met[3];
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        met[i] = func_ov006_022933fc(screen, i);
+        met[i] = meetsDigivolveCondition(screen, i);
     }
     if (met[0] != 0 && met[1] != 0 && met[2] != 0) {
         return 1;
@@ -1991,23 +1992,23 @@ s32 func_ov006_02293418(struct DigivolveScreen *screen) {
 }
 
 /* Whether the digimon meets condition index (0 to 2) of digivolving into the
- * form selected: func_020a1bac reads the three conditions after each next
- * form in the record of func_020a137c for the digimon's species. */
-s32 func_ov006_022933fc(struct DigivolveScreen *screen, s16 index) {
-    return func_020a1bac(screen->digimon, screen->species, index);
+ * form selected: canDigivolveToSpecies reads the three conditions after each next
+ * form in the record of loadDigivolutionData for the digimon's species. */
+s32 meetsDigivolveCondition(struct DigivolveScreen *screen, s16 index) {
+    return canDigivolveToSpecies(screen->digimon, screen->species, index);
 }
 
 /* Whether the digimon can go back to the form selected: one of the forms it
  * has had, a stage below its own, once game flag 0x84 is set. */
-s32 func_ov006_0229336c(struct DigivolveScreen *screen) {
+s32 canDigivolveBack(struct DigivolveScreen *screen) {
     s32 stage;
     s32 i;
 
     if (getGameFlag(0x84) == 0) {
         return 0;
     }
-    stage = func_020a30d4(getSpeciesStage(screen->digimon->species));
-    if (stage <= func_020a30d4(getSpeciesStage(screen->species))) {
+    stage = getSpeciesEffectiveStage(getSpeciesStage(screen->digimon->species));
+    if (stage <= getSpeciesEffectiveStage(getSpeciesStage(screen->species))) {
         return 0;
     }
     for (i = 0; i < 5; i++) {
@@ -2020,7 +2021,7 @@ s32 func_ov006_0229336c(struct DigivolveScreen *screen) {
 
 /* Sets up the status views of the digimon and of the form selected, and the
  * sprites and actors kept on their windows. */
-void func_ov006_02292ff8(struct DigivolveScreen *screen) {
+void setupDigivolveStatusViews(struct DigivolveScreen *screen) {
     struct DigivolveStatViewParams params;
     u16 unk30;
 
@@ -2035,24 +2036,24 @@ void func_ov006_02292ff8(struct DigivolveScreen *screen) {
     params.unk14   = 0;
     params.unk16   = 0;
     params.unk18   = 1;
-    func_ov006_02291910(0, &params);
+    setupDigivolveStatView(0, &params);
     params.window = screen->previewWindow;
     params.x      = 1;
     params.y      = 3;
     if (screen->currentActor == screen->selected) {
         params.digimon = screen->digimon;
-    } else if (func_ov006_02293484(screen)) {
+    } else if (canDigivolveToSelectedForm(screen)) {
         memcpy(&screen->work->preview, screen->digimon, 0x180);
-        func_020a23e4(&screen->work->preview, screen->species, (s16 *) &unk30);
+        digivolveDigimon(&screen->work->preview, screen->species, (s16 *) &unk30);
         params.digimon                             = &screen->work->preview;
         *(struct ShortName *) params.digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
-    } else if (func_ov006_0229336c(screen)) {
+    } else if (canDigivolveBack(screen)) {
         memcpy(&screen->work->preview, screen->digimon, 0x180);
-        func_020a1f30(&screen->work->preview, screen->species, (s16 *) &unk30);
+        convertDigimonSpecies(&screen->work->preview, screen->species, (s16 *) &unk30);
         params.digimon                             = &screen->work->preview;
         *(struct ShortName *) params.digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
     } else {
-        func_020a29c4(screen->species, &screen->work->preview);
+        buildDigimonRecord(screen->species, &screen->work->preview);
         screen->work->preview.expCurve = 0xFF;
         screen->work->preview.unk1D    = 0xFF;
         params.digimon                 = &screen->work->preview;
@@ -2064,14 +2065,14 @@ void func_ov006_02292ff8(struct DigivolveScreen *screen) {
     params.unk14 = 0;
     params.unk16 = 0x29;
     params.unk18 = 1;
-    func_ov006_02291910(1, &params);
+    setupDigivolveStatView(1, &params);
     screen->work->unk13C = createSubSprite(0x209, 0, 0, 0xC, 0);
     screen->work->unk140 = createSubSprite(0x20A, 0, 0, 0xC, 0);
     screen->work->unk144 = createSubSprite(0x20C, 0, 0, 0xC, 0);
     addSubSpriteFlags(screen->work->unk144, SPRITE_HIDDEN);
     screen->work->unk148      = createSubSprite(0x20B, 0, 0, 0xC, 0);
-    screen->work->actor       = func_020c7ed8((u16) func_020a3224(screen->digimon->species), 0, 0, 0);
-    screen->work->targetActor = func_020c7ed8((u16) func_020a3224(screen->species), 0, 0, 1);
+    screen->work->actor       = createSubActorInFreeSlot((u16) getSpeciesKey(screen->digimon->species), 0, 0, 0);
+    screen->work->targetActor = createSubActorInFreeSlot((u16) getSpeciesKey(screen->species), 0, 0, 1);
     screen->work->unk154      = createSubSprite(0x1FC, 0, 0, 0xA, 0);
     addSubSpriteFlags(screen->work->unk154, SPRITE_HIDDEN);
     screen->work->unk158 = createSubSprite(0x1FD, 0, 0, 0xA, 0);
@@ -2080,33 +2081,33 @@ void func_ov006_02292ff8(struct DigivolveScreen *screen) {
 
 /* Shows the form selected: its status view's numbers, its actor and its text,
  * and the two marks of whether it can be reached from the digimon. */
-void func_ov006_02292dcc(struct DigivolveScreen *screen) {
+void showDigivolveSelectedForm(struct DigivolveScreen *screen) {
     struct Digimon *digimon;
     u16 unk30;
 
     if (screen->currentActor == screen->selected) {
         digimon = screen->digimon;
-    } else if (func_ov006_02293484(screen)) {
+    } else if (canDigivolveToSelectedForm(screen)) {
         memcpy(&screen->work->preview, screen->digimon, 0x180);
-        func_020a23e4(&screen->work->preview, screen->species, (s16 *) &unk30);
+        digivolveDigimon(&screen->work->preview, screen->species, (s16 *) &unk30);
         digimon                             = &screen->work->preview;
         *(struct ShortName *) digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
-    } else if (func_ov006_0229336c(screen)) {
+    } else if (canDigivolveBack(screen)) {
         memcpy(&screen->work->preview, screen->digimon, 0x180);
-        func_020a1f30(&screen->work->preview, screen->species, (s16 *) &unk30);
+        convertDigimonSpecies(&screen->work->preview, screen->species, (s16 *) &unk30);
         digimon                             = &screen->work->preview;
         *(struct ShortName *) digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
     } else {
-        func_020a29c4(screen->species, &screen->work->preview);
+        buildDigimonRecord(screen->species, &screen->work->preview);
         screen->work->preview.expCurve = 0xFF;
         screen->work->preview.unk1D    = 0xFF;
         digimon                        = &screen->work->preview;
     }
-    func_ov006_02291814(1, digimon);
-    func_020c7520((u16) func_020a3224(screen->species), 0, 0, 1, screen->work->targetActor);
-    func_ov006_02292494(screen);
-    if (func_ov006_02293484(screen)) {
-        if (func_ov006_02293418(screen)) {
+    updateDigivolveStatNumbers(1, digimon);
+    createSubActor((u16) getSpeciesKey(screen->species), 0, 0, 1, screen->work->targetActor);
+    drawDigivolveConditions(screen);
+    if (canDigivolveToSelectedForm(screen)) {
+        if (meetsAllDigivolveConditions(screen)) {
             clearSubSpriteFlags(screen->work->unk154, SPRITE_HIDDEN);
             addSubSpriteFlags(screen->work->unk158, SPRITE_HIDDEN);
             return;
@@ -2120,7 +2121,7 @@ void func_ov006_02292dcc(struct DigivolveScreen *screen) {
 }
 
 /* Keeps the sprites and the actors of the status windows on the windows. */
-void func_ov006_02292be4(struct DigivolveScreen *screen) {
+void updateDigivolvePanelAttachments(struct DigivolveScreen *screen) {
     struct Window *status;
     struct Window *preview;
     struct Sprite *sprite;
@@ -2179,7 +2180,7 @@ void func_ov006_02292be4(struct DigivolveScreen *screen) {
 
 /* Shows the two status panels comparing the digimon with the form selected;
  * degenerate is 1 when that form is below the digimon in its tree. */
-void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
+void showDigivolveComparisonPanels(struct DigivolveScreen *screen, s32 degenerate) {
     struct DigivolvePanelParams params;
     u16 unk30;
 
@@ -2197,7 +2198,7 @@ void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
     params.bg        = 0;
     params.tile      = 0x52;
     params.textFlags = 9;
-    func_ov006_02290eac(0, &params);
+    showDigivolvePanel(0, &params);
     params.window = screen->previewWindow;
     params.x      = 1;
     params.y      = 8;
@@ -2206,10 +2207,10 @@ void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
     } else {
         memcpy(&screen->work->preview, screen->digimon, 0x180);
         if (degenerate != 0) {
-            func_020a1f30(&screen->work->preview, screen->species, (s16 *) &unk30);
+            convertDigimonSpecies(&screen->work->preview, screen->species, (s16 *) &unk30);
             *(struct ShortName *) screen->work->preview.name = *(struct ShortName *) getSpeciesShortName(screen->species);
         } else {
-            func_020a23e4(&screen->work->preview, screen->species, (s16 *) &unk30);
+            digivolveDigimon(&screen->work->preview, screen->species, (s16 *) &unk30);
             *(struct ShortName *) screen->work->preview.name = *(struct ShortName *) getSpeciesShortName(screen->species);
         }
         params.digimon = &screen->work->preview;
@@ -2254,7 +2255,7 @@ void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
     params.bg        = 0;
     params.tile      = 0x70;
     params.textFlags = 9;
-    func_ov006_02290eac(1, &params);
+    showDigivolvePanel(1, &params);
     clearSubSpriteFlags(screen->work->unk13C, SPRITE_HIDDEN);
     if (degenerate == 0) {
         addSubSpriteFlags(screen->work->unk140, SPRITE_HIDDEN);
@@ -2265,14 +2266,14 @@ void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
 
 /* Draws the texts of the three digivolution conditions of the form selected
  * in the preview window, freeing their old text windows first. */
-void func_ov006_02292494(struct DigivolveScreen *screen) {
+void drawDigivolveConditions(struct DigivolveScreen *screen) {
     struct TextWindow *window;
     u16 *text;
     s32 total;
     s32 lines;
     s32 prevLines;
 
-    func_020a8a98(screen->previewWindow, 1, 9, 0xD, 6, 0);
+    fillWindowMap24(screen->previewWindow, 1, 9, 0xD, 6, 0);
     redrawWindow(screen->previewWindow);
     if (screen->work->texts[0].width != 0 && screen->work->texts[0].height != 0) {
         freeWindowImage(&screen->work->texts[0]);
@@ -2288,14 +2289,14 @@ void func_ov006_02292494(struct DigivolveScreen *screen) {
     }
     total  = 0;
     window = &screen->work->texts[0];
-    if (func_ov006_022933fc(screen, 0)) {
-        func_020a5848();
+    if (meetsDigivolveCondition(screen, 0)) {
+        setTextFlag80();
     } else {
-        func_020a5878();
+        setTextFlag40();
     }
-    text = func_ov006_02291e78(screen, 0);
+    text = formatDigivolveConditionText(screen, 0);
     if (text != NULL && text[0] != 0xFFFF) {
-        lines          = func_0209d02c(text);
+        lines          = countTextLines(text);
         window->unk4   = 0;
         window->unkA   = 0x53;
         window->font   = 2;
@@ -2304,25 +2305,25 @@ void func_ov006_02292494(struct DigivolveScreen *screen) {
         window->unk1C  = allocVramTransferData(lines * 0x340);
         window->unk20  = allocVramTransferData(lines * 0x34);
         window->flags  = 1;
-        func_020a6b10(window);
-        func_020a5338(window, text, 0, 0x270F);
-        func_020a5bbc(window, 1, 9, screen->previewWindow);
+        initTextCanvas(window);
+        printTextToCanvas(window, text, 0, 0x270F);
+        drawWindowPictureBg2(window, 1, 9, screen->previewWindow);
         total += lines;
     }
-    if (func_ov006_022933fc(screen, 0)) {
-        func_020a5830();
+    if (meetsDigivolveCondition(screen, 0)) {
+        clearTextFlag80();
     } else {
-        func_020a5860();
+        clearTextFlag40();
     }
     window = &screen->work->texts[1];
-    if (func_ov006_022933fc(screen, 1)) {
-        func_020a5848();
+    if (meetsDigivolveCondition(screen, 1)) {
+        setTextFlag80();
     } else {
-        func_020a5878();
+        setTextFlag40();
     }
-    text = func_ov006_02291e78(screen, 1);
+    text = formatDigivolveConditionText(screen, 1);
     if (text != NULL && text[0] != 0xFFFF) {
-        prevLines      = func_0209d02c(text);
+        prevLines      = countTextLines(text);
         window->unk4   = 0;
         window->unkA   = 0x53 + total * 0x1A;
         window->font   = 2;
@@ -2331,25 +2332,25 @@ void func_ov006_02292494(struct DigivolveScreen *screen) {
         window->unk1C  = allocVramTransferData(prevLines * 0x340);
         window->unk20  = allocVramTransferData(prevLines * 0x34);
         window->flags  = 1;
-        func_020a6b10(window);
-        func_020a5338(window, text, 0, 0x270F);
-        func_020a5bbc(window, 1, 9 + total * 2, screen->previewWindow);
+        initTextCanvas(window);
+        printTextToCanvas(window, text, 0, 0x270F);
+        drawWindowPictureBg2(window, 1, 9 + total * 2, screen->previewWindow);
         total += prevLines;
     }
-    if (func_ov006_022933fc(screen, 1)) {
-        func_020a5830();
+    if (meetsDigivolveCondition(screen, 1)) {
+        clearTextFlag80();
     } else {
-        func_020a5860();
+        clearTextFlag40();
     }
     window = &screen->work->texts[2];
-    if (func_ov006_022933fc(screen, 2)) {
-        func_020a5848();
+    if (meetsDigivolveCondition(screen, 2)) {
+        setTextFlag80();
     } else {
-        func_020a5878();
+        setTextFlag40();
     }
-    text = func_ov006_02291e78(screen, 2);
+    text = formatDigivolveConditionText(screen, 2);
     if (text != NULL && text[0] != 0xFFFF) {
-        lines         = func_0209d02c(text);
+        lines         = countTextLines(text);
         window->unk4  = 0;
         window->unkA  = 0x53 + total * 0x1A;
         window->font  = 2;
@@ -2359,14 +2360,14 @@ void func_ov006_02292494(struct DigivolveScreen *screen) {
         window->unk1C  = allocVramTransferData(lines * 0x340);
         window->unk20  = allocVramTransferData(lines * 0x34);
         window->flags  = 1;
-        func_020a6b10(window);
-        func_020a5338(window, text, 0, 0x270F);
-        func_020a5bbc(window, 1, 9 + total * 2, screen->previewWindow);
+        initTextCanvas(window);
+        printTextToCanvas(window, text, 0, 0x270F);
+        drawWindowPictureBg2(window, 1, 9 + total * 2, screen->previewWindow);
     }
-    if (func_ov006_022933fc(screen, 2)) {
-        func_020a5830();
+    if (meetsDigivolveCondition(screen, 2)) {
+        clearTextFlag80();
     } else {
-        func_020a5860();
+        clearTextFlag40();
     }
     clearSubSpriteFlags(screen->work->unk13C, SPRITE_HIDDEN);
     clearSubSpriteFlags(screen->work->unk140, SPRITE_HIDDEN);
@@ -2377,7 +2378,7 @@ void func_ov006_02292494(struct DigivolveScreen *screen) {
 /* The text of condition index (0 to 2) for digivolving into the form the
  * selected actor is next from: one of snk_hlp.sdb's 24 conditions with its
  * value formatted. */
-u16 *func_ov006_02291e78(struct DigivolveScreen *screen, s32 index) {
+u16 *formatDigivolveConditionText(struct DigivolveScreen *screen, s32 index) {
     struct DigivolutionRecord *record;
     struct DigivolveCondition *condition;
     struct Actor *actor;
@@ -2387,13 +2388,13 @@ u16 *func_ov006_02291e78(struct DigivolveScreen *screen, s32 index) {
     s32 stage;
     s32 species;
 
-    stage = func_020a30d4(getSpeciesStage(screen->species));
+    stage = getSpeciesEffectiveStage(getSpeciesStage(screen->species));
     actor = getMainActor(screen->work->nextFrom[stage]);
     if (actor == NULL) {
         return NULL;
     }
-    species   = func_020a31e8(actor->kind);
-    record    = (struct DigivolutionRecord *) func_020a137c(species);
+    species   = findSpeciesByKey(actor->kind);
+    record    = (struct DigivolutionRecord *) loadDigivolutionData(species);
     condition = NULL;
     for (i = 0; i < 3; i++) {
         if (record->nextSpecies[i] == screen->species) {
@@ -2406,95 +2407,95 @@ u16 *func_ov006_02291e78(struct DigivolveScreen *screen, s32 index) {
     }
     switch (condition->type) {
         case 0:
-            return func_0209d47c((s16) condition->type, NULL, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, NULL, NULL, NULL);
         case 1:
             buffer = allocVramTransferData(6);
             formatNumber(condition->value, 2, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 2:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 3:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 4:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 5:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 6:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 7:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 8:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 9:
             buffer = allocVramTransferData(0xC);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 10:
             buffer = allocVramTransferData(0xE);
             formatNumber(condition->value * 10, 5, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 11:
             buffer = allocVramTransferData(8);
             formatNumber(condition->value, 3, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 12:
             buffer = allocVramTransferData(8);
             formatNumber(condition->value, 3, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 13:
             buffer = allocVramTransferData(8);
             formatNumber(condition->value, 3, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 14:
             buffer = allocVramTransferData(8);
             formatNumber(condition->value, 3, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 15:
         case 16:
             buffer = allocVramTransferData(8);
             formatNumber(condition->value, 3, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 17:
         case 18:
             buffer = allocVramTransferData(8);
             formatNumber(condition->value, 3, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
         case 19:
-            name = func_0209d5f4(condition->value);
-            return func_0209d47c((s16) condition->type, name, NULL, NULL);
+            name = getItemName(condition->value);
+            return getFormattedSkillHelpText((s16) condition->type, name, NULL, NULL);
         case 20:
             name = getSpeciesShortName(condition->value);
-            return func_0209d47c((s16) condition->type, name, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, name, NULL, NULL);
         case 21:
             name = getSpeciesShortName(condition->value);
-            return func_0209d47c((s16) condition->type, name, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, name, NULL, NULL);
         case 22:
             return NULL;
         case 23:
             buffer = allocVramTransferData(6);
             formatNumber(condition->value, 2, buffer, 0);
-            return func_0209d47c((s16) condition->type, buffer, NULL, NULL);
+            return getFormattedSkillHelpText((s16) condition->type, buffer, NULL, NULL);
     }
     return NULL;
 }
 
 /* Frees the screen's text windows, those allocated, and clears a rectangle of
- * 13 by 6 tiles of the preview window (func_020a8a98). */
-void func_ov006_02291d78(struct DigivolveScreen *screen) {
+ * 13 by 6 tiles of the preview window (fillWindowMap24). */
+void clearDigivolvePreviewText(struct DigivolveScreen *screen) {
     if (screen->work->texts[0].width != 0 && screen->work->texts[0].height != 0) {
         freeWindowImage(&screen->work->texts[0]);
         memset(&screen->work->texts[0], 0, sizeof(struct TextWindow));
@@ -2507,18 +2508,18 @@ void func_ov006_02291d78(struct DigivolveScreen *screen) {
         freeWindowImage(&screen->work->texts[2]);
         memset(&screen->work->texts[2], 0, sizeof(struct TextWindow));
     }
-    func_020a8a98(screen->previewWindow, 1, 9, 0xD, 6, 0);
+    fillWindowMap24(screen->previewWindow, 1, 9, 0xD, 6, 0);
     redrawWindow(screen->previewWindow);
 }
 
 /* Draws text 0xF in a text window of 20 by 4 tiles at tile (9, 2), then frees
  * the window. */
-void func_ov006_02291c84(void) {
+void drawDigivolveHeaderText(void) {
     struct TextWindow window;
     void *text;
 
-    text = func_0209cd08(0xF);
-    func_020a5848();
+    text = getMenuHelpText(0xF);
+    setTextFlag80();
     window.width  = 20;
     window.height = 4;
     window.unk4   = 0;
@@ -2527,19 +2528,19 @@ void func_ov006_02291c84(void) {
     window.unk1C  = allocVramTransferData(window.width * window.height * 32);
     window.unk20  = allocVramTransferData(window.width * window.height * 2);
     window.flags  = 1;
-    func_020a6b10(&window);
-    func_020a5338(&window, text, 0, 9999);
-    func_020a5d1c(9, 2, &window);
+    initTextCanvas(&window);
+    printTextToCanvas(&window, text, 0, 9999);
+    drawWindowImage(9, 2, &window);
     if (window.width != 0 && window.height != 0) {
         freeWindowImage(&window);
         CLEAR(&window, sizeof(window));
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Sets up one of the screen's two stat views (index 0 the digimon's, 1 the
  * form selected's): its window, sprites, number sprites and text windows. */
-void func_ov006_02291910(s32 index, struct DigivolveStatViewParams *params) {
+void setupDigivolveStatView(s32 index, struct DigivolveStatViewParams *params) {
     struct DigivolveStatView *view;
     struct Window *window;
     struct NumberSprite *number;
@@ -2574,8 +2575,8 @@ void func_ov006_02291910(s32 index, struct DigivolveStatViewParams *params) {
             createSubSprite(0x3C9, (s16) ((window->x + view->x) * 8), (s16) ((window->y + (view->y + 1)) * 8), view->unk10, 0);
         setSubSpriteBgPriority(view->sprite, view->unk1C);
         addSubSpriteFlags(view->sprite, SPRITE_HIDDEN);
-        view->sprite2 =
-            func_020a0c00(0, (s16) ((window->x + view->x) * 8), (s16) ((window->y + (view->y + 6)) * 8), view->unk18, 0xFFFF);
+        view->sprite2 = createSubDigimonIconSprite(0, (s16) ((window->x + view->x) * 8),
+                                                   (s16) ((window->y + (view->y + 6)) * 8), view->unk18, 0xFFFF);
         setSubSpriteBgPriority(view->sprite2, view->unk1C);
         addSubSpriteFlags(view->sprite2, SPRITE_HIDDEN);
     } else {
@@ -2583,8 +2584,8 @@ void func_ov006_02291910(s32 index, struct DigivolveStatViewParams *params) {
                                         view->unk10, 0);
         setMainSpriteBgPriority(view->sprite, view->unk1C);
         addMainSpriteFlags(view->sprite, SPRITE_HIDDEN);
-        view->sprite2 =
-            func_020a0c88(0, (s16) ((window->x + view->x) * 8), (s16) ((window->y + (view->y + 6)) * 8), view->unk18, 0xFFFF);
+        view->sprite2 = createMainDigimonIconSprite(0, (s16) ((window->x + view->x) * 8),
+                                                    (s16) ((window->y + (view->y + 6)) * 8), view->unk18, 0xFFFF);
         setMainSpriteBgPriority(view->sprite2, view->unk1C);
         addMainSpriteFlags(view->sprite2, SPRITE_HIDDEN);
     }
@@ -2599,9 +2600,9 @@ void func_ov006_02291910(s32 index, struct DigivolveStatViewParams *params) {
     number->unk0C   = 0;
     number->unk10   = view->digimon != NULL ? view->digimon->maxHp : 0;
     if (view->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
     number          = &view->numbers[1];
     number->unk00   = 1;
@@ -2614,14 +2615,14 @@ void func_ov006_02291910(s32 index, struct DigivolveStatViewParams *params) {
     number->unk0C   = 0;
     number->unk10   = view->digimon != NULL ? view->digimon->maxMp : 0;
     if (view->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
 }
 
 /* Updates the number sprites of a stat view from a digimon's HP and MP. */
-void func_ov006_02291814(s16 index, struct Digimon *digimon) {
+void updateDigivolveStatNumbers(s16 index, struct Digimon *digimon) {
     struct DigivolveStatView *view;
     struct NumberSprite *number;
 
@@ -2658,7 +2659,7 @@ void func_ov006_02291814(s16 index, struct Digimon *digimon) {
 
 /* Updates the digivolution screen's two stat views: places their sprites and
  * redraws the labels and numbers of the views marked changed. */
-void func_ov006_02291090(void) {
+void updateDigivolveStatViews(void) {
     struct DigivolveStatView *view;
     struct Window *window;
     struct Sprite *sprite;
@@ -2734,18 +2735,18 @@ void func_ov006_02291090(void) {
             continue;
         }
         view->flags &= ~2;
-        func_020a8a98(view->window, view->x, view->y, 0xD, 4, 0);
+        fillWindowMap24(view->window, view->x, view->y, 0xD, 4, 0);
         if (view->digimon == NULL) {
             redrawWindow(view->window);
             return;
         }
         if (view->screenFlags & PANEL_ON_SUB_SCREEN) {
-            func_020a0b90(view->digimon->unk1A, (u16) view->sprite2);
+            setSubDigimonIconAnim(view->digimon->unk1A, (u16) view->sprite2);
         } else {
-            func_020a0bc8(view->digimon->unk1A, (u16) view->sprite2);
+            setMainDigimonIconAnim(view->digimon->unk1A, (u16) view->sprite2);
         }
-        func_020a4bf4(&view->numbers[0], (s16) (view->x + 2), (s16) (view->y + 2), view->window);
-        func_020a4bf4(&view->numbers[1], (s16) (view->x + 9), (s16) (view->y + 2), view->window);
+        drawNumberInWindow(&view->numbers[0], (s16) (view->x + 2), (s16) (view->y + 2), view->window);
+        drawNumberInWindow(&view->numbers[1], (s16) (view->x + 9), (s16) (view->y + 2), view->window);
         if (view->texts[1].width != 0 && view->texts[1].height != 0) {
             freeWindowImage(&view->texts[1]);
             memset(&view->texts[1], 0, sizeof(struct TextWindow));
@@ -2761,9 +2762,9 @@ void func_ov006_02291090(void) {
         text->unk1C  = allocVramTransferData(0x60);
         text->unk20  = allocVramTransferData(6);
         text->flags  = view->screenFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 0x270F);
-        func_020a5bbc(text, (s16) (view->x + 0xC), (s16) (view->y + 1), view->window);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 0x270F);
+        drawWindowPictureBg2(text, (s16) (view->x + 0xC), (s16) (view->y + 1), view->window);
         if (view->texts[1].width != 0 && view->texts[1].height != 0) {
             freeWindowImage(&view->texts[1]);
             memset(&view->texts[1], 0, sizeof(struct TextWindow));
@@ -2778,9 +2779,9 @@ void func_ov006_02291090(void) {
         text->unk1C  = allocVramTransferData(0x200);
         text->unk20  = allocVramTransferData(0x20);
         text->flags  = view->screenFlags;
-        func_020a6b10(text);
-        func_020a5338(text, name, 0, 0x270F);
-        func_020a5bbc(text, view->x, view->y, view->window);
+        initTextCanvas(text);
+        printTextToCanvas(text, name, 0, 0x270F);
+        drawWindowPictureBg2(text, view->x, view->y, view->window);
         if (view->texts[2].width != 0 && view->texts[2].height != 0) {
             freeWindowImage(&view->texts[2]);
             memset(&view->texts[2], 0, sizeof(struct TextWindow));
@@ -2798,9 +2799,9 @@ void func_ov006_02291090(void) {
         text->unk1C  = allocVramTransferData(0xE0);
         text->unk20  = allocVramTransferData(0xE);
         text->flags  = view->screenFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 0x270F);
-        func_020a5bbc(text, view->x, (s16) (view->y + 3), view->window);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 0x270F);
+        drawWindowPictureBg2(text, view->x, (s16) (view->y + 3), view->window);
         if (view->texts[3].width != 0 && view->texts[3].height != 0) {
             freeWindowImage(&view->texts[3]);
             memset(&view->texts[3], 0, sizeof(struct TextWindow));
@@ -2818,14 +2819,14 @@ void func_ov006_02291090(void) {
         text->unk1C  = allocVramTransferData(0xE0);
         text->unk20  = allocVramTransferData(0xE);
         text->flags  = view->screenFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 0x270F);
-        func_020a5bbc(text, (s16) (view->x + 7), (s16) (view->y + 3), view->window);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 0x270F);
+        drawWindowPictureBg2(text, (s16) (view->x + 7), (s16) (view->y + 3), view->window);
     }
 }
 
 /* Shows one of the digivolution screen's status panels from params. */
-void func_ov006_02290eac(s32 index, struct DigivolvePanelParams *params) {
+void showDigivolvePanel(s32 index, struct DigivolvePanelParams *params) {
     struct DigivolvePanel *panel;
     struct Window *window;
 
@@ -2872,7 +2873,7 @@ void func_ov006_02290eac(s32 index, struct DigivolvePanelParams *params) {
 }
 
 /* Redraws the window of one of the digivolution screen's status panels. */
-void func_ov006_02290d38(s16 index) {
+void redrawDigivolvePanelWindow(s16 index) {
     struct DigivolvePanel *panel;
 
     if (DIGIVOLVE_SCREEN == NULL) {
@@ -2882,7 +2883,7 @@ void func_ov006_02290d38(s16 index) {
     if (!(panel->flags & 1)) {
         return;
     }
-    func_020a8a98(panel->window, panel->x, panel->y, 9, 0xA, 0);
+    fillWindowMap24(panel->window, panel->x, panel->y, 9, 0xA, 0);
     redrawWindow(panel->window);
     if (panel->texts[0].width != 0 && panel->texts[0].height != 0) {
         freeWindowImage(&panel->texts[0]);
@@ -2908,7 +2909,7 @@ void func_ov006_02290d38(s16 index) {
 }
 
 /* Frees the sprite of one of the digivolution screen's two status panels. */
-void func_ov006_02290ccc(s16 index) {
+void freeDigivolvePanelSprite(s16 index) {
     struct DigivolvePanel *panel;
 
     if (DIGIVOLVE_SCREEN == NULL) {
@@ -2928,7 +2929,7 @@ void func_ov006_02290ccc(s16 index) {
 /* Draws the two stat panels of the digivolution screen: each panel's sprite on
  * its window and, when the panel is marked for redrawing, its Digimon's five
  * stats as text windows. */
-void func_ov006_022905dc(void) {
+void drawDigivolveStatPanels(void) {
     struct DigivolvePanel *panel;
     struct Window *window;
     struct Sprite *sprite;
@@ -2981,12 +2982,12 @@ void func_ov006_022905dc(void) {
             continue;
         }
         panel->flags &= ~2;
-        func_020a8a98(panel->window, panel->x, panel->y, 9, 10, 0);
+        fillWindowMap24(panel->window, panel->x, panel->y, 9, 10, 0);
         if (panel->digimon == NULL) {
             redrawWindow(panel->window);
             return;
         }
-        func_ov006_02290354(panel->modes[0]);
+        setDigivolveTextModeFlag(panel->modes[0]);
         if (panel->texts[0].width != 0 && panel->texts[0].height != 0) {
             freeWindowImage(&panel->texts[0]);
             memset(&panel->texts[0], 0, sizeof(struct TextWindow));
@@ -3002,11 +3003,11 @@ void func_ov006_022905dc(void) {
         text->unk1C  = allocVramTransferData(0xC0);
         text->unk20  = allocVramTransferData(0xC);
         text->flags  = panel->textFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 9999);
-        func_020a5bbc(text, (s16) (panel->x + 5), panel->y, panel->window);
-        func_ov006_02290300(panel->modes[0]);
-        func_ov006_02290354(panel->modes[1]);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 9999);
+        drawWindowPictureBg2(text, (s16) (panel->x + 5), panel->y, panel->window);
+        clearDigivolveTextModeFlag(panel->modes[0]);
+        setDigivolveTextModeFlag(panel->modes[1]);
         if (panel->texts[1].width != 0 && panel->texts[1].height != 0) {
             freeWindowImage(&panel->texts[1]);
             memset(&panel->texts[1], 0, sizeof(struct TextWindow));
@@ -3022,11 +3023,11 @@ void func_ov006_022905dc(void) {
         text->unk1C  = allocVramTransferData(0xC0);
         text->unk20  = allocVramTransferData(0xC);
         text->flags  = panel->textFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 9999);
-        func_020a5bbc(text, (s16) (panel->x + 5), (s16) (panel->y + 2), panel->window);
-        func_ov006_02290300(panel->modes[1]);
-        func_ov006_02290354(panel->modes[2]);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 9999);
+        drawWindowPictureBg2(text, (s16) (panel->x + 5), (s16) (panel->y + 2), panel->window);
+        clearDigivolveTextModeFlag(panel->modes[1]);
+        setDigivolveTextModeFlag(panel->modes[2]);
         if (panel->texts[2].width != 0 && panel->texts[2].height != 0) {
             freeWindowImage(&panel->texts[2]);
             memset(&panel->texts[2], 0, sizeof(struct TextWindow));
@@ -3042,11 +3043,11 @@ void func_ov006_022905dc(void) {
         text->unk1C  = allocVramTransferData(0xC0);
         text->unk20  = allocVramTransferData(0xC);
         text->flags  = panel->textFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 9999);
-        func_020a5bbc(text, (s16) (panel->x + 5), (s16) (panel->y + 4), panel->window);
-        func_ov006_02290300(panel->modes[2]);
-        func_ov006_02290354(panel->modes[3]);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 9999);
+        drawWindowPictureBg2(text, (s16) (panel->x + 5), (s16) (panel->y + 4), panel->window);
+        clearDigivolveTextModeFlag(panel->modes[2]);
+        setDigivolveTextModeFlag(panel->modes[3]);
         if (panel->texts[3].width != 0 && panel->texts[3].height != 0) {
             freeWindowImage(&panel->texts[3]);
             memset(&panel->texts[3], 0, sizeof(struct TextWindow));
@@ -3062,11 +3063,11 @@ void func_ov006_022905dc(void) {
         text->unk1C  = allocVramTransferData(0xC0);
         text->unk20  = allocVramTransferData(0xC);
         text->flags  = panel->textFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 9999);
-        func_020a5bbc(text, (s16) (panel->x + 5), (s16) (panel->y + 6), panel->window);
-        func_ov006_02290300(panel->modes[3]);
-        func_ov006_02290354(panel->modes[4]);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 9999);
+        drawWindowPictureBg2(text, (s16) (panel->x + 5), (s16) (panel->y + 6), panel->window);
+        clearDigivolveTextModeFlag(panel->modes[3]);
+        setDigivolveTextModeFlag(panel->modes[4]);
         if (panel->texts[4].width != 0 && panel->texts[4].height != 0) {
             freeWindowImage(&panel->texts[4]);
             memset(&panel->texts[4], 0, sizeof(struct TextWindow));
@@ -3082,15 +3083,15 @@ void func_ov006_022905dc(void) {
         text->unk1C  = allocVramTransferData(0xC0);
         text->unk20  = allocVramTransferData(0xC);
         text->flags  = panel->textFlags;
-        func_020a6b10(text);
-        func_020a5338(text, buffer, 0, 9999);
-        func_020a5bbc(text, (s16) (panel->x + 5), (s16) (panel->y + 8), panel->window);
-        func_ov006_02290300(panel->modes[4]);
+        initTextCanvas(text);
+        printTextToCanvas(text, buffer, 0, 9999);
+        drawWindowPictureBg2(text, (s16) (panel->x + 5), (s16) (panel->y + 8), panel->window);
+        clearDigivolveTextModeFlag(panel->modes[4]);
     }
 }
 
 /* Marks both screens' m_win00 window frames as not loaded. */
-void func_ov006_022905bc(void) {
+void resetDigivolveWindowFrames(void) {
     MAIN_WINDOW_FRAME00_SLOT = -1;
     SUB_WINDOW_FRAME00_SLOT  = -1;
 }
@@ -3099,24 +3100,24 @@ void func_ov006_022905bc(void) {
  * the given graphics slot of the main screen, unloading the one loaded
  * before, as main's loadMainWindowFrameInSlot loads m_win (entry 0x60). */
 s32 loadMainWindowFrame00InSlot(s8 slot, s32 palette) {
-    s32 *files = func_0204871c(6);
+    s32 *files = getBgGraphicsFiles(6);
 
     if (MAIN_WINDOW_FRAME00_SLOT != -1) {
         unloadMainWindowFrame00();
     }
     MAIN_WINDOW_FRAME00_SLOT = slot;
-    return func_020aa2c0(files, slot, -1, palette);
+    return loadMainGfxFileOnCurrentBg(files, slot, -1, palette);
 }
 
 /* The same for the sub screen, as main's loadSubWindowFrameInSlot. */
 s32 loadSubWindowFrame00InSlot(s8 slot, s32 palette) {
-    s32 *files = func_0204871c(6);
+    s32 *files = getBgGraphicsFiles(6);
 
     if (SUB_WINDOW_FRAME00_SLOT != -1) {
         unloadSubWindowFrame00();
     }
     SUB_WINDOW_FRAME00_SLOT = slot;
-    return func_020aa29c(files, slot, -1, palette);
+    return loadSubGfxFileOnCurrentBg(files, slot, -1, palette);
 }
 
 /* Unloads the main screen's m_win00 window frame, if one is loaded. */
@@ -3124,7 +3125,7 @@ void unloadMainWindowFrame00(void) {
     if (MAIN_WINDOW_FRAME00_SLOT == -1) {
         return;
     }
-    func_020a9610(MAIN_WINDOW_FRAME00_SLOT);
+    releaseFontSlot(MAIN_WINDOW_FRAME00_SLOT);
     MAIN_WINDOW_FRAME00_SLOT = -1;
 }
 
@@ -3133,14 +3134,14 @@ void unloadSubWindowFrame00(void) {
     if (SUB_WINDOW_FRAME00_SLOT == -1) {
         return;
     }
-    func_020a9610(SUB_WINDOW_FRAME00_SLOT);
+    releaseFontSlot(SUB_WINDOW_FRAME00_SLOT);
     SUB_WINDOW_FRAME00_SLOT = -1;
 }
 
 /* Makes one of the digivolution screen's windows from data_ov006_0229f288's
  * entry index, on the sub screen when flags has bit 0 set, at (x, y); returns
  * the window, or 0xFF when the screen's m_win00 frame is not loaded. */
-u8 func_ov006_022903a8(s32 index, s32 flags, s16 x, s16 y) {
+u8 createDigivolveScreenWindow(s32 index, s32 flags, s16 x, s16 y) {
     struct WindowParams params;
 
     if ((flags & 1) != 0) {
@@ -3164,42 +3165,42 @@ u8 func_ov006_022903a8(s32 index, s32 flags, s16 x, s16 y) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    return func_020a91c4(&params);
+    return createWindow(&params);
 }
 
 /* Sets the text drawing flag of a mode in data_021e33cc: 0x80 for 0 and any
- * other, 0x20 for 1, 0x400 for 2. func_ov006_02290300 clears it. */
-void func_ov006_02290354(s32 mode) {
+ * other, 0x20 for 1, 0x400 for 2. clearDigivolveTextModeFlag clears it. */
+void setDigivolveTextModeFlag(s32 mode) {
     switch (mode) {
         case 0:
-            func_020a5848();
+            setTextFlag80();
             break;
         case 1:
-            func_020a58a8();
+            setTextFlag20();
             break;
         case 2:
-            func_020a5818();
+            setTextFlag400();
             break;
         default:
-            func_020a5848();
+            setTextFlag80();
             break;
     }
 }
 
-/* Clears the flag func_ov006_02290354 sets for the mode. */
-void func_ov006_02290300(s32 mode) {
+/* Clears the flag setDigivolveTextModeFlag sets for the mode. */
+void clearDigivolveTextModeFlag(s32 mode) {
     switch (mode) {
         case 0:
-            func_020a5830();
+            clearTextFlag80();
             break;
         case 1:
-            func_020a5890();
+            clearTextFlag20();
             break;
         case 2:
-            func_020a5800();
+            clearTextFlag400();
             break;
         default:
-            func_020a5830();
+            clearTextFlag80();
             break;
     }
 }
@@ -3209,7 +3210,7 @@ void func_ov006_02290300(s32 mode) {
 void openLearnTraitMenu(struct Digimon *digimon, s16 id) {
     struct LearnTraitMenu *menu;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     initSubBattleChrs(0x200);
     menu             = createTask(tickLearnTraitMenu, 0x11A);
     LEARN_TRAIT_MENU = menu;
@@ -3240,8 +3241,8 @@ void onLearnTraitMenuEnd(void) {}
 /* Closes the trait learning menu, once its task is done. */
 void closeLearnTraitMenu(struct LearnTraitMenu *menu) {
     closeBackButton();
-    func_ov006_0228eb90(menu);
-    func_ov006_0228ea88(menu);
+    closeLearnTraitChoiceDisplays(menu);
+    closeLearnTraitSlotButtons(menu);
     removeAllSubBattleChrs();
     endBattleChrs();
     freeMainSprites();
@@ -3270,7 +3271,7 @@ void closeLearnTraitMenu(struct LearnTraitMenu *menu) {
     unloadLearnTraitMenuFonts();
     heapFree(menu->graphics);
     heapFree(menu->list);
-    func_ov006_0228eda0();
+    clearLearnTraitScreenBuffers();
     freeTextBank();
 }
 
@@ -3293,17 +3294,17 @@ void tickLearnTraitMenu(void) {
             struct SpriteOffset *offset;
             s32 chr;
 
-            func_ov006_0228ee50(menu);
+            uploadLearnTraitBackgrounds(menu);
             menu->windows[1] = createMenuWindow(0, 1, -0x11, 7);
             menu->windows[3] = createMenuWindow(3, 0, -0x11, 2);
             menu->windows[4] = createMenuWindow(8, 0, 0x20, 4);
             menu->windows[5] = createMenuWindow(0xE, 0, 0x20, 0xF);
             menu->windows[0] = createMenuWindow(0xA, 1, 0, 0);
-            func_ov006_0228ec38(menu);
+            showLearnTraitChoiceDisplays(menu);
             *(u32 *) &menu->graphics->unk30[4] = createSubSprite(0x3A9, 0, 0, 5, 0);
             *(u32 *) &menu->graphics->unk30[0] = createMainSprite(0x1F7, 0x10, 0xA8, 0xE, 0);
             *(u32 *) &menu->graphics->unk30[8] = createMainSprite(0x223, 0xA4, 0xB0, 0xF, 0);
-            chr                                = func_020a31d8(menu->digimon->species);
+            chr                                = getSpeciesFormNumber(menu->digimon->species);
             offset                             = getSpriteOffset(chr);
             placeSubBattleChr(chr, offset->x + 0xB8, offset->y + offset->y / 2 + 0xA8, 0, 0, 0, 0, 0);
             clearSubBattleChrFlags(0, 0x10);
@@ -3360,8 +3361,8 @@ void tickLearnTraitMenu(void) {
             break;
         }
         case 3:
-            func_ov006_0228eac0(menu);
-            func_ov006_0228e9bc(menu);
+            openLearnTraitSlotButtons(menu);
+            pauseLearnTraitChoiceForMessage(menu);
             menu->state = 0xA;
             break;
         case 0xA: {
@@ -3381,15 +3382,15 @@ void tickLearnTraitMenu(void) {
             copy.srcWidth  = 0x20;
             copy.srcHeight = 4;
             copyMainBgScreenAndFlush((u8 *) &copy);
-            func_ov006_0228e690();
+            askDeleteTraitWhenFull();
             menu->state++;
             break;
         }
         case 0xB:
-            func_ov006_0228e550(menu, 0x3F2, 0x7DA);
+            finishLearnTraitMessage(menu, 0x3F2, 0x7DA);
             break;
         case 0x3F2:
-            func_ov006_0228e900(menu);
+            resumeLearnTraitChoice(menu);
             createBackButton((s16 *) &menu->state, 0x238C, 0x10, 0xA8, 0x30, 0x10, 2);
             menu->state = 0x64;
             break;
@@ -3398,7 +3399,7 @@ void tickLearnTraitMenu(void) {
         case 0x7DA:
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[0], 0x10);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[8], 0x10);
-            func_020422ac(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+            putMainBgGraphicsWithSlot(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
             menu->state = 0x14;
             break;
         case 0x14: {
@@ -3418,12 +3419,12 @@ void tickLearnTraitMenu(void) {
             copy.srcWidth  = 0x20;
             copy.srcHeight = 4;
             copyMainBgScreenAndFlush((u8 *) &copy);
-            func_ov006_0228e648(menu);
+            askUnableLearnTrait(menu);
             menu->state++;
             break;
         }
         case 0x15:
-            func_ov006_0228e550(menu, 0x3FC, 0x7E4);
+            finishLearnTraitMessage(menu, 0x3FC, 0x7E4);
             break;
         case 0x3FC:
             menu->state = 0x2332;
@@ -3431,7 +3432,7 @@ void tickLearnTraitMenu(void) {
         case 0x7E4:
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[0], 0x10);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[8], 0x10);
-            func_020422ac(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+            putMainBgGraphicsWithSlot(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
             menu->state = 0xA;
             break;
         case 0x1E: {
@@ -3451,28 +3452,28 @@ void tickLearnTraitMenu(void) {
             copy.srcWidth  = 0x20;
             copy.srcHeight = 4;
             copyMainBgScreenAndFlush((u8 *) &copy);
-            func_ov006_0228e5d8(menu);
+            askReplaceTraitForLearn(menu);
             menu->state++;
             break;
         }
         case 0x1F:
-            func_ov006_0228e550(menu, 0x406, 0x7EE);
+            finishLearnTraitMessage(menu, 0x406, 0x7EE);
             break;
         case 0x406:
             menu->state = 0xC8;
             createBackButton((s16 *) &menu->state, 0x238C, 0x10, 0xA8, 0x30, 0x10, 2);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[0], 0x10);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[8], 0x10);
-            func_020422ac(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+            putMainBgGraphicsWithSlot(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
             break;
         /* match depends on the two no-answer cases (0x7EE and 0x7F8) each
          * having their own copy of this body, as the ROM has. */
         case 0x7EE:
-            func_ov006_0228e900(menu);
+            resumeLearnTraitChoice(menu);
             createBackButton((s16 *) &menu->state, 0x238C, 0x10, 0xA8, 0x30, 0x10, 2);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[0], 0x10);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[8], 0x10);
-            func_020422ac(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+            putMainBgGraphicsWithSlot(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
             menu->state = 0x64;
             break;
         case 0x28: {
@@ -3492,22 +3493,22 @@ void tickLearnTraitMenu(void) {
             copy.srcWidth  = 0x20;
             copy.srcHeight = 4;
             copyMainBgScreenAndFlush((u8 *) &copy);
-            func_ov006_0228e590(menu);
+            askCancelLearnTrait(menu);
             menu->state++;
             break;
         }
         case 0x29:
-            func_ov006_0228e550(menu, 0x410, 0x7F8);
+            finishLearnTraitMessage(menu, 0x410, 0x7F8);
             break;
         case 0x410:
             menu->state = 0x2332;
             break;
         case 0x7F8:
-            func_ov006_0228e900(menu);
+            resumeLearnTraitChoice(menu);
             createBackButton((s16 *) &menu->state, 0x238C, 0x10, 0xA8, 0x30, 0x10, 2);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[0], 0x10);
             clearMainSpriteFlags(*(u32 *) &menu->graphics->unk30[8], 0x10);
-            func_020422ac(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+            putMainBgGraphicsWithSlot(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
             menu->state = 0x64;
             break;
         case 0x44C:
@@ -3515,7 +3516,7 @@ void tickLearnTraitMenu(void) {
             menu->state = 0x1E;
             break;
         case 0x238C:
-            func_ov006_0228e9bc(menu);
+            pauseLearnTraitChoiceForMessage(menu);
             closeBackButton();
             menu->state = 0x28;
             break;
@@ -3561,18 +3562,18 @@ void tickLearnTraitMenu(void) {
 void loadLearnTraitMenuBgs(struct LearnTraitMenu *menu) {
     const char **files;
 
-    files                             = func_0204871c(0xF);
+    files                             = getBgGraphicsFiles(0xF);
     menu->graphics->bg[0].paletteFile = loadPaletteFile(&menu->graphics->bg[0].palette, files[0]);
     menu->graphics->bg[0].charFile    = loadCharFile(&menu->graphics->bg[0].chars, files[1]);
     menu->graphics->bg[0].screenFile  = loadScreenFile(&menu->graphics->bg[0].screen, files[2]);
 
-    files                             = func_0204871c(4);
+    files                             = getBgGraphicsFiles(4);
     menu->graphics->bg[1].paletteFile = loadPaletteFile(&menu->graphics->bg[1].palette, files[0]);
     menu->graphics->bg[1].charFile    = loadCharFile(&menu->graphics->bg[1].chars, files[1]);
     menu->graphics->bg[1].screenFile  = loadScreenFile(&menu->graphics->bg[1].screen, files[2]);
 
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
     loadMainWindowFrameInSlot(0, 2);
     loadSubWindowFrameInSlot(1, 2);
 }
@@ -3612,39 +3613,39 @@ void freeLearnTraitMenuBgs(struct LearnTraitMenu *menu) {
 /* Loads the fonts the menu writes with (data_02127184's): font_dg and font00
  * on the main screen, those and font_s and font_s2 on the sub screen. */
 void loadLearnTraitMenuFonts(void) {
-    func_020a9c40(1, 2, 0xF);
-    func_020a9c40(2, 3, 0xF);
-    func_020a9ae0(1, 4, 0xF);
-    func_020a9ae0(2, 5, 0xF);
-    func_020a9ae0(4, 6, 0xF);
-    func_020a9ae0(5, 7, 0xF);
+    loadMainFontEntry(1, 2, 0xF);
+    loadMainFontEntry(2, 3, 0xF);
+    loadSubFontEntry(1, 4, 0xF);
+    loadSubFontEntry(2, 5, 0xF);
+    loadSubFontEntry(4, 6, 0xF);
+    loadSubFontEntry(5, 7, 0xF);
 }
 
 /* Unloads the fonts of loadLearnTraitMenuFonts. */
 void unloadLearnTraitMenuFonts(void) {
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
 }
 
 /* Puts both backgrounds' graphics on their screens, starts a palette effect on
  * each screen, puts background 2 on the main screen and resets every
  * background's offset. */
-void func_ov006_0228ee50(struct LearnTraitMenu *menu) {
+void uploadLearnTraitBackgrounds(struct LearnTraitMenu *menu) {
     /* match depends on the original's two zero-initialized locals: mwcc keeps
      * the stores that clear them and the calls below put the backgrounds on
      * the screens themselves. */
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
 
-    func_020423f0(&menu->graphics->bg[0], 0, 0, 0, 0, 0, 0, 32, 32, 32, 32);
-    menu->subPaletteEffect = func_02083e78(2, 0xE, 6, 1, 10000);
-    func_0204252c(&menu->graphics->bg[0], 0, 0, 0, 0, 0, 0, 32, 32, 32, 32);
-    menu->mainPaletteEffect = func_02083ea8(2, 0xE, 6, 1, 10000);
-    func_020422ac(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
+    putSubBgGraphics(&menu->graphics->bg[0], 0, 0, 0, 0, 0, 0, 32, 32, 32, 32);
+    menu->subPaletteEffect = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
+    putMainBgGraphics(&menu->graphics->bg[0], 0, 0, 0, 0, 0, 0, 32, 32, 32, 32);
+    menu->mainPaletteEffect = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
+    putMainBgGraphicsWithSlot(&menu->graphics->bg[1], 2, 0xE, 0, 0, 0, 0, 32, 32, 32, 32, 0x380);
     setMainBgOffset(0, 0, 0);
     setMainBgOffset(1, 0, 0);
     setMainBgOffset(2, 0, 0);
@@ -3657,7 +3658,7 @@ void func_ov006_0228ee50(struct LearnTraitMenu *menu) {
 
 /* Clears both screens' backgrounds and sprites and switches their blending
  * off, as main's clearScreens does. */
-void func_ov006_0228eda0(void) {
+void clearLearnTraitScreenBuffers(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -3676,10 +3677,10 @@ void func_ov006_0228eda0(void) {
     G2S_BlendNone();
 }
 
-/* Shows the Digimon in func_02053200's display in window 4, its first trait in
- * func_020539ac's in window 3, its status in window 1 and the trait offered's
+/* Shows the Digimon in openMoveListDisplay's display in window 4, its first trait in
+ * openMoveDisplay's in window 3, its status in window 1 and the trait offered's
  * name in window 5. */
-void func_ov006_0228ec38(struct LearnTraitMenu *menu) {
+void showLearnTraitChoiceDisplays(struct LearnTraitMenu *menu) {
     struct Params020539ac ability;
     struct Params02053200 params;
     struct StatusParams status;
@@ -3693,7 +3694,7 @@ void func_ov006_0228ec38(struct LearnTraitMenu *menu) {
     params.unk10   = 0x338;
     params.unk12   = 2;
     params.unk14   = 0;
-    func_02053200(0, &params);
+    openMoveListDisplay(0, &params);
 
     ability.unkA   = menu->digimon->abilities[0];
     ability.unkC   = menu->digimon->unk2C[0];
@@ -3708,7 +3709,7 @@ void func_ov006_0228ec38(struct LearnTraitMenu *menu) {
     ability.unk16  = 0x26C;
     ability.unk18  = 2;
     ability.unk1A  = 0;
-    func_020539ac(0, &ability);
+    openMoveDisplay(0, &ability);
 
     MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->digimon;
@@ -3729,14 +3730,14 @@ void func_ov006_0228ec38(struct LearnTraitMenu *menu) {
     status.unk2C   = 0;
     drawStatusWindow(0, &status);
 
-    func_ov006_0228e418(&menu->graphics->text, menu->id, menu->windows[5], 1, 1, 0x25C, 2, 0);
+    drawStatusAbilityName(&menu->graphics->text, menu->id, menu->windows[5], 1, 1, 0x25C, 2, 0);
 }
 
 /* Frees the status and technique displays, clears the trait name's window and
  * its text window. */
-void func_ov006_0228eb90(struct LearnTraitMenu *menu) {
+void closeLearnTraitChoiceDisplays(struct LearnTraitMenu *menu) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     freeMoveListDisplaySprite(0);
     closeMoveListDisplay(0);
     freeMoveDisplaySprite(0);
@@ -3745,28 +3746,28 @@ void func_ov006_0228eb90(struct LearnTraitMenu *menu) {
         freeWindowImage(&menu->graphics->text);
         memset(&menu->graphics->text, 0, sizeof(struct TextWindow));
     }
-    func_020a8a98(menu->windows[5], 1, 1, 8, 2, 0);
+    fillWindowMap24(menu->windows[5], 1, 1, 8, 2, 0);
     redrawWindow(menu->windows[5]);
 }
 
 /* Starts the five trait-slot buttons with the list's cursor on the first slot
  * and lights the slot picked. */
-void func_ov006_0228eac0(struct LearnTraitMenu *menu) {
+void openLearnTraitSlotButtons(struct LearnTraitMenu *menu) {
     s32 i;
 
     menu->list->cursor = 0;
-    menu->buttons      = createButtonGroup(0x30, menu->list->cursor, func_ov006_0228e6c4);
+    menu->buttons      = createButtonGroup(0x30, menu->list->cursor, handleLearnTraitSlotButtons);
     for (i = 0; i < 5; i++) {
         addRectButton(data_ov006_0229f2a0[i * 4], data_ov006_0229f2a0[i * 4 + 1], data_ov006_0229f2a0[i * 4 + 2],
                       data_ov006_0229f2a0[i * 4 + 3], 0, menu->buttons);
     }
     findTask(menu->buttons);
-    func_020846bc((s16) (menu->list->cursor + 0x37), 1, 8);
+    shiftMainPalette((s16) (menu->list->cursor + 0x37), 1, 8);
 }
 
 /* Closes the buttons and gives back the five colors that show the cursor. */
-void func_ov006_0228ea88(struct LearnTraitMenu *menu) {
-    func_020846bc(0x37, 5, 0);
+void closeLearnTraitSlotButtons(struct LearnTraitMenu *menu) {
+    shiftMainPalette(0x37, 5, 0);
     if (menu->buttons == -1) {
         return;
     }
@@ -3777,36 +3778,36 @@ void func_ov006_0228ea88(struct LearnTraitMenu *menu) {
 /* Leaves the choice for a message: clears windows 3 (but for its first four
  * rows of tiles), 4 and 5, gives back the cursor's color and pauses the
  * buttons. */
-void func_ov006_0228e9bc(struct LearnTraitMenu *menu) {
+void pauseLearnTraitChoiceForMessage(struct LearnTraitMenu *menu) {
     struct Window *window;
 
     window = getWindow(menu->windows[3]);
-    func_020a8a98(menu->windows[3], 0, 4, window->width, (s16) (window->height - 4), 0);
+    fillWindowMap24(menu->windows[3], 0, 4, window->width, (s16) (window->height - 4), 0);
     redrawWindow(menu->windows[3]);
     window = getWindow(menu->windows[4]);
-    func_020a8a98(menu->windows[4], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[4], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[4]);
     window = getWindow(menu->windows[5]);
-    func_020a8a98(menu->windows[5], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[5], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[5]);
-    func_020846bc(0x37, 5, 0);
+    shiftMainPalette(0x37, 5, 0);
     pauseButtonGroup(menu->buttons);
 }
 
 /* Goes back to the choice: shows the trait of the slot the cursor is on, or
  * the one offered for the fifth button, brightens the cursor's color and
  * resumes the buttons. */
-void func_ov006_0228e900(struct LearnTraitMenu *menu) {
+void resumeLearnTraitChoice(struct LearnTraitMenu *menu) {
     s16 slot = menu->list->cursor;
 
     if (slot < 4) {
-        func_02053868(0, menu->digimon->abilities[slot], menu->digimon->unk2C[slot]);
+        setMoveDisplayMoveAndSpecies(0, menu->digimon->abilities[slot], menu->digimon->unk2C[slot]);
     } else {
-        func_02053868(0, menu->id, -1);
+        setMoveDisplayMoveAndSpecies(0, menu->id, -1);
     }
-    func_020530ec(0, menu->digimon);
-    func_ov006_0228e418(&menu->graphics->text, menu->id, menu->windows[5], 1, 1, 0x25C, 2, 0);
-    func_020846bc((s16) (menu->list->cursor + 0x37), 1, 8);
+    fillMoveListDisplay(0, menu->digimon);
+    drawStatusAbilityName(&menu->graphics->text, menu->id, menu->windows[5], 1, 1, 0x25C, 2, 0);
+    shiftMainPalette((s16) (menu->list->cursor + 0x37), 1, 8);
     resumeButtonGroup(menu->buttons);
 }
 

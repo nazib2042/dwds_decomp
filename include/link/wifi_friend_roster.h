@@ -70,6 +70,6 @@ void clearWifiMenuScreens(void);
 void runFriendRosterList();
 void openFriendRosterList(s16 top, s16 cursor, s16 c, s16 d, u16 e);
 void runFriendRosterMenu();
-void func_0207459c(void);
+void freeFriendRosterList(void);
 
 #endif /* LINK_WIFI_FRIEND_ROSTER_H */

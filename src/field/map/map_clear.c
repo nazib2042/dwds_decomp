@@ -28,7 +28,7 @@ struct MapCharacterMask {
 /* Sets the bits of the sub screen's collision layer under the mask of the
  * actor's character at its animation frame, or of its half-size rectangle
  * around where it stands when its character has no mask. */
-void func_ov000_021fff38(s32 index) {
+void setSubActorCollision(s32 index) {
     /* match depends on the declaration order and the separate top2: they give
      * the original's registers for the bounds. */
     struct Actor *actor = getSubActor(index);
@@ -116,7 +116,7 @@ void func_ov000_021fff38(s32 index) {
 /* Clears the bits of the main screen's collision layer under the mask of the
  * actor's character at its animation frame, or of its half-size rectangle
  * around where it stands when its character has no mask. */
-void func_ov000_021ffca4(s32 index) {
+void clearMainActorCollision(s32 index) {
     /* match depends on the declaration order and the separate top2: they give
      * the original's registers for the bounds. */
     struct Actor *actor = getMainActor(index);
@@ -202,7 +202,7 @@ void func_ov000_021ffca4(s32 index) {
 }
 
 /* The same on the sub screen. */
-void func_ov000_021ffa10(s32 index) {
+void clearSubActorCollision(s32 index) {
     /* match depends on the declaration order and the separate top2: they give
      * the original's registers for the bounds. */
     struct Actor *actor = getSubActor(index);

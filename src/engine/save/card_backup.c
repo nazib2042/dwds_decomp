@@ -80,7 +80,7 @@ void writeSaveSignature(s32 save, u8 *signature) {
 
 /* Opens the backup of the given type and save block: starts the card, checks
  * the type, and picks the EEPROM or flash reads and writes; 1 ok, 0 failed. */
-s32 func_0207c290(s32 type, s32 *save) {
+s32 openBackup(s32 type, s32 *save) {
     s32 result;
 
     CARD_BACKUP.unk2C = *(struct CardBackupHeader *) &save[4];
@@ -126,18 +126,18 @@ s32 func_0207c290(s32 type, s32 *save) {
     return result;
 }
 
-/* Runs the active backup request state machine for state 3 (func_0207bae0)
- * or 4 (func_0207b8f0); any other active state fails with result 11. */
-void func_0207c22c(void) {
+/* Runs the active backup request state machine for state 3 (runBackupRead)
+ * or 4 (runBackupWrite); any other active state fails with result 11. */
+void runBackupRequest(void) {
     if (CARD_BACKUP.state <= 2) {
         return;
     }
     switch (CARD_BACKUP.state) {
         case 3:
-            func_0207bae0();
+            runBackupRead();
             return;
         case 4:
-            func_0207b8f0();
+            runBackupWrite();
             return;
         default:
             CARD_BACKUP.state  = -1;
@@ -156,7 +156,7 @@ s32 getBackupPageSize(void) {
 
 /* Sets the backup's buffer and chunk stride, checks them against the card's
  * size and page size, and counts the chunks; 1 done, 0 not ready or invalid. */
-s32 func_0207c0f0(u32 buffer, u32 stride) {
+s32 setBackupChunkLayout(u32 buffer, u32 stride) {
     u32 pageSize;
     u32 total;
     u32 pages;
@@ -199,7 +199,7 @@ s32 getBackupResult(void) {
 
 /* Settles the backup's result: results 1 to 5 clear it to idle and results 6
  * and 7 finish it; returns the state. */
-s32 func_0207c06c(void) {
+s32 settleBackupResult(void) {
     /* match depends on: case 0 and cases 8 to 11 share the default arm, which
      * keeps the 0-11 jump table. */
     switch (CARD_BACKUP.result) {
@@ -237,7 +237,7 @@ s32 isBackupDone(void) {
 
 /* Starts reading size bytes of a backup slot into dst: 1 started, 0 if the
  * backup is not done. */
-s32 func_0207bff4(void *dst, s32 size) {
+s32 startBackupRead(void *dst, s32 size) {
     if (CARD_BACKUP.state != 2) {
         return 0;
     }
@@ -252,7 +252,7 @@ s32 func_0207bff4(void *dst, s32 size) {
 
 /* Starts writing size bytes of src to a backup slot: 1 started, 0 if the
  * backup is not done. */
-s32 func_0207bf8c(void *src, s32 size) {
+s32 startBackupWrite(void *src, s32 size) {
     if (CARD_BACKUP.state != 2) {
         return 0;
     }
@@ -268,7 +268,7 @@ s32 func_0207bf8c(void *src, s32 size) {
 
 /* Fills the backup buffer with 0xFF and starts writing it; 0 if the backup is
  * not done, 1 started. */
-s32 func_0207bf40(void) {
+s32 startBackupFill(void) {
     if (CARD_BACKUP.state != 2) {
         return 0;
     }
@@ -290,7 +290,7 @@ s32 isBackupFinished(void) {
 }
 
 /* Resets the backup state for a fresh request. */
-void func_0207bec8(void) {
+void resetBackupState(void) {
     CARD_BACKUP.state   = 0;
     CARD_BACKUP.result  = 0;
     CARD_BACKUP.unk8    = 0;
@@ -336,7 +336,7 @@ u16 getCardLockId(void) {
 }
 
 /* Whether the card's request is done (CARD_TryWaitBackupAsync); if so, keeps CARD_GetResultCode's and unlocks the card. */
-s32 func_0207bdf4(void) {
+s32 finishCardBackupRequest(void) {
     s32 done;
 
     done = CARD_TryWaitBackupAsync();
@@ -349,7 +349,7 @@ s32 func_0207bdf4(void) {
 
 /* Fails the backup request with state -1: result 0xA after result 4,
  * otherwise result 0xB. */
-void func_0207bda0(void) {
+void failBackupRequest(void) {
     CARD_BACKUP.state = -1;
     /* match depends on: the other result values share the default arm, which
      * keeps the 0-5 jump table. */
@@ -370,7 +370,7 @@ void func_0207bda0(void) {
 
 /* Runs the backup's read state machine: checks a slot's header, reads its
  * chunks, verifies its SHA1 digest and copies it to the caller. */
-void func_0207bae0(void) {
+void runBackupRead(void) {
     s32 i;
     s32 match;
     s32 *buffer;
@@ -425,7 +425,7 @@ void func_0207bae0(void) {
                         return;
                 }
             } else {
-                func_0207bda0();
+                failBackupRequest();
             }
             break;
         case 5:
@@ -468,7 +468,7 @@ void func_0207bae0(void) {
                     CARD_BACKUP.result = 0;
                 }
             } else {
-                func_0207bda0();
+                failBackupRequest();
             }
             CARD_BACKUP.unk4C = 0;
             CARD_BACKUP.unk50 = 0;
@@ -476,7 +476,7 @@ void func_0207bae0(void) {
             CARD_BACKUP.unk28 = 0;
             break;
         case 1:
-            if (func_0207bdf4() != 0) {
+            if (finishCardBackupRequest() != 0) {
                 CARD_BACKUP.unk4C = CARD_BACKUP.unk50;
             }
             break;
@@ -485,7 +485,7 @@ void func_0207bae0(void) {
 
 /* Runs the backup's write state machine: writes chunks, hashes a save slot
  * and writes it, or finishes the request. */
-void func_0207b8f0(void) {
+void runBackupWrite(void) {
     s32 *buffer;
     u32 stride;
     u32 offset;
@@ -547,7 +547,7 @@ void func_0207b8f0(void) {
                     CARD_BACKUP.result = 0;
                     break;
                 default:
-                    func_0207bda0();
+                    failBackupRequest();
                     break;
             }
             CARD_BACKUP.unk4C = 0;
@@ -556,7 +556,7 @@ void func_0207b8f0(void) {
             CARD_BACKUP.unk28 = 0;
             break;
         case 1:
-            if (func_0207bdf4() != 0) {
+            if (finishCardBackupRequest() != 0) {
                 CARD_BACKUP.unk4C = CARD_BACKUP.unk50;
             }
             break;
@@ -597,7 +597,7 @@ s32 requestNextBackupChunk(void) {
 }
 
 /* Whether the backup's unk38 is -1. */
-s32 func_0207b82c(void) {
+s32 isBackupUnk38MinusOne(void) {
     if (CARD_BACKUP.unk38 == -1) {
         return 1;
     }
@@ -628,22 +628,22 @@ void runQuestScreen(void) {
     }
     switch (screen->state) {
         case 0:
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             lockMainPalettes();
             lockSubPalettes();
-            func_020a3454(5);
-            func_020aa340(1, 2);
-            func_020aa308(1, 2);
-            func_020a9c40(1, -1, 0xF);
-            func_020a9c40(2, -1, 0xF);
-            func_020a9ae0(1, -1, 0xF);
-            func_020a9ae0(2, -1, 0xF);
-            func_02086df4(0x62, (s32 *) &gfx);
-            screen->unk24 = func_02085f34(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
-            screen->unk25 = func_02085eac(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
-            screen->unk26 = func_02083ea8(2, 0xE, 6, 1, 10000);
-            screen->unk27 = func_02083e78(2, 0xE, 6, 1, 10000);
+            setupDisplayModeScreens(5);
+            setMainWindowBackgrounds(1, 2);
+            setSubWindowBackgrounds(1, 2);
+            loadMainFontEntry(1, -1, 0xF);
+            loadMainFontEntry(2, -1, 0xF);
+            loadSubFontEntry(1, -1, 0xF);
+            loadSubFontEntry(2, -1, 0xF);
+            loadBgGraphicsEntry(0x62, (s32 *) &gfx);
+            screen->unk24 = loadMainBgLayer(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
+            screen->unk25 = loadSubBgLayer(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
+            screen->unk26 = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
+            screen->unk27 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
             screen->state++;
             break;
         case 1:
@@ -669,11 +669,11 @@ void runQuestScreen(void) {
             if (isSubPaletteEffectRunning(-1) != 0) {
                 return;
             }
-            func_0207a2c0();
+            resumeQuestList();
             screen->state = 500;
             break;
         case 500:
-            if (func_0207a278() == 0) {
+            if (isQuestListInteractive() == 0) {
                 screen->state = 10000;
             }
             break;
@@ -715,15 +715,15 @@ void closeQuestScreen(void) {
     screen = findTask(QUEST_SCREEN_TASK_ID);
     stopMainPaletteEffects(screen->unk26);
     stopSubPaletteEffects(screen->unk27);
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_0208577c(3, screen->unk24);
-    func_02085710(3, screen->unk25);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    popMainVramToMark(3, screen->unk24);
+    popSubVramToMark(3, screen->unk25);
     endTask(screen);
-    func_020ac1f8();
-    func_020ac1cc();
+    clearMainScreenPalettesAndGraphics();
+    clearSubScreenPalettesAndGraphics();
     QUEST_SCREEN_TASK_ID = 0;
     clearUiFlag(UI_FLAG_QUEST_SCREEN);
 }

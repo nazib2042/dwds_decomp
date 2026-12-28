@@ -34,15 +34,15 @@ extern s32 QUEST_WINDOW_TASK_ID; /* the quest window's task id, 0 for none */
 void clearWifiMatchingScreens(void);
 void freeWifiMatchingFonts(void);
 void loadWifiMatchingFonts(void);
-void func_02079330(s32 value);
-void func_02079354(void);
-s32 func_02079364(void);
-void func_02079390(void);
-u8 func_020793c0(void);
+void setWifiMatchingResult(s32 value);
+void clearWifiMatchingResult(void);
+s32 getWifiMatchingResult(void);
+void forceWifiMatchingTimeout(void);
+u8 isWifiMatchingComplete(void);
 u8 isWifiMatchingEnded(void);
 void freeWifiMatching(void);
-void func_020794d8(void);
-void func_020798f4(s32 mode, s32 unk);
+void onWifiMatchingEnd(void);
+void syncWifiSaveAndDispatch(s32 mode, s32 unk);
 void closeQuestWindow(void);
 #ifdef WIFI_MATCHING_SOURCE
 void startWifiMatching(u8 *sendData, void *recvData, u32 dataSize);

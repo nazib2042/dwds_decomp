@@ -8,13 +8,13 @@
 struct Digimon;
 struct FarmEffect;
 
-u16 func_ov005_0228f924(void);
-void func_ov005_0228f954(s32 kind, s16 x, s16 y);
+u16 getFarmGoodsIcon(void);
+void createFarmGoodsIcon(s32 kind, s16 x, s16 y);
 void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct FarmEffect *effect);
 void applyEventEffect(struct Digimon *digimon, s32 *after, s32 *before, u16 event, u16 n);
 void applyGoodsEffect(struct Digimon *digimon, s32 *after, s32 *before, u32 id);
 void tickFarmEventTask(void);
-void func_ov005_0228f8a8(void);
+void freeFarmGoodsIcon(void);
 
 extern s32 data_ov005_022a1ddc[9]; /* the farm's daily EXP by type */
 extern struct FarmEventGraphic data_ov005_022a1c38[50]; /* the events' sprites and sounds */

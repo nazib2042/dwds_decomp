@@ -69,9 +69,9 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
         window->sprites[1] = createSubSprite(0x3C9, (s16) ((win->x + window->x) * TILE_SIZE),
                                              (s16) ((win->y + (window->y - 5)) * TILE_SIZE), params->unk12, 0);
         setSubSpriteBgPriority(window->sprites[1], (u16) (window->unk24 + 1));
-        window->sprites[2] = func_020a0c00((u16) (window->digimon != NULL ? window->digimon->unk1A : 0),
-                                           (s16) ((win->x + (window->x + 9)) * TILE_SIZE),
-                                           (s16) ((win->y + (window->y - 2)) * TILE_SIZE), params->unk14, 0xFFFF);
+        window->sprites[2] = createSubDigimonIconSprite((u16) (window->digimon != NULL ? window->digimon->unk1A : 0),
+                                                        (s16) ((win->x + (window->x + 9)) * TILE_SIZE),
+                                                        (s16) ((win->y + (window->y - 2)) * TILE_SIZE), params->unk14, 0xFFFF);
         setSubSpriteBgPriority(window->sprites[1], (u16) window->unk24);
     } else {
         window->sprites[0] = createMainSprite(0x3C0, (s16) ((win->x + window->x) * TILE_SIZE),
@@ -81,9 +81,9 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
         window->sprites[1] = createMainSprite(0x3C9, (s16) ((win->x + window->x) * TILE_SIZE),
                                               (s16) ((win->y + (window->y - 5)) * TILE_SIZE), params->unk12, 0);
         setMainSpriteBgPriority(window->sprites[1], (u16) (window->unk24 + 1));
-        window->sprites[2] = func_020a0c88((u16) (window->digimon != NULL ? window->digimon->unk1A : 0),
-                                           (s16) ((win->x + (window->x + 9)) * TILE_SIZE),
-                                           (s16) ((win->y + (window->y - 2)) * TILE_SIZE), params->unk14, 0xFFFF);
+        window->sprites[2] = createMainDigimonIconSprite(
+            (u16) (window->digimon != NULL ? window->digimon->unk1A : 0), (s16) ((win->x + (window->x + 9)) * TILE_SIZE),
+            (s16) ((win->y + (window->y - 2)) * TILE_SIZE), params->unk14, 0xFFFF);
         setMainSpriteBgPriority(window->sprites[2], (u16) (window->unk24 + 1));
     }
     number          = &window->numbers[0];
@@ -97,9 +97,9 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
     number->unk0C   = 0;
     number->unk10   = window->digimon != NULL ? window->digimon->maxHp : 0;
     if (window->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
     number          = &window->numbers[1];
     number->unk00   = 1;
@@ -112,9 +112,9 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
     number->unk0C   = 0;
     number->unk10   = window->digimon != NULL ? window->digimon->maxMp : 0;
     if (window->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
     if (window->unk2EC == 0) {
         return;
@@ -141,7 +141,7 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
 }
 
 /* Returns 0x7C: the callers add an offset to it and put it in their params. */
-s32 func_02058a24(void) {
+s32 getStatusWindowTileCount(void) {
     return 0x7C;
 }
 
@@ -149,7 +149,7 @@ s32 func_02058a24(void) {
  * number sprites and images, and empties it. */
 /* match depends on the nine image checks being written out separately in
  * this order: a loop gives different code. */
-void func_020587fc(s16 index) {
+void closeStatusWindow(s16 index) {
     struct StatusWindowView *window = (struct StatusWindowView *) &STATUS_WINDOWS[index];
 
     if (!(window->flags & PANEL_IN_USE)) {
@@ -158,8 +158,8 @@ void func_020587fc(s16 index) {
     if (window->unk2EC != 0) {
         closeNumberDisplay(index);
     }
-    func_020a4c9c(&window->numbers[0]);
-    func_020a4c9c(&window->numbers[1]);
+    freeNumberTiles(&window->numbers[0]);
+    freeNumberTiles(&window->numbers[1]);
     if (window->images[0].width != 0 && window->images[0].height != 0) {
         freeWindowImage(&window->images[0]);
         memset(&window->images[0], 0, sizeof(struct WindowImage));
@@ -220,7 +220,7 @@ void freeStatusWindowSprites(s16 index) {
 
 /* Sets a status window's Digimon, its HP and MP number sprites and, when it
  * shows bonuses, the number display's values. */
-void func_02058590(s16 index, struct Digimon *digimon) {
+void updateStatusWindow(s16 index, struct Digimon *digimon) {
     struct StatusWindowView *window = (struct StatusWindowView *) &STATUS_WINDOWS[index];
     struct NumberSprite *number;
     struct Digimon copy;

@@ -7,14 +7,14 @@
 
 s32 isFarmTabsOpen(void);
 s32 isFarmChoiceOpen(void);
-void func_ov005_02282c58(void);
+void tickFarmTabsTask(void);
 void openFarmTabs(s16 farm);
-void func_ov005_02283048(void);
+void freeFarmChoiceView(void);
 void closeFarmChoice(void);
 s32 getChosenFarm(void);
 void openFarmPages(s32 owner, s16 page, s8 palette);
-void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 flags);
-void func_ov005_022833e4(void);
-void func_ov005_02282a58(s32 touched, s32 selected, void *buttons);
+void drawFarmChoiceInfo(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 flags);
+void tickFarmChoiceTask(void);
+void onFarmTabsPanelButton(s32 touched, s32 selected, void *buttons);
 
 #endif /* FARM_PANEL_PICK_FARM_H */

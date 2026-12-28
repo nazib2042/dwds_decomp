@@ -16,9 +16,9 @@
 #include "menus/widgets/status_window.h"
 
 /* Hides the status of the species picked. */
-void func_0205ee24(void) {
+void hideConvertStatus(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
 }
 
 /* Asks "Use scan data and Digiconvert ...?" (system text 0x17) with the
@@ -34,9 +34,9 @@ void showDigiconvertPrompt(struct Digiconvert *digiconvert) {
         memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
     }
     setTextArg(0, getSpeciesShortName(digiconvert->species));
-    text = func_0209cd08(0x17);
-    text = func_0209e344(text);
-    func_020a5848();
+    text = getMenuHelpText(0x17);
+    text = expandText(text);
+    setTextFlag80();
     window         = &digiconvert->work->message;
     window->unk4   = 2;
     window->unkA   = 1;
@@ -46,10 +46,10 @@ void showDigiconvertPrompt(struct Digiconvert *digiconvert) {
     window->unk1C  = allocVramTransferData(0xB80);
     window->unk20  = allocVramTransferData(0xB8);
     window->flags  = 0;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 9999);
-    func_020a5bbc(window, 2, 1, digiconvert->windows[2]);
-    func_020a5830();
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 9999);
+    drawWindowPictureBg2(window, 2, 1, digiconvert->windows[2]);
+    clearTextFlag80();
 }
 
 /* Says "You cannot befriend any more Digimon" (system text 0x18). */
@@ -63,8 +63,8 @@ void showBefriendLimitMessage(struct Digiconvert *digiconvert) {
         freeWindowImage(&work->message);
         memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
     }
-    text = func_0209cd08(0x18);
-    func_020a5848();
+    text = getMenuHelpText(0x18);
+    setTextFlag80();
     window         = &digiconvert->work->message;
     window->unk4   = 2;
     window->unkA   = 1;
@@ -74,10 +74,10 @@ void showBefriendLimitMessage(struct Digiconvert *digiconvert) {
     window->unk1C  = allocVramTransferData(0xB80);
     window->unk20  = allocVramTransferData(0xB8);
     window->flags  = 0;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 9999);
-    func_020a5bbc(window, 2, 1, digiconvert->windows[2]);
-    func_020a5830();
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 9999);
+    drawWindowPictureBg2(window, 2, 1, digiconvert->windows[2]);
+    clearTextFlag80();
 }
 
 /* Says "You must have at least 100% scan data to Digiconvert" (system text
@@ -92,8 +92,8 @@ void showScanTooLowMessage(struct Digiconvert *digiconvert) {
         freeWindowImage(&work->message);
         memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
     }
-    text = func_0209cd08(0x19);
-    func_020a5848();
+    text = getMenuHelpText(0x19);
+    setTextFlag80();
     window         = &digiconvert->work->message;
     window->unk4   = 2;
     window->unkA   = 1;
@@ -103,10 +103,10 @@ void showScanTooLowMessage(struct Digiconvert *digiconvert) {
     window->unk1C  = allocVramTransferData(0xB80);
     window->unk20  = allocVramTransferData(0xB8);
     window->flags  = 0;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 9999);
-    func_020a5bbc(window, 2, 1, digiconvert->windows[2]);
-    func_020a5830();
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 9999);
+    drawWindowPictureBg2(window, 2, 1, digiconvert->windows[2]);
+    clearTextFlag80();
 }
 
 /* Closes the message, if one is shown. */
@@ -159,7 +159,7 @@ void createDigiconvertArrows(struct Digiconvert *digiconvert) {
     s32 i;
     struct ButtonGroup *group;
 
-    digiconvert->arrowButtons = createButtonGroup(0x32, 0, func_0205e758);
+    digiconvert->arrowButtons = createButtonGroup(0x32, 0, handleConvertRowButtons);
     for (i = 0; i < 2; i++) {
         addRectButton(data_02116890[i * 4], data_02116890[i * 4 + 1], data_02116890[i * 4 + 2], data_02116890[i * 4 + 3], 0,
                       digiconvert->arrowButtons);
@@ -183,10 +183,10 @@ void freeDigiconvertArrows(struct Digiconvert *digiconvert) {
 
 /* The row buttons' callback: while an arrow is held, scrolls the list a row
  * after the group's delay, then 8 frames sooner each time, down to every 4. */
-void func_0205e758(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleConvertRowButtons(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct Digiconvert *digiconvert = DIGICONVERT;
 
-    if (func_0204d8fc(data_02116890, 2) == 0) {
+    if (isTouchInRects(data_02116890, 2) == 0) {
         return;
     }
     if (button == -1) {
@@ -202,8 +202,8 @@ void func_0205e758(s16 button, s16 cursor, struct ButtonGroup *group) {
                     setScrollBarPos(digiconvert->scrollBar, digiconvert->scroll->top);
                     digiconvert->species =
                         ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                    func_0205d8f0();
-                    func_0205ee44(digiconvert);
+                    markConvertPreviewChanged();
+                    updateConvertPreviewStatus(digiconvert);
                     group->work[0] = 0;
                     group->work[1] -= 8;
                     if (group->work[1] < 4) {
@@ -220,8 +220,8 @@ void func_0205e758(s16 button, s16 cursor, struct ButtonGroup *group) {
                     setScrollBarPos(digiconvert->scrollBar, digiconvert->scroll->top);
                     digiconvert->species =
                         ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                    func_0205d8f0();
-                    func_0205ee44(digiconvert);
+                    markConvertPreviewChanged();
+                    updateConvertPreviewStatus(digiconvert);
                     group->work[0] = 0;
                     group->work[1] -= 8;
                     if (group->work[1] < 4) {
@@ -235,18 +235,18 @@ void func_0205e758(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Makes the list's eight row buttons, picks the cursor's species, and sets
  * the button group's initial repeat delays. */
-void func_0205e660(struct Digiconvert *digiconvert) {
+void createConvertListButtons(struct Digiconvert *digiconvert) {
     s32 i;
     struct ButtonGroup *group;
 
-    digiconvert->buttons = createButtonGroup(0x32, digiconvert->scroll->unk8, func_0205dec0);
+    digiconvert->buttons = createButtonGroup(0x32, digiconvert->scroll->unk8, handleConvertListRows);
     for (i = 0; i < 8; i++) {
         addRectButton(data_021168e0[i * 4], data_021168e0[i * 4 + 1], data_021168e0[i * 4 + 2], data_021168e0[i * 4 + 3], 0,
                       digiconvert->buttons);
     }
     digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-    func_0205d8f0();
-    func_0205ee44(digiconvert);
+    markConvertPreviewChanged();
+    updateConvertPreviewStatus(digiconvert);
     group          = findTask(digiconvert->buttons);
     group->work[0] = 0x20;
     group->work[1] = 0x20;
@@ -256,7 +256,7 @@ void func_0205e660(struct Digiconvert *digiconvert) {
 }
 
 /* Frees the Digiconvert screen's buttons, if it has them. */
-void func_0205e638(struct Digiconvert *digiconvert) {
+void closeDigiconvertButtons(struct Digiconvert *digiconvert) {
     if (digiconvert->buttons != -1) {
         closeButtonGroup(digiconvert->buttons);
         digiconvert->buttons = -1;

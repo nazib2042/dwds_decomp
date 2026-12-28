@@ -10,7 +10,7 @@
 /* Moves the actor along its walk by its speed, stops it at the target, and
  * returns the axes it reached: 1 for y, 2 for x. A leader also keeps the
  * party's trail of its positions and animations. */
-u8 func_020c3e74(struct ActorWalk *walk) {
+u8 advanceActorWalk(struct ActorWalk *walk) {
     u8 reached;
     struct Actor *actor;
     union Fixed16 dx;
@@ -208,19 +208,19 @@ u8 func_020c3e74(struct ActorWalk *walk) {
 void tickActorWalk(struct Actor *actor) {
     s32 reached;
 
-    reached = func_020c3e74(&actor->work.walk);
+    reached = advanceActorWalk(&actor->work.walk);
     if (!(actor->flags & ACTOR_FIXED_FACING)) {
-        func_020c5fe4(actor);
+        stepActorMovement(actor);
     }
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;
     actor->halfHeight = actor->animFrame->height >> 1;
     if (reached == 3) {
         actor->state = ACTOR_STATE_STAND;
-        func_020c3d28(actor);
+        restoreActorWalkState(actor);
     }
 }
 
@@ -259,7 +259,7 @@ u8 isSubActorWalkDone(u16 id) {
 }
 
 /* Goes back to the state a walk came from, when it was leading or following. */
-void func_020c3d28(struct Actor *actor) {
+void restoreActorWalkState(struct Actor *actor) {
     struct ActorWalk *walk;
 
     walk = &actor->work.walk;
@@ -284,7 +284,7 @@ void stopSubActorWalk(u16 id) {
         return;
     }
     actor->state = ACTOR_STATE_STAND;
-    func_020c3d28(actor);
+    restoreActorWalkState(actor);
 }
 
 /* Starts a route of ACTOR_ROUTES for the main screen's actor, played loops
@@ -349,17 +349,17 @@ void tickActorRoute(struct Actor *actor) {
     codes = ACTOR_ROUTES[route->route];
     switch (codes[route->pc]) {
         case ROUTE_WALK:
-            func_020c4668(&route->walk, actor, (u8) codes[route->pc + 1], codes[route->pc + 2], codes[route->pc + 3],
-                          (s8) codes[route->pc + 4]);
+            setupActorWalk(&route->walk, actor, (u8) codes[route->pc + 1], codes[route->pc + 2], codes[route->pc + 3],
+                           (s8) codes[route->pc + 4]);
             route->pc += 5;
             break;
         case ROUTE_WALK_1:
-            func_020c4668(&route->walk, actor, (u8) codes[route->pc + 1], codes[route->pc + 2], codes[route->pc + 3],
-                          (s8) codes[route->pc + 4]);
+            setupActorWalk(&route->walk, actor, (u8) codes[route->pc + 1], codes[route->pc + 2], codes[route->pc + 3],
+                           (s8) codes[route->pc + 4]);
             route->pc += 5;
             break;
         case ROUTE_WAIT_ARRIVAL:
-            if (func_020c3e74(&route->walk) == 3) {
+            if (advanceActorWalk(&route->walk) == 3) {
                 route->pc++;
             }
             break;
@@ -420,10 +420,10 @@ void tickActorRoute(struct Actor *actor) {
             break;
     }
     if (!(actor->flags & ACTOR_FIXED_FACING)) {
-        func_020c5fe4(actor);
+        stepActorMovement(actor);
     }
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;

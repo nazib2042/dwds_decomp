@@ -47,7 +47,7 @@ struct TypeTable {
  * for the digits 0 to 9, 0 is a blank, and the last digit is always shown.
  * flags: 1 leading zeros, 2, 4 and 8 add the characters 0xC, 0x35 and 0x34
  * after the number. Returns a pointer to the terminator. */
-u16 *func_0209d168(u64 value, s32 digits, u16 *buffer, s32 flags) {
+u16 *formatNumber64(u64 value, s32 digits, u16 *buffer, s32 flags) {
     struct PowersOfTen powers = *(struct PowersOfTen *) data_02117bd0;
     u16 *p;
     s32 i;
@@ -95,7 +95,7 @@ u16 *func_0209d168(u64 value, s32 digits, u16 *buffer, s32 flags) {
 
 /* Prints a number into a text buffer, with a sign in front of it and the
  * leading zeros left as blanks. Returns the pointer formatNumber gave. */
-u16 *func_0209d0ec(s32 value, s32 digits, u16 *buffer) {
+u16 *formatSignedNumberText(s32 value, s32 digits, u16 *buffer) {
     s32 i;
     u16 *end;
 
@@ -114,7 +114,7 @@ u16 *func_0209d0ec(s32 value, s32 digits, u16 *buffer) {
 
 /* Counts the characters of a text's first line before a terminator or a
  * control code from 0xF000. */
-s32 func_0209d090(u16 *text) {
+s32 countTextLineChars(u16 *text) {
     s32 i;
     s32 count;
     u16 c;
@@ -130,14 +130,14 @@ s32 func_0209d090(u16 *text) {
     return count;
 }
 
-/* Prints a text into a window picture (func_0209caf0) with flag 0x10000. */
-void func_0209d080(void *text, void *picture) {
-    func_0209caf0(text, picture, 0x10000);
+/* Prints a text into a window picture (measureTextWidth) with flag 0x10000. */
+void measureTextWidthFlagged(void *text, void *picture) {
+    measureTextWidth(text, picture, 0x10000);
 }
 
 /* Counts the lines of a text: one more for each 0xFFFD before its
  * terminator. */
-s32 func_0209d02c(u16 *text) {
+s32 countTextLines(u16 *text) {
     s32 i;
     s32 lines;
     u16 c;
@@ -154,7 +154,7 @@ s32 func_0209d02c(u16 *text) {
 }
 
 /* Empties the 8 text arguments. */
-void func_0209d004(void) {
+void clearTextArgs(void) {
     s32 i;
 
     for (i = 0; i < TEXT_ARG_COUNT; i++) {
@@ -162,23 +162,23 @@ void func_0209d004(void) {
     }
 }
 
-/* Copies a text, as func_0209e344 gives it, into one of the 8 text arguments
+/* Copies a text, as expandText gives it, into one of the 8 text arguments
  * (TEXT_ARGS), and returns that argument. */
 void *setTextArg(s16 index, void *text) {
     void *entry;
 
     entry = getTextArg(index);
-    func_0209d2d0(func_0209e344(text), entry);
+    copyText(expandText(text), entry);
     return entry;
 }
 
-/* Sets a text argument to a number (func_0209cf94). */
-void *func_0209cfc4(s16 index, s32 value, s32 digits) {
-    return func_0209cf94(index, value, digits, 0);
+/* Sets a text argument to a number (setNumberTextArgFlags). */
+void *setNumberTextArg(s16 index, s32 value, s32 digits) {
+    return setNumberTextArgFlags(index, value, digits, 0);
 }
 
 /* Sets a text argument to a number, written by formatNumber. */
-void *func_0209cf94(s16 index, s32 value, s32 digits, s32 flags) {
+void *setNumberTextArgFlags(s16 index, s32 value, s32 digits, s32 flags) {
     u16 buffer[32];
 
     formatNumber(value, digits, buffer, flags);
@@ -192,7 +192,7 @@ void *getTextArg(s16 index) {
 
 /* Returns the name of a Digimon's type, Dragon to ALL (texts 8 to 18 of
  * data_0210b7f0), or NULL. */
-void *func_0209cf1c(u32 index) {
+void *getTypeName(u32 index) {
     s32 *archive          = data_0210b7f0;
     struct TypeTable type = *(struct TypeTable *) data_02117b98;
 
@@ -204,7 +204,7 @@ void *func_0209cf1c(u32 index) {
 
 /* Returns the name of a Digimon's personality, Lazy to Graceful (texts 0 to
  * 7), or NULL. */
-void *func_0209cec0(u32 index) {
+void *getPersonalityName(u32 index) {
     s32 *archive                        = data_0210b7f0;
     struct PersonalityTable personality = *(struct PersonalityTable *) data_02117b88;
 
@@ -228,7 +228,7 @@ void *getStageName(u32 index) {
 
 /* Returns the name of a Digimon's growth, Balance to MP type (texts 46 to 52
  * of data_0210b7f0), or NULL. */
-void *func_0209cdf0(u32 index) {
+void *getGrowthName(u32 index) {
     s32 *archive              = data_0210b7f0;
     struct GrowthTable growth = *(struct GrowthTable *) data_02117b78;
 
@@ -264,18 +264,18 @@ void *getTamerRankName(u32 index) {
 
 /* Returns the name of an area (data_0210b014). */
 void *getAreaName(s32 index) {
-    return func_0209d470(data_0210b014, index);
+    return getTableString(data_0210b014, index);
 }
 
 /* Returns one of the texts of data_0210e960. */
-void *func_0209cd08(s32 index) {
+void *getMenuHelpText(s32 index) {
     return (u8 *) data_0210e960 + data_0210e960[index];
 }
 
 /* Measures a text into a window picture: sums its glyph widths and the extra
  * spacing of the picture's slot until its terminator, switching fonts on
  * 0xFFEF. */
-s32 func_0209caf0(u16 *text, struct WindowImage *picture, s32 flags) {
+s32 measureTextWidth(u16 *text, struct WindowImage *picture, s32 flags) {
     struct WindowImage image = *picture;
     s16 width;
     s16 i;
@@ -291,9 +291,9 @@ s32 func_0209caf0(u16 *text, struct WindowImage *picture, s32 flags) {
             case 0:
                 if (i == 0 || (flags & 0x10000) != 0) {
                     if (image.flags & 1) {
-                        width += func_020a5de0(image.file, c);
+                        width += getSubGlyphWidth(image.file, c);
                     } else {
-                        width += func_020a5e34(image.file, c);
+                        width += getMainGlyphWidth(image.file, c);
                     }
                     width += image.unkE;
                 } else {
@@ -324,17 +324,17 @@ s32 func_0209caf0(u16 *text, struct WindowImage *picture, s32 flags) {
                 break;
             case 0xFFEF:
                 if (image.file == 1) {
-                    func_020a60bc(&image, 2);
+                    setWindowImageFile(&image, 2);
                 } else {
-                    func_020a60bc(&image, 1);
+                    setWindowImageFile(&image, 1);
                 }
                 i++;
                 break;
             default:
                 if (image.flags & 1) {
-                    width += func_020a5de0(image.file, c);
+                    width += getSubGlyphWidth(image.file, c);
                 } else {
-                    width += func_020a5e34(image.file, c);
+                    width += getMainGlyphWidth(image.file, c);
                 }
                 width += image.unkE;
                 i++;
@@ -345,21 +345,21 @@ s32 func_0209caf0(u16 *text, struct WindowImage *picture, s32 flags) {
 }
 
 /* Starts the link exchange of the farms' visit through the link of
- * func_02079354 (func_0209c438). */
-void func_0209cab0(void) {
+ * clearWifiMatchingResult (tickWifiExchangeTask). */
+void startFarmVisitExchangeTask(void) {
     struct ExchangeTask *task;
 
-    task          = createTask(&func_0209c438, 0x113);
+    task          = createTask(&tickWifiExchangeTask, 0x113);
     task->state   = 0;
     task->wait    = 0;
     data_021da414 = getTaskId(task);
 }
 
-/* The same through the link of func_02071acc (func_0209c738). */
-void func_0209ca70(void) {
+/* The same through the link of setLinkSessionExchangeBuffers (tickLocalExchangeTask). */
+void startExchangeTask(void) {
     struct ExchangeTask *task;
 
-    task          = createTask(&func_0209c738, 0x113);
+    task          = createTask(&tickLocalExchangeTask, 0x113);
     task->state   = 0;
     task->wait    = 0;
     data_021da414 = getTaskId(task);

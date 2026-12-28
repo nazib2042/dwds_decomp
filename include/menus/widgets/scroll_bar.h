@@ -69,7 +69,7 @@ void initScrollBars(void);
 struct ScrollBarTask *findScrollBar(s32 id);
 void closeScrollBar(s32 id);
 void startFieldMenuTask(void);
-void **func_0204bef8(void);
-s16 *func_0204be5c(void **names);
+void **collectSpeciesShortNames(void);
+s16 *buildSpeciesNamePlaces(void **names);
 
 #endif /* MENUS_WIDGETS_SCROLL_BAR_H */

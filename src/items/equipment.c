@@ -5,7 +5,7 @@
 #include "items/inventory.h"
 
 /* Adds the technique an equipment item teaches to the Digimon's list. */
-void func_0205c064(s32 id, u16 item) {
+void addEquipmentSkill(s32 id, u16 item) {
     s32 i;
     struct Digimon *digimon;
     struct ItemData *data;
@@ -25,7 +25,7 @@ void func_0205c064(s32 id, u16 item) {
     if (i == 7) {
         return;
     }
-    data = (struct ItemData *) func_020a142c(item);
+    data = (struct ItemData *) getEquipmentData(item);
     if (data == NULL) {
         return;
     }
@@ -36,7 +36,7 @@ void func_0205c064(s32 id, u16 item) {
 }
 
 /* Sorts the Digimon's skills, keeping the equipment that taught each with it. */
-void func_0205bfdc(s32 id) {
+void sortDigimonSkills(s32 id) {
     struct Digimon *digimon;
     u16 tmp;
     s32 i;
@@ -64,7 +64,7 @@ void func_0205bfdc(s32 id) {
 }
 
 /* Removes the technique an equipment item taught from the Digimon's list. */
-void func_0205bf38(s32 id, u16 item) {
+void removeEquipmentSkill(s32 id, u16 item) {
     s32 i;
     struct Digimon *digimon;
     struct ItemData *data;
@@ -84,7 +84,7 @@ void func_0205bf38(s32 id, u16 item) {
     if (i == 7) {
         return;
     }
-    data = (struct ItemData *) func_020a142c(item);
+    data = (struct ItemData *) getEquipmentData(item);
     if (data == NULL) {
         return;
     }
@@ -93,13 +93,13 @@ void func_0205bf38(s32 id, u16 item) {
     }
     digimon->skills[i] = NO_ITEM;
     digimon->unk62[i]  = NO_ITEM;
-    func_0205bfdc(id);
+    sortDigimonSkills(id);
 }
 
 /* Equips the piece of equipment in stock with equipId on the Digimon. */
 /* match depends on the declaration order and the local stock pointers: they
  * give the function the original's register allocation. */
-s32 func_0205bc40(u32 id, u32 equipId) {
+s32 equipStockItem(u32 id, u32 equipId) {
     s32 kind;
     s32 i;
     struct EquipSlot *weapon;
@@ -154,15 +154,15 @@ s32 func_0205bc40(u32 id, u32 equipId) {
             if (equipped == NULL) {
                 if (weapon->owner == 0 || weapon->owner == -1 || weapon->owner == id) {
                     weapon->owner = id;
-                    func_0205c064(id, weapon->item);
+                    addEquipmentSkill(id, weapon->item);
                     return TRUE;
                 }
             } else {
                 if (weapon->owner == 0 || weapon->owner == -1 || weapon->owner == id) {
                     equipped->owner = 0;
-                    func_0205bf38(id, equipped->item);
+                    removeEquipmentSkill(id, equipped->item);
                     weapon->owner = id;
-                    func_0205c064(id, weapon->item);
+                    addEquipmentSkill(id, weapon->item);
                     return TRUE;
                 }
             }
@@ -172,15 +172,15 @@ s32 func_0205bc40(u32 id, u32 equipId) {
             if (equipped == NULL) {
                 if (armor->owner == 0 || armor->owner == -1 || armor->owner == id) {
                     armor->owner = id;
-                    func_0205c064(id, armor->item);
+                    addEquipmentSkill(id, armor->item);
                     return TRUE;
                 }
             } else {
                 if (armor->owner == 0 || armor->owner == -1 || armor->owner == id) {
                     equipped->owner = 0;
-                    func_0205bf38(id, equipped->item);
+                    removeEquipmentSkill(id, equipped->item);
                     armor->owner = id;
-                    func_0205c064(id, armor->item);
+                    addEquipmentSkill(id, armor->item);
                     return TRUE;
                 }
             }
@@ -232,7 +232,7 @@ BOOL canEquip(s32 digimonId, s32 id) {
     } else {
         item = slot->item;
     }
-    data = (struct ItemData *) func_020a142c(item); /* declared u8 * */
+    data = (struct ItemData *) getEquipmentData(item); /* declared u8 * */
     if (digimon->level >= data->minLevel) {
         kind = data->unk3;
         if (kind == 10 || digimon->unk1A == kind) {
@@ -243,7 +243,7 @@ BOOL canEquip(s32 digimonId, s32 id) {
 }
 
 /* Places three sprites in a row, 14 pixels apart, on the main screen or on
- * the sub screen: the digits func_0205b8ac sets. */
+ * the sub screen: the digits setDigitSpritesValue sets. */
 void placeDigitSprites(s16 x, s16 y, s32 left, s32 middle, s32 right, u8 subScreen) {
     struct Sprite *sprite0;
     struct Sprite *sprite1;
@@ -269,7 +269,7 @@ void placeDigitSprites(s16 x, s16 y, s32 left, s32 middle, s32 right, u8 subScre
 /* Sets the animation of the three digit sprites to show value. */
 /* match depends on the unsigned casts of value: the original tests the ranges
  * unsigned but divides value as a signed number. */
-void func_0205b8ac(s32 sprite0, s32 sprite1, s32 sprite2, s32 value, s32 subScreen) {
+void setDigitSpritesValue(s32 sprite0, s32 sprite1, s32 sprite2, s32 value, s32 subScreen) {
     void (*setAnim)(u32 index, s16 anim, s16 loops);
 
     if (value == 0) {

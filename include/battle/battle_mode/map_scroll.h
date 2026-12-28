@@ -15,12 +15,12 @@ void enableTouchScroll(void);
 void disableTouchScroll(void);
 void scrollMapByTouch(void);
 void tickMapScrollTask(void);
-void func_ov002_0222b5d8(void);
-void func_ov002_0222b86c(void);
+void updateBattleMapScroll(void);
+void freeBattleMap(void);
 struct BattleMapLayerAnim;
-u16 func_ov002_0222b488(struct BattleMapLayerAnim *anim, u16 frame);
-void func_ov002_0222b288(void);
-void func_ov002_0222b240(union Fixed16 dx, union Fixed16 dy);
+u16 findMapLayerAnimStep(struct BattleMapLayerAnim *anim, u16 frame);
+void updateMapLayerAnims(void);
+void scrollMapBy(union Fixed16 dx, union Fixed16 dy);
 
 extern s32 data_ov002_0225a770;
 

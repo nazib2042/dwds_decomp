@@ -9,20 +9,20 @@
 
 struct ScriptThread;
 
-s32 func_020938d4(struct ScriptThread *thread);
-s32 func_02093a7c(struct ScriptThread *thread);
-s32 func_02093c68(struct ScriptThread *thread);
-s32 func_02093f14(struct ScriptThread *thread);
-s32 func_02093a94(struct ScriptThread *thread);
-s32 func_02093aac(struct ScriptThread *thread);
-s32 func_02093ac4(struct ScriptThread *thread);
-s32 func_02093fe8(struct ScriptThread *thread);
-s32 func_020940d0(struct ScriptThread *thread);
-s32 func_02093b28(struct ScriptThread *thread);
-s32 func_02093e44(struct ScriptThread *thread);
-s32 func_020940a4(struct ScriptThread *thread);
-s32 func_02093adc(struct ScriptThread *thread);
-s32 func_02093b5c(struct ScriptThread *thread);
-s32 func_02093d5c(struct ScriptThread *thread);
+s32 cmdCreateMainActorAt(struct ScriptThread *thread);
+s32 cmdClearSubMapFlag954(struct ScriptThread *thread);
+s32 cmdCreateMainActor(struct ScriptThread *thread);
+s32 cmdSetSubMapRect(struct ScriptThread *thread);
+s32 cmdClearMainMapFlag950(struct ScriptThread *thread);
+s32 cmdSetSubMapFlag954(struct ScriptThread *thread);
+s32 cmdSetMainMapFlag950(struct ScriptThread *thread);
+s32 cmdSetMainMapRect(struct ScriptThread *thread);
+s32 cmdStartMainActorTask(struct ScriptThread *thread);
+s32 cmdEndMainActor(struct ScriptThread *thread);
+s32 cmdCreateMainActorInFreeSlot(struct ScriptThread *thread);
+s32 cmdStartSubActorTask(struct ScriptThread *thread);
+s32 cmdEndSubActor(struct ScriptThread *thread);
+s32 cmdCreateSubActor(struct ScriptThread *thread);
+s32 cmdCreateSubActorInFreeSlot(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_ACTOR_PARTY_H */

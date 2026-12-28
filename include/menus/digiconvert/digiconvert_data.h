@@ -13,7 +13,7 @@ struct DigiconvertWork {
     /* 0x0000 */ struct BgGraphics bg02[2]; /* m_bg02 (bg file 0xF), loaded twice */
     /* 0x0030 */ u8 unk30[0x30];
     /* 0x0060 */ struct BgGraphics kaiten;  /* m_kaiten (bg file 0xE) */
-    /* 0x0078 */ void *names;               /* the species' names, func_0204bef8's */
+    /* 0x0078 */ void *names;               /* the species' names, collectSpeciesShortNames's */
     /* 0x007C */ u16 *list;                 /* the order shown, one of lists */
     /* 0x0080 */ u8 nameRows[0x140];        /* createTextList's, for the names */
     /* 0x01C0 */ u16 lists[5][SPECIES_COUNT];
@@ -89,7 +89,7 @@ struct Digiconvert {
     /* 0x99 */ u8 unk99;
     /* 0x9A */ s16 previewX;
     /* 0x9C */ s16 previewY;
-    /* 0x9E */ u8 unk9E; /* set by func_0205d8f0 */
+    /* 0x9E */ u8 unk9E; /* set by markConvertPreviewChanged */
     /* 0x9F */ u8 unk9F;
     /* 0xA0 */ s32 unkA0; /* freed by stopSubPaletteEffectsButFades */
     /* 0xA4 */ s32 unkA4; /* freed by stopMainPaletteEffectsButFades */
@@ -105,17 +105,17 @@ extern s16 data_02116890[];
 extern s16 data_021168e0[];
 
 struct SpeciesData *getDigiconvertSpecies(s32 index);
-void func_0205d7d4(struct Digiconvert *digiconvert);
-void func_0205d8f0(void);
-void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_0205ee44(struct Digiconvert *digiconvert);
+void updateConvertPreview(struct Digiconvert *digiconvert);
+void markConvertPreviewChanged(void);
+void handleConvertListRows(s16 button, s16 cursor, struct ButtonGroup *group);
+void updateConvertPreviewStatus(struct Digiconvert *digiconvert);
 void clearSpeciesList(u16 *list);
 void freeDigiconvertChoice(struct Digiconvert *digiconvert);
 void loadDigiconvertSpecies(struct Digiconvert *digiconvert);
-void func_0205d9e0(u16 *list);
-void func_0205dab8(u16 *list);
-void func_0205db84(u16 *list);
-void func_0205dc1c(u16 *list);
+void sortConvertListByScan(u16 *list);
+void sortConvertListByIcon(u16 *list);
+void fillConvertListByGameOrder(u16 *list);
+void fillConvertListById(u16 *list);
 s16 countListedSpecies(void);
 void makeScanTexts(u16 **texts, u16 *list, s32 top);
 void onDigiconvertChoice(s16 button, s16 cursor, struct ButtonGroup *group);

@@ -36,7 +36,7 @@ struct ItemRecordFlags {
     u32 cool : 1;
 };
 
-/* What func_0204f200 needs to open the key item display. */
+/* What openKeyItemDisplay needs to open the key item display. */
 struct Params0204f200 {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -50,7 +50,7 @@ struct Params0204f200 {
     /* 0x12 */ s16 unk12;
 };
 
-/* What func_0204f9d8 needs to open the item name display. */
+/* What openItemNameDisplay needs to open the item name display. */
 struct Params0204f9d8 {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -63,7 +63,7 @@ struct Params0204f9d8 {
     /* 0x10 */ u16 screenFlags;
 };
 
-/* What func_020503d0 needs to open the bag display. */
+/* What openBagDisplay needs to open the bag display. */
 struct Params020503d0 {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -249,7 +249,7 @@ struct EquippedDisplayLayout {
 
 /* Redraws the move list display: places its sprite, then clears its area and
  * has its text list drawn again. */
-void func_02052f6c(void) {
+void redrawMoveListDisplay(void) {
     /* match depends on declaration order: window before display gives the
      * original's registers. */
     struct Window *window;
@@ -293,12 +293,12 @@ void func_02052f6c(void) {
         return;
     }
     display->flags &= ~PANEL_CHANGED;
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
     redrawTextList(display->textList);
 }
 
 /* Opens the equipment display of a piece of equipment in a window. */
-void func_02052c00(s16 index, struct Params02052c00 *params) {
+void openEquipmentDisplay(s16 index, struct Params02052c00 *params) {
     struct EquipmentDisplayLayout *display = (struct EquipmentDisplayLayout *) &EQUIPMENT_DISPLAY[index];
     struct Params02052c00View *view        = (struct Params02052c00View *) params;
     struct Window *window;
@@ -312,7 +312,7 @@ void func_02052c00(s16 index, struct Params02052c00 *params) {
     display->x           = view->x;
     display->y           = view->y;
     display->item        = view->item;
-    record               = func_020a142c(display->item);
+    record               = getEquipmentData(display->item);
     display->palette     = view->unk8;
     display->palette2    = view->unkA;
     display->imageBg     = view->unkC;
@@ -332,8 +332,9 @@ void func_02052c00(s16 index, struct Params02052c00 *params) {
                 display->sprite2 = -1;
                 return;
             }
-            display->sprite2 = func_020a0ab0(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
-                                             (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), view->unkA, 0xFFFF);
+            display->sprite2 =
+                createSubEquipIconSprite(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
+                                         (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), view->unkA, 0xFFFF);
         } else {
             display->sprite = createMainSprite(0x3D1, (s16) ((window->x + (display->x + 1)) * TILE_SIZE),
                                                (s16) ((window->y + (display->y + 1)) * TILE_SIZE), display->palette, 0);
@@ -341,8 +342,9 @@ void func_02052c00(s16 index, struct Params02052c00 *params) {
                 display->sprite2 = -1;
                 return;
             }
-            display->sprite2 = func_020a0b20(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
-                                             (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), view->unkA, 0xFFFF);
+            display->sprite2 =
+                createMainEquipIconSprite(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
+                                          (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), view->unkA, 0xFFFF);
         }
     } else {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -352,8 +354,8 @@ void func_02052c00(s16 index, struct Params02052c00 *params) {
                 display->sprite2 = -1;
                 return;
             }
-            display->sprite2 = func_020a0ab0(record[EQUIPMENT_KIND], (s16) ((display->x + 7) * TILE_SIZE),
-                                             (s16) ((display->y + 0xE) * TILE_SIZE), view->unkA, 0xFFFF);
+            display->sprite2 = createSubEquipIconSprite(record[EQUIPMENT_KIND], (s16) ((display->x + 7) * TILE_SIZE),
+                                                        (s16) ((display->y + 0xE) * TILE_SIZE), view->unkA, 0xFFFF);
         } else {
             display->sprite = createMainSprite(0x3D1, (s16) ((display->x + 1) * TILE_SIZE),
                                                (s16) ((display->y + 0xA) * TILE_SIZE), display->palette, 0);
@@ -361,8 +363,8 @@ void func_02052c00(s16 index, struct Params02052c00 *params) {
                 display->sprite2 = -1;
                 return;
             }
-            display->sprite2 = func_020a0b20(record[EQUIPMENT_KIND], (s16) ((display->x + 7) * TILE_SIZE),
-                                             (s16) ((display->y + 0xE) * TILE_SIZE), view->unkA, 0xFFFF);
+            display->sprite2 = createMainEquipIconSprite(record[EQUIPMENT_KIND], (s16) ((display->x + 7) * TILE_SIZE),
+                                                         (s16) ((display->y + 0xE) * TILE_SIZE), view->unkA, 0xFFFF);
         }
     }
 }
@@ -409,7 +411,7 @@ void freeEquipmentDisplaySprites(s16 index) {
 }
 
 /* Sets the equipment display's unk6 and has it drawn again. */
-void func_02052a98(s16 index, u16 value) {
+void setEquipmentDisplayItem(s16 index, u16 value) {
     struct EquipmentDisplay *display = &EQUIPMENT_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -420,7 +422,7 @@ void func_02052a98(s16 index, u16 value) {
 
 /* Redraws the equipment display: places its two sprites, then, when it
  * changed, redraws its icons, text and images. */
-void func_0205244c(void) {
+void redrawEquipmentDisplay(void) {
     /* match depends on declaration order: image, text, window, record and
      * display give the original's registers. */
     struct WindowImage *image;
@@ -434,7 +436,7 @@ void func_0205244c(void) {
     if (!(display->flags & PANEL_IN_USE)) {
         return;
     }
-    record = func_020a142c(display->item);
+    record = getEquipmentData(display->item);
     if (display->window == 0xFF) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             sprite = getSubSprite(display->sprite);
@@ -479,7 +481,7 @@ void func_0205244c(void) {
         return;
     }
     display->flags &= ~PANEL_CHANGED;
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
     if (record == NULL) {
         redrawWindow(display->window);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -501,19 +503,19 @@ void func_0205244c(void) {
     {
         s32 anim;
 
-        anim = func_020a1318(display->item);
+        anim = getItemCategory(display->item);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             setSubSpriteAnim(display->sprite, (s16) (anim - 1), -1);
         } else {
             setMainSpriteAnim(display->sprite, (s16) (anim - 1), -1);
         }
     }
-    func_020a5848();
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
-    text          = func_0209d5f4((s16) display->item);
+    text          = getItemName((s16) display->item);
     image         = &display->images[0];
     image->bg     = display->imageBg;
     image->tiles  = display->imageTiles + 1;
@@ -523,9 +525,9 @@ void func_0205244c(void) {
     image->pixels = allocVramTransferData(0x280);
     image->map    = allocVramTransferData(0x28);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
         memset(&display->images[1], 0, sizeof(struct WindowImage));
@@ -540,9 +542,9 @@ void func_0205244c(void) {
     image->pixels = allocVramTransferData(0x1040);
     image->map    = allocVramTransferData(0x104);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, (s16) (display->x + 1), (s16) (display->y + 4), display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) (display->x + 1), (s16) (display->y + 4), display->window);
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
         memset(&display->images[2], 0, sizeof(struct WindowImage));
@@ -550,19 +552,21 @@ void func_0205244c(void) {
     numberText = (u16 *) allocVramTransferData(0x1C);
     if (display->sprite2 == -1) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
-            display->sprite2 = func_020a0ab0(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
-                                             (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), display->palette2, 0xFFFF);
+            display->sprite2 =
+                createSubEquipIconSprite(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
+                                         (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), display->palette2, 0xFFFF);
         } else {
-            display->sprite2 = func_020a0b20(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
-                                             (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), display->palette2, 0xFFFF);
+            display->sprite2 =
+                createMainEquipIconSprite(record[EQUIPMENT_KIND], (s16) ((window->x + (display->x + 7)) * TILE_SIZE),
+                                          (s16) ((window->y + (display->y + 0xE)) * TILE_SIZE), display->palette2, 0xFFFF);
         }
     } else {
         u8 kind = record[EQUIPMENT_KIND];
 
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
-            func_020a0a00(kind, (u16) display->sprite2);
+            changeSubSpriteToEquipIcon(kind, (u16) display->sprite2);
         } else {
-            func_020a0a58(kind, (u16) display->sprite2);
+            changeMainSpriteToEquipIcon(kind, (u16) display->sprite2);
         }
     }
     numberText[0] = 0x5B;
@@ -580,14 +584,14 @@ void func_0205244c(void) {
     image->pixels = allocVramTransferData(0x340);
     image->map    = allocVramTransferData(0x34);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, numberText, 0, 0x270F);
-    func_020a5bbc(image, (s16) (display->x + 1), (s16) (display->y + 0xE), display->window);
-    func_020a5830();
+    initTextCanvas(image);
+    printTextToCanvas(image, numberText, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) (display->x + 1), (s16) (display->y + 0xE), display->window);
+    clearTextFlag80();
 }
 
 /* Opens the equipped display of a Digimon in a window. */
-void func_02051edc(s16 index, struct Params02051edc *params) {
+void openEquippedDisplay(s16 index, struct Params02051edc *params) {
     /* match depends on declaration order: loop index, display and window give
      * the original's registers. */
     s32 i;
@@ -702,7 +706,7 @@ void freeEquippedDisplaySprites(s16 index) {
 }
 
 /* Sets the equipped display's unk8 and has it drawn again. */
-void func_02051dd8(s16 index, s32 value) {
+void setEquippedDisplayDigimon(s16 index, s32 value) {
     struct EquippedDisplay *display = &EQUIPPED_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -714,7 +718,7 @@ void func_02051dd8(s16 index, s32 value) {
 /* Redraws the equipped display: places its sprites, then, when it changed,
  * redraws its three equipment images. Their text is filled by copying the
  * previous character (match depends on that chain). */
-void func_0205140c(void) {
+void redrawEquippedDisplay(void) {
     /* match depends on declaration order: window before display gives the
      * original's registers. */
     struct Window *window;
@@ -812,18 +816,18 @@ void func_0205140c(void) {
         return;
     }
     display->flags &= ~PANEL_CHANGED;
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
     redrawWindow(display->window);
-    func_020a5848();
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     item = getEquippedItem(display->digimon->id, EQUIP_WEAPON);
     if (item != NO_ITEM) {
-        text = func_0209d5f4((s16) item);
+        text = getItemName((s16) item);
         if (text != NULL) {
-            func_020a142c(item);
+            getEquipmentData(item);
             image         = &display->images[0];
             image->bg     = display->imageBg;
             image->tiles  = display->imageTiles + 1;
@@ -833,9 +837,9 @@ void func_0205140c(void) {
             image->pixels = allocVramTransferData(0x280);
             image->map    = allocVramTransferData(0x28);
             image->flags  = display->screenFlags;
-            func_020a6b10(image);
-            func_020a5338(image, text, 0, 0x270F);
-            func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, text, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
         }
     } else {
         text          = (u16 *) allocVramTransferData(0x12);
@@ -857,9 +861,9 @@ void func_0205140c(void) {
         image->pixels = allocVramTransferData(0x280);
         image->map    = allocVramTransferData(0x28);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
@@ -867,9 +871,9 @@ void func_0205140c(void) {
     }
     item = getEquippedItem(display->digimon->id, EQUIP_ARMOR);
     if (item != NO_ITEM) {
-        text = func_0209d5f4((s16) item);
+        text = getItemName((s16) item);
         if (text != NULL) {
-            func_020a142c(item);
+            getEquipmentData(item);
             image         = &display->images[1];
             image->bg     = display->imageBg;
             image->tiles  = display->imageTiles + 0x15;
@@ -879,9 +883,9 @@ void func_0205140c(void) {
             image->pixels = allocVramTransferData(0x280);
             image->map    = allocVramTransferData(0x28);
             image->flags  = display->screenFlags;
-            func_020a6b10(image);
-            func_020a5338(image, text, 0, 0x270F);
-            func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 3), display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, text, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 3), display->window);
         }
     } else {
         text          = (u16 *) allocVramTransferData(0x12);
@@ -903,9 +907,9 @@ void func_0205140c(void) {
         image->pixels = allocVramTransferData(0x280);
         image->map    = allocVramTransferData(0x28);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 3), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 3), display->window);
     }
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
@@ -913,9 +917,9 @@ void func_0205140c(void) {
     }
     item = getEquippedItem(display->digimon->id, EQUIP_ACCESSORY);
     if (item != NO_ITEM) {
-        text = func_0209d5f4((s16) item);
+        text = getItemName((s16) item);
         if (text != NULL) {
-            func_020a142c(item);
+            getEquipmentData(item);
             image         = &display->images[2];
             image->bg     = display->imageBg;
             image->tiles  = display->imageTiles + 0x29;
@@ -925,9 +929,9 @@ void func_0205140c(void) {
             image->pixels = allocVramTransferData(0x280);
             image->map    = allocVramTransferData(0x28);
             image->flags  = display->screenFlags;
-            func_020a6b10(image);
-            func_020a5338(image, text, 0, 0x270F);
-            func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 5), display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, text, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 5), display->window);
         }
     } else {
         text          = (u16 *) allocVramTransferData(0x12);
@@ -949,15 +953,15 @@ void func_0205140c(void) {
         image->pixels = allocVramTransferData(0x280);
         image->map    = allocVramTransferData(0x28);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 5), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 5), display->window);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Opens the item record display of an item in a window. */
-void func_02050ffc(s16 index, struct Params02050ffc *params) {
+void openItemRecordDisplay(s16 index, struct Params02050ffc *params) {
     struct ItemRecordDisplayLayout *display = (struct ItemRecordDisplayLayout *) &ITEM_RECORD_DISPLAY[index];
     struct Params02050ffcView *view         = (struct Params02050ffcView *) params;
     struct Window *window;
@@ -965,7 +969,7 @@ void func_02050ffc(s16 index, struct Params02050ffc *params) {
     if (display->flags & PANEL_IN_USE) {
         return;
     }
-    if (func_020a1410(view->item) == NULL) {
+    if (getConsumableItemData(view->item) == NULL) {
         return;
     }
     display->item        = view->item;
@@ -1058,7 +1062,7 @@ void freeItemRecordDisplaySprites(s16 index) {
 }
 
 /* Sets the item record display's unkA and has it drawn again. */
-void func_02050edc(s16 index, u16 value) {
+void setItemRecordDisplayItem(s16 index, u16 value) {
     struct ItemRecordDisplay *display = &ITEM_RECORD_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -1069,7 +1073,7 @@ void func_02050edc(s16 index, u16 value) {
 
 /* Redraws the item record display: places its sprites, then, when it changed,
  * redraws its color comparison and its two images. */
-void func_02050974(void) {
+void redrawItemRecordDisplay(void) {
     struct ItemRecordDisplayLayout *display = (struct ItemRecordDisplayLayout *) &ITEM_RECORD_DISPLAY[0];
     struct Window *window;
     struct Sprite *sprite;
@@ -1081,7 +1085,7 @@ void func_02050974(void) {
     if (!(display->flags & PANEL_IN_USE)) {
         return;
     }
-    record = (struct ItemRecordFlags *) func_020a1410(display->item);
+    record = (struct ItemRecordFlags *) getConsumableItemData(display->item);
     if (display->window == 0xFF) {
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             sprite = getSubSprite(display->sprite);
@@ -1155,14 +1159,14 @@ void func_02050974(void) {
         colorCompareRows((u8) record->cool, (u8) record->row0, (u8) record->row1, (u8) record->row2, (u8) record->row3,
                          (u8) record->row4, display->palette2, 0);
     }
-    func_020a8a98(display->window, display->unk6, display->unk8, 8, 2, 0);
-    func_020a8a98(display->window, display->x, display->y, 0xD, 8, 0);
-    func_020a5848();
+    fillWindowMap24(display->window, display->unk6, display->unk8, 8, 2, 0);
+    fillWindowMap24(display->window, display->x, display->y, 0xD, 8, 0);
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
-    text          = func_0209d5f4((s16) display->item);
+    text          = getItemName((s16) display->item);
     image         = &display->images[0];
     image->bg     = display->imageBg;
     image->tiles  = display->imageTiles + 1;
@@ -1172,9 +1176,9 @@ void func_02050974(void) {
     image->pixels = allocVramTransferData(0x2C0);
     image->map    = allocVramTransferData(0x2C);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, display->unk6, display->unk8, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, display->unk6, display->unk8, display->window);
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
         memset(&display->images[1], 0, sizeof(struct WindowImage));
@@ -1189,14 +1193,14 @@ void func_02050974(void) {
     image->pixels = allocVramTransferData(0xD00);
     image->map    = allocVramTransferData(0xD0);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, display->x, display->y, display->window);
-    func_020a5830();
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, display->x, display->y, display->window);
+    clearTextFlag80();
 }
 
 /* Opens the bag display in a window. */
-void func_020503d0(s16 index, struct Params020503d0 *params) {
+void openBagDisplay(s16 index, struct Params020503d0 *params) {
     /* match depends on declaration order: count, display and window give the
      * original's registers. */
     s32 count;
@@ -1223,15 +1227,15 @@ void func_020503d0(s16 index, struct Params020503d0 *params) {
     display->unk50       = 0x84;
     display->scroll      = params->scroll;
     for (i = 0; i < 50; i++) {
-        display->texts[i] = func_0209d5f4((s16) i);
+        display->texts[i] = getItemName((s16) i);
     }
-    display->count = func_0205c474(display->items, ITEM_STOCK);
+    display->count = listConsumableItemIds(display->items, ITEM_STOCK);
     count          = 6;
     if (display->count < count) {
         count = display->count;
     }
     for (i = 0; i < count; i++) {
-        display->rowTexts[i]   = func_0204d8a4((s16) display->items[display->scroll + i]);
+        display->rowTexts[i]   = formatItemStockCount((s16) display->items[display->scroll + i]);
         display->rowIndices[i] = i;
     }
     if (display->window != 0xFF) {
@@ -1353,7 +1357,7 @@ void freeBagDisplaySprites(s16 index) {
 }
 
 /* Relists the bag's items and has the display drawn again. */
-void func_02050218(s16 index, s32 mode, s16 value) {
+void relistBagDisplayItems(s16 index, s32 mode, s16 value) {
     /* match depends on declaration order: count before display gives the
      * original's registers. */
     s32 i;
@@ -1365,16 +1369,16 @@ void func_02050218(s16 index, s32 mode, s16 value) {
     }
     display->flags |= PANEL_CHANGED;
     /* match depends on the original's three separate cases: each relists the
-     * bag's items through func_0205c474. */
+     * bag's items through listConsumableItemIds. */
     switch (mode) {
         case 0:
-            display->count = func_0205c474(display->items, ITEM_STOCK);
+            display->count = listConsumableItemIds(display->items, ITEM_STOCK);
             break;
         case 1:
-            display->count = func_0205c474(display->items, ITEM_STOCK);
+            display->count = listConsumableItemIds(display->items, ITEM_STOCK);
             break;
         case 2:
-            display->count = func_0205c474(display->items, ITEM_STOCK);
+            display->count = listConsumableItemIds(display->items, ITEM_STOCK);
             break;
     }
     display->scroll = value;
@@ -1384,13 +1388,13 @@ void func_02050218(s16 index, s32 mode, s16 value) {
         count = display->count;
     }
     for (; i < count; i++) {
-        display->rowTexts[i]   = func_0204d8a4((s16) display->items[display->scroll + i]);
+        display->rowTexts[i]   = formatItemStockCount((s16) display->items[display->scroll + i]);
         display->rowIndices[i] = i;
     }
 }
 
 /* The bag display's unk324, NULL if it is not in use. */
-u8 *func_020501f4(s16 index) {
+u8 *getBagDisplayItems(s16 index) {
     struct BagDisplay *display = &BAG_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -1401,7 +1405,7 @@ u8 *func_020501f4(s16 index) {
 
 /* Redraws the bag display: places its sprites, then, when it changed, redraws
  * its rows or its picture. */
-void func_0204fc04(void) {
+void redrawBagDisplay(void) {
     /* match depends on declaration order: count and window before display give
      * the original's registers. */
     s32 count;
@@ -1485,7 +1489,7 @@ void func_0204fc04(void) {
     }
     display->flags &= ~PANEL_CHANGED;
     for (i = 0; i < count; i++) {
-        record = (struct ItemRecordFlags *) func_020a1410(display->items[display->scroll + i]);
+        record = (struct ItemRecordFlags *) getConsumableItemData(display->items[display->scroll + i]);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             color = getSubPaletteColor((s16) (display->rowPalettes[i] * 0x10 + 0x900));
             MIi_CpuCopy16(getSubPaletteBase((s16) (display->rowPalettes[i] * 0x10 + 0x900)), color, 0x20);
@@ -1498,20 +1502,20 @@ void func_0204fc04(void) {
                              (u8) record->row4, display->rowPalettes[i], 0);
         }
     }
-    func_020a8a98(display->window, display->x, display->y, 0x12, 0xC, 0);
+    fillWindowMap24(display->window, display->x, display->y, 0x12, 0xC, 0);
     if (count > 0) {
         setTextListPos(display->textList, display->scroll);
         redrawTextList(display->textList);
         redrawTextList(display->textList2);
         return;
     }
-    func_020a5848();
+    setTextFlag80();
     if (display->image.width != 0 && display->image.height != 0) {
         freeWindowImage(&display->image);
         memset(&display->image, 0, sizeof(struct WindowImage));
     }
-    text          = func_0209cd08(0x16);
-    width         = func_0204c77c(text);
+    text          = getMenuHelpText(0x16);
+    width         = findTextTerminator(text);
     image         = &display->image;
     image->bg     = display->imageBg;
     image->tiles  = display->imageTiles + 1;
@@ -1521,14 +1525,14 @@ void func_0204fc04(void) {
     image->pixels = allocVramTransferData(width * 0x40);
     image->map    = allocVramTransferData(width * 4);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, (s16) ((window->width - width) / 2), 5, display->window);
-    func_020a5830();
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) ((window->width - width) / 2), 5, display->window);
+    clearTextFlag80();
 }
 
 /* Opens the item name display of an item in a window. */
-void func_0204f9d8(s16 index, struct Params0204f9d8 *params) {
+void openItemNameDisplay(s16 index, struct Params0204f9d8 *params) {
     struct ItemNameDisplayLayout *display = (struct ItemNameDisplayLayout *) &ITEM_NAME_DISPLAY[index];
     struct Window *window;
 
@@ -1605,7 +1609,7 @@ void freeItemNameDisplaySprite(s16 index) {
 }
 
 /* Sets the item name display's unk6 and has it drawn again. */
-void func_0204f8c8(s16 index, u16 value) {
+void setItemNameDisplayItem(s16 index, u16 value) {
     struct ItemNameDisplay *display = &ITEM_NAME_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
@@ -1616,7 +1620,7 @@ void func_0204f8c8(s16 index, u16 value) {
 
 /* Redraws the item name display: places its sprite, then, when it changed,
  * redraws its two images. */
-void func_0204f5f4(void) {
+void redrawItemNameDisplay(void) {
     struct ItemNameDisplayLayout *display = (struct ItemNameDisplayLayout *) &ITEM_NAME_DISPLAY[0];
     struct Window *window;
     struct Sprite *sprite;
@@ -1652,13 +1656,13 @@ void func_0204f5f4(void) {
         return;
     }
     display->flags &= ~PANEL_CHANGED;
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
-    func_020a5848();
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
-    text = func_0209d5f4((s16) display->item);
+    text = getItemName((s16) display->item);
     if (text != NULL) {
         image         = &display->images[0];
         image->bg     = display->imageBg;
@@ -1669,9 +1673,9 @@ void func_0204f5f4(void) {
         image->pixels = allocVramTransferData(0x2C0);
         image->map    = allocVramTransferData(0x2C);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
@@ -1688,15 +1692,15 @@ void func_0204f5f4(void) {
         image->pixels = allocVramTransferData(0x1040);
         image->map    = allocVramTransferData(0x104);
         image->flags  = display->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, text, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 1), (s16) (display->y + 4), display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, text, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 1), (s16) (display->y + 4), display->window);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Opens the key item display in a window. */
-void func_0204f200(s16 index, struct Params0204f200 *params) {
+void openKeyItemDisplay(s16 index, struct Params0204f200 *params) {
     /* match depends on declaration order: count and display before window give
      * the original's registers. */
     s32 count;
@@ -1720,9 +1724,9 @@ void func_0204f200(s16 index, struct Params0204f200 *params) {
     display->unk50         = 0x84;
     display->unk52         = params->unk12;
     for (i = 0; i < ITEM_ID_END - ITEM_ID_KEY_ITEMS; i++) {
-        display->texts[i] = func_0209d5f4((s16) (ITEM_ID_KEY_ITEMS + i));
+        display->texts[i] = getItemName((s16) (ITEM_ID_KEY_ITEMS + i));
     }
-    display->count = func_0205c164(display->list, KEY_ITEMS);
+    display->count = listKeyItemIds(display->list, KEY_ITEMS);
     count          = 6;
     if (display->count < count) {
         count = display->count;
@@ -1812,7 +1816,7 @@ void freeKeyItemDisplaySprites(s16 index) {
     }
 }
 
-/* Lists the key items again (func_0205c164) and has the display drawn again.
+/* Lists the key items again (listKeyItemIds) and has the display drawn again.
  * Both modes do the same. */
 void refreshKeyItemDisplay(s16 index, s32 mode, s16 value) {
     struct KeyItemDisplay *display = &KEY_ITEM_DISPLAY[index];
@@ -1823,10 +1827,10 @@ void refreshKeyItemDisplay(s16 index, s32 mode, s16 value) {
     display->flags |= PANEL_CHANGED;
     switch (mode) {
         case 0:
-            display->count = func_0205c164(display->list, &KEY_ITEMS);
+            display->count = listKeyItemIds(display->list, &KEY_ITEMS);
             break;
         case 1:
-            display->count = func_0205c164(display->list, &KEY_ITEMS);
+            display->count = listKeyItemIds(display->list, &KEY_ITEMS);
             break;
     }
     display->unk52 = value;

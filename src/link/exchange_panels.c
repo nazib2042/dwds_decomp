@@ -21,7 +21,7 @@
 #include "menus/widgets/text_list.h"
 
 /* Sets up the exchange's Digimon panels' buttons and three sprites. */
-void func_02068050(struct Exchange *exchange) {
+void setupExchangePanelButtons(struct Exchange *exchange) {
     s32 i;
 
     exchange->unk4C[0]         = 0;
@@ -29,9 +29,9 @@ void func_02068050(struct Exchange *exchange) {
     exchange->work->sprites[1] = createLoopingMainSprite(0x40F, 0x78, 0xA0, 9, 0, 0, 0, 2);
     exchange->work->sprites[2] = createLoopingMainSprite(0x40F, 0xB8, 0xA0, 9, 0, 0, 0, 4);
     exchange->unk4C[0]         = 0;
-    exchange->buttons          = createButtonGroup(0, (s16) exchange->unk4C[0], func_02067e08);
+    exchange->buttons          = createButtonGroup(0, (s16) exchange->unk4C[0], onExchangeDigimonPanelButton);
     for (i = 0; i < 3; i++) {
-        func_020b139c((s16) exchange->work->sprites[i], 0, exchange->buttons);
+        addSpriteButton((s16) exchange->work->sprites[i], 0, exchange->buttons);
     }
     ((struct ButtonGroup *) findTask(exchange->buttons))->work[0] = 0;
 }
@@ -61,7 +61,7 @@ void resumeExchangePanelButtons(struct Exchange *exchange) {
 
 /* The panels' buttons' callback: switches the sprites' animations when the
  * panel changes, and advances the exchange on a tap. */
-void func_02067e08(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onExchangeDigimonPanelButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 id;
     struct Exchange *exchange;
     s32 changed;
@@ -120,7 +120,7 @@ void func_02067e08(s16 touched, s16 cursor, struct ButtonGroup *group) {
 
 /* Sets up a Digimon's panel: its name and level images, its two sprites and
  * its sub-screen actor. */
-void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, u16 palette, u16 actorPalette) {
+void setupExchangeDigimonPanel(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, u16 palette, u16 actorPalette) {
     struct Exchange *exchange;
     struct ExchangePanels *panels;
     struct WindowImage *image;
@@ -146,7 +146,7 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
     }
     image         = &panels->names[index];
     name          = (u16 *) digimon->name;
-    width         = func_0204c77c(name);
+    width         = findTextTerminator(name);
     image->bg     = 2;
     image->tiles  = tiles + 1;
     image->file   = 1;
@@ -155,17 +155,17 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
     image->pixels = allocVramTransferData(image->width * 0x40);
     image->map    = allocVramTransferData(image->width * 4);
     image->flags  = 1;
-    func_020a6b10(image);
-    func_020a5338(image, name, 0, 0x270F);
-    func_020a5d1c((s16) (x + 3), (s16) (y + 1), image);
+    initTextCanvas(image);
+    printTextToCanvas(image, name, 0, 0x270F);
+    drawWindowImage((s16) (x + 3), (s16) (y + 1), image);
     if (panels->nameSprites[index] != -1) {
         freeSubSprite(panels->nameSprites[index]);
         panels->nameSprites[index] = -1;
     }
     /* match depends on the narrower function pointer call: the game's
-     * func_020a0c00 takes s16 x and y and a u16 palette. */
+     * createSubDigimonIconSprite takes s16 x and y and a u16 palette. */
     panels->nameSprites[index] =
-        ((s32(*)(u32, s16, s16, u16, u16)) func_020a0c00)(0x1E6, x * 8 + 0x70, y * 8 + 0x18, palette, 0xFFFF);
+        ((s32(*)(u32, s16, s16, u16, u16)) createSubDigimonIconSprite)(0x1E6, x * 8 + 0x70, y * 8 + 0x18, palette, 0xFFFF);
     setSubSpriteBgPriority(panels->nameSprites[index], 0);
     if (panels->levels[index].width != 0 && panels->levels[index].height != 0) {
         freeWindowImage(&panels->levels[index]);
@@ -174,7 +174,7 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
     image = &panels->levels[index];
     text  = (u16 *) allocVramTransferData(6);
     formatNumber(digimon->level, 2, text, 0);
-    width         = func_0204c77c(text);
+    width         = findTextTerminator(text);
     image->bg     = 2;
     image->tiles  = tiles + 0x11;
     image->file   = 5;
@@ -183,29 +183,29 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
     image->pixels = allocVramTransferData(image->width * 0x40);
     image->map    = allocVramTransferData(image->width * 4);
     image->flags  = 3;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5d1c((s16) (x + 0x11), (s16) (y + 2), image);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowImage((s16) (x + 0x11), (s16) (y + 2), image);
     if (panels->levelSprites[index] != -1) {
         freeSubSprite(panels->levelSprites[index]);
         panels->levelSprites[index] = -1;
     }
-    panels->levelSprites[index] =
-        ((s32(*)(u32, s16, s16, u16, u16)) func_020a0c00)(digimon->unk1A, x * 8 + 0x70, y * 8 + 0x18, palette, 0xFFFF);
+    panels->levelSprites[index] = ((s32(*)(u32, s16, s16, u16, u16)) createSubDigimonIconSprite)(
+        digimon->unk1A, x * 8 + 0x70, y * 8 + 0x18, palette, 0xFFFF);
     setSubSpriteBgPriority(panels->levelSprites[index], 0);
     if (panels->actors[index] != -1) {
-        func_020c6fb8(panels->actors[index]);
+        endSubActor(panels->actors[index]);
         panels->actors[index] = -1;
     }
     panels->actors[index] =
-        func_020c7ed8((u16) func_020a3224(digimon->species), (s16) (x * 8), (s16) (y * 8 + 0x18), actorPalette);
+        createSubActorInFreeSlot((u16) getSpeciesKey(digimon->species), (s16) (x * 8), (s16) (y * 8 + 0x18), actorPalette);
     setSubActorPriority(panels->actors[index], 0);
     addSubActorFlags(panels->actors[index], 0x40000);
 }
 
 /* Frees one panel's images, sprites and actor, and clears its part of the
  * sub screen. */
-void func_020678bc(s32 index) {
+void freeExchangeDigimonPanel(s32 index) {
     struct Exchange *exchange;
     struct ExchangePanels *panels;
     struct ScreenCopy copy;
@@ -245,7 +245,7 @@ void func_020678bc(s32 index) {
         panels->levelSprites[index] = -1;
     }
     if (panels->actors[index] != -1) {
-        func_020c6fb8(panels->actors[index]);
+        endSubActor(panels->actors[index]);
         panels->actors[index] = -1;
     }
 }

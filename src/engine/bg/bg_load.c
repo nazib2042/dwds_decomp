@@ -36,23 +36,23 @@ void freeLater(void *block) {
 }
 
 /* data_021e33c4. */
-s8 func_02042f58(void) {
+s8 getMainBgIndex(void) {
     return data_021e33c4;
 }
 
 /* data_021e33b8. */
-s8 func_02042f48(void) {
+s8 getSubBgIndex(void) {
     return data_021e33b8;
 }
 
 /* Does nothing. */
-void func_02042f44(void) {}
+void emptyBgHook(void) {}
 
 /* Clears a rectangle of the main screen's background. */
-void func_02042ee0(s16 x, s16 y, s16 width, s16 height) {
+void clearMainBgArea(s16 x, s16 y, s16 width, s16 height) {
     struct ScreenCopy copy;
 
-    copy.bg        = func_02042f58();
+    copy.bg        = getMainBgIndex();
     copy.unk2      = 0;
     copy.unk4      = 0;
     copy.x         = x;
@@ -68,10 +68,10 @@ void func_02042ee0(s16 x, s16 y, s16 width, s16 height) {
 }
 
 /* Clears a rectangle of the sub screen's background. */
-void func_02042e7c(s16 x, s16 y, s16 width, s16 height) {
+void clearSubBgArea(s16 x, s16 y, s16 width, s16 height) {
     struct ScreenCopy copy;
 
-    copy.bg        = func_02042f48();
+    copy.bg        = getSubBgIndex();
     copy.unk2      = 0;
     copy.unk4      = 0;
     copy.x         = x;
@@ -87,35 +87,35 @@ void func_02042e7c(s16 x, s16 y, s16 width, s16 height) {
 }
 
 /* Does nothing. */
-void func_02042e78(void) {}
+void emptyBgLinkHook(void) {}
 
 /* Draws a text in a two-tile-high main screen canvas, its width taken from the
  * font. */
-void func_02042d58(s32 x, s32 y, u16 *text, s32 font, u16 tiles) {
+void drawMainBgText(s32 x, s32 y, u16 *text, s32 font, u16 tiles) {
     struct TextWindow window;
     s32 width;
     struct TextWindow *image = &window;
 
     if (font != 0) {
-        func_020a5848();
+        setTextFlag80();
     }
-    width       = func_0204c77c(text);
-    image->unk4 = func_02042f58();
+    width       = findTextTerminator(text);
+    image->unk4 = getMainBgIndex();
     image->unkA = tiles + 1;
     image->font = font;
     if (font == 0) {
-        width = func_0206e434(0, text) + 1;
+        width = measureShortTextWidth(0, text) + 1;
     }
     image->width  = width;
     image->height = 2;
     image->unk1C  = allocVramTransferData(image->width * 0x40);
     image->unk20  = allocVramTransferData(image->width * 0x4);
     image->flags  = 0;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5d1c(x, y, image);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowImage(x, y, image);
     if (font != 0) {
-        func_020a5830();
+        clearTextFlag80();
     }
     if (window.width == 0 || window.height == 0) {
         return;
@@ -126,26 +126,26 @@ void func_02042d58(s32 x, s32 y, u16 *text, s32 font, u16 tiles) {
 
 /* Draws a text in a two-tile-high main screen canvas, with the font's width
  * and the given tiles and flags. */
-void func_02042ce8(s32 x, s32 y, u16 *text, s32 font, u16 tiles, u32 flags) {
+void drawMainBgTextWithFlags(s32 x, s32 y, u16 *text, s32 font, u16 tiles, u32 flags) {
     s32 width;
 
-    width = func_0204c77c(text);
+    width = findTextTerminator(text);
     if (font == 0) {
-        width = func_0206e434(0, text) + 1;
+        width = measureShortTextWidth(0, text) + 1;
     }
-    func_02042be8(x, y, text, font, tiles, flags, width);
+    drawMainBgTextWidth(x, y, text, font, tiles, flags, width);
 }
 
 /* Draws a text in a two-tile-high main screen canvas, with the given width,
  * tiles and flags. */
-void func_02042be8(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16 width) {
+void drawMainBgTextWidth(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16 width) {
     struct TextWindow window;
     struct TextWindow *image = &window;
 
     if (font != 0) {
-        func_020a5848();
+        setTextFlag80();
     }
-    image->unk4   = func_02042f58();
+    image->unk4   = getMainBgIndex();
     image->unkA   = tiles + 1;
     image->font   = font;
     image->width  = width;
@@ -153,11 +153,11 @@ void func_02042be8(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16
     image->unk1C  = allocVramTransferData(image->width * 0x40);
     image->unk20  = allocVramTransferData(image->width * 0x4);
     image->flags  = flags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5d1c(x, y, image);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowImage(x, y, image);
     if (font != 0) {
-        func_020a5830();
+        clearTextFlag80();
     }
     if (window.width == 0 || window.height == 0) {
         return;
@@ -168,14 +168,14 @@ void func_02042be8(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16
 
 /* Draws a text in a two-tile-high sub screen canvas, with the given width,
  * tiles and flags. */
-void func_02042ae4(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16 width) {
+void drawSubBgTextWidth(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16 width) {
     struct TextWindow window;
     struct TextWindow *image = &window;
 
     if (font != 0) {
-        func_020a5848();
+        setTextFlag80();
     }
-    image->unk4   = func_02042f48();
+    image->unk4   = getSubBgIndex();
     image->unkA   = tiles + 1;
     image->font   = font;
     image->width  = width;
@@ -183,11 +183,11 @@ void func_02042ae4(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16
     image->unk1C  = allocVramTransferData(image->width * 0x40);
     image->unk20  = allocVramTransferData(image->width * 0x4);
     image->flags  = flags | 1;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5d1c(x, y, image);
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowImage(x, y, image);
     if (font != 0) {
-        func_020a5830();
+        clearTextFlag80();
     }
     if (window.width == 0 || window.height == 0) {
         return;
@@ -196,21 +196,21 @@ void func_02042ae4(s32 x, s32 y, void *text, s32 font, u16 tiles, u32 flags, s16
     CLEAR(&window, sizeof(window));
 }
 
-/* The same for the main screen (func_02042918). */
-s32 func_02042aa8(void *unk0, s32 unk1, s32 unk2, s32 unk3) {
-    func_02042918(unk0, unk1, unk2, unk3, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20);
+/* The same for the main screen (loadMainBgGraphicsEntry). */
+s32 loadMainBgGraphicsDefault(void *unk0, s32 unk1, s32 unk2, s32 unk3) {
+    loadMainBgGraphicsEntry(unk0, unk1, unk2, unk3, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20);
 }
 
-/* Loads a background of the sub screen from the table of func_0204871c, with
- * func_020427c4's other arguments at their defaults. */
-void func_02042a6c(void *unk0, s32 unk1, s32 unk2, s32 unk3) {
-    func_020427c4(unk0, unk1, unk2, unk3, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20);
+/* Loads a background of the sub screen from the table of getBgGraphicsFiles, with
+ * loadSubBgGraphicsEntry's other arguments at their defaults. */
+void loadSubBgGraphicsDefault(void *unk0, s32 unk1, s32 unk2, s32 unk3) {
+    loadSubBgGraphicsEntry(unk0, unk1, unk2, unk3, 0, 0, 0, 0, 0x20, 0x20, 0x20, 0x20);
 }
 
 /* Loads the graphics of table entry index into gfx and puts them on the main
  * screen's background bg. */
-void func_02042918(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
-                   s16 height, s16 srcWidth, s16 srcHeight) {
+void loadMainBgGraphicsEntry(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY,
+                             s16 width, s16 height, s16 srcWidth, s16 srcHeight) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     const char **files;
@@ -218,7 +218,7 @@ void func_02042918(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s1
     struct NNSG2dPaletteData *palette;
     struct ScreenData *screenData;
 
-    files            = func_0204871c(index);
+    files            = getBgGraphicsFiles(index);
     gfx->paletteFile = loadPaletteFile(&gfx->palette, files[0]);
     gfx->charFile    = loadCharFile(&gfx->chars, files[1]);
     gfx->screenFile  = loadScreenFile(&gfx->screen, files[2]);
@@ -248,8 +248,8 @@ void func_02042918(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s1
 
 /* Loads the graphics of table entry index into gfx and puts them on the sub
  * screen's background bg. */
-void func_020427c4(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
-                   s16 height, s16 srcWidth, s16 srcHeight) {
+void loadSubBgGraphicsEntry(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY,
+                            s16 width, s16 height, s16 srcWidth, s16 srcHeight) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     const char **files;
@@ -257,7 +257,7 @@ void func_020427c4(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s1
     struct NNSG2dPaletteData *palette;
     struct ScreenData *screenData;
 
-    files            = func_0204871c(index);
+    files            = getBgGraphicsFiles(index);
     gfx->paletteFile = loadPaletteFile(&gfx->palette, files[0]);
     gfx->charFile    = loadCharFile(&gfx->chars, files[1]);
     gfx->screenFile  = loadScreenFile(&gfx->screen, files[2]);

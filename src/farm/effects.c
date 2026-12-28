@@ -60,12 +60,12 @@ void tickFarmEventTask(void) {
             s16 y;
 
             panel = findTask(task->unk8C);
-            func_020b17b4(&rect, FARM_DIGIMON_ACTORS[task->slot]);
+            getSubActorRect(&rect, FARM_DIGIMON_ACTORS[task->slot]);
             effect        = &event->effects[task->unk72];
             digimon       = getDigimon(task->digimon);
             actor         = getSubActor(FARM_DIGIMON_ACTORS[task->slot]);
             animFile      = actor->animFile;
-            task->gfxSlot = func_020aa1a4(0x53, -1, 0xC);
+            task->gfxSlot = loadSubFontFileSlot(0x53, -1, 0xC);
             switch (event->unkA) {
                 case 0:
                     x = (s16) (rect.x + rect.width / 2);
@@ -91,13 +91,13 @@ void tickFarmEventTask(void) {
             }
             if (task->unk72 == 0) {
                 if (getRandom(100) < event->unk1) {
-                    panel->numbers[task->slot].unk0C = func_020a09c0(data_ov005_022a1d9c[task->slot], event->unk0);
+                    panel->numbers[task->slot].unk0C = addDigimonUnk72(data_ov005_022a1d9c[task->slot], event->unk0);
                 }
             }
-            func_ov005_02287df0(rates, data_ov005_022a1d0c);
+            computeFarmGrowthRates(rates, data_ov005_022a1d0c);
             /* match depends on testing success first: it gives the original's
              * branch to the failure arm at the end of the task's states. */
-            if (func_ov005_02288394(effect->chance, (s8) digimon->unk1A, rates) != 0) {
+            if (rollFarmEffectChance(effect->chance, (s8) digimon->unk1A, rates) != 0) {
                 if (data_021e5c90 == 0xFF) {
                     params.flags = 1;
                     params.x     = 6;
@@ -119,9 +119,9 @@ void tickFarmEventTask(void) {
                     params.unk16    = 0xFFFF;
                     params.unk18    = 0xFFFF;
                     params.callback = NULL;
-                    data_021e5c90   = func_020a91c4(&params);
+                    data_021e5c90   = createWindow(&params);
                 }
-                func_ov005_0228f5d4(effect->value, (s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
+                drawScriptNumber(effect->value, (s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
                 task->sprite = createSubSprite(data_ov005_022a1c38[task->event].sprite, x, y, 6, 0);
                 setSubSpriteAnim(task->sprite, 0, 1);
                 window       = getWindow(data_021e5c90);
@@ -133,11 +133,11 @@ void tickFarmEventTask(void) {
                 image.height = 2;
                 image.pixels = allocVramTransferData(image.width * image.height << 5);
                 image.map    = allocVramTransferData(image.width * image.height * 2);
-                func_020a6b10(&image);
-                /* match depends on calling func_020a5304 as void: its u16 return
+                initTextCanvas(&image);
+                /* match depends on calling printExpandedText as void: its u16 return
                  * gives a later call's stack argument another register. */
-                ((void (*)(void *, void *)) func_020a5304)(&image, func_0209d470(data_02118538, effect->kind));
-                func_020a5bbc(&image, 1, 2, data_021e5c90);
+                ((void (*)(void *, void *)) printExpandedText)(&image, getTableString(data_02118538, effect->kind));
+                drawWindowPictureBg2(&image, 1, 2, data_021e5c90);
                 applyEventEffect(digimon, &after, &before, task->event, task->unk50);
                 formatNumber(before, 6, text, 0);
                 /* The 0x28 is the arrow between the two numbers. */
@@ -148,19 +148,19 @@ void tickFarmEventTask(void) {
                 image.tiles  = window->unk8 + 0x24;
                 image.pixels = allocVramTransferData(image.width * image.height << 5);
                 image.map    = allocVramTransferData(image.width * image.height * 2);
-                func_020a522c(&image, text);
-                func_020a5bbc(&image, 2, 4, data_021e5c90);
+                printRawText(&image, text);
+                drawWindowPictureBg2(&image, 2, 4, data_021e5c90);
                 freeWindowImage(&image);
                 playSound(data_ov005_022a1c38[task->event].sound);
                 if (SAVE->unk443C == data_ov005_022a1d9c[task->slot]) {
-                    func_0209f9c4(0x14A);
+                    setQuest330Flag251(0x14A);
                 }
                 task->wait = 0x78;
                 task->state++;
                 return;
             } else {
                 closeWindowAndClear(&data_021e5c90);
-                func_ov005_0228f82c((s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
+                startEventScript1B5((s16) (rect.x + rect.width / 2), (s16) (rect.y + rect.height - 0x20));
                 task->wait  = 0x46;
                 task->state = 10000;
                 return;
@@ -171,7 +171,7 @@ void tickFarmEventTask(void) {
             struct Window *window      = getWindow(data_021e5c90);
 
             task->indicator = createSubSprite(0x21A, (s16) ((window->x + 0xA) * 8), (s16) ((window->y + 6) * 8), 0xC, 0);
-            panel->numbers[task->slot].unk0C = func_020a09c0(data_ov005_022a1d9c[task->slot], 0);
+            panel->numbers[task->slot].unk0C = addDigimonUnk72(data_ov005_022a1d9c[task->slot], 0);
             task->state++;
             break;
         }
@@ -207,7 +207,7 @@ void applyEventEffect(struct Digimon *digimon, s32 *after, s32 *before, u16 even
 /* Puts the effect of the goods with an id on the digimon, giving what the
  * stat was before and after. */
 void applyGoodsEffect(struct Digimon *digimon, s32 *after, s32 *before, u32 id) {
-    struct FarmGoodsData *item = func_ov005_02293c14(id);
+    struct FarmGoodsData *item = getFarmGoodsDataForId(id);
 
     applyFarmEffect(digimon, after, before, &item->effects[0]);
 }
@@ -378,12 +378,12 @@ void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct Fa
             *after = digimon->speed;
             break;
         case FARM_EFFECT_STRESS:
-            *before = func_020a09c0(digimon->id, 0);
-            *after  = func_020a09c0(digimon->id, value);
+            *before = addDigimonUnk72(digimon->id, 0);
+            *after  = addDigimonUnk72(digimon->id, value);
             break;
         case FARM_EFFECT_FRIENDSHIP:
-            *before = func_020a0908(digimon->id, 0);
-            *after  = func_020a0908(digimon->id, value);
+            *before = addDigimonUnk70(digimon->id, 0);
+            *after  = addDigimonUnk70(digimon->id, value);
             break;
         case FARM_EFFECT_BITS:
             addMoney(value);
@@ -461,19 +461,19 @@ void applyFarmEffect(struct Digimon *digimon, s32 *after, s32 *before, struct Fa
     level = digimon->level;
     digimon->level += (s16) gainExp(digimon, data_ov005_022a1ddc);
     recordHighestLevel();
-    func_0207f9b8(level, digimon->level);
+    addLevelUpScore(level, digimon->level);
 }
 
 /* Makes the goods' icon at (x, y) and its back sprite, and the marks over
  * the farm's digimon. */
-void func_ov005_0228f954(s32 kind, s16 x, s16 y) {
+void createFarmGoodsIcon(s32 kind, s16 x, s16 y) {
     struct FarmTask *task = findTask(FARM_TASK_ID);
     s32 i;
 
     if (task == NULL) {
         return;
     }
-    func_ov005_0228f8a8();
+    freeFarmGoodsIcon();
     task->icon  = createLoopingMainSprite((u16) (kind + 0x18F), x, y, 0, 0, 0, 0, 0);
     task->iconX = x;
     task->iconY = y;
@@ -482,13 +482,13 @@ void func_ov005_0228f954(s32 kind, s16 x, s16 y) {
         task->marks[i] = 0xFFFF;
         if (data_ov005_022a1d9c[i] != 0) {
             task->marks[i] = createLoopingMainSprite(0x1F4, 0x3E7, 0x3E7, 4, 0, 0x40, 1,
-                                                     (func_020a2ca8(data_ov005_022a1d9c[i]) & 8) ? 1 : 0);
+                                                     (getDigimonStatusBitsById(data_ov005_022a1d9c[i]) & 8) ? 1 : 0);
         }
     }
 }
 
 /* The sprite of the goods' icon, 0xFFFF for none. */
-u16 func_ov005_0228f924(void) {
+u16 getFarmGoodsIcon(void) {
     struct FarmTask *task = findTask(FARM_TASK_ID);
 
     if (task == NULL) {
@@ -498,7 +498,7 @@ u16 func_ov005_0228f924(void) {
 }
 
 /* Frees the goods' icon and the marks over the farm's digimon. */
-void func_ov005_0228f8a8(void) {
+void freeFarmGoodsIcon(void) {
     struct FarmTask *task = findTask(FARM_TASK_ID);
     s32 i;
 

@@ -1,7 +1,7 @@
 #ifndef MENUS_FARM_STATS_SECTIONS_H
 #define MENUS_FARM_STATS_SECTIONS_H
 
-/* The View Stats screen's section menu (func_020cadbc, callback func_020ca1a8)
+/* The View Stats screen's section menu (setupSectionMenu, callback handleSectionMenuButtons)
  * and the windows of Digimon displays each section shows. */
 
 #include "engine/data.h"
@@ -9,19 +9,19 @@
 #include "types.h"
 
 extern s16 data_021283fc[]; /* the section menu's four buttons, 4 each: x, y, width and height */
-void func_020cadbc(struct StatsScreen *screen);
-u8 func_020cad30(struct StatsScreen *screen);
-void func_020cad9c(struct StatsScreen *screen);
-void func_020cb074(void);
-void func_020cb15c(void);
-void func_020cb330(void);
-void func_020cb3dc(void);
-void func_020cb494(void);
-void func_020cad4c(struct StatsScreen *screen);
-void func_020cb0a4(struct StatsScreen *screen);
-void func_020cb350(struct StatsScreen *screen);
-void func_020cb3fc(struct StatsScreen *screen);
-void func_020cb4b4(struct StatsScreen *screen);
-void func_020cb19c(struct StatsScreen *screen);
+void setupSectionMenu(struct StatsScreen *screen);
+u8 isSectionMenuClosed(struct StatsScreen *screen);
+void startSectionMenuClose(struct StatsScreen *screen);
+void hideStatsMoveSection(void);
+void hideStatsAbilitySection(void);
+void closeStatsStatusWindow4(void);
+void closeStatsStatusWindow2(void);
+void hideStatsDigimonDetail(void);
+void closeSectionMenu(struct StatsScreen *screen);
+void showStatsMoveSection(struct StatsScreen *screen);
+void drawStatsStatusWindow4(struct StatsScreen *screen);
+void drawStatsStatusWindow2(struct StatsScreen *screen);
+void showStatsDigimonDetail(struct StatsScreen *screen);
+void showStatsAbilitySection(struct StatsScreen *screen);
 
 #endif /* MENUS_FARM_STATS_SECTIONS_H */

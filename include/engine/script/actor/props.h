@@ -12,27 +12,27 @@ extern u8 data_021ab9e0[];
 
 struct ScriptThread;
 
-s32 func_020908ec(struct ScriptThread *thread);
-s32 func_020907c4(struct ScriptThread *thread);
-s32 func_02090904(struct ScriptThread *thread);
-s32 func_02090940(struct ScriptThread *thread);
-s32 func_0209097c(struct ScriptThread *thread);
-s32 func_02090b08(struct ScriptThread *thread);
-s32 func_02090bf4(struct ScriptThread *thread);
-s32 func_02090ce0(struct ScriptThread *thread);
-s32 func_02090a30(struct ScriptThread *thread);
-s32 func_02090dd0(struct ScriptThread *thread);
-s32 func_02090e9c(struct ScriptThread *thread);
-s32 func_02090f1c(struct ScriptThread *thread);
-s32 func_02090f9c(struct ScriptThread *thread);
-s32 func_020909b0(struct ScriptThread *thread);
-s32 func_02090a98(struct ScriptThread *thread);
-s32 func_02090b60(struct ScriptThread *thread);
-s32 func_02090c70(struct ScriptThread *thread);
-s32 func_02090d38(struct ScriptThread *thread);
-s32 func_02090e50(struct ScriptThread *thread);
-s32 func_02090ed0(struct ScriptThread *thread);
-s32 func_02090f50(struct ScriptThread *thread);
+s32 cmdUpdateQuestEventFlags(struct ScriptThread *thread);
+s32 cmdClearInput(struct ScriptThread *thread);
+s32 cmdGiveFarmItem(struct ScriptThread *thread);
+s32 cmdGiveItem(struct ScriptThread *thread);
+s32 cmdAddDigimonToParty(struct ScriptThread *thread);
+s32 cmdSetMainActorUnk82(struct ScriptThread *thread);
+s32 cmdSetMainActorOamPriority(struct ScriptThread *thread);
+s32 cmdSetMainActorPriority(struct ScriptThread *thread);
+s32 cmdSetMainMapStateValue(struct ScriptThread *thread);
+s32 cmdSetMainMapColor(struct ScriptThread *thread);
+s32 cmdHideMainActorExtra(struct ScriptThread *thread);
+s32 cmdShowMainActorExtra(struct ScriptThread *thread);
+s32 cmdEnableMainActorFlag20000(struct ScriptThread *thread);
+s32 cmdSetSubMapStateValue(struct ScriptThread *thread);
+s32 cmdSetSubActorUnk82(struct ScriptThread *thread);
+s32 cmdSetSubActorOamPriority(struct ScriptThread *thread);
+s32 cmdSetSubActorPriority(struct ScriptThread *thread);
+s32 cmdSetSubMapColor(struct ScriptThread *thread);
+s32 cmdHideSubActorExtra(struct ScriptThread *thread);
+s32 cmdShowSubActorExtra(struct ScriptThread *thread);
+s32 cmdEnableSubActorFlag20000(struct ScriptThread *thread);
 
 extern const s32 data_ov005_022950f8[17];
 

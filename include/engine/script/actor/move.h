@@ -8,16 +8,16 @@
 
 struct ScriptThread;
 
-s32 func_0209224c(struct ScriptThread *thread);
-s32 func_02092454(struct ScriptThread *thread);
-s32 func_02092590(struct ScriptThread *thread);
-s32 func_020926b4(struct ScriptThread *thread);
-s32 func_0209214c(struct ScriptThread *thread);
-s32 func_02091fe8(struct ScriptThread *thread);
-s32 func_020920ac(struct ScriptThread *thread);
-s32 func_02092204(struct ScriptThread *thread);
-s32 func_0209235c(struct ScriptThread *thread);
-s32 func_02092060(struct ScriptThread *thread);
-s32 func_020920e0(struct ScriptThread *thread);
-s32 func_020921a0(struct ScriptThread *thread);
+s32 cmdWalkSubActorToActorOffset(struct ScriptThread *thread);
+s32 cmdWalkSubActorToRectY(struct ScriptThread *thread);
+s32 cmdWalkMainActorToRectY(struct ScriptThread *thread);
+s32 cmdWalkSubActorToRectX(struct ScriptThread *thread);
+s32 cmdScrollMainMapToActor(struct ScriptThread *thread);
+s32 cmdScrollMainMapTo(struct ScriptThread *thread);
+s32 cmdClearMainActorScroll(struct ScriptThread *thread);
+s32 cmdWaitForMainActorWalk(struct ScriptThread *thread);
+s32 cmdWalkMainActorToActorOffset(struct ScriptThread *thread);
+s32 cmdClearSubActorScroll(struct ScriptThread *thread);
+s32 cmdScrollSubMapToActor(struct ScriptThread *thread);
+s32 cmdWaitForSubActorWalk(struct ScriptThread *thread);
 #endif /* ENGINE_SCRIPT_ACTOR_MOVE_H */

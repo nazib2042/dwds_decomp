@@ -2,7 +2,7 @@
 #define ENGINE_TEXT_WINDOW_TEXT_H
 
 /* Text boxes: a window with a text drawn as sprites and three sprites, a task
- * of their own (func_020a6f10, func_020a725c, func_020a78a4). */
+ * of their own (runSubTextBoxTask, runMainTextBoxTask, runMarkerTextBoxTask). */
 
 #include "engine/data.h"
 #include "types.h"
@@ -24,15 +24,15 @@ struct TextBox {
     /* 0x40 */ s32 unk40;
 };
 
-void func_020a6990(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u16 font, u16 flags);
-void func_020a6ae8(void *tiles, s32 color, s32 count);
-void func_020a68cc(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
-                   u16 flags);
-void func_020a6f10(void);
-void func_020a6808(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
-                   u16 flags);
-void func_020a6a40(void *picture);
-void func_020a6b10(void *picture);
-void func_020a6e54(void);
+void drawWindowText(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u16 font, u16 flags);
+void fillTiles(void *tiles, s32 color, s32 count);
+void drawWindowTextBg2(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
+                       u16 flags);
+void runSubTextBoxTask(void);
+void drawWindowTextBg3(u8 window, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
+                       u16 flags);
+void clearTextCanvas(void *picture);
+void initTextCanvas(void *picture);
+void closeMainTextBox(void);
 
 #endif /* ENGINE_TEXT_WINDOW_TEXT_H */

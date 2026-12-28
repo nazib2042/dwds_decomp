@@ -26,19 +26,19 @@
 
 /* Steps the exchange's end screen: loads its fonts and window, draws the two
  * Digimon panels' stats and sprites, and tears it down. */
-void func_02064714(struct Exchange *exchange, s32 unk) {
+void stepExchangeEndScreen(struct Exchange *exchange, s32 unk) {
     s32 i;
 
     switch (exchange->subState) {
         case 0:
-            func_020a9844(4);
+            releaseSubGfxSlotsWithFile(4);
             exchange->subState++;
             exchange->wait = 0;
             break;
         case 1:
-            func_02068050(exchange);
+            setupExchangePanelButtons(exchange);
             pauseExchangePanelButtons(exchange);
-            func_020a9ae0(4, 9, 0xE);
+            loadSubFontEntry(4, 9, 0xE);
             exchange->subState = 10;
             exchange->wait     = 0;
             break;
@@ -126,7 +126,7 @@ void func_02064714(struct Exchange *exchange, s32 unk) {
                 }
             }
             *(s32 *) exchange->unk3C =
-                func_020c7ed8((u16) func_020a3224(((struct Digimon *) exchange->unk38)->species), 0x80, 0x24, 1);
+                createSubActorInFreeSlot((u16) getSpeciesKey(((struct Digimon *) exchange->unk38)->species), 0x80, 0x24, 1);
             setSubActorPriority(*(s32 *) exchange->unk3C, 0);
             addSubActorFlags(*(s32 *) exchange->unk3C, 0x40000);
             exchange->subState++;
@@ -141,27 +141,27 @@ void func_02064714(struct Exchange *exchange, s32 unk) {
             exchange->wait = 0;
             break;
         case 14:
-            func_ov005_0227fd00();
-            func_ov005_0227fc64();
-            func_020c6fb8(*(s32 *) exchange->unk3C);
+            closeFarmDigimonPanel();
+            closeFarmDigimonPanelB();
+            endSubActor(*(s32 *) exchange->unk3C);
             for (i = 0; i < 8; i++) {
                 freeSubSprite(((s32 *) exchange->work->unk11C)[i]);
             }
             exchange->subState = 0x14;
             break;
         case 15:
-            func_ov005_0227fd00();
-            func_ov005_0227fc64();
+            closeFarmDigimonPanel();
+            closeFarmDigimonPanelB();
             exchange->subState = 0x270F;
             break;
         case 20:
             loadExchangeFontSlots(exchange);
-            func_020644c0(exchange);
+            openExchangeWindows(exchange);
             exchange->subState++;
             break;
         case 21:
-            func_020640b0(exchange->windows[0], exchange->windows[1], exchange->unk34);
-            func_020640b0(exchange->windows[2], exchange->windows[3], exchange->unk38);
+            drawExchangeDigimonStats(exchange->windows[0], exchange->windows[1], exchange->unk34);
+            drawExchangeDigimonStats(exchange->windows[2], exchange->windows[3], exchange->unk38);
             resumeExchangePanelButtons(exchange);
             exchange->subState++;
             break;
@@ -176,7 +176,7 @@ void func_02064714(struct Exchange *exchange, s32 unk) {
             exchange->subState = 0x270F;
             break;
         case 9999:
-            func_020a9844(4);
+            releaseSubGfxSlotsWithFile(4);
             exchange->state++;
             break;
     }
@@ -184,22 +184,22 @@ void func_02064714(struct Exchange *exchange, s32 unk) {
 
 /* Loads the exchange's four font slots, two with each loader. */
 void loadExchangeFontSlots(struct Exchange *exchange) {
-    exchange->fonts[0] = func_020aa220(0x60, -1, 7);
-    exchange->fonts[1] = func_020aa220(0xC, -1, 8);
-    exchange->fonts[2] = func_020aa1a4(0x60, -1, 6);
-    exchange->fonts[3] = func_020aa1a4(0xC, -1, 7);
+    exchange->fonts[0] = loadMainFontFileSlot(0x60, -1, 7);
+    exchange->fonts[1] = loadMainFontFileSlot(0xC, -1, 8);
+    exchange->fonts[2] = loadSubFontFileSlot(0x60, -1, 6);
+    exchange->fonts[3] = loadSubFontFileSlot(0xC, -1, 7);
 }
 
 /* Frees the exchange's four font slots. */
 void freeExchangeFontSlots(struct Exchange *exchange) {
-    func_020a9610(exchange->fonts[0]);
-    func_020a9610(exchange->fonts[1]);
-    func_020a9610(exchange->fonts[2]);
-    func_020a9610(exchange->fonts[3]);
+    releaseFontSlot(exchange->fonts[0]);
+    releaseFontSlot(exchange->fonts[1]);
+    releaseFontSlot(exchange->fonts[2]);
+    releaseFontSlot(exchange->fonts[3]);
 }
 
 /* Opens the exchange's four windows. */
-void func_020644c0(struct Exchange *exchange) {
+void openExchangeWindows(struct Exchange *exchange) {
     struct WindowParams params;
 
     params.flags         = 0;
@@ -216,7 +216,7 @@ void func_020644c0(struct Exchange *exchange) {
     params.unk16         = 0xFFFF;
     params.unk18         = 0xFFFF;
     params.callback      = NULL;
-    exchange->windows[0] = func_020a91c4(&params);
+    exchange->windows[0] = createWindow(&params);
 
     params.flags         = 0;
     params.x             = 0x13;
@@ -232,7 +232,7 @@ void func_020644c0(struct Exchange *exchange) {
     params.unk16         = 0xFFFF;
     params.unk18         = 0xFFFF;
     params.callback      = NULL;
-    exchange->windows[1] = func_020a91c4(&params);
+    exchange->windows[1] = createWindow(&params);
 
     params.flags         = 1;
     params.x             = 1;
@@ -248,7 +248,7 @@ void func_020644c0(struct Exchange *exchange) {
     params.unk16         = 0xFFFF;
     params.unk18         = 0xFFFF;
     params.callback      = NULL;
-    exchange->windows[2] = func_020a91c4(&params);
+    exchange->windows[2] = createWindow(&params);
 
     params.flags         = 1;
     params.x             = 0x13;
@@ -264,7 +264,7 @@ void func_020644c0(struct Exchange *exchange) {
     params.unk16         = 0xFFFF;
     params.unk18         = 0xFFFF;
     params.callback      = NULL;
-    exchange->windows[3] = func_020a91c4(&params);
+    exchange->windows[3] = createWindow(&params);
 }
 
 /* Closes the exchange's open windows. */
@@ -290,22 +290,22 @@ void closeExchangeWindows(struct Exchange *exchange) {
 
 /* Draws a Digimon's experience, next level and max level in a window, with
  * its stat sprites on the other window. */
-void func_020640b0(u8 windowA, u8 windowB, struct Digimon *digimon) {
+void drawExchangeDigimonStats(u8 windowA, u8 windowB, struct Digimon *digimon) {
     struct Window *windowAView;
     s32 sum;
     s32 i;
 
     windowAView = getWindow(windowA);
     getWindow(windowB);
-    func_0209cfc4(0, digimon->exp[0], 6);
-    func_0209cfc4(1, digimon->exp[1], 6);
-    func_0209cfc4(2, digimon->exp[2], 6);
-    func_0209cfc4(3, digimon->exp[3], 6);
-    func_0209cfc4(4, digimon->exp[4], 6);
-    func_0209cfc4(5, digimon->exp[5], 6);
-    func_0209cfc4(6, digimon->exp[6], 6);
-    func_0209cfc4(7, digimon->exp[7], 6);
-    func_020a6990(windowA, 3, 1, 0xD, 0x10, func_0209ec68(7), 0, 2, 0x88);
+    setNumberTextArg(0, digimon->exp[0], 6);
+    setNumberTextArg(1, digimon->exp[1], 6);
+    setNumberTextArg(2, digimon->exp[2], 6);
+    setNumberTextArg(3, digimon->exp[3], 6);
+    setNumberTextArg(4, digimon->exp[4], 6);
+    setNumberTextArg(5, digimon->exp[5], 6);
+    setNumberTextArg(6, digimon->exp[6], 6);
+    setNumberTextArg(7, digimon->exp[7], 6);
+    drawWindowText(windowA, 3, 1, 0xD, 0x10, getSystemText(7), 0, 2, 0x88);
     if ((windowAView->flags & 1) != 0) {
         windowAView->sprites[0] = createLoopingMainSprite(0x3DF, (s16) (windowAView->x * 8 + 0x90),
                                                           (s16) (windowAView->y * 8 + 0x10), 6, 0, 0x80, 2, 0);
@@ -325,20 +325,20 @@ void func_020640b0(u8 windowA, u8 windowB, struct Digimon *digimon) {
     for (i = 0; i < 9; i++) {
         sum += digimon->exp[i];
     }
-    func_0209cfc4(0, sum, 6);
-    func_020a6990(windowB, 3, 3, 9, 2, func_0209ec68(8), 0, 2, 0x88);
-    func_0209cfc4(0, digimon->expToNext, 6);
-    func_020a6990(windowB, 3, 9, 9, 2, func_0209ec68(8), 0x12, 2, 0x88);
-    func_0209cfc4(0, digimon->maxLevel, 2);
-    func_020a6990(windowB, 3, 15, 9, 2, func_0209ec68(9), 0x24, 2, 0x88);
+    setNumberTextArg(0, sum, 6);
+    drawWindowText(windowB, 3, 3, 9, 2, getSystemText(8), 0, 2, 0x88);
+    setNumberTextArg(0, digimon->expToNext, 6);
+    drawWindowText(windowB, 3, 9, 9, 2, getSystemText(8), 0x12, 2, 0x88);
+    setNumberTextArg(0, digimon->maxLevel, 2);
+    drawWindowText(windowB, 3, 15, 9, 2, getSystemText(9), 0x24, 2, 0x88);
 }
 
 /* Opens the save menu's task and sets up its work. */
 void openSaveMenu(void) {
     struct SaveMenu *menu;
 
-    func_020878d4();
-    func_020a3454(9);
+    clearDisplayFlag2();
+    setupDisplayModeScreens(9);
     menu              = createTask(runSaveMenu, 0x11A);
     SAVE_MENU_TASK_ID = getTaskId(menu);
     SAVE_MENU         = menu;
@@ -358,8 +358,8 @@ void openSaveMenu(void) {
     menu->hours    = 0;
     menu->minutes  = 0;
     menu->seconds  = 0;
-    func_020aa308(2, 1);
-    func_020aa340(2, 1);
+    setSubWindowBackgrounds(2, 1);
+    setMainWindowBackgrounds(2, 1);
 }
 
 /* The save menu's onEnd. */
@@ -367,5 +367,5 @@ void onSaveMenuEnd(void) {
     getCurrentTask();
     SAVE_MENU_TASK_ID = -1;
     SAVE_MENU         = NULL;
-    func_020878ec();
+    setDisplayFlag2();
 }

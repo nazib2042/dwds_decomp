@@ -14,9 +14,9 @@
 #include "engine/window/window_draw.h"
 #include "nitro/g2.h"
 
-/* The text box task of func_020a7bac: creates its window and the sprite
+/* The text box task of openMarkerTextBox: creates its window and the sprite
  * that marks it, waits, then hides the window and ends. */
-void func_020a78a4(void) {
+void runMarkerTextBoxTask(void) {
     struct TextBox *box;
     struct Window *window;
     struct WindowParams params;
@@ -30,11 +30,11 @@ void func_020a78a4(void) {
     box = (struct TextBox *) getCurrentTask();
     switch (box->state) {
         case 0:
-            box->gfxSlot = func_020aa220(0xB, -1, 0xC);
+            box->gfxSlot = loadMainFontFileSlot(0xB, -1, 0xC);
             box->state++;
             break;
         case 1:
-            func_020a77d0(&rect, box->unk2E, box->unk26);
+            getSubTextSpriteRect(&rect, box->unk2E, box->unk26);
             screenY         = rect.y;
             x               = rect.width;
             centerY         = rect.height;
@@ -52,12 +52,12 @@ void func_020a78a4(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            box->window     = func_020a91c4(&params);
+            box->window     = createWindow(&params);
             rect.x          = 0;
             rect.y          = (box->unk28 % 10) * 4;
             rect.width      = 0xD;
             rect.height     = 4;
-            func_020a89f4(box->window, 1, rect, 5, 2);
+            drawWindowFrame20(box->window, 1, rect, 5, 2);
             window = getWindow(box->window);
             if (centerY < (s16) (screenY * 8)) {
                 anim = 0;
@@ -101,8 +101,8 @@ void func_020a78a4(void) {
     }
 }
 
-/* The same as func_020a76fc, for a sprite of the sub screen. */
-void func_020a77d0(struct Rect *out, u16 sprite, s32 mode) {
+/* The same as getMainTextSpriteRect, for a sprite of the sub screen. */
+void getSubTextSpriteRect(struct Rect *out, u16 sprite, s32 mode) {
     struct Rect rect;
     s32 index;
 
@@ -113,15 +113,15 @@ void func_020a77d0(struct Rect *out, u16 sprite, s32 mode) {
         rect.width  = 0x80;
         rect.height = 0x60;
     } else {
-        func_020b1888(&rect, sprite);
-        func_020a7554(&rect, rect, mode);
+        getMainActorRect(&rect, sprite);
+        convertSpriteRectForWindow(&rect, rect, mode);
     }
     *out = rect;
 }
 
 /* Gets the rectangle of a sprite of the main screen, or a preset one of
  * the special ids from 0xfff1 to 0xffff. */
-void func_020a76fc(struct Rect *out, u16 sprite, s32 mode) {
+void getMainTextSpriteRect(struct Rect *out, u16 sprite, s32 mode) {
     struct Rect rect;
     s32 index;
 
@@ -132,15 +132,15 @@ void func_020a76fc(struct Rect *out, u16 sprite, s32 mode) {
         rect.width  = 0x80;
         rect.height = 0x60;
     } else {
-        func_020b17b4(&rect, sprite);
-        func_020a7554(&rect, rect, mode);
+        getSubActorRect(&rect, sprite);
+        convertSpriteRectForWindow(&rect, rect, mode);
     }
     *out = rect;
 }
 
 /* Converts a rectangle to the window position and center point that
- * func_020a76fc and func_020a77d0 return. */
-void func_020a7554(struct Rect *out, struct Rect rect, s32 mode) {
+ * getMainTextSpriteRect and getSubTextSpriteRect return. */
+void convertSpriteRectForWindow(struct Rect *out, struct Rect rect, s32 mode) {
     s16 x;
     s16 y;
 
@@ -189,19 +189,19 @@ void func_020a7554(struct Rect *out, struct Rect rect, s32 mode) {
     *out        = rect;
 }
 
-/* Returns whether the text box of func_020a7bac is open. */
-BOOL func_020a7538(void) {
+/* Returns whether the text box of openMarkerTextBox is open. */
+BOOL isMarkerTextBoxOpen(void) {
     if (data_021e33e0 != 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-/* Opens the text box of func_020a725c. */
-void func_020a74ec(u16 unk2E, u16 unk26) {
+/* Opens the text box of runMainTextBoxTask. */
+void startMainTextBox(u16 unk2E, u16 unk26) {
     struct TextBox *box;
 
-    box           = createTask(&func_020a725c, 0x104);
+    box           = createTask(&runMainTextBoxTask, 0x104);
     box->state    = 0;
     box->unk20    = 0;
     box->unk26    = unk26;
@@ -209,11 +209,11 @@ void func_020a74ec(u16 unk2E, u16 unk26) {
     data_021e33d8 = getTaskId(box);
 }
 
-/* Opens the text box of func_020a6f10. */
-void func_020a74a0(u16 unk2E, u16 unk26) {
+/* Opens the text box of runSubTextBoxTask. */
+void startSubTextBox(u16 unk2E, u16 unk26) {
     struct TextBox *box;
 
-    box           = createTask(&func_020a6f10, 0x104);
+    box           = createTask(&runSubTextBoxTask, 0x104);
     box->state    = 0;
     box->unk20    = 0;
     box->unk26    = unk26;
@@ -221,9 +221,9 @@ void func_020a74a0(u16 unk2E, u16 unk26) {
     data_021e33dc = getTaskId(box);
 }
 
-/* The text box task of func_020a74ec: creates its window, waits, then
+/* The text box task of startMainTextBox: creates its window, waits, then
  * frees its sprites, text and window and ends. */
-void func_020a725c(void) {
+void runMainTextBoxTask(void) {
     struct TextBox *box;
     struct WindowParams params;
     struct Rect rect;
@@ -233,13 +233,13 @@ void func_020a725c(void) {
         case 0:
             setMainBgPriorities(1, 0, 3, 2);
             REG_BLDCNT   = 0;
-            box->gfxSlot = func_020aa220(0xB, -1, 0xE);
-            func_020a9c40(1, -1, 0xF);
-            func_020a9c40(2, -1, 0xF);
+            box->gfxSlot = loadMainFontFileSlot(0xB, -1, 0xE);
+            loadMainFontEntry(1, -1, 0xF);
+            loadMainFontEntry(2, -1, 0xF);
             box->state++;
             break;
         case 1:
-            func_020a77d0(&rect, box->unk2E, box->unk26);
+            getSubTextSpriteRect(&rect, box->unk2E, box->unk26);
             params.flags    = 2;
             params.x        = rect.x;
             params.y        = rect.y;
@@ -254,7 +254,7 @@ void func_020a725c(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            box->window     = func_020a91c4(&params);
+            box->window     = createWindow(&params);
             box->sprites[0] = 0xFFFF;
             box->sprites[1] = 0xFFFF;
             box->sprites[2] = 0xFFFF;
@@ -275,12 +275,12 @@ void func_020a725c(void) {
                 freeMainSprite(box->sprites[0]);
             }
             if (box->spriteText != 0) {
-                func_0209d954(box->spriteText);
+                freeMainSpriteText(box->spriteText);
             }
             closeWindow(box->window);
             releaseGfxSlot(box->gfxSlot);
-            func_020a98a8(1);
-            func_020a98a8(2);
+            releaseMainGfxSlotsWithFile(1);
+            releaseMainGfxSlotsWithFile(2);
             freeTextBank();
             setMainBgPriorities(0, 1, 3, 2);
             endTask(box);

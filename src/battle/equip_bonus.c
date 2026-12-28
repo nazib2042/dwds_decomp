@@ -130,7 +130,7 @@ s32 getEquipExpBonus(s32 kind, s32 id) {
 
 /* The resistance to the skills of an element the Digimon's equipment adds:
  * entry index of skillResists. */
-s32 func_0207ea48(s32 kind, s32 id, s32 index) {
+s32 getEquipSkillResist(s32 kind, s32 id, s32 index) {
     s32 total = 0;
     u16 item;
 
@@ -190,7 +190,7 @@ struct ItemData *getItemData(u16 id) {
         }
         entry++;
     }
-    memcpy(&entry->data, func_020a142c(id), sizeof(struct ItemData));
+    memcpy(&entry->data, getEquipmentData(id), sizeof(struct ItemData));
     entry->id = id;
     return &entry->data;
 }

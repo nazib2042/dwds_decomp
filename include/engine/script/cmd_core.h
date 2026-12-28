@@ -10,7 +10,7 @@
 /* Command 0x0E's operand that stops the BGM instead of playing one. */
 #define SCRIPT_BGM_STOP 9999
 
-/* func_02094ec4's and func_02094f84's task: steps level by step every frame
+/* runSubMapFadeTask's and runMainMapFadeTask's task: steps level by step every frame
  * until it reaches targetLevel. */
 struct MapFadeTask {
     /* 0x00 */ struct Task task;
@@ -24,20 +24,20 @@ struct MapFadeTask {
 };
 
 s32 cmdSleep(struct ScriptThread *thread);
-s32 func_020948f4(struct ScriptThread *thread);
-s32 func_0209498c(struct ScriptThread *thread);
-s32 func_02094950(struct ScriptThread *thread);
-s32 func_0209492c(struct ScriptThread *thread);
-s32 func_02094a28(struct ScriptThread *thread);
-void func_02094e14(s32 thread, s32 index, s16 value);
-s32 func_02094e64(void);
+s32 cmdSubtractVar(struct ScriptThread *thread);
+s32 cmdIncrementVar(struct ScriptThread *thread);
+s32 cmdAddToVar(struct ScriptThread *thread);
+s32 cmdNegateVar(struct ScriptThread *thread);
+s32 cmdJumpUnlessLocalFlag(struct ScriptThread *thread);
+void setScriptThreadVar(s32 thread, s32 index, s16 value);
+s32 isMainPaletteFadeRunning(void);
 void sleepScriptThread(u8 thread, s16 frames);
 s32 cmdPlayBgm(struct ScriptThread *thread);
 void wakeScriptThread(u8 thread);
 void suspendScriptThread(u8 thread);
-s32 func_02094b7c(struct ScriptThread *thread);
-void func_02094ec4(void);
-void func_02094f84(void);
+s32 cmdRandomRangeToVar(struct ScriptThread *thread);
+void runSubMapFadeTask(void);
+void runMainMapFadeTask(void);
 s32 cmdClearLocalFlag(struct ScriptThread *thread);
 s32 cmdSetLocalFlag(struct ScriptThread *thread);
 s32 cmdClearFlag(struct ScriptThread *thread);
@@ -51,12 +51,12 @@ s32 cmdJumpAndWaitIfFlag(struct ScriptThread *thread);
 s32 cmdJumpAheadAndWait(struct ScriptThread *thread);
 s32 cmdJumpBackAndWait(struct ScriptThread *thread);
 void setScriptThreadSubSprite(u8 index, s16 sprite);
-void func_02095044(void);
+void startSubMapFadeOut(void);
 s32 isScriptThreadUsed(s32 index);
 s32 getScriptGlobal(s32 var);
 s32 cmdPlaySound(struct ScriptThread *thread);
-s32 func_02094d64(struct ScriptThread *thread);
-void func_02094e74(void);
+s32 cmdJumpAheadIfVarEqualsAndWait(struct ScriptThread *thread);
+void startSubMapFadeIn(void);
 s32 cmdJumpUnlessFlagIs(struct ScriptThread *thread);
 s32 cmdCall(struct ScriptThread *thread);
 

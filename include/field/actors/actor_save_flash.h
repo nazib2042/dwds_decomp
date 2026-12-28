@@ -22,22 +22,22 @@ struct ActorFlash {
     /* 0x4A */ s16 delta;       /* 1 growing, -1 shrinking */
 };
 
-void func_020c2bec();
-void func_020c2d0c(s32 index, u16 step);
+void clearMainActorFlash();
+void startMainActorFlash(s32 index, u16 step);
 void stopSubActorRoute(u16 id);
 void stopMainActorRoute(u16 id);
-void func_020c28a4();
-void func_020c2e50();
-void func_020c3088();
+void saveSubActors();
+void addMainRouteCell();
+void addMainRouteAnimation();
 void addSubRoutePauseAnimation(void);
 void addSubRouteResumeAnimation(void);
 void updateSubActorFlash(s32 param, struct ActorFlash *flash);
 void updateMainActorFlash(s32 param, struct ActorFlash *flash);
-void func_020c2b64();
-void func_020c2c74(s32 index, u16 step);
-void func_020c2dec();
+void clearSubActorFlash();
+void startSubActorFlash(s32 index, u16 step);
+void addSubRouteCell();
 void addMainRoutePauseAnimation(void);
 void addMainRouteResumeAnimation(void);
-void func_020c3024();
+void addSubRouteAnimation();
 
 #endif /* FIELD_ACTORS_ACTOR_SAVE_FLASH_H */

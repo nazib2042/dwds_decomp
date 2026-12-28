@@ -5,6 +5,6 @@
 
 #include "types.h"
 
-void *func_0209e344(void *text);
+void *expandText(void *text);
 
 #endif /* ENGINE_TEXT_EXPAND_TEXT_H */

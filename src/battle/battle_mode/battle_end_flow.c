@@ -14,15 +14,15 @@
 
 /* match depends on the u8 index/bg parameters of these helpers, which
  * bg_layers.h declares as unprototyped s32 functions. */
-#define func_02085710 func_02085710_u8
-#define func_0208577c func_0208577c_u8
-#define func_02086758 func_02086758_u8
-#define func_020867fc func_020867fc_u8
+#define popSubVramToMark func_02085710_u8
+#define popMainVramToMark func_0208577c_u8
+#define clearSubBgRect func_02086758_u8
+#define clearMainBgRect func_020867fc_u8
 #include "engine/bg/bg_layers.h"
-#undef func_02085710
-#undef func_0208577c
-#undef func_02086758
-#undef func_020867fc
+#undef popSubVramToMark
+#undef popMainVramToMark
+#undef clearSubBgRect
+#undef clearMainBgRect
 #include "battle/battle_mode/map_scroll.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
@@ -68,12 +68,12 @@
  * headers declares it, and an implicit int declaration schedules the
  * surrounding calls differently. */
 void disableTouchScroll(void);
-void func_ov002_0222d710(void);
-void func_ov002_0222d8f8(void);
-void func_02085710(u8 index, u16 mark);
-void func_0208577c(u8 index, u16 mark);
-void func_02086758(u8 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
-void func_020867fc(u8 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
+void freeBattleResources(void);
+void applyBattleResultsToSave(void);
+void popSubVramToMark(u8 index, u16 mark);
+void popMainVramToMark(u8 index, u16 mark);
+void clearSubBgRect(u8 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
+void clearMainBgRect(u8 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
 
 extern s16 data_ov002_02258a4c[3][2];
 extern s16 data_ov002_02258bac[6][2];
@@ -84,9 +84,9 @@ extern struct WindowLayout data_ov002_0225a134;
 extern struct WindowLayout data_ov002_0225a160;
 extern struct WindowLayout data_ov002_0225a268[];
 
-void func_ov002_022498ec(void);
-void func_ov002_0224745c(void);
-void func_ov002_0222c3fc(struct BattleTask *task);
+void cleanupBattleSubScreen(void);
+void freeDisplayedUnitPanels(void);
+void runBattleEndMessage(struct BattleTask *task);
 void resetMapScroll(void);
 /* A count of an item (or a kind) in the battle's reward tables at
  * Battle.unk3614 (what the battle picked up) and Battle.unk36DC (what the
@@ -179,7 +179,7 @@ struct BattleResultByte {
 
 /* The battle's victory flow: awards the experience, shows the experience and level-up screens for
  * each ally, and finishes the battle. */
-void func_ov002_0222e578(struct BattleTask *task) {
+void runBattleVictoryFlow(struct BattleTask *task) {
     u16 text[10];
     struct ScreenCopy copy;
     s32 iExp;
@@ -223,7 +223,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 setMainBgPriorities(1, 0, 2, 3);
                 setSlotSpritePriority(0x2A, 1);
                 setMainBattleChrsPriority(3);
-                func_ov002_02247c5c(0, 0);
+                showBattleMessage(0, 0);
                 task->unk48 = 0xB4;
                 task->step  = 8;
             } else if (BATTLE->actor <= 5 && BATTLE->unk3DFE == 0xFFFF && BATTLE->unk3E43 == 7) {
@@ -231,59 +231,59 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 task->unk48 = 0x1E;
                 task->step  = 8;
             } else {
-                if (func_02080f0c() == 1) {
+                if (getEncounterBattleMode() == 1) {
                     playBgm(0x1E);
                 } else {
                     playBgm(0x22);
                 }
                 disableTouchScroll();
-                func_020a9838(2);
-                func_020a9838(3);
-                func_020a9838(4);
+                releaseMainGfxSlot(2);
+                releaseMainGfxSlot(3);
+                releaseMainGfxSlot(4);
                 bg = &BATTLE->unk088C;
                 freeBattleBgGraphics(&bg->gfx);
-                func_0208577c(1, bg->unk218);
+                popMainVramToMark(1, bg->unk218);
                 bg = &BATTLE->unk0AA8;
                 freeBattleBgGraphics(&bg->gfx);
-                func_0208577c(0, bg->unk218);
+                popMainVramToMark(0, bg->unk218);
                 bg = &BATTLE->unk0CC4;
                 freeBattleBgGraphics(&bg->gfx);
-                func_0208577c(1, bg->unk218);
+                popMainVramToMark(1, bg->unk218);
                 bg = &BATTLE->unk0EE0;
                 freeBattleBgGraphics(&bg->gfx);
-                func_0208577c(1, bg->unk218);
+                popMainVramToMark(1, bg->unk218);
                 bg = &BATTLE->unk1750;
                 freeBattleBgGraphics(&bg->gfx);
-                func_0208577c(1, bg->unk218);
+                popMainVramToMark(1, bg->unk218);
                 bg = (struct BattleBg *) ((s32) BATTLE + 0x196C);
-                func_02085710(2, bg->unk218);
+                popSubVramToMark(2, bg->unk218);
                 bg = &BATTLE->bg[3];
-                func_02085710(3, bg->unk218);
-                func_02086758(0, 0, 0, 0x20, 0x18, 0);
-                func_02086758(1, 0, 0, 0x20, 0x18, 0);
-                func_02086758(3, 0, 0, 0x20, 0x18, 0);
-                func_ov002_02245688();
+                popSubVramToMark(3, bg->unk218);
+                clearSubBgRect(0, 0, 0, 0x20, 0x18, 0);
+                clearSubBgRect(1, 0, 0, 0x20, 0x18, 0);
+                clearSubBgRect(3, 0, 0, 0x20, 0x18, 0);
+                clearBattlePanelSprites();
                 BATTLE_FLAG->flag = 1;
                 removeAllMainBattleChrs();
                 removeAllSubBattleChrs();
                 endBattleChrs();
                 BATTLE_STATUS->shownActors = 0;
-                func_ov002_02245ef0();
+                freeBattlePanelWindows();
                 closeFirstUnitPanel();
                 for (i = 4; i >= 0; i--) {
                     closeUnitPanel((u8) i);
                 }
                 for (i = 0; i < 8; i++) {
-                    func_0207d920(getUnitPanel((u8) i)->unit);
+                    hideUnitPanel(getUnitPanel((u8) i)->unit);
                 }
-                func_ov002_0224745c();
+                freeDisplayedUnitPanels();
                 for (i = 0; i < 0x100; i++) {
                     if (findSpriteSlot(i) != NULL) {
                         releaseSlotSprite(i);
                     }
                 }
                 if (BATTLE->actor > 5 || BATTLE->unk3DFE != 0xFFFF || BATTLE->unk3E43 != 7) {
-                    BATTLE_STATUS->exp = func_ov002_0224d640(BATTLE);
+                    BATTLE_STATUS->exp = addBeatenEnemyExp(BATTLE);
                     slot               = 0;
                     for (i = 0; i <= LAST_ALLY_UNIT; i++) {
                         unitIndex = BATTLE->unitOrder[0][i];
@@ -310,7 +310,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                     }
                     if (flag) {
                         addEnemyBits(BATTLE);
-                        func_ov002_0224d3a0(BATTLE);
+                        rollEnemyItemDrops(BATTLE);
                         addEnemyExp(BATTLE);
                     }
                 }
@@ -363,7 +363,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
             copy.srcHeight = 0x20;
             copyMainBgScreenAndFlush((u8 *) &copy);
             if (task->unk44 == 1) {
-                func_020c8b6c();
+                clearActors();
             }
             startSubActorTask();
             setMainBgPriorities(0, 1, 2, 3);
@@ -378,28 +378,29 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 unit  = &BATTLE->units[unitIndex];
                 stats = &unit->stats;
                 if (slot <= 2) {
-                    s32 palette                   = slot + 2;
-                    BATTLE_STATUS->actorIds[slot] = func_020c7ed8((u16) func_020a3224(stats->id), data_ov002_02258a4c[slot][0],
-                                                                  data_ov002_02258a4c[slot][1], (u16) palette);
-                    actor                         = getSubActor(BATTLE_STATUS->actorIds[slot]);
-                    actor->unk80                  = 1;
+                    s32 palette = slot + 2;
+                    BATTLE_STATUS->actorIds[slot] =
+                        createSubActorInFreeSlot((u16) getSpeciesKey(stats->id), data_ov002_02258a4c[slot][0],
+                                                 data_ov002_02258a4c[slot][1], (u16) palette);
+                    actor        = getSubActor(BATTLE_STATUS->actorIds[slot]);
+                    actor->unk80 = 1;
                     if (stats->hp <= 0) {
                         fixSubActorFacing(BATTLE_STATUS->actorIds[slot]);
                         setActorAnimation(actor, 0x15);
-                        func_020845e4((s16) ((palette * 0x10) + 0x900), 0x10, -0xB);
+                        shiftSubPalette((s16) ((palette * 0x10) + 0x900), 0x10, -0xB);
                         markSubPalettesDirty();
                     }
                 }
                 window = &BATTLE_WINDOWS(BATTLE)[win * 3];
                 layout = &data_ov002_0225a268[win * 3];
                 copyWindowLayout(layout, window);
-                func_020a6b10(window);
-                func_020a5338(window, getDigimonName(unit->unk04), 0, 0x270F);
-                func_020a5d1c(layout->x, layout->y, window);
+                initTextCanvas(window);
+                printTextToCanvas(window, getDigimonName(unit->unk04), 0, 0x270F);
+                drawWindowImage(layout->x, layout->y, window);
                 window = &BATTLE_WINDOWS(BATTLE)[win * 3 + 1];
                 layout = &data_ov002_0225a268[win * 3 + 1];
                 copyWindowLayout(layout, window);
-                func_020a6b10(window);
+                initTextCanvas(window);
                 if (BATTLE_STATUS->nextExp[slot] <= 0) {
                     text[0] = 0xFFEE;
                     formatNumber(stats->unk06[0], 2, &text[1], 0);
@@ -413,12 +414,12 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 } else {
                     formatNumber(stats->unk06[0], 2, text, 0);
                 }
-                func_020a5338(window, text, 0, 0x270F);
-                func_020a5d1c(layout->x, layout->y, window);
+                printTextToCanvas(window, text, 0, 0x270F);
+                drawWindowImage(layout->x, layout->y, window);
                 window = &BATTLE_WINDOWS(BATTLE)[win * 3 + 2];
                 layout = &data_ov002_0225a268[win * 3 + 2];
                 copyWindowLayout(layout, window);
-                func_020a6b10(window);
+                initTextCanvas(window);
                 if (BATTLE_STATUS->nextExp[slot] <= 0) {
                     text[0] = 0xFFEE;
                     text[5] = 0x18;
@@ -431,8 +432,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 } else {
                     formatNumber(BATTLE_STATUS->nextExp[slot], 5, text, 0);
                 }
-                func_020a5338(window, text, 0, 0x270F);
-                func_020a5d1c(layout->x, layout->y, window);
+                printTextToCanvas(window, text, 0, 0x270F);
+                drawWindowImage(layout->x, layout->y, window);
                 {
                     handle = slot + 0x80;
                     win++;
@@ -454,7 +455,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                     window = &BATTLE_WINDOWS(BATTLE)[count + 0x12];
                     layout = &data_ov002_0225a02c[count];
                     copyWindowLayout(layout, window);
-                    func_020a6b10(window);
+                    initTextCanvas(window);
                     text[0] = 0;
                     formatNumber(BATTLE_EXP->values[iExp], 5, &text[1], 0);
                     for (k = 1; k < 6; k++) {
@@ -463,8 +464,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                             break;
                         }
                     }
-                    func_020a5338(window, text, 0, 0x270F);
-                    func_020a5d1c(layout->x, layout->y, window);
+                    printTextToCanvas(window, text, 0, 0x270F);
+                    drawWindowImage(layout->x, layout->y, window);
                     count++;
                     if (count >= 5) {
                         break;
@@ -474,7 +475,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
             window = &BATTLE_WINDOWS(BATTLE)[23];
             layout = &data_ov002_0225a108;
             copyWindowLayout(layout, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             text[0] = 0;
             formatNumber(BATTLE_STATUS->exp, 6, &text[1], 0);
             for (k = 1; k < 7; k++) {
@@ -483,15 +484,15 @@ void func_ov002_0222e578(struct BattleTask *task) {
                     break;
                 }
             }
-            func_020a5338(window, text, 0, 0x270F);
-            func_020a5d1c(layout->x, layout->y, window);
+            printTextToCanvas(window, text, 0, 0x270F);
+            drawWindowImage(layout->x, layout->y, window);
             queueSlotSprite(0x159U, 0xA0, 0x10, 0xF, 0, 6);
             showSlotSprite(6);
             setSlotSpriteAnimation(6, 1U);
             window = &BATTLE_WINDOWS(BATTLE)[24];
             layout = &data_ov002_0225a134;
             copyWindowLayout(layout, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             text[0] = 0;
             formatNumber(BATTLE->bits, 5, &text[1], 0);
             for (k = 1; k < 6; k++) {
@@ -500,15 +501,15 @@ void func_ov002_0222e578(struct BattleTask *task) {
                     break;
                 }
             }
-            func_020a5338(window, text, 0, 0x270F);
-            func_020a5d1c(layout->x, layout->y, window);
+            printTextToCanvas(window, text, 0, 0x270F);
+            drawWindowImage(layout->x, layout->y, window);
             queueSlotSprite(0x159U, 0xA0, 0x30, 0xF, 0, 7);
             showSlotSprite(7);
             setSlotSpriteAnimation(7, 2U);
             window = &BATTLE_WINDOWS(BATTLE)[25];
             layout = &data_ov002_0225a160;
             copyWindowLayout(layout, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             text[0] = 0;
             formatNumber(BATTLE->exp, 5, &text[1], 0);
             for (k = 1; k < 6; k++) {
@@ -517,8 +518,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                     break;
                 }
             }
-            func_020a5338(window, text, 0, 0x270F);
-            func_020a5d1c(layout->x, layout->y, window);
+            printTextToCanvas(window, text, 0, 0x270F);
+            drawWindowImage(layout->x, layout->y, window);
             queueSlotSprite(0x159U, 0x10, 0x78, 0xF, 0, 8);
             showSlotSprite(8);
             setSlotSpriteAnimation(8, 3U);
@@ -529,7 +530,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 if (BATTLE_ITEMS->items[i] == 0xFFFF) {
                     break;
                 }
-                size = func_020a1318(BATTLE_ITEMS->items[i]);
+                size = getItemCategory(BATTLE_ITEMS->items[i]);
                 if (size == 0) {
                     sprite = 0x3D2;
                 } else if (size == 4) {
@@ -548,9 +549,9 @@ void func_ov002_0222e578(struct BattleTask *task) {
                 window = (struct TextWindow *) ((u8 *) BATTLE_WINDOWS(BATTLE) + (woff + 0x410));
                 layout = (struct WindowLayout *) ((u8 *) &data_ov002_0225a02c[0] + (loff + 0x160));
                 copyWindowLayout(layout, window);
-                func_020a6b10(window);
-                func_020a5338(window, func_0209d5f4((s16) BATTLE_ITEMS->items[i]), 0, 0x270F);
-                func_020a5d1c(layout->x, layout->y, window);
+                initTextCanvas(window);
+                printTextToCanvas(window, getItemName((s16) BATTLE_ITEMS->items[i]), 0, 0x270F);
+                drawWindowImage(layout->x, layout->y, window);
             }
             setMainSpritesBgPriority(0);
             setSubSpritesBgPriority(1);
@@ -572,7 +573,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                             unit  = &BATTLE->units[unitIndex];
                             stats = &unit->stats;
                             if (count <= 2 && stats->hp <= 0) {
-                                func_020845e4((s16) (((count + 2) * 0x10) + 0x900), 0x10, -0xB);
+                                shiftSubPalette((s16) (((count + 2) * 0x10) + 0x900), 0x10, -0xB);
                                 markSubPalettesDirty();
                             }
                             count = (u8) (count + 1);
@@ -587,7 +588,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
             task->step = 4;
             queueSlotSprite(0x158U, 0xB8, 0, 0xF, 0, 0xE);
             showSlotSprite(0xE);
-            func_ov002_02247b34(0x32, 0);
+            queueDelayedSound(0x32, 0);
             /* fall through */
         }
         case 4: {
@@ -608,20 +609,20 @@ void func_ov002_0222e578(struct BattleTask *task) {
                             for (j = 0x12, offset = 0x2D0; j <= 0x1E; j++, offset += 0x28) {
                                 freeWindowImage((struct TextWindow *) ((u8 *) BATTLE_WINDOWS(BATTLE) + offset));
                             }
-                            func_020867fc(0, 0, 0, 0x20, 0x18, 0);
+                            clearMainBgRect(0, 0, 0, 0x20, 0x18, 0);
                             for (j = 0; j <= 0xD; j++) {
                                 releaseSlotSprite(j);
                             }
                             bg = &BATTLE->unk1534;
                             freeBattleBgGraphics(&bg->gfx);
-                            func_02085710(1, bg->unk218);
-                            func_020867fc(1, 0, 0, 0x20, 0x18, 0);
-                            func_020a9c40(1, 2, 0xD);
-                            func_020a9c40(4, 3, 0xE);
-                            func_020a9c40(5, 4, 0xC);
+                            popSubVramToMark(1, bg->unk218);
+                            clearMainBgRect(1, 0, 0, 0x20, 0x18, 0);
+                            loadMainFontEntry(1, 2, 0xD);
+                            loadMainFontEntry(4, 3, 0xE);
+                            loadMainFontEntry(5, 4, 0xC);
                             startMenuDisplaysTask();
-                            func_020aa340(0, 1);
-                            func_020aa2c0(func_0204871c(0x35), 0xF, -1, 0xF);
+                            setMainWindowBackgrounds(0, 1);
+                            loadMainGfxFileOnCurrentBg(getBgGraphicsFiles(0x35), 0xF, -1, 0xF);
                             params.flags          = 0;
                             params.x              = 0;
                             params.y              = 0;
@@ -636,8 +637,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                             params.gfxSlot        = 0xF;
                             params.width          = 0x20;
                             params.height         = 0x18;
-                            BATTLE_STATUS->window = func_020a91c4(&params);
-                            func_ov002_02247b34(9, 0);
+                            BATTLE_STATUS->window = createWindow(&params);
+                            queueDelayedSound(9, 0);
                             BATTLE_STATUS->statusShown = 0;
                             BATTLE_STATUS->statusUnit  = unitIndex;
                             task->step                 = 5;
@@ -690,7 +691,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                                 layout        = &data_ov002_0225a268[slot * 3 + 1];
                                 window->unk1C = allocVramTransferData((window->width * window->height) << 5);
                                 window->unk20 = allocVramTransferData(window->width * window->height * 2);
-                                func_020a6a40(window);
+                                clearTextCanvas(window);
                                 if (BATTLE_STATUS->nextExp[slot] <= 0) {
                                     text[0] = 0xFFEE;
                                     formatNumber(stats->unk06[0], 2, &text[1], 0);
@@ -704,8 +705,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                                 } else {
                                     formatNumber(stats->unk06[0], 2, text, 0);
                                 }
-                                func_020a5338(window, text, 0, 0x270F);
-                                func_020a5d1c(layout->x, layout->y, window);
+                                printTextToCanvas(window, text, 0, 0x270F);
+                                drawWindowImage(layout->x, layout->y, window);
                                 if (slot <= 2) {
                                     x = data_ov002_02258a4c[slot][0];
                                     y = data_ov002_02258a4c[slot][1] - 0x10;
@@ -726,7 +727,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                                 dx.value = 0;
                                 dy.value = -0x4000;
                                 moveSlotSprite(0, handle, dx, dy, 0x1E, 0);
-                                func_ov002_02247b34(0x33, 0);
+                                queueDelayedSound(0x33, 0);
                                 if (slot <= 2) {
                                     actor = getSubActor(BATTLE_STATUS->actorIds[slot]);
                                     if (actor->animation != 0x11) {
@@ -740,7 +741,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                             layout        = &data_ov002_0225a268[slot * 3 + 2];
                             window->unk1C = allocVramTransferData((window->width * window->height) << 5);
                             window->unk20 = allocVramTransferData(window->width * window->height * 2);
-                            func_020a6a40(window);
+                            clearTextCanvas(window);
                             if (BATTLE_STATUS->nextExp[slot] <= 0) {
                                 text[0] = 0xFFEE;
                                 text[5] = 0x18;
@@ -753,8 +754,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                             } else {
                                 formatNumber(BATTLE_STATUS->nextExp[slot], 5, text, 0);
                             }
-                            func_020a5338(window, text, 0, 0x270F);
-                            func_020a5d1c(layout->x, layout->y, window);
+                            printTextToCanvas(window, text, 0, 0x270F);
+                            drawWindowImage(layout->x, layout->y, window);
                         }
                         slot = (u8) (slot + 1);
                     }
@@ -786,7 +787,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                                 layout        = &data_ov002_0225a268[slot * 3 + 1];
                                 window->unk1C = allocVramTransferData((window->width * window->height) << 5);
                                 window->unk20 = allocVramTransferData(window->width * window->height * 2);
-                                func_020a6a40(window);
+                                clearTextCanvas(window);
                                 if (BATTLE_STATUS->nextExp[slot] <= 0) {
                                     text[0] = 0xFFEE;
                                     formatNumber(stats->unk06[0], 2, &text[1], 0);
@@ -800,8 +801,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                                 } else {
                                     formatNumber(stats->unk06[0], 2, text, 0);
                                 }
-                                func_020a5338(window, text, 0, 0x270F);
-                                func_020a5d1c(layout->x, layout->y, window);
+                                printTextToCanvas(window, text, 0, 0x270F);
+                                drawWindowImage(layout->x, layout->y, window);
                                 if (slot <= 2) {
                                     x = data_ov002_02258a4c[slot][0];
                                     y = data_ov002_02258a4c[slot][1] - 0x10;
@@ -822,7 +823,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                                 dx.value = 0;
                                 dy.value = -0x4000;
                                 moveSlotSprite(0, handle, dx, dy, 0x1E, 0);
-                                func_ov002_02247b34(0x33, 0);
+                                queueDelayedSound(0x33, 0);
                                 if (slot <= 2) {
                                     actor = getSubActor(BATTLE_STATUS->actorIds[slot]);
                                     if (actor->animation != 0x11) {
@@ -839,7 +840,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
                         layout        = &data_ov002_0225a268[slot * 3 + 2];
                         window->unk1C = allocVramTransferData((window->width * window->height) << 5);
                         window->unk20 = allocVramTransferData(window->width * window->height * 2);
-                        func_020a6a40(window);
+                        clearTextCanvas(window);
                         if (BATTLE_STATUS->nextExp[slot] <= 0) {
                             text[5] = 0x18;
                             text[0] = 0xFFEE;
@@ -852,8 +853,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                         } else {
                             formatNumber(BATTLE_STATUS->nextExp[slot], 5, text, 0);
                         }
-                        func_020a5338(window, text, 0, 0x270F);
-                        func_020a5d1c(layout->x, layout->y, window);
+                        printTextToCanvas(window, text, 0, 0x270F);
+                        drawWindowImage(layout->x, layout->y, window);
                     }
                     slot = (u8) (slot + 1);
                 }
@@ -865,7 +866,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
             break;
         }
         case 5:
-            func_ov002_0222dcc0(BATTLE_STATUS->statusUnit);
+            showBattleResultStatus(BATTLE_STATUS->statusUnit);
             task->step = 6;
             /* fall through */
         case 6: {
@@ -878,8 +879,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
                         continue;
                     }
                     if (BATTLE_STATUS->levelUpFlags[slot] > 0) {
-                        func_ov002_02247b34(9, 0);
-                        func_ov002_0222dcc0(unitIndex);
+                        queueDelayedSound(9, 0);
+                        showBattleResultStatus(unitIndex);
                         break;
                     }
                     slot = (u8) (slot + 1);
@@ -925,36 +926,36 @@ void func_ov002_0222e578(struct BattleTask *task) {
             if (BATTLE_STATUS->statusShown == 1) {
                 freeStatusWindowSprites(0);
                 freeStatusWindowSprites(1);
-                func_020587fc(0);
-                func_020587fc(1);
+                closeStatusWindow(0);
+                closeStatusWindow(1);
                 releaseMenuDisplays();
                 closeWindow(BATTLE_STATUS->window);
-                func_020a98a8(1);
-                func_020a98a8(4);
-                func_020a98a8(5);
+                releaseMainGfxSlotsWithFile(1);
+                releaseMainGfxSlotsWithFile(4);
+                releaseMainGfxSlotsWithFile(5);
             } else {
                 bg = &BATTLE->unk1534;
                 freeBattleBgGraphics(&bg->gfx);
-                func_02085710(1, bg->unk218);
-                func_020867fc(1, 0, 0, 0x20, 0x18, 0);
+                popSubVramToMark(1, bg->unk218);
+                clearMainBgRect(1, 0, 0, 0x20, 0x18, 0);
             }
             bg = &BATTLE->unk1318;
             freeBattleBgGraphics(&bg->gfx);
-            func_02085710(0, bg->unk218);
+            popSubVramToMark(0, bg->unk218);
             for (i = 0; i < 0x38; i++) {
                 freeWindowImage(&BATTLE_WINDOWS(BATTLE)[i]);
             }
-            func_020a98a8(0);
-            func_020a98a8(2);
-            func_020a98a8(1);
-            func_020a9844(0);
-            func_020a9844(2);
-            func_020a9844(1);
-            func_020a9844(4);
-            func_020a9844(5);
+            releaseMainGfxSlotsWithFile(0);
+            releaseMainGfxSlotsWithFile(2);
+            releaseMainGfxSlotsWithFile(1);
+            releaseSubGfxSlotsWithFile(0);
+            releaseSubGfxSlotsWithFile(2);
+            releaseSubGfxSlotsWithFile(1);
+            releaseSubGfxSlotsWithFile(4);
+            releaseSubGfxSlotsWithFile(5);
             freeTextBank();
-            func_ov002_0222d8f8();
-            func_020a95c0();
+            applyBattleResultsToSave();
+            freeAllGfxSlotBuffers();
             task->phase = 0x12;
             break;
         }
@@ -976,8 +977,8 @@ void func_ov002_0222e578(struct BattleTask *task) {
             if (task->unk48 > 0) {
                 task->unk48--;
             } else {
-                func_ov002_0222d710();
-                func_ov002_0222d8f8();
+                freeBattleResources();
+                applyBattleResultsToSave();
                 task->phase = 0x12;
             }
             break;
@@ -998,7 +999,7 @@ void func_ov002_0222e578(struct BattleTask *task) {
 
 /* Shows an ally's post-battle status in the status window, updating its stats and level and showing
  * any skill it learned. */
-void func_ov002_0222dcc0(s8 unitIndex) {
+void showBattleResultStatus(s8 unitIndex) {
     struct TextWindow window;
     struct StatusParams params;
     struct StatusParams params2;
@@ -1031,8 +1032,8 @@ void func_ov002_0222dcc0(s8 unitIndex) {
     for (turned = 0x10; turned <= 0x15; turned++) {
         releaseSlotSprite(turned);
     }
-    func_020a8a98(BATTLE_STATUS->window, data_ov002_02258ca4.x, data_ov002_02258ca4.y, data_ov002_02258ca4.window.width,
-                  data_ov002_02258ca4.window.height, 0);
+    fillWindowMap24(BATTLE_STATUS->window, data_ov002_02258ca4.x, data_ov002_02258ca4.y, data_ov002_02258ca4.window.width,
+                    data_ov002_02258ca4.window.height, 0);
     learned                         = 0xFF;
     BATTLE_STATUS->digimon[0].hp    = stats->hp;
     BATTLE_STATUS->digimon[0].mp    = (s16) stats->mp;
@@ -1131,19 +1132,19 @@ void func_ov002_0222dcc0(s8 unitIndex) {
         params2.unk16   = 0xB;
         params2.unk22   = 0;
         params2.unk24   = 0;
-        params2.unk26   = BATTLE->unk1534.unk218 + ((s32(*)(s32)) func_02058a24)(1);
+        params2.unk26   = BATTLE->unk1534.unk218 + ((s32(*)(s32)) getStatusWindowTileCount)(1);
         params2.unk28   = 2;
         params2.unk2A   = 0;
         params2.unk2C   = 0;
         drawStatusWindow(1, &params2);
         BATTLE_STATUS->statusShown = 1;
     } else {
-        func_02058590(0, &BATTLE_STATUS->digimon[0]);
-        func_02058590(1, &BATTLE_STATUS->digimon[1]);
+        updateStatusWindow(0, &BATTLE_STATUS->digimon[0]);
+        updateStatusWindow(1, &BATTLE_STATUS->digimon[1]);
     }
     if (learned != 0xFF) {
         loadTextBank(7);
-        textPtr = (u16 *) func_0209d6f8(0x39);
+        textPtr = (u16 *) getTextBankText(0x39);
         le      = 0;
         while (*textPtr != 0xFFF0) {
             text[le++] = *textPtr++;
@@ -1159,9 +1160,9 @@ void func_ov002_0222dcc0(s8 unitIndex) {
         text[le] = *textPtr;
         copyWindowLayout(&data_ov002_02258ca4, &window);
         window.unkA = 0xFA;
-        func_020a6b10(&window);
-        func_020a522c(&window, text);
-        func_020a5bbc(&window, data_ov002_02258ca4.x, data_ov002_02258ca4.y, BATTLE_STATUS->window);
+        initTextCanvas(&window);
+        printRawText(&window, text);
+        drawWindowPictureBg2(&window, data_ov002_02258ca4.x, data_ov002_02258ca4.y, BATTLE_STATUS->window);
     }
     BATTLE_STATUS->levelUps[slot]     = 0;
     BATTLE_STATUS->levelUpFlags[slot] = 0;
@@ -1169,7 +1170,7 @@ void func_ov002_0222dcc0(s8 unitIndex) {
 
 /* Applies the battle's results to the save: the Digimon's HP, MP, level, experience and stress, the
  * party, item counts, dropped items and food. */
-void func_ov002_0222d8f8(void) {
+void applyBattleResultsToSave(void) {
     s32 i;
     s32 j;
     BOOL third;
@@ -1183,7 +1184,7 @@ void func_ov002_0222d8f8(void) {
     struct BattleCount *copies;
 
     third = FALSE;
-    if (func_02080e00() == 1) {
+    if (isEveryThirdCall() == 1) {
         third = TRUE;
     }
     addMoney(BATTLE->bits);
@@ -1215,17 +1216,17 @@ void func_ov002_0222d8f8(void) {
                         digimon->skills[j] = species->skills[j];
                     }
                 }
-                func_0207f9b8(digimon->level, stats->unk06[0]);
+                addLevelUpScore(digimon->level, stats->unk06[0]);
                 digimon->level = stats->unk06[0];
             }
-            func_020a09c0(digimon->id, (s16) (stats->unkBC - digimon->unk72));
+            addDigimonUnk72(digimon->id, (s16) (stats->unkBC - digimon->unk72));
             if (third == 1) {
                 stats->unkBA++;
             }
             if (stats->unkBA > 100) {
                 stats->unkBA = 100;
             }
-            func_020a0908(digimon->id, (s16) (stats->unkBA - digimon->unk70));
+            addDigimonUnk70(digimon->id, (s16) (stats->unkBA - digimon->unk70));
         }
     }
     for (i = 0; i < 10; i++) {
@@ -1248,12 +1249,12 @@ void func_ov002_0222d8f8(void) {
         }
     }
     if (isBattleFlag0x8Set()) {
-        partyIds = func_020a1238();
+        partyIds = getPartySlots();
         for (i = 5; i <= 7; i++) {
             party[i] = partyIds[i];
         }
     }
-    func_020a1160(party);
+    copyPartyToSave(party);
     counts = ((struct BattleCounts *) BATTLE)->counts;
     copies = ((struct BattleCounts *) BATTLE)->copies;
     for (i = 0; i < 50; i++) {
@@ -1261,11 +1262,11 @@ void func_ov002_0222d8f8(void) {
             break;
         }
         if (counts->id == copies->id) {
-            func_0205c728(counts->id, (s16) (counts->count - copies->count));
+            adjustItemStock(counts->id, (s16) (counts->count - copies->count));
             counts++;
             copies++;
         } else {
-            func_0205c728(copies->id, (s16) (-copies->count));
+            adjustItemStock(copies->id, (s16) (-copies->count));
             copies++;
         }
     }
@@ -1279,27 +1280,27 @@ void func_ov002_0222d8f8(void) {
 
 /* Frees the battle's backgrounds, characters, sprites, panels, windows and text bank, and ends its
  * map scroll task. */
-void func_ov002_0222d710(void) {
+void freeBattleResources(void) {
     struct BattleBg *bg;
     s32 i;
 
     bg = &BATTLE->unk088C;
     freeBattleBgGraphics(&bg->gfx);
-    func_0208577c(1, bg->unk218);
+    popMainVramToMark(1, bg->unk218);
     bg = &BATTLE->unk0AA8;
     freeBattleBgGraphics(&bg->gfx);
-    func_0208577c(0, bg->unk218);
+    popMainVramToMark(0, bg->unk218);
     bg = &BATTLE->unk0CC4;
     freeBattleBgGraphics(&bg->gfx);
-    func_0208577c(1, bg->unk218);
+    popMainVramToMark(1, bg->unk218);
     bg = &BATTLE->unk0EE0;
     freeBattleBgGraphics(&bg->gfx);
-    func_0208577c(1, bg->unk218);
+    popMainVramToMark(1, bg->unk218);
     bg = &BATTLE->unk1750;
     freeBattleBgGraphics(&bg->gfx);
-    func_0208577c(1, bg->unk218);
-    func_02085710(2, BATTLE->unk196C.unk218);
-    func_ov002_022498ec();
+    popMainVramToMark(1, bg->unk218);
+    popSubVramToMark(2, BATTLE->unk196C.unk218);
+    cleanupBattleSubScreen();
     removeAllMainBattleChrs();
     removeAllSubBattleChrs();
     endBattleChrs();
@@ -1314,20 +1315,20 @@ void func_ov002_0222d710(void) {
         closeUnitPanel((u8) i);
     }
     for (i = 0; i < 8; i++) {
-        func_0207d920(getUnitPanel((u8) i)->unit);
+        hideUnitPanel(getUnitPanel((u8) i)->unit);
     }
-    func_ov002_0224745c();
-    func_020a9838(1);
-    func_020a9838(2);
-    func_020a9838(3);
-    func_020a9838(4);
+    freeDisplayedUnitPanels();
+    releaseMainGfxSlot(1);
+    releaseMainGfxSlot(2);
+    releaseMainGfxSlot(3);
+    releaseMainGfxSlot(4);
     freeMainSprites();
     freeSubSprites();
     for (i = 0; i < 0x38; i++) {
         freeWindowImage(&BATTLE_WINDOWS(BATTLE)[i]);
     }
     freeTextBank();
-    func_020a95c0();
+    freeAllGfxSlotBuffers();
 }
 
 /* The link battle's result screen state at the end of Battle, and its wins
@@ -1370,7 +1371,7 @@ extern struct WindowLayout data_ov002_0225a000;
 /* The link battle's result screen: fades the battle out, builds the result
  * windows, lets the player choose how to report it, then fades it out and
  * frees it. */
-void func_ov002_0222c5a4(struct BattleTask *task) {
+void runLinkBattleResultFlow(struct BattleTask *task) {
     u16 text[10];
     struct ScreenCopy copy;
     struct BattleBg *bg;
@@ -1402,21 +1403,21 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
             playBgm(0x1E);
             bg = &BATTLE->unk088C;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(1, bg->unk218);
+            popMainVramToMark(1, bg->unk218);
             bg = &BATTLE->unk0AA8;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(0, bg->unk218);
+            popMainVramToMark(0, bg->unk218);
             bg = &BATTLE->unk0CC4;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(1, bg->unk218);
+            popMainVramToMark(1, bg->unk218);
             bg = &BATTLE->unk0EE0;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(1, bg->unk218);
+            popMainVramToMark(1, bg->unk218);
             bg = &BATTLE->unk1750;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(1, bg->unk218);
-            func_02085710(2, BATTLE->unk196C.unk218);
-            func_ov002_022498ec();
+            popMainVramToMark(1, bg->unk218);
+            popSubVramToMark(2, BATTLE->unk196C.unk218);
+            cleanupBattleSubScreen();
             removeAllMainBattleChrs();
             removeAllSubBattleChrs();
             endBattleChrs();
@@ -1431,18 +1432,18 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
                 closeUnitPanel((u8) i);
             }
             for (i = 0; i < 8; i++) {
-                func_0207d920(getUnitPanel((u8) i)->unit);
+                hideUnitPanel(getUnitPanel((u8) i)->unit);
             }
-            func_ov002_0224745c();
-            func_020a9838(2);
-            func_020a9838(3);
-            func_020a9838(4);
+            freeDisplayedUnitPanels();
+            releaseMainGfxSlot(2);
+            releaseMainGfxSlot(3);
+            releaseMainGfxSlot(4);
             task->step++;
             break;
         case 2:
             setMainBgPriorities(0, 1, 2, 3);
             setSubBgPriorities(0, 1, 2, 3);
-            func_020aa340(0, 1);
+            setMainWindowBackgrounds(0, 1);
             bg = &BATTLE->unk1318;
             loadBattleBgGraphics(0x9F, &bg->gfx);
             bg->unk218 = loadSubBgChars(3, -1, bg->gfx.chars);
@@ -1511,58 +1512,58 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
             setMainBgOffset(1, 0, 0);
             setMainBgOffset(2, 0, 0);
             setMainBgOffset(3, 0, 0);
-            func_020a9c40(0, 2, 0xC);
-            func_020a9c40(6, 3, 0xD);
-            func_020a9ae0(0, 4, 0xC);
-            func_020a9ae0(6, 5, 0xD);
+            loadMainFontEntry(0, 2, 0xC);
+            loadMainFontEntry(6, 3, 0xD);
+            loadSubFontEntry(0, 4, 0xC);
+            loadSubFontEntry(6, 5, 0xD);
             loadTextBank(7);
             if (BATTLE_LINK_RECORDS->linkBattleLost == 1) {
                 money = 0xF;
             } else {
-                money = func_02081014(0) * 0x14 + 0x32 - func_02081014(1) * 0xA;
+                money = getLinkBattleOption(0) * 0x14 + 0x32 - getLinkBattleOption(1) * 0xA;
             }
-            func_020a0864(money);
+            addSaveUnk3E38(money);
             window = &BATTLE_WINDOWS(BATTLE)[0];
             copyWindowLayout(&data_ov002_02259e48, window);
-            func_020a6b10(window);
-            func_020a5338(window, func_0209d6f8(0x3C), 0, 0x270F);
-            func_020a5d1c(data_ov002_02259e48.x, data_ov002_02259e48.y, window);
+            initTextCanvas(window);
+            printTextToCanvas(window, getTextBankText(0x3C), 0, 0x270F);
+            drawWindowImage(data_ov002_02259e48.x, data_ov002_02259e48.y, window);
             window = &BATTLE_WINDOWS(BATTLE)[1];
             addr   = (u32) &data_ov002_02259e74;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             if (BATTLE_LINK_RECORDS->linkBattleLost == 0) {
-                func_020a5338(window, &PLAYER_NAME, 0, 0x270F);
+                printTextToCanvas(window, &PLAYER_NAME, 0, 0x270F);
             } else {
-                func_020a5338(window, func_0207198c(), 0, 0x270F);
+                printTextToCanvas(window, getPartnerRow(), 0, 0x270F);
             }
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[2];
             addr   = (u32) &data_ov002_02259ea0;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
-            func_020a5338(window, func_0209d6f8(0x3D), 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            initTextCanvas(window);
+            printTextToCanvas(window, getTextBankText(0x3D), 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[3];
             addr   = (u32) &data_ov002_02259ecc;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             if (BATTLE_LINK_RECORDS->linkBattleLost == 1) {
-                func_020a5338(window, &PLAYER_NAME, 0, 0x270F);
+                printTextToCanvas(window, &PLAYER_NAME, 0, 0x270F);
             } else {
-                func_020a5338(window, func_0207198c(), 0, 0x270F);
+                printTextToCanvas(window, getPartnerRow(), 0, 0x270F);
             }
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[4];
             addr   = (u32) &data_ov002_02259ef8;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
-            func_020a5338(window, func_0209d6f8(0x3A), 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            initTextCanvas(window);
+            printTextToCanvas(window, getTextBankText(0x3A), 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[5];
             addr   = (u32) &data_ov002_02259f24;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             text[0] = 0x17;
             formatNumber(money, 4, &text[1], 0);
             for (i = 0; i < 4; i++) {
@@ -1576,40 +1577,40 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
                     break;
                 }
             }
-            func_020a5338(window, text, 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            printTextToCanvas(window, text, 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[6];
             addr   = (u32) &data_ov002_02259f50;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
-            func_020a5338(window, func_0209d6f8(0x3B), 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            initTextCanvas(window);
+            printTextToCanvas(window, getTextBankText(0x3B), 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[7];
             addr   = (u32) &data_ov002_02259f7c;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
-            func_020a5338(window, func_0209d6f8(0x3C), 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            initTextCanvas(window);
+            printTextToCanvas(window, getTextBankText(0x3C), 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[8];
             addr   = (u32) &data_ov002_02259fa8;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             formatNumber(BATTLE_LINK_RECORDS->wins, 3, text, 0);
-            func_020a5338(window, text, 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            printTextToCanvas(window, text, 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[9];
             addr   = (u32) &data_ov002_02259fd4;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
-            func_020a5338(window, func_0209d6f8(0x3D), 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            initTextCanvas(window);
+            printTextToCanvas(window, getTextBankText(0x3D), 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             window = &BATTLE_WINDOWS(BATTLE)[10];
             addr   = (u32) &data_ov002_0225a000;
             copyWindowLayout((struct WindowLayout *) addr, window);
-            func_020a6b10(window);
+            initTextCanvas(window);
             formatNumber(BATTLE_LINK_RECORDS->losses, 3, text, 0);
-            func_020a5338(window, text, 0, 0x270F);
-            func_020a5d1c(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
+            printTextToCanvas(window, text, 0, 0x270F);
+            drawWindowImage(((struct WindowLayout *) addr)->x, ((struct WindowLayout *) addr)->y, window);
             fadeInMainPalette(0, 0x100, 0x7FFF, 0, 1);
             fadeInMainPalette(0x900, 0x100, 0x7FFF, 0, 1);
             fadeInMainPalette(0xA00, 0x800, 0x7FFF, 0, 1);
@@ -1636,16 +1637,16 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
             task->step++;
             break;
         case 5:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac650(0xEA, -1, 2);
+                    showFarmMessageWindowText(0xEA, -1, 2);
                     BATTLE_LINK->unk6FCE = 1;
                     task->unk2A          = 3;
                     task->step++;
                     break;
                 case 1:
                 case 0x270F:
-                    func_020ac650(0xEA, -1, 2);
+                    showFarmMessageWindowText(0xEA, -1, 2);
                     BATTLE_LINK->unk6FCE = 2;
                     task->unk2A          = 3;
                     task->step++;
@@ -1658,10 +1659,10 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
             }
             if (BATTLE_LINK->unk6FCF == 1 && BATTLE_LINK->unk6FCE == 1) {
                 BATTLE_LINK->unk6FC9 = 1;
-                func_020ac650(0xEB, -1, 2);
+                showFarmMessageWindowText(0xEB, -1, 2);
             } else {
                 BATTLE_LINK->unk6FC9 = 0;
-                func_020ac650(0xEC, -1, 2);
+                showFarmMessageWindowText(0xEC, -1, 2);
             }
             task->unk48 = 0xB4;
             task->step++;
@@ -1671,7 +1672,7 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
                 task->unk48--;
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             task->unk48 = 0x1E;
             task->step++;
             break;
@@ -1704,31 +1705,31 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
             freeSubSprites();
             bg = &BATTLE->unk1318;
             freeBattleBgGraphics(&bg->gfx);
-            func_02085710(3, bg->unk218);
+            popSubVramToMark(3, bg->unk218);
             bg = &BATTLE->unk088C;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(2, bg->unk218);
+            popMainVramToMark(2, bg->unk218);
             bg = &BATTLE->unk1534;
             freeBattleBgGraphics(&bg->gfx);
-            func_0208577c(3, bg->unk218);
+            popMainVramToMark(3, bg->unk218);
             for (i = 0; i < 0x38; i++) {
                 freeWindowImage(&BATTLE_WINDOWS(BATTLE)[i]);
             }
-            func_020a9838(1);
-            func_020a9838(2);
-            func_020a9838(3);
-            func_020a982c(4);
-            func_020a982c(5);
+            releaseMainGfxSlot(1);
+            releaseMainGfxSlot(2);
+            releaseMainGfxSlot(3);
+            releaseSubGfxSlot(4);
+            releaseSubGfxSlot(5);
             freeTextBank();
             stopMainPaletteEffects(-1);
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             task->phase = 0x12;
             break;
         case 10:
             if (task->unk2E == 0) {
                 openFarmMessage(0xE7, 0, -1, 8, 0xF, 6);
             } else {
-                func_020ac650(0xE7, -1, 2);
+                showFarmMessageWindowText(0xE7, -1, 2);
             }
             task->step = 0xB;
             break;
@@ -1736,7 +1737,7 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
             if (!(getPadPressed() & 0x201)) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             fadeOutMainPalette(0, 0x100, 0, 0, 1);
             fadeOutMainPalette(0x900, 0x100, 0, 0, 1);
             fadeOutMainPalette(0xA00, 0x800, 0, 0, 1);
@@ -1751,18 +1752,18 @@ void func_ov002_0222c5a4(struct BattleTask *task) {
 
 /* Shows the battle's end message, waits for a button and fades the palettes out before the battle
  * is cleaned up. */
-void func_ov002_0222c3fc(struct BattleTask *task) {
+void runBattleEndMessage(struct BattleTask *task) {
     switch (task->step) {
         case 0:
             setMainBgPriorities(0, 1, 2, 3);
             setMainBgOffset(0, 0, 0);
-            func_020aa340(0, 1);
+            setMainWindowBackgrounds(0, 1);
             openFarmMessage(0xE7, 0, -1, 8, 3, 6);
             task->step++;
             break;
         case 1:
             if (getPadPressed() & 0x201) {
-                func_020ac6f8();
+                closeMessageWindow();
                 fadeOutMainPalette(0, 0x100, 0, 0, 1);
                 fadeOutMainPalette(0x900, 0x100, 0, 0, 1);
                 fadeOutMainPalette(0xA00, 0x800, 0, 0, 1);
@@ -1778,7 +1779,7 @@ void func_ov002_0222c3fc(struct BattleTask *task) {
                 task->unk48--;
             } else {
                 freeMainLinkIcon();
-                func_ov002_0222d710();
+                freeBattleResources();
                 task->phase = 0x12;
             }
             break;

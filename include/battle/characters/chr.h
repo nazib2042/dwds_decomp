@@ -21,7 +21,7 @@ void setMainBattleChrFlags(u32 slot, s32 flags);
 void freeBattleChrFiles(s32 chr);
 void removeSubBattleChr(u32 slot);
 void removeMainBattleChr(u32 slot);
-/* Both return a struct BattleChr *, which func_ov002_02239a9c keeps in a u8 *. */
+/* Both return a struct BattleChr *, which positionEnemyUnitNumber keeps in a u8 *. */
 void *getSubBattleChr(u32 slot);
 void *getMainBattleChr(u32 slot);
 void playSubBattleChrSeq(u32 slot, s16 seq, s16 loopLimit);
@@ -31,7 +31,7 @@ void loadSubBattleChrPalette(s32 chr, s32 palette);
 void loadMainBattleChrPalette(s32 chr, s32 palette);
 void loadBattleChrAnim(s32 chr);
 void loadBattleChrChars(s32 chr);
-void func_ov001_021fb640(s32 chr);
+void loadBattleChrCellAnim(s32 chr);
 void startMainBattleChrPlaceTask(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, u8 unk2E, u8 withSprite, s32 delay,
                                  u16 priority);
 void startSubBattleChrPlaceTask(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, u8 unk2E, u8 withSprite, s32 delay,

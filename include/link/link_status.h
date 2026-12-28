@@ -18,16 +18,16 @@ extern u16 data_0213577c[6]; /* matching */
 /* The placeholder text of the empty battle row's third column. */
 extern u16 data_02116974[];
 
-void func_0206b480(struct LinkSession *session, s32 index, s32 *state);
-void func_0206b8a0(struct LinkSession *session, s32 index, s32 *state);
-void func_0206bd24(struct LinkSession *session, s32 index, s32 *state);
-void func_0206c0a4(struct LinkSession *session, s32 index, s32 *state);
-void func_0206c590(struct LinkSession *session, s32 index, s32 *state);
-void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state);
-void func_0206ccac(struct LinkSession *session, s32 index, s32 *state);
-void func_0206d158(struct LinkSession *session, s32 index, s32 *state);
-void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state);
-void func_0206da48(struct LinkSession *session);
-void func_0206e160(struct LinkSession *session);
+void drawBattleStatusRow(struct LinkSession *session, s32 index, s32 *state);
+void drawMatchingStatusRow(struct LinkSession *session, s32 index, s32 *state);
+void drawTrainingStatusRow(struct LinkSession *session, s32 index, s32 *state);
+void drawTradeStatusRow(struct LinkSession *session, s32 index, s32 *state);
+void drawWifiPartnerRow(struct LinkSession *session, s32 index, s32 *state);
+void drawBattlePartnerRow(struct LinkSession *session, s32 index, s32 *state);
+void drawMatchingPartnerRow(struct LinkSession *session, s32 index, s32 *state);
+void drawTrainingPartnerRow(struct LinkSession *session, s32 index, s32 *state);
+void drawTradePartnerRow(struct LinkSession *session, s32 index, s32 *state);
+void stepBattleLinkExchange(struct LinkSession *session);
+void stepLinkSaveAndLeavePrompt(struct LinkSession *session);
 
 #endif /* LINK_LINK_STATUS_H */

@@ -13,7 +13,7 @@
  * the living enemies with the selected unit's, with the flee rate bonus.
  * Match depends on the declaration order (i before the pointers) and on
  * dividing total in place. */
-s32 func_ov002_0224d044(struct Battle *battle, s32 unit) {
+s32 canFleeBattle(struct Battle *battle, s32 unit) {
     s32 i;
     struct BattleUnit *enemy;
     struct BattleUnit *target;
@@ -51,7 +51,7 @@ s32 func_ov002_0224d044(struct Battle *battle, s32 unit) {
 /* A skill of the pairs from 0xE6 on (Positron Laser, Mega Tornado, ...): the
  * pair is the unit's unk05, and the second of it is taken once the Digimon's
  * stage (getSpeciesStage) is above 1. */
-u16 func_ov002_0224cff8(struct Battle *battle, s32 index) {
+u16 getPairSkillId(struct Battle *battle, s32 index) {
     struct BattleUnit *unit;
     struct BattleStats *stats;
     u32 grown;
@@ -99,7 +99,7 @@ u8 getEffectLength(struct Battle *battle, s32 unit, s32 length) {
 /* The bonus a skill of the given kind and value gets from the unit's
  * abilities: kind 1 to 7 selects effects 0x24 to 0x2A, and all kinds get
  * effect 0x2B. */
-s32 func_ov002_0224ce70(struct Battle *battle, s32 unit, s32 kind, s32 value) {
+s32 getSkillAbilityBonus(struct Battle *battle, s32 unit, s32 kind, s32 value) {
     s16 *abilities;
     s32 effect;
 
@@ -133,7 +133,7 @@ s32 func_ov002_0224ce70(struct Battle *battle, s32 unit, s32 kind, s32 value) {
 }
 
 /* Copies a unit's stats into a Digimon record, for the damage formulas. */
-void func_ov002_0224cda4(struct BattleStats *stats, struct Digimon *digimon) {
+void copyBattleStatsToDigimon(struct BattleStats *stats, struct Digimon *digimon) {
     s32 i;
 
     digimon->hp      = stats->hp;
@@ -155,8 +155,8 @@ void func_ov002_0224cda4(struct BattleStats *stats, struct Digimon *digimon) {
     }
 }
 
-/* Copies back what func_ov002_0224cda4 copied and a damage formula changed. */
-void func_ov002_0224cd48(struct BattleStats *stats, struct Digimon *digimon) {
+/* Copies back what copyBattleStatsToDigimon copied and a damage formula changed. */
+void copyDigimonToBattleStats(struct BattleStats *stats, struct Digimon *digimon) {
     u16 unk100;
 
     stats->hp    = digimon->hp;
@@ -183,7 +183,7 @@ struct BattleCount {
 
 /* Takes one from the count of the entry with id; once a count reaches 0,
  * removes the entry and moves the ones after it down. */
-void func_ov002_0224cca0(struct Battle *battle, u16 id) {
+void decrementBattleCount(struct Battle *battle, u16 id) {
     s32 i;
     struct BattleCount *entry;
     struct BattleCount *next;
@@ -216,16 +216,16 @@ void func_ov002_0224cca0(struct Battle *battle, u16 id) {
  * one of a species group of more than one. Match depends on the declaration
  * order, on the skill flag's branches in increasing order, and on indexing the
  * enemy slice through a pointer to its first unit. */
-void func_ov002_0224c92c(struct BattleStats *stats, struct BattleAction *action) {
+void applyBattleActionToStats(struct BattleStats *stats, struct BattleAction *action) {
     s32 count;
     struct Battle *battle;
     s32 i;
     s32 id;
     struct SkillData *skill;
 
-    if (func_0207f930(stats->id) >= 2) {
+    if (getSpeciesGroupCount(stats->id) >= 2) {
         battle = getBattle();
-        id     = func_0207f8d0(stats->id);
+        id     = getSpeciesGroupFirstId(stats->id);
         for (i = FIRST_ENEMY_UNIT; i < BATTLE_UNIT_COUNT; i++) {
             if (battle->units[i].stats.id == id) {
                 stats = &battle->units[i].stats;
@@ -262,7 +262,7 @@ void func_ov002_0224c92c(struct BattleStats *stats, struct BattleAction *action)
             if (stats->skills[i].id == -1) {
                 continue;
             }
-            skill = func_020a1268((u16) stats->skills[i].id);
+            skill = getSkillData((u16) stats->skills[i].id);
             if (skill->mpCost <= stats->mp) {
                 stats->skills[i].unk2 = 0;
             } else {
@@ -356,8 +356,8 @@ void func_ov002_0224c92c(struct BattleStats *stats, struct BattleAction *action)
 void startBattleTask(s8 value) {
     struct BattleTask *task;
 
-    func_020ac11c();
-    func_020ac068();
+    clearMainScreenGraphics();
+    clearSubScreenGraphics();
     task        = createTask(&tickBattleTask, 0x117);
     task->unk44 = value;
     task->phase = 0;

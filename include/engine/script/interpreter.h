@@ -2,7 +2,7 @@
 #define ENGINE_SCRIPT_INTERPRETER_H
 
 /* The script interpreter: its threads, its task and the event scripts' table.
- * From func_02095728 on, the field's popup of func_02095c4c. */
+ * From findDigimonFarmIndex on, the field's popup of runEggMenuTask. */
 
 #include "engine/data.h"
 #include "types.h"
@@ -40,13 +40,13 @@ struct ScriptTask {
     /* 0x22 */ s16 unk22;
 };
 
-/* func_02095c4c's popup on the field, whose id is data_021da400. */
+/* runEggMenuTask's popup on the field, whose id is data_021da400. */
 struct FieldPopupTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
     /* 0x1E */ s16 wait;
     /* 0x20 */ s8 unk20;
-    /* 0x21 */ s8 palette; /* of its graphics (func_020aa1a4) */
+    /* 0x21 */ s8 palette; /* of its graphics (loadSubFontFileSlot) */
     /* 0x22 */ s8 unk22;
     /* 0x23 */ u8 unk23; /* passed to createLoopingMainSprite for its sprites */
     /* 0x24 */ u16 egg;
@@ -68,14 +68,14 @@ void resumeScripts(void);
 void pauseScripts(void);
 void tickScripts(void);
 void initScripts(void);
-s32 func_02095728(s32 id);
-void func_02095798(s32 id);
-void func_020957b0(u8 window, s16 *sprites);
-void func_020957f0(void);
-BOOL func_0209585c(void);
-void func_02095880(s16 touched, s16 cursor, struct ButtonGroup *group);
-void func_02095a70(u8 window, s8 page, s16 *sprites);
-void func_02095c4c(void);
+s32 findDigimonFarmIndex(s32 id);
+void getOtherDsDigimonStatus(s32 id);
+void clearPopupSpriteCells(u8 window, s16 *sprites);
+void closeEggPopup(void);
+BOOL isEggPopupOpen(void);
+void eggMenuButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group);
+void layoutEggPage(u8 window, s8 page, s16 *sprites);
+void runEggMenuTask(void);
 struct ScriptThread *getScriptThread(u32 index);
 s32 getEventScriptOffset(s32 index);
 s32 findEventScript(s32 offset);

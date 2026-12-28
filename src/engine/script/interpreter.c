@@ -32,7 +32,7 @@
 
 /* The DigiEgg menu's task: sets up its window, sprites and grid, moves between
  * pages of eggs, opens the egg panel and list, and closes its popup. */
-void func_02095c4c(void) {
+void runEggMenuTask(void) {
     struct FieldPopupTask *task;
     struct Window *window;
     struct WindowParams params;
@@ -48,14 +48,14 @@ void func_02095c4c(void) {
             task->page     = 0;
             task->selected = 0;
             if (!(task->egg & 2)) {
-                func_02095044();
+                startSubMapFadeOut();
                 task->wait = 0x20;
             }
             task->state = 0xC8;
             break;
         case 0xC8:
-            func_020aa308(0, 1);
-            task->font         = func_020aa1a4(0x77, -1, task->palette);
+            setSubWindowBackgrounds(0, 1);
+            task->font         = loadSubFontFileSlot(0x77, -1, task->palette);
             params.flags       = 1;
             params.x           = 2;
             params.y           = 4;
@@ -70,7 +70,7 @@ void func_02095c4c(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            task->window       = func_020a91c4(&params);
+            task->window       = createWindow(&params);
             window             = getWindow(task->window);
             window->sprites[0] = createLoopingMainSprite(0x413, (s16) (window->x * 8 - 4), (s16) (window->y * 8 + 0x34),
                                                          task->unk23, 0, 0, 0, 0);
@@ -83,7 +83,7 @@ void func_02095c4c(void) {
             task->state++;
             break;
         case 0xC9:
-            func_02095a70(task->window, task->page, task->sprites);
+            layoutEggPage(task->window, task->page, task->sprites);
             task->state++;
             break;
         case 0xCA:
@@ -94,21 +94,21 @@ void func_02095c4c(void) {
             break;
         case 0xCB:
             window        = getWindow(task->window);
-            task->buttons = createButtonGroup(2, 0, func_02095880);
+            task->buttons = createButtonGroup(2, 0, eggMenuButtonCallback);
             for (i = 0; i < 16; i++) {
                 addRectButton((s16) (window->x * 8 + data_02116bcc[i][0]), (s16) (window->y * 8 + data_02116bcc[i][1]), 0x20,
                               0x28, 0, task->buttons);
             }
-            func_020b139c(window->sprites[0], 8, task->buttons);
-            func_020b139c(window->sprites[1], 8, task->buttons);
-            func_020b139c(window->sprites[3], 8, task->buttons);
-            func_020b139c(window->sprites[4], 8, task->buttons);
+            addSpriteButton(window->sprites[0], 8, task->buttons);
+            addSpriteButton(window->sprites[1], 8, task->buttons);
+            addSpriteButton(window->sprites[3], 8, task->buttons);
+            addSpriteButton(window->sprites[4], 8, task->buttons);
             task->state = 0x1F4;
             break;
         case 0x1F4:
             switch (task->selected) {
                 case -1:
-                    func_020a8e04(task->window, 0x20, 4, 3, 0);
+                    setWindowRedrawRectWithSize(task->window, 0x20, 4, 3, 0);
                     task->page--;
                     if (task->page < 0) {
                         task->page = 2;
@@ -117,7 +117,7 @@ void func_02095c4c(void) {
                     task->state = 0x258;
                     break;
                 case -2:
-                    func_020a8e04(task->window, -0x20, 4, 3, 0);
+                    setWindowRedrawRectWithSize(task->window, -0x20, 4, 3, 0);
                     task->page++;
                     if (task->page > 2) {
                         task->page = 0;
@@ -136,54 +136,54 @@ void func_02095c4c(void) {
             }
             break;
         case 0x258:
-            if (func_020a8dcc(task->window) != FALSE) {
+            if (hasWindowFlag200(task->window) != FALSE) {
                 return;
             }
-            func_020957b0(task->window, task->sprites);
-            func_020a8e3c(task->window, -0x20, 0);
+            clearPopupSpriteCells(task->window, task->sprites);
+            setWindowRedrawRect(task->window, -0x20, 0);
             task->state++;
             break;
         case 0x259:
-            func_02095a70(task->window, task->page, task->sprites);
+            layoutEggPage(task->window, task->page, task->sprites);
             memcpy(getSubPaletteColor((s16) ((u8) task->palette << 4)),
-                          getSubPaletteBase((s16) (((u8) task->palette + task->page) << 4)), 0x20);
+                   getSubPaletteBase((s16) (((u8) task->palette + task->page) << 4)), 0x20);
             markSubStandardPalettesDirty();
-            func_020a8e04(task->window, 2, 4, 3, 0);
+            setWindowRedrawRectWithSize(task->window, 2, 4, 3, 0);
             task->state++;
             break;
         case 0x25A:
-            if (func_020a8dcc(task->window) == FALSE) {
+            if (hasWindowFlag200(task->window) == FALSE) {
                 task->selected = 0;
                 task->state    = 0x1F4;
             }
             break;
         case 0x2BC:
-            if (func_020a8dcc(task->window) != FALSE) {
+            if (hasWindowFlag200(task->window) != FALSE) {
                 return;
             }
-            func_020957b0(task->window, task->sprites);
-            func_020a8e3c(task->window, 0x20, 0);
+            clearPopupSpriteCells(task->window, task->sprites);
+            setWindowRedrawRect(task->window, 0x20, 0);
             task->state++;
             break;
         case 0x2BD:
             /* match depends on keeping this case separate from 0x259: the
              * original emits the same handler twice. */
-            func_02095a70(task->window, task->page, task->sprites);
+            layoutEggPage(task->window, task->page, task->sprites);
             memcpy(getSubPaletteColor((s16) ((u8) task->palette << 4)),
-                          getSubPaletteBase((s16) (((u8) task->palette + task->page) << 4)), 0x20);
+                   getSubPaletteBase((s16) (((u8) task->palette + task->page) << 4)), 0x20);
             markSubStandardPalettesDirty();
-            func_020a8e04(task->window, 2, 4, 3, 0);
+            setWindowRedrawRectWithSize(task->window, 2, 4, 3, 0);
             task->state++;
             break;
         case 0x2BE:
             /* match depends on keeping this case separate from 0x25A. */
-            if (func_020a8dcc(task->window) == FALSE) {
+            if (hasWindowFlag200(task->window) == FALSE) {
                 task->selected = 0;
                 task->state    = 0x1F4;
             }
             break;
         case 0x320:
-            func_020957b0(task->window, task->sprites);
+            clearPopupSpriteCells(task->window, task->sprites);
             closeButtonGroup(task->buttons);
             closeWindow(task->window);
             releaseGfxSlot(task->font);
@@ -205,9 +205,9 @@ void func_02095c4c(void) {
             break;
         case 0x2710:
             closeEggPanel();
-            func_020957f0();
+            closeEggPopup();
             if (!(task->egg & 2)) {
-                func_02094e74();
+                startSubMapFadeIn();
             }
             break;
     }
@@ -215,7 +215,7 @@ void func_02095c4c(void) {
 
 /* Lays out the 16 eggs of a page: makes their actors, hides empty cells'
  * sprites and draws their numbers. */
-void func_02095a70(u8 window, s8 page, s16 *sprites) {
+void layoutEggPage(u8 window, s8 page, s16 *sprites) {
     s32 i;
     struct Window *win;
     struct Actor *actor;
@@ -229,14 +229,14 @@ void func_02095a70(u8 window, s8 page, s16 *sprites) {
 
     eggs = EGG_GALLERY;
     win  = getWindow(window);
-    func_020a8a98(window, -1, -1, -1, -1, 0xFFFF);
+    fillWindowMap24(window, -1, -1, -1, -1, 0xFFFF);
     getSubMapView(&mapX.value, &mapY.value, NULL, NULL);
     base = page << 4;
     for (i = 0, index = base; i < 16; index++, i++) {
         if (eggs[index].count != 0) {
-            sprites[i] =
-                func_020c7ed8((u16) (i + 0x135 + base), (s16) (mapX.part.whole + win->x * 8 + data_02116bcc[i][0] + 0x10),
-                              (s16) (mapY.part.whole + win->y * 8 + data_02116bcc[i][1] + 0x20), (u16) (i + 0x10));
+            sprites[i] = createSubActorInFreeSlot(
+                (u16) (i + 0x135 + base), (s16) (mapX.part.whole + win->x * 8 + data_02116bcc[i][0] + 0x10),
+                (s16) (mapY.part.whole + win->y * 8 + data_02116bcc[i][1] + 0x20), (u16) (i + 0x10));
             actor        = (struct Actor *) getSubActor(sprites[i]);
             actor->unk82 = 0x41;
             actor->unk80 = 1;
@@ -244,14 +244,14 @@ void func_02095a70(u8 window, s8 page, s16 *sprites) {
             sprites[i] = -1;
         }
         formatNumber(index + 1, 2, text, 1);
-        func_020a6990(window, (s16) (data_02116bcc[i][0] / 8), (s16) (data_02116bcc[i][1] / 8 + 4), 2, 1, text, (u16) (i * 2),
-                      5, 2);
+        drawWindowText(window, (s16) (data_02116bcc[i][0] / 8), (s16) (data_02116bcc[i][1] / 8 + 4), 2, 1, text, (u16) (i * 2),
+                       5, 2);
     }
 }
 
 /* Moves the egg menu's selection by the pad and window sprites and shows the
  * selected egg on the panel. */
-void func_02095880(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void eggMenuButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct FieldPopupTask *task;
     struct Actor *actor;
     union Fixed16 mapX;
@@ -294,24 +294,24 @@ void func_02095880(s16 touched, s16 cursor, struct ButtonGroup *group) {
     }
 }
 
-/* Whether the field popup of func_02095c4c (system flag 0xE) is open. */
-BOOL func_0209585c(void) {
+/* Whether the field popup of runEggMenuTask (system flag 0xE) is open. */
+BOOL isEggPopupOpen(void) {
     if (getUiFlag(0xE) != 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-/* Closes the field popup of func_02095c4c: its window, sprites, buttons and
+/* Closes the field popup of runEggMenuTask: its window, sprites, buttons and
  * font. */
-void func_020957f0(void) {
+void closeEggPopup(void) {
     struct FieldPopupTask *task;
 
     if (getUiFlag(0xE) == 0) {
         return;
     }
     task = findTask(data_021da400);
-    func_020957b0(task->window, task->sprites);
+    clearPopupSpriteCells(task->window, task->sprites);
     closeButtonGroup(task->buttons);
     closeWindow(task->window);
     releaseGfxSlot(task->font);
@@ -321,25 +321,25 @@ void func_020957f0(void) {
 }
 
 /* Removes the actors of a popup's sprite cells and marks them none. */
-void func_020957b0(u8 window, s16 *sprites) {
+void clearPopupSpriteCells(u8 window, s16 *sprites) {
     s32 i;
 
     getWindow(window);
     for (i = 0; i < 16; i++) {
         if (sprites[i] != -1) {
-            func_020c6fb8(sprites[i]);
+            endSubActor(sprites[i]);
             sprites[i] = -1;
         }
     }
 }
 
-/* Calls func_020a2c9c with func_0209a5d8's result for a Digimon id. */
-void func_02095798(s32 id) {
-    func_020a2c9c((void *) func_0209a5d8(id));
+/* Calls getDigimonStatusBits with getPartnerDigimon's result for a Digimon id. */
+void getOtherDsDigimonStatus(s32 id) {
+    getDigimonStatusBits((void *) getPartnerDigimon(id));
 }
 
 /* The farm (0-3) a Digimon is on, or -1. */
-s32 func_02095728(s32 id) {
+s32 findDigimonFarmIndex(s32 id) {
     s32 i;
     s32 j;
     struct Farm *group;
@@ -348,7 +348,7 @@ s32 func_02095728(s32 id) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        group = func_0209a220(i);
+        group = getOtherDsFarmAtPlace(i);
         if (group == NULL) {
             return -1;
         }

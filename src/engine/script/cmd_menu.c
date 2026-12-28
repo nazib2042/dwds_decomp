@@ -18,7 +18,7 @@
 /* The task command 0x10E starts: asks a question with two answers
  * (openFarmMessage), puts 0 in global variable 26 for the first and 1 for the
  * second or a cancel (9999), then wakes its thread. */
-void func_0208ae40(void) {
+void runTwoAnswerQuestionTask(void) {
     s32 answer;
     s32 flags;
     struct QuestionTask *task;
@@ -35,7 +35,7 @@ void func_0208ae40(void) {
             task->state = 0x12C;
             return;
         case 0x12C:
-            answer = func_020ac6b8();
+            answer = getMessageWindowResult();
             switch (answer) {
                 case -1:
                     return;
@@ -57,18 +57,18 @@ void func_0208ae40(void) {
     }
 }
 
-/* Command 0x10F: calls func_020ac6f8. */
-s32 func_0208ae28(struct ScriptThread *thread) {
-    func_020ac6f8();
+/* Command 0x10F: calls closeMessageWindow. */
+s32 cmdCloseMessageWindow(struct ScriptThread *thread) {
+    closeMessageWindow();
     return 1;
 }
 
-/* Command 0x110: opens the list menu (func_0208a948) and sleeps until it
+/* Command 0x110: opens the list menu (runListMenuTask) and sleeps until it
  * wakes the thread. */
-s32 func_0208ade0(struct ScriptThread *thread) {
+s32 cmdOpenListMenu(struct ScriptThread *thread) {
     struct ListMenuTask *task;
 
-    task         = createTask(&func_0208a948, 0x107);
+    task         = createTask(&runListMenuTask, 0x107);
     task->state  = 0;
     task->thread = thread->index;
     suspendScriptThread(thread->index);
@@ -76,9 +76,9 @@ s32 func_0208ade0(struct ScriptThread *thread) {
     return 0;
 }
 
-/* The list menu of command 0x110: asks for one of the entries func_0208a8b0
+/* The list menu of command 0x110: asks for one of the entries fillListMenuEntries
  * filled in and puts its id plus 1 in global variable 26, or 9999 on a cancel. */
-void func_0208a948(void) {
+void runListMenuTask(void) {
     struct ListMenuTask *task;
     struct WindowParams params;
     struct Window *window;
@@ -89,11 +89,11 @@ void func_0208a948(void) {
     task = (struct ListMenuTask *) getCurrentTask();
     switch (task->state) {
         case 0:
-            func_020aa308(0, 1);
-            func_0208a8b0(task);
-            func_020a9ae0(2, -1, -1);
-            func_020a9ae0(0, -1, -1);
-            task->unk64     = func_020a9da0(0x74, -1, 0xC);
+            setSubWindowBackgrounds(0, 1);
+            fillListMenuEntries(task);
+            loadSubFontEntry(2, -1, -1);
+            loadSubFontEntry(0, -1, -1);
+            task->unk64     = loadSubFontFileBgA(0x74, -1, 0xC);
             params.flags    = 0xD;
             params.x        = 0;
             params.y        = 0x14;
@@ -108,14 +108,14 @@ void func_0208a948(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            task->unk8C     = func_020a91c4(&params);
+            task->unk8C     = createWindow(&params);
             getWindow(task->unk8C);
             playSound(0x2A);
-            func_020a8e04(task->unk8C, 0, 0, 0, 2);
+            setWindowRedrawRectWithSize(task->unk8C, 0, 0, 0, 2);
             task->state++;
             return;
         case 1:
-            if (func_020a8dcc(task->unk8C) != FALSE) {
+            if (hasWindowFlag200(task->unk8C) != FALSE) {
                 return;
             }
             window = getWindow(task->unk8C);
@@ -127,7 +127,7 @@ void func_0208a948(void) {
             window->sprites[4] = createLoopingMainSprite(0x3F9, 0x80, 0x178, 2, 0, 0, 0, 0);
             window->sprites[3] =
                 createLoopingMainSprite((u16) (0x3FB + task->entries[task->unk66]), 0x50, 0x28, 7, 0, 1, 0, 0);
-            func_0208a75c(task->unk8C, task->entries[task->unk66]);
+            showListMenuEntry(task->unk8C, task->entries[task->unk66]);
             task->state = 0x12C;
             return;
         case 0x12C:
@@ -157,13 +157,13 @@ void func_0208a948(void) {
             }
             if (cursor != task->unk66) {
                 playSound(0xD);
-                func_0208a75c(task->unk8C, task->entries[task->unk66]);
+                showListMenuEntry(task->unk8C, task->entries[task->unk66]);
             }
             return;
         case 0x2710:
             closeWindowAndClear(&task->unk8C);
-            func_020a9844(2);
-            func_020a9844(0);
+            releaseSubGfxSlotsWithFile(2);
+            releaseSubGfxSlotsWithFile(0);
             releaseGfxSlot(task->unk64);
             if (task->thread != -1) {
                 wakeScriptThread((u8) task->thread);
@@ -176,7 +176,7 @@ void func_0208a948(void) {
 
 /* Fills the list menu with the entries 0-16 whose event flag (0x20C on) is
  * set; entry 16 also needs one of the flags 0x27F, 0x286 and 0x204. */
-void func_0208a8b0(struct ListMenuTask *task) {
+void fillListMenuEntries(struct ListMenuTask *task) {
     s32 i;
     s32 count;
 
@@ -192,7 +192,7 @@ void func_0208a8b0(struct ListMenuTask *task) {
 
 /* Sets the list menu's shown entry: its sprite, its text and where its
  * sprite goes. */
-void func_0208a75c(s8 window, s32 index) {
+void showListMenuEntry(s8 window, s32 index) {
     struct Window *windowPtr;
     u16 text[0x20];
     u8 id;
@@ -201,9 +201,9 @@ void func_0208a75c(s8 window, s32 index) {
     windowPtr = getWindow(id);
     freeSubSprite(windowPtr->sprites[3]);
     windowPtr->sprites[3] = createLoopingMainSprite((u16) (0x3FB + index), 0x50, 0x28, 7, 0, 0, 0, 0);
-    func_0209d2d0(func_0209d470(data_0210b014, data_02116b58[index]), text);
-    func_020a68cc(id, 9, 2, 0xE, 2, text, 0, 0xD, 3, 2, 4);
-    func_020a68cc(id, 6, 0x15, 0x18, 2, getFarmText(0xCB), 0x1C, 0xE, 4, 0, 4);
+    copyText(getTableString(data_0210b014, data_02116b58[index]), text);
+    drawWindowTextBg2(id, 9, 2, 0xE, 2, text, 0, 0xD, 3, 2, 4);
+    drawWindowTextBg2(id, 6, 0x15, 0x18, 2, getFarmText(0xCB), 0x1C, 0xE, 4, 0, 4);
     if (getGameFlag(index + 0x220) != 0) {
         setSubSpritePos(windowPtr->sprites[4], 0x80, 0x178);
     } else {

@@ -60,7 +60,7 @@ void updateSpriteSlots(void) {
                     slot->flags &= ~SPRITE_SLOT_PRIORITY_CHANGED;
                 }
                 if (slot->flags & SPRITE_SLOT_UNK29_CHANGED) {
-                    func_0207c664(slot);
+                    applySlotSpriteUnk29(slot);
                     slot->flags &= ~SPRITE_SLOT_UNK29_CHANGED;
                 }
                 if (slot->flags & SPRITE_SLOT_ANIMATION_CHANGED) {
@@ -363,7 +363,7 @@ void setSlotSpritePriorityByIndex(u16 index, u8 priority) {
 }
 
 /* Sets the sprite's unk29, which goes to its pool sprite's unk1D. */
-void func_0207c8b8(s32 handle, u8 unk29) {
+void setSlotSpriteUnk29(s32 handle, u8 unk29) {
     struct SpriteSlot *slot;
 
     slot        = findSpriteSlot(handle);
@@ -372,7 +372,7 @@ void func_0207c8b8(s32 handle, u8 unk29) {
 }
 
 /* Sets unk29 of the slot with the index. */
-void func_0207c890(s32 index, u8 unk29) {
+void setSlotSpriteUnk29ByIndex(s32 index, u8 unk29) {
     struct SpriteSlot *slot = &SPRITE_SLOTS[index];
 
     slot->unk29 = unk29;
@@ -466,7 +466,7 @@ void applySlotSpritePriority(struct SpriteSlot *slot) {
 }
 
 /* Passes unk29 on to the pool sprite. */
-void func_0207c664(struct SpriteSlot *slot) {
+void applySlotSpriteUnk29(struct SpriteSlot *slot) {
     getSlotPoolSprite(slot->handle)->unk1D = slot->unk29;
 }
 

@@ -17,21 +17,21 @@ struct TamerScreen {
     /* 0x00 */ struct Task task;
     /* 0x1C */ u16 state;
     /* 0x1E */ u8 unk1E[2];
-    /* 0x20 */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
-    /* 0x24 */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
+    /* 0x20 */ s32 subPaletteEffect;  /* from startSubPaletteFlash, stopped by stopSubPaletteEffectsButFades */
+    /* 0x24 */ s32 mainPaletteEffect; /* from startMainPaletteFlash, stopped by stopMainPaletteEffectsButFades */
     /* 0x28 */ u32 unk28; /* sprites */
     /* 0x2C */ u32 unk2C;
     /* 0x30 */ s32 buttons;
     /* 0x34 */ s16 choice;
     /* 0x36 */ u8 unk36[2];
-    /* 0x38 */ s32 unk38; /* _s32_div_f(func_020a101c() * 1000, func_020a000c()) */
-    /* 0x3C */ s32 unk3C; /* func_020a02b0() * 1000 / 60 */
-    /* 0x40 */ s32 unk40; /* func_020a0570() */
+    /* 0x38 */ s32 unk38; /* _s32_div_f(countListedSpeciesFlags640() * 1000, countGuideSpecies()) */
+    /* 0x3C */ s32 unk3C; /* countSetFlags1C9() * 1000 / 60 */
+    /* 0x40 */ s32 unk40; /* sumSpeciesSecondCounts() */
     /* 0x44 */ s16 unk44; /* getHighestLevel() */
-    /* 0x46 */ s16 unk46; /* func_020a0428(0) */
+    /* 0x46 */ s16 unk46; /* raiseSaveUnk4444(0) */
     /* 0x48 */ s16 friendCount;
-    /* 0x4A */ u16 unk4A; /* from allocMainVram, given back to func_0208577c */
-    /* 0x4C */ u16 unk4C; /* from allocSubVram, given back to func_02085710 */
+    /* 0x4A */ u16 unk4A; /* from allocMainVram, given back to popMainVramToMark */
+    /* 0x4C */ u16 unk4C; /* from allocSubVram, given back to popSubVramToMark */
     /* 0x4E */ u8 unk4E[2];
     /* 0x50 */ s32 hours; /* the play time drawn */
     /* 0x54 */ s32 minutes;
@@ -59,7 +59,7 @@ struct ItemMenuGraphics {
     /* 0x64 */ struct TextWindow text;
     /* 0x8C */ s16 hp[3];     /* each panel Digimon's HP */
     /* 0x92 */ s16 mp[3];     /* each panel Digimon's MP */
-    /* 0x98 */ u32 panels[3]; /* the unit panel slots' Digimon, by func_0204c818 */
+    /* 0x98 */ u32 panels[3]; /* the unit panel slots' Digimon, by collectUnitPanelSlots */
 };
 
 /* The item menu, the field menu's "Check inventory": its task,
@@ -98,18 +98,18 @@ struct ItemMenu {
     /* 0x80 */ s16 *list1Items;
     /* 0x84 */ u8 windows[5];
     /* 0x89 */ u8 unk89[3];
-    /* 0x8C */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
-    /* 0x90 */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
+    /* 0x8C */ s32 subPaletteEffect;  /* from startSubPaletteFlash, stopped by stopSubPaletteEffectsButFades */
+    /* 0x90 */ s32 mainPaletteEffect; /* from startMainPaletteFlash, stopped by stopMainPaletteEffectsButFades */
     /* 0x94 */ struct ItemMenuGraphics *graphics;
     /* 0x98 */ u16 itemId;
     /* 0x9A */ s16 unk9A;
 };
 
-/* The work of func_ov006_022869cc, the callback of the Digimon menu's unk58
+/* The work of handleUnk58Buttons, the callback of the Digimon menu's unk58
  * buttons. */
 struct Ov006Unk58Work {
     /* 0x0 */ s32 unk0;
-    /* 0x4 */ u8 unk4; /* func_ov006_022869cc shifts it left until bit 0x10 */
+    /* 0x4 */ u8 unk4; /* handleUnk58Buttons shifts it left until bit 0x10 */
     /* 0x5 */ u8 unk5;
     /* 0x6 */ u8 unk6;
     /* 0x7 */ u8 unk7;
@@ -185,14 +185,14 @@ struct DigimonMenu {
     /* 0x80 */ s32 list2Buttons;
     /* 0x84 */ s16 timer;
     /* 0x86 */ u8 windows[7]; /* 0xFF for none */
-    /* 0x8D */ u8 redraw;     /* read and cleared by func_ov006_02281cd8 */
-    /* 0x8E */ u8 hidden;     /* func_ov006_02281cd8 hides what it draws while set */
-    /* 0x90 */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
-    /* 0x94 */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
+    /* 0x8D */ u8 redraw;     /* read and cleared by updateDigimonMenuBattleCharacter */
+    /* 0x8E */ u8 hidden;     /* updateDigimonMenuBattleCharacter hides what it draws while set */
+    /* 0x90 */ s32 subPaletteEffect;  /* from startSubPaletteFlash, stopped by stopSubPaletteEffectsButFades */
+    /* 0x94 */ s32 mainPaletteEffect; /* from startMainPaletteFlash, stopped by stopMainPaletteEffectsButFades */
 };
 
 /* The block of the status screen's task: two text windows, and the record
- * func_020a29c4 builds of the kind of Digimon shown. */
+ * buildDigimonRecord builds of the kind of Digimon shown. */
 struct StatusScreenWork {
     /* 0x00 */ struct TextWindow text[2];
     /* 0x50 */ struct Digimon digimon;
@@ -202,7 +202,7 @@ struct StatusScreenWork {
  * for the form selected and the Digimon guide for the Digimon of its cursor:
  * its task, STATUS_SCREEN, whose id is STATUS_SCREEN_TASK_ID, is made by
  * openStatusScreen and run by tickStatusScreen. Its pages are those
- * that main's func_020cad30 shows of a Digimon of the save. */
+ * that main's isSectionMenuClosed shows of a Digimon of the save. */
 struct StatusScreen {
     /* 0x00 */ struct Task task;
     /* 0x1C */ u16 state;
@@ -211,15 +211,15 @@ struct StatusScreen {
     /* 0x24 */ u32 unk24;
     /* 0x28 */ u32 unk28;
     /* 0x2C */ u8 unk2C[4];
-    /* 0x30 */ s32 species;  /* func_020a29c4's id, the record's species */
+    /* 0x30 */ s32 species;  /* buildDigimonRecord's id, the record's species */
     /* 0x34 */ u8 windows[9]; /* 0xFF for none */
     /* 0x3D */ u8 unk3D[3];
-    /* 0x40 */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
-    /* 0x44 */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
+    /* 0x40 */ s32 subPaletteEffect;  /* from startSubPaletteFlash, stopped by stopSubPaletteEffectsButFades */
+    /* 0x44 */ s32 mainPaletteEffect; /* from startMainPaletteFlash, stopped by stopMainPaletteEffectsButFades */
     /* 0x48 */ s32 buttons;           /* the button group of the page shown, -1 for none */
     /* 0x4C */ s16 unk4C;
     /* 0x4E */ s16 cursor; /* the button of openStatusTechniqueButtons's group */
-    /* 0x50 */ u32 flags;  /* 0x1: func_ov006_0228cbc0 draws, and clears it */
+    /* 0x50 */ u32 flags;  /* 0x1: drawStatusBattleCharacter draws, and clears it */
     /* 0x54 */ struct StatusScreenWork *work;
 };
 
@@ -227,7 +227,7 @@ struct StatusScreen {
 struct LearnTraitGraphics {
     /* 0x00 */ struct BgGraphics bg[2];
     /* 0x30 */ u8 unk30[0xC];
-    /* 0x3C */ struct TextWindow text; /* drawn by func_ov006_0228e418 */
+    /* 0x3C */ struct TextWindow text; /* drawn by drawStatusAbilityName */
 };
 
 /* The menu a Digimon whose four traits are set learns a new one in: it puts
@@ -247,8 +247,8 @@ struct LearnTraitMenu {
     /* 0x2C */ u8 windows[6]; /* 0xFF for none */
     /* 0x32 */ u8 unk32[2];
     /* 0x34 */ s32 buttons;
-    /* 0x38 */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
-    /* 0x3C */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
+    /* 0x38 */ s32 subPaletteEffect;  /* from startSubPaletteFlash, stopped by stopSubPaletteEffectsButFades */
+    /* 0x3C */ s32 mainPaletteEffect; /* from startMainPaletteFlash, stopped by stopMainPaletteEffectsButFades */
     /* 0x40 */ u8 unk40;
 };
 
@@ -264,7 +264,7 @@ struct TreeScroll {
 };
 
 /* One of the digivolution screen's two status panels: its window, Digimon,
- * sprite and five stat text windows (func_ov006_022905dc). */
+ * sprite and five stat text windows (drawDigivolveStatPanels). */
 struct DigivolvePanel {
     /* 0x00 */ u8 window; /* 0xFF for none */
     /* 0x01 */ u8 flags;  /* bit 0: shown, bit 1: redraw */
@@ -272,7 +272,7 @@ struct DigivolvePanel {
     /* 0x04 */ s16 y;
     /* 0x06 */ u8 unk6[2];
     /* 0x08 */ struct Digimon *digimon;
-    /* 0x0C */ u16 modes[5]; /* func_ov006_02290354's mode for each stat's text */
+    /* 0x0C */ u16 modes[5]; /* setDigivolveTextModeFlag's mode for each stat's text */
     /* 0x16 */ u8 unk16[2];
     /* 0x18 */ u32 sprite;
     /* 0x1C */ u32 unk1C;
@@ -283,7 +283,7 @@ struct DigivolvePanel {
     /* 0x28 */ struct TextWindow texts[5];
 };
 
-/* One of the digivolution screen's two stat views (func_ov006_02291910): its
+/* One of the digivolution screen's two stat views (setupDigivolveStatView): its
  * window, the two sprites, its four text windows and its two number sprites. */
 struct DigivolveStatView {
     /* 0x000 */ u8 window;
@@ -308,7 +308,7 @@ struct DigivolveStatView {
     /* 0x0C8 */ struct NumberSprite numbers[2];
 };
 
-/* What func_ov006_02291910 sets a stat view up from. */
+/* What setupDigivolveStatView sets a stat view up from. */
 struct DigivolveStatViewParams {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -324,7 +324,7 @@ struct DigivolveStatViewParams {
 };
 
 /* The block of the digivolution screen. The tree has a column for each of the
- * five stages (func_020a30d4's): the forms the digimon has had, from its
+ * five stages (getSpeciesEffectiveStage's): the forms the digimon has had, from its
  * record, and the three forms each of them can take next. Actors are 0xFFFF
  * where there is none. */
 struct DigivolveWork {
@@ -339,7 +339,7 @@ struct DigivolveWork {
     /* 0x11C */ s16 bgX; /* the tree's scroll, copied for the background */
     /* 0x11E */ s16 bgY;
     /* 0x120 */ u32 cursorSprite;   /* the name of the form selected is drawn next to it */
-    /* 0x124 */ s32 nameLabel;      /* func_0209df00's, -1 for none */
+    /* 0x124 */ s32 nameLabel;      /* startMainSpriteTextTask's, -1 for none */
     /* 0x128 */ u16 nameLabelState; /* 10 draws it again, 0 idle */
     /* 0x12A */ u8 unk12A[2];
     /* 0x12C */ u32 unk12C;
@@ -374,7 +374,7 @@ struct DigivolveWork {
 };
 
 /* The digivolution screen, opened from the Digimon menu and by main's
- * func_020cb538, whose help line is text 0xF of data_0210e960, "Check Digimon
+ * drawStatsBattleModel, whose help line is text 0xF of data_0210e960, "Check Digimon
  * that can Digivolve or Degenerate": the digimon's tree of forms, its status
  * and that of the form selected, and a menu of four choices for the form. It
  * asks FARM_TEXTS's 0x72 "Digivolve <form> into <form>?" or 0x73
@@ -387,7 +387,7 @@ struct DigivolveScreen {
     /* 0x24 */ struct ScrollList *tree; /* the cursor is the tree's button picked */
     /* 0x28 */ struct ScrollList *menu; /* the cursor is the menu's choice */
     /* 0x2C */ struct Digimon *digimon;
-    /* 0x30 */ u16 unk30; /* given to func_020a23e4 or func_020a1f30 */
+    /* 0x30 */ u16 unk30; /* given to digivolveDigimon or convertDigimonSpecies */
     /* 0x32 */ u8 unk32[2];
     /* 0x34 */ s32 currentActor; /* the tree's actor of the digimon's own form */
     /* 0x38 */ s32 species;      /* of the actor selected */
@@ -403,8 +403,8 @@ struct DigivolveScreen {
     /* 0x57 */ u8 menuWindow;
     /* 0x58 */ u8 unk58;
     /* 0x59 */ u8 unk59[3];
-    /* 0x5C */ s32 subPaletteEffect;  /* from func_02083e78, stopped by stopSubPaletteEffectsButFades */
-    /* 0x60 */ s32 mainPaletteEffect; /* from func_02083ea8, stopped by stopMainPaletteEffectsButFades */
+    /* 0x5C */ s32 subPaletteEffect;  /* from startSubPaletteFlash, stopped by stopSubPaletteEffectsButFades */
+    /* 0x60 */ s32 mainPaletteEffect; /* from startMainPaletteFlash, stopped by stopMainPaletteEffectsButFades */
 };
 
 /* The Digimon guide's work block: the ids in each order (0xFFFE for one shown
@@ -419,7 +419,7 @@ struct DigimonGuideWork {
  * DIGIMON_GUIDE points to (made by openDigimonGuide, run by
  * tickDigimonGuide): a list of the SPECIES_COUNT Digimon ids in one of four
  * orders, scrolled eight rows at a time, a row's sprite shown only where the
- * Digimon's flag of func_020a0f98 is set, and the Digimon of the cursor's row
+ * Digimon's flag of getSpeciesFlag640 is set, and the Digimon of the cursor's row
  * as a battle character on each screen. Four tabs pick what the tab window
  * shows of it. */
 struct DigimonGuide {
@@ -452,14 +452,14 @@ struct DigimonGuide {
     /* 0x6A */ s16 maxScroll;
     /* 0x6C */ s16 tab; /* 0 to 3 */
     /* 0x6E */ s16 prevTab;
-    /* 0x70 */ void *unk70; /* from func_0204bef8 */
-    /* 0x74 */ void *unk74; /* from func_0204be5c */
+    /* 0x70 */ void *unk70; /* from collectSpeciesShortNames */
+    /* 0x74 */ void *unk74; /* from buildSpeciesNamePlaces */
     /* 0x78 */ s16 order;       /* the dial's, -1 to 3 */
-    /* 0x7A */ u8 chrChanged;   /* func_ov006_0229cb68 shows the cursor's Digimon again */
+    /* 0x7A */ u8 chrChanged;   /* updateGuideBattleCharacters shows the cursor's Digimon again */
     /* 0x7B */ u8 dialTurn;     /* 1 while L turns the dial, 2 while R does */
-    /* 0x7C */ u16 actorState;  /* func_ov006_0229c7bc's: 1 walks the cursor's Digimon in, 1001 out */
+    /* 0x7C */ u16 actorState;  /* tickGuideCursorActor's: 1 walks the cursor's Digimon in, 1001 out */
     /* 0x7E */ s16 slide;
-    /* 0x80 */ s16 unk80; /* func_020a0f58's count */
+    /* 0x80 */ s16 unk80; /* countSpeciesFlags7D0's count */
     /* 0x82 */ s16 seenCount;
     /* 0x84 */ s32 wait;
 };
@@ -470,12 +470,12 @@ struct DigivolveMenuKinds {
     u16 kinds[4];
 };
 /* The x and y offsets of the five sprites of the digivolution screen's tree
- * (func_ov006_0229393c), a pair for each. */
+ * (layoutDigivolveTree), a pair for each. */
 struct DigivolveOffsets {
     /* 0x0 */ s16 values[10];
 };
 /* The x and y offsets of the three next forms of the form selected
- * (func_ov006_02293f48), a pair for each. */
+ * (layoutDigivolveNextColumn), a pair for each. */
 struct DigivolveNextOffsets {
     /* 0x0 */ s16 values[6];
 };

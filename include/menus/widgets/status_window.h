@@ -39,9 +39,9 @@ struct StatusWindowView {
 };
 
 void drawStatusWindow(s16 index, struct StatusParams *params);
-s32 func_02058a24(void);
-void func_020587fc(s16 index);
+s32 getStatusWindowTileCount(void);
+void closeStatusWindow(s16 index);
 void freeStatusWindowSprites(s16 index);
-void func_02058590(s16 index, struct Digimon *digimon);
+void updateStatusWindow(s16 index, struct Digimon *digimon);
 
 #endif /* MENUS_WIDGETS_STATUS_WINDOW_H */

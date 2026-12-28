@@ -23,7 +23,7 @@
 /* The goods list's buttons' callback: moves its cursor and scroll bar by the
  * pad, the arrow sprites and the touch screen, and redraws the list and the
  * goods panel when either changes. */
-void func_ov005_0227f23c(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onResultsGoodsListButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct FarmGoodsList *list;
     struct Window *window;
     u16 keys;
@@ -93,10 +93,10 @@ void func_ov005_0227f23c(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 stopSubPaletteEffects(list->cursorEffect);
             }
             list->cursorEffect =
-                func_020839c8((s16) (list->cursor + ((list->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
+                startSubPaletteBlink((s16) (list->cursor + ((list->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
         }
-        func_ov005_0228b650(list->window, 0, list->scroll, list->unk3C, list->entries, list->unk64, 1,
-                            (u16) (list->palette + 1), (u16) list->unk33);
+        drawGoodsListRows(list->window, 0, list->scroll, list->unk3C, list->entries, list->unk64, 1, (u16) (list->palette + 1),
+                          (u16) list->unk33);
         setGoodsPanelGoods(getFarmGoodsIdAt(list->entries[list->scroll + list->cursor]));
     }
     if (list->scroll > 0) {
@@ -114,7 +114,7 @@ void func_ov005_0227f23c(s16 touched, s16 cursor, struct ButtonGroup *group) {
 /* Shows the goods of the farm with the id owner in the results screen's goods
  * list, from the given entry and row on: closes its buttons and cursor
  * effect, redraws its window and rows, and makes its buttons again. */
-void func_ov005_0227ef98(s32 owner, s16 scroll, s16 cursor) {
+void showResultsGoodsList(s32 owner, s16 scroll, s16 cursor) {
     struct FarmGoodsList *list;
     struct Window *window;
     struct Rect rect;
@@ -133,34 +133,34 @@ void func_ov005_0227ef98(s32 owner, s16 scroll, s16 cursor) {
     rect.y      = 0;
     rect.width  = 0x1F;
     rect.height = 0xE;
-    func_020a89f4(list->window, (s8) list->gfxSlot, rect, 0, 0);
+    drawWindowFrame20(list->window, (s8) list->gfxSlot, rect, 0, 0);
     list->owner  = owner;
     list->scroll = scroll;
     list->cursor = cursor;
     list->count  = countFarmGoods(owner);
     list->unk3C  = getFarmGoodsCapacity(owner);
     for (i = 0; i < 0x12; i++) {
-        func_ov005_0228c798(&list->unk64[i]);
+        freeSubSpriteSlot(&list->unk64[i]);
     }
-    func_ov005_0227ee88(owner, list->entries);
-    func_ov005_0228bb40(0, list->count, list->entries);
+    collectFarmGoodsEntries(owner, list->entries);
+    sortGoodsEntries(0, list->count, list->entries);
     if (list->unk3C != 0) {
-        list->inputTask = createButtonGroup(1, (s16) (list->cursor + 2), func_ov005_0227f23c);
-        func_020b139c(window->sprites[2], 8, list->inputTask);
-        func_020b139c(window->sprites[3], 8, list->inputTask);
+        list->inputTask = createButtonGroup(1, (s16) (list->cursor + 2), onResultsGoodsListButton);
+        addSpriteButton(window->sprites[2], 8, list->inputTask);
+        addSpriteButton(window->sprites[3], 8, list->inputTask);
         for (i = 0; i < 6 && i < list->count; i++) {
             addRectButton((s16) (window->x * 8), (s16) ((window->y + 1 + i * 2) * 8), 0xE0, 0x10, 0, list->inputTask);
         }
         list->cursorEffect =
-            func_020839c8((s16) (list->cursor + ((list->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
+            startSubPaletteBlink((s16) (list->cursor + ((list->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
     }
-    func_ov005_0228b650(list->window, 0, list->scroll, list->unk3C, list->entries, list->unk64, 1, (u16) (list->palette + 1),
-                        (u16) list->unk33);
+    drawGoodsListRows(list->window, 0, list->scroll, list->unk3C, list->entries, list->unk64, 1, (u16) (list->palette + 1),
+                      (u16) list->unk33);
 }
 
 /* Closes the results screen's goods list: frees its buttons, cursor effect,
  * sprites, window and graphics slot, and ends its task. */
-void func_ov005_0227eefc(void) {
+void closeResultsGoodsList(void) {
     struct FarmGoodsList *list;
     s32 i;
 
@@ -173,12 +173,12 @@ void func_ov005_0227eefc(void) {
         stopSubPaletteEffects(list->cursorEffect);
     }
     for (i = 0; i < 0x12; i++) {
-        func_ov005_0228c798(&list->unk64[i]);
+        freeSubSpriteSlot(&list->unk64[i]);
     }
     closeWindowAndClear(&list->window);
     releaseGfxSlot((s8) list->gfxSlot);
-    func_020a9844(1);
-    func_020a9844(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
     endTaskById(DIGIMON_LIST_TASK_ID);
     freeTextBank();
     DIGIMON_LIST_TASK_ID = 0;
@@ -186,7 +186,7 @@ void func_ov005_0227eefc(void) {
 
 /* Fills entries with the indexes of the goods of the farm with the id owner
  * and returns how many there are; the rest are -1. */
-s16 func_ov005_0227ee88(s32 owner, s8 *entries) {
+s16 collectFarmGoodsEntries(s32 owner, s8 *entries) {
     struct Farm *farm;
     s32 i;
     s32 count;
@@ -205,7 +205,7 @@ s16 func_ov005_0227ee88(s32 owner, s8 *entries) {
 
 /* The id of the goods under the cursor of the farm's goods list, 0 if
  * none. */
-s32 func_ov005_0227ee2c(void) {
+s32 getResultsGoodsSelection(void) {
     struct FarmGoodsList *list;
     s8 index;
 
@@ -224,7 +224,7 @@ s32 func_ov005_0227ee2c(void) {
 void openResults(void) {
     struct ResultsScreen *screen;
 
-    screen              = createTask(&func_ov005_0227dd28, 0x108);
+    screen              = createTask(&tickResultsScreenTask, 0x108);
     RESULTS_TASK_ID     = getTaskId(screen);
     screen->state       = 0;
     screen->wait        = 0;

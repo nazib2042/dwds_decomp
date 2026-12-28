@@ -64,7 +64,7 @@ struct FarmScreenTask {
 
 /* The farm screen's task: sets up the farm's map, pages and tabs, runs its menus, and cleans up
  * when it leaves. */
-void func_ov005_02292f48(void) {
+void tickFarmMenuScreenTask(void) {
     struct FarmScreenTask *task;
     struct FarmCommandTask *commandTask;
     struct Task0228e23c *listTask;
@@ -78,15 +78,15 @@ void func_ov005_02292f48(void) {
     switch (task->state) {
         case 0:
             task->farm = 0;
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             lockMainPalettes();
             lockSubPalettes();
-            func_020a3454(5);
+            setupDisplayModeScreens(5);
             setSubBgPriorities(1, 2, 0, 3);
-            func_020aa340(1, 2);
-            func_020aa308(0, 1);
-            func_ov005_02289b80();
+            setMainWindowBackgrounds(1, 2);
+            setSubWindowBackgrounds(0, 1);
+            initFarmScreenFonts();
             startMainActorTask();
             /* match depends on this assignment order: it gives the literal pool
              * entries their original order. */
@@ -106,15 +106,15 @@ void func_ov005_02292f48(void) {
             task->state++;
             break;
         case 1:
-            func_ov005_02292cfc((struct Task02292f48 *) task);
-            func_ov005_02292c28((struct Task02292f48 *) task);
+            loadFarmMenuBackdrop((struct Task02292f48 *) task);
+            loadFarmMenuBackgrounds((struct Task02292f48 *) task);
             openFarmPages(0, 0, 0);
             task->state = 0xC8;
         case 0xC8: {
             struct WindowParams params;
             struct Window *window;
 
-            task->gfxSlot      = func_020aa1a4(0x65, -1, 3);
+            task->gfxSlot      = loadSubFontFileSlot(0x65, -1, 3);
             params.flags       = 3;
             params.x           = 0;
             params.y           = 0;
@@ -129,7 +129,7 @@ void func_ov005_02292f48(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            task->window       = func_020a91c4(&params);
+            task->window       = createWindow(&params);
             window             = (struct Window *) getWindow(task->window);
             window->sprites[0] = createLoopingMainSprite(0x1D1, 0, 0x140, 9, 0, 0x40, 1, 1);
             window->sprites[1] = createLoopingMainSprite(0x1D2, 0, 0x140, 0xA, 0, 0x40, 1, 1);
@@ -152,7 +152,7 @@ void func_ov005_02292f48(void) {
                 fadeInSubPalette(0, 0x100, 0, 0, 4);
                 fadeInSubPalette(0x900, 0x100, 0, 0, 4);
                 fadeInSubPalette(0xA00, 0x300, 0, 0, 4);
-                data_021e5cc0 = createButtonGroup(0x50, task->page, func_ov005_02292dac);
+                data_021e5cc0 = createButtonGroup(0x50, task->page, onFarmPageTabButton);
                 addRectButton(0, 0, 0xD0, 0x48, 0, data_021e5cc0);
                 addRectButton(0x38, 0x40, 0xC8, 0x38, 0, data_021e5cc0);
                 addRectButton(0, 0x50, 0xD0, 0x58, 0, data_021e5cc0);
@@ -166,13 +166,13 @@ void func_ov005_02292f48(void) {
             if (isSubPaletteEffectRunning(-1) != 0) {
                 break;
             }
-            task->cursorEffects[0] = func_020839c8(0x99F, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
-            task->cursorEffects[1] = func_020839c8(0x9AF, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
-            task->cursorEffects[2] = func_020839c8(0x9BF, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
-            task->cursorEffects[3] = func_020839c8(0x935, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
+            task->cursorEffects[0] = startSubPaletteBlink(0x99F, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
+            task->cursorEffects[1] = startSubPaletteBlink(0x9AF, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
+            task->cursorEffects[2] = startSubPaletteBlink(0x9BF, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
+            task->cursorEffects[3] = startSubPaletteBlink(0x935, 1, 0x7FFF, 0x64, 1, 1, 0x2710);
             if (!(task->unk22 & 1)) {
-                task->mainEffect = func_02083ea8(0x22, 0xE, 6, 1, 0x2710);
-                task->subEffect  = func_02083e78(2, 0xE, 6, 1, 0x2710);
+                task->mainEffect = startMainPaletteFlash(0x22, 0xE, 6, 1, 0x2710);
+                task->subEffect  = startSubPaletteFlash(2, 0xE, 6, 1, 0x2710);
                 task->unk22 &= ~1;
             } else {
                 setFarmPage(task->farm, task->page);
@@ -230,7 +230,7 @@ void func_ov005_02292f48(void) {
             closeWindowAndClear(&task->window);
             releaseGfxSlot(task->gfxSlot);
             closeFarmPages();
-            commandTask         = (struct FarmCommandTask *) createTask(func_020b3614, 0x10F);
+            commandTask         = (struct FarmCommandTask *) createTask(tickFarmCommandTask, 0x10F);
             data_021e5cb4       = getTaskId(commandTask);
             data_021e5ca4       = -1;
             commandTask->state  = 0;
@@ -254,7 +254,7 @@ void func_ov005_02292f48(void) {
             closeWindowAndClear(&task->window);
             releaseGfxSlot(task->gfxSlot);
             closeFarmPages();
-            listTask        = (struct Task0228e23c *) createTask(func_ov005_0228e23c, 0x10F);
+            listTask        = (struct Task0228e23c *) createTask(tickFarmGoodsListTask, 0x10F);
             listTask->state = 0;
             listTask->wait  = 0;
             listTask->slot  = SAVE->farmOrder[0];
@@ -300,29 +300,29 @@ void func_ov005_02292f48(void) {
             closeFarmPages();
             freeTextBank();
             closeAllWindows();
-            func_ov005_02289b28();
-            func_020a95c0();
+            releaseFarmScreenGraphics();
+            freeAllGfxSlotBuffers();
             freeMainSprites();
             freeSubSprites();
             endMainActorTask();
-            func_0208577c(3, task->bg);
-            func_02085710(2, task->bg2);
-            func_02085710(3, task->bg3);
+            popMainVramToMark(3, task->bg);
+            popSubVramToMark(2, task->bg2);
+            popSubVramToMark(3, task->bg3);
             task->state++;
             break;
         case 0x2712:
             endTask(task);
             FARM_TASK_ID = 0;
             clearAllDigimonFlags(0x380);
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             break;
     }
 }
 
 /* The farm tabs' button callback: moves the cursor over the three tabs, sets the chosen page, or
  * sets 9999 on B. */
-void func_ov005_02292dac(s16 touched, s16 selected, struct ButtonGroup *group) {
+void onFarmPageTabButton(s16 touched, s16 selected, struct ButtonGroup *group) {
     struct FarmScreenTask *task;
     struct Window *window;
     u16 pressed;
@@ -368,27 +368,27 @@ void func_ov005_02292dac(s16 touched, s16 selected, struct ButtonGroup *group) {
 }
 
 /* Writes text of getFarmText in the window. */
-void func_ov005_02292d5c(u8 window, s32 text) {
-    func_020a6990(window, 1, 2, 0xB, 0xA, getFarmText(text), 0, 2, 0x100);
+void drawFarmTextInWindow(u8 window, s32 text) {
+    drawWindowText(window, 1, 2, 0xB, 0xA, getFarmText(text), 0, 2, 0x100);
 }
 
 /* Loads the background of entry 100 of data_0213537c. */
-void func_ov005_02292cfc(struct Task02292f48 *task) {
+void loadFarmMenuBackdrop(struct Task02292f48 *task) {
     struct BgGraphics gfx;
 
-    func_02086df4(100, (s32 *) &gfx);
-    task->bg = func_02085f34(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+    loadBgGraphicsEntry(100, (s32 *) &gfx);
+    task->bg = loadMainBgLayer(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
 }
 
 /* Loads the farm screen's two background graphics and creates its sprite. */
-void func_ov005_02292c28(struct Task02292f48 *taskArg) {
+void loadFarmMenuBackgrounds(struct Task02292f48 *taskArg) {
     struct FarmScreenTask *task = (struct FarmScreenTask *) taskArg;
     struct BgGraphics gfx;
 
-    func_02086df4(0x64, (s32 *) &gfx);
-    task->bg3 = func_02085eac(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
-    func_02086df4(0xC, (s32 *) &gfx);
-    task->bg2    = func_02085eac(&gfx, 2, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+    loadBgGraphicsEntry(0x64, (s32 *) &gfx);
+    task->bg3 = loadSubBgLayer(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
+    loadBgGraphicsEntry(0xC, (s32 *) &gfx);
+    task->bg2    = loadSubBgLayer(&gfx, 2, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
     task->sprite = createLoopingMainSprite(0x221, 0xA8, 0xB0, 8, 0, 0, 0, 0);
 }
 
@@ -406,7 +406,7 @@ void askExitFarm(void) {
             task->state = 500;
             break;
         case 500:
-            task->answer = func_020ac6b8();
+            task->answer = getMessageWindowResult();
             if (task->answer != -1) {
                 task->state = 10000;
             }
@@ -417,14 +417,14 @@ void askExitFarm(void) {
             } else {
                 data_021e5ca4 = 0;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             endTask(task);
             break;
     }
 }
 
 /* The task that opens the current farm's pages and tabs and then returns to its status panel. */
-void func_ov005_022929f4(void) {
+void tickFarmPagesReturnTask(void) {
     struct FarmTaskState *farm;
     struct FarmPickTask *task;
 
@@ -432,7 +432,7 @@ void func_ov005_022929f4(void) {
     task = (struct FarmPickTask *) getCurrentTask();
     switch (task->state) {
         case 0:
-            func_ov005_022890f0();
+            closeFarmStatusWindow();
             openFarmPages(data_ov005_022a1d0c, 3, 0);
             task->state++;
             break;
@@ -459,7 +459,7 @@ void func_ov005_022929f4(void) {
 
 /* The farm pick task that asks for a farm, fades out, loads the chosen farm's map and actors and
  * fades back in. */
-void func_ov005_02292750(void) {
+void tickFarmPickTask(void) {
     struct FarmTaskState *farm;
     struct FarmPickTask *task;
     struct FarmLayout *layout;
@@ -493,8 +493,8 @@ void func_ov005_02292750(void) {
                 break;
             }
             lockSubPalettes();
-            func_ov005_0228ac88();
-            func_ov005_0228a8b8();
+            freeFarmDigimonSubActors();
+            freeGoodsSubActors();
             endSubActorTask();
             stopSubMapTask();
             freeSubSprites();
@@ -509,9 +509,9 @@ void func_ov005_02292750(void) {
             farm->unk2A = layout->unk44[1] - 0x60;
             startSubMap();
             startSubActorTask();
-            func_ov005_02288bf0(farm->slot, farm->unk28, farm->unk2A);
-            func_ov005_0228a980((s8) farm->slot);
-            func_ov005_0228ad10((s8) farm->slot);
+            setupSubFarmMap(farm->slot, farm->unk28, farm->unk2A);
+            createGoodsSubActors((s8) farm->slot);
+            createFarmDigimonSubActors((s8) farm->slot);
             task->state++;
             break;
         case 0x1F7:

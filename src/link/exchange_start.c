@@ -15,7 +15,7 @@
 
 /* Draws one row of the exchange's list of Wi-Fi friends, at index, and
  * records in state which drawing of it is up. */
-void func_0206b0fc(struct LinkSession *session, s32 index, s32 *state) {
+void drawExchangeFriendRow(struct LinkSession *session, s32 index, s32 *state) {
     s16 positions[4];
     u8 *data;
     u8 *row;
@@ -29,32 +29,32 @@ void func_0206b0fc(struct LinkSession *session, s32 index, s32 *state) {
     positions[2] = session->work->unk17A[2];
     positions[3] = session->work->unk17A[3];
     if (hasScannedParent(index) != 0) {
-        data = (u8 *) func_020b5248(index);
+        data = (u8 *) getScannedParentBeacon(index);
         row  = data + 4;
         bit  = 1 << index;
         session->unk48 |= bit;
         if (*(s32 *) data == session->kind) {
             *(u16 *) (row + 0xA) = 0xFFFF;
-            if (func_0206e4d4((u16 *) row) != 0 && *(u64 *) (row + 0x2C) <= 0xE8D4A50FFF) {
+            if (isShortTextTerminated((u16 *) row) != 0 && *(u64 *) (row + 0x2C) <= 0xE8D4A50FFF) {
                 if (*state != 0) {
                     *state = 0;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, (s16) y, 0x18, 2);
+                    clearMainBgArea(4, (s16) y, 0x18, 2);
                     x = positions[index];
-                    func_02042ce8(4, (s16) y, (u16 *) row, 2, (u16) x, 0);
+                    drawMainBgTextWithFlags(4, (s16) y, (u16 *) row, 2, (u16) x, 0);
                     text = (u16 *) allocVramTransferData(0x1A);
-                    func_0209d168(*(u64 *) (row + 0x2C), 0xC, text, 1);
-                    func_02042d58(0xC, (s32) (s16) y, text, 2, (u16) (x + 0xA));
+                    formatNumber64(*(u64 *) (row + 0x2C), 0xC, text, 1);
+                    drawMainBgText(0xC, (s32) (s16) y, text, 2, (u16) (x + 0xA));
                 }
             } else {
                 session->unk48 &= ~bit;
                 if (*state != 1) {
                     *state = 1;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, (s16) y, 0x18, 2);
+                    clearMainBgArea(4, (s16) y, 0x18, 2);
                     x = positions[index];
-                    func_02042d58(4, (s16) y, data_02116968, 2, (u16) x);
-                    func_02042d58(0xC, (s32) (s16) y, data_02116968, 2, (u16) (x + 0xA));
+                    drawMainBgText(4, (s16) y, data_02116968, 2, (u16) x);
+                    drawMainBgText(0xC, (s32) (s16) y, data_02116968, 2, (u16) (x + 0xA));
                 }
             }
         } else {
@@ -62,10 +62,10 @@ void func_0206b0fc(struct LinkSession *session, s32 index, s32 *state) {
             if (*state != 2) {
                 *state = 2;
                 y      = index * 2 + 7;
-                func_02042ee0(4, (s16) y, 0x18, 2);
+                clearMainBgArea(4, (s16) y, 0x18, 2);
                 x = positions[index];
-                func_02042d58(4, (s16) y, data_0211695c, 2, (u16) x);
-                func_02042d58(0xC, (s32) (s16) y, data_02116984, 2, (u16) (x + 0xA));
+                drawMainBgText(4, (s16) y, data_0211695c, 2, (u16) x);
+                drawMainBgText(0xC, (s32) (s16) y, data_02116984, 2, (u16) (x + 0xA));
             }
         }
     } else {
@@ -73,17 +73,17 @@ void func_0206b0fc(struct LinkSession *session, s32 index, s32 *state) {
         if (*state != 3) {
             *state = 3;
             y      = index * 2 + 7;
-            func_02042ee0(4, (s16) y, 0x18, 2);
+            clearMainBgArea(4, (s16) y, 0x18, 2);
             x = positions[index];
-            func_02042d58(4, (s16) y, data_0211695c, 2, (u16) x);
-            func_02042d58(0xC, (s32) (s16) y, data_02116984, 2, (u16) (x + 0xA));
+            drawMainBgText(4, (s16) y, data_0211695c, 2, (u16) x);
+            drawMainBgText(0xC, (s32) (s16) y, data_02116984, 2, (u16) (x + 0xA));
         }
     }
 }
 
 /* Finds the partner's friend index in the Wi-Fi roster: the index whose
  * friend data matches friendData, or data_021b77dc over Wi-Fi. */
-s32 func_0206b020(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData) {
+s32 findPartnerFriendIndex(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData) {
     s32 i;
 
     if (DWC_CheckFriendKey() == 0) {
@@ -103,12 +103,12 @@ s32 func_0206b020(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData) {
     return -1;
 }
 
-/* Copies the partner's row of data_021db718 to dest, if func_0206b020 finds
+/* Copies the partner's row of data_021db718 to dest, if findPartnerFriendIndex finds
  * it. */
-void func_0206afe4(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData, void *dest) {
+void copyExchangePartnerRow(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData, void *dest) {
     s32 index;
 
-    index = func_0206b020(wifi, unk1, unk2, friendData);
+    index = findPartnerFriendIndex(wifi, unk1, unk2, friendData);
     if (index != -1) {
         MI_CpuCopy8(dest, data_021db718[index], sizeof(data_021db718[0]));
     }

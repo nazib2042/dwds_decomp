@@ -19,39 +19,39 @@
  * of its record. */
 #define SCRIPT_DIGIMON_FIRST 10000
 
-/* func_0208ebb4's and func_0208ed28's task: prints a text in the window of a
+/* runSubMessageTask's and runMainMessageTask's task: prints a text in the window of a
  * message window task, waits for the text to end and wakes its thread. */
 struct MessageTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
     /* 0x20 */ s32 wait;
-    /* 0x24 */ u16 flags; /* bit 0: style 6 for func_0209e9cc, else 2 */
-    /* 0x26 */ u16 text;  /* func_0209d6f8's id */
+    /* 0x24 */ u16 flags; /* bit 0: style 6 for startTextPrinter, else 2 */
+    /* 0x26 */ u16 text;  /* getTextBankText's id */
     /* 0x28 */ u16 nameText; /* the speaker's name, a message id */
     /* 0x2A */ u16 unk2A;
     /* 0x2C */ u8 unk2C[4];
     /* 0x30 */ u16 unk30;
     /* 0x32 */ u8 window;
-    /* 0x34 */ s32 printer; /* func_0209e9cc's */
+    /* 0x34 */ s32 printer; /* startTextPrinter's */
     /* 0x38 */ u16 thread;
     /* 0x3A */ u8 unk3A[0x2A];
     /* 0x64 */ u16 unk64;
 };
 
-void func_0208ed28(void);
-void func_0208ebb4(void);
-void func_0208ea60(struct MessageTask *task);
-void func_0208e90c(struct MessageTask *task);
-void func_0208e854(struct MessageTask *task);
-void func_0208e79c(struct MessageTask *task);
-void func_0208e660(struct MessageTask *task);
-void func_0208e524(struct MessageTask *task);
+void runMainMessageTask(void);
+void runSubMessageTask(void);
+void placeMainMessageMarker(struct MessageTask *task);
+void placeSubMessageMarker(struct MessageTask *task);
+void placeMainMessageSpeakerIcon(struct MessageTask *task);
+void placeSubMessageSpeakerIcon(struct MessageTask *task);
+void drawMainMessageSpeakerName(struct MessageTask *task);
+void drawSubMessageSpeakerName(struct MessageTask *task);
 void *getMessageText(s32 id);
-s32 func_0208e3b0(struct ScriptThread *thread);
-s32 func_0208e2d8(struct ScriptThread *thread);
-s32 func_0208e260(struct ScriptThread *thread);
-s32 func_0208e1e8(struct ScriptThread *thread);
-s32 func_0208e158(struct ScriptThread *thread);
-s32 func_0208e0c8(struct ScriptThread *thread);
+s32 cmdShowMainDigimonDialogue(struct ScriptThread *thread);
+s32 cmdShowSubDigimonDialogue(struct ScriptThread *thread);
+s32 cmdShowMainDigimonBankMessage(struct ScriptThread *thread);
+s32 cmdShowSubDigimonBankMessage(struct ScriptThread *thread);
+s32 cmdShowMainDigimonExtraMessage(struct ScriptThread *thread);
+s32 cmdShowSubDigimonExtraMessage(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_MESSAGE_H */

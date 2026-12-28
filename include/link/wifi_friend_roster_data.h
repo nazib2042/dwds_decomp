@@ -9,12 +9,12 @@
 
 extern u8 data_021db718[][12];
 
-s32 func_020736a4(u16 *text);
-void func_020736e0(struct FriendRosterList *list);
-void func_02073e70(s16 touched, s16 cursor, struct ButtonGroup *group);
+s32 isFriendRosterRowEmpty(u16 *text);
+void drawFriendRosterRows(struct FriendRosterList *list);
+void onFriendRosterListButton(s16 touched, s16 cursor, struct ButtonGroup *group);
 s16 getFriendRosterListCursor(void);
 s16 getFriendRosterListTop(void);
-s32 func_02073c0c(void);
+s32 getPickedFriendType(void);
 void *getPickedFriendRow(void);
 s64 getPickedFriendKey(void);
 s32 getFriendRosterListResult(void);

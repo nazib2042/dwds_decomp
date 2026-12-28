@@ -54,11 +54,11 @@ void tickLinkTransfer(void) {
     struct LinkTransfer *transfer;
     struct LinkPacket *packet;
 
-    if (func_020b599c() == 0) {
+    if (readLinkState() == 0) {
         return;
     }
     transfer = &LINK_TRANSFER;
-    if (func_020b640c() == 0) {
+    if (isLinkTransferReady() == 0) {
         return;
     }
     packet = (struct LinkPacket *) getSendPacket();

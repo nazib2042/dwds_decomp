@@ -75,9 +75,9 @@ extern u16 data_02138350[];
 extern u16 data_02138494[];
 extern u16 data_021385b0[];
 extern s16 data_021383f0[][2];
-extern s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots);
-extern s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots);
-extern s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots);
+extern s16 listAccessorySlots(struct EquipSlot **list, struct EquipSlot *slots);
+extern s16 listArmorSlots(struct EquipSlot **list, struct EquipSlot *slots);
+extern s16 listWeaponSlots(struct EquipSlot **list, struct EquipSlot *slots);
 
 /* match depends on u16 sprite ids and palettes: sprite_slots.h's s16
  * declaration would sign-extend them instead. */
@@ -85,7 +85,7 @@ s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 hand
 
 /* Moves the list's cursor and scroll with the pad or the touch screen, and
  * returns 1 when A or a tapped row picks one. */
-s32 func_020d5340(struct Shop *shop) {
+s32 handleShopListInput(struct Shop *shop) {
     u16 touched;
     u16 y;
     u16 x;
@@ -165,12 +165,12 @@ s32 func_020d5340(struct Shop *shop) {
             }
         }
     }
-    func_020d52c8(shop);
+    placeShopScrollThumb(shop);
     return 0;
 }
 
 /* Puts the scroll thumb (sprite 0x84) at the height of the list's scroll. */
-void func_020d52c8(struct Shop *shop) {
+void placeShopScrollThumb(struct Shop *shop) {
     u16 scroll;
 
     /* _s32_div_f ignores its third argument; passing shop->count keeps the
@@ -189,22 +189,22 @@ s32 isShopBackPressed(void) {
 }
 
 /* Writes the player's money in the shop's window. */
-void func_020d51a8(struct Shop *shop) {
+void drawShopMoney(struct Shop *shop) {
     u16 text[18];
     s32 money;
 
-    func_020a6808(shop->window, 6, 0xF, 6, 2, func_0209ec68(0x1A), 0xFC, 0xB, 3, 2, 0);
+    drawWindowTextBg3(shop->window, 6, 0xF, 6, 2, getSystemText(0x1A), 0xFC, 0xB, 3, 2, 0);
     text[0] = TEXT_UNKE9;
     money   = addMoney(0);
     formatNumber(money, 6, &text[1], 0);
     text[7] = TEXT_UNKE9;
     text[8] = 0x34;
     text[9] = TEXT_END;
-    func_020a6808(shop->window, 0xC, 0xF, 7, 2, text, 0x108, 0xB, 3, 2, 2);
+    drawWindowTextBg3(shop->window, 0xC, 0xF, 7, 2, text, 0x108, 0xB, 3, 2, 2);
 }
 
-/* Draws label index (func_0209ec68) in a window of its own on background 2. */
-void func_020d5108(s32 index) {
+/* Draws label index (getSystemText) in a window of its own on background 2. */
+void drawShopLabelWindow(s32 index) {
     struct TextWindow window;
 
     window.unk4   = 0;
@@ -216,9 +216,9 @@ void func_020d5108(s32 index) {
     window.unk1C  = (void *) -1;
     window.unk20  = (void *) -1;
     window.flags  = 0x80;
-    func_020a6b10(&window);
-    func_020a5338(&window, func_0209ec68(index), 0, 9999);
-    func_020a5d1c(0xB, 2, &window);
+    initTextCanvas(&window);
+    printTextToCanvas(&window, getSystemText(index), 0, 9999);
+    drawWindowImage(0xB, 2, &window);
     freeWindowImage(&window);
 }
 
@@ -226,32 +226,32 @@ void func_020d5108(s32 index) {
 void runEquipmentShop(struct Shop *shop) {
     switch (shop->state) {
         case 0:
-            func_020d4c18(shop);
+            initEquipmentShop(shop);
             break;
         case 1:
-            func_020d4b1c(shop);
+            fadeInEquipmentShop(shop);
             break;
         case 2:
-            func_020d4990(shop);
+            tickEquipmentShopMenu(shop);
             break;
         case 3:
-            func_020d44e4(shop);
+            tickEquipmentShopList(shop);
             break;
         case 4:
-            func_020d4314(shop);
+            tickEquipmentShopConfirm(shop);
             break;
         case 5:
-            func_020d4000(shop);
+            tickEquipmentShopResult(shop);
             break;
         case 6:
-            func_020d3e64(shop);
+            closeEquipmentShop(shop);
             break;
     }
 }
 
 /* The equipment shop's first state: loads its backgrounds, sprites and
  * windows, puts the Digimon in the shop, and goes to its fade in (state 1). */
-void func_020d4c18(struct Shop *shop) {
+void initEquipmentShop(struct Shop *shop) {
     struct Digimon *digimon;
     struct WindowParams window;
     struct ShopBg *loadBg;
@@ -295,7 +295,7 @@ void func_020d4c18(struct Shop *shop) {
             }
         }
         loadBg->unk2[0] = palette >> 4;
-        palette         = func_020d5d44(flags, palette, loadBg, params);
+        palette         = loadShopBackground(flags, palette, loadBg, params);
     }
     setSubBgOffset(1, 0, 0);
 
@@ -318,7 +318,7 @@ void func_020d4c18(struct Shop *shop) {
             }
         }
         loadBg->unk2[0] = palette >> 4;
-        palette         = func_020d5d44(flags, palette, loadBg, params2);
+        palette         = loadShopBackground(flags, palette, loadBg, params2);
     }
 
     sprite = data_021386a0;
@@ -348,9 +348,9 @@ void func_020d4c18(struct Shop *shop) {
         }
     }
 
-    func_020aa340(0, 1);
-    func_020aa308(0, 1);
-    shop->unk22 = func_020aa1a4(0x68, -1, 0xA);
+    setMainWindowBackgrounds(0, 1);
+    setSubWindowBackgrounds(0, 1);
+    shop->unk22 = loadSubFontFileSlot(0x68, -1, 0xA);
 
     window.flags    = 1;
     window.x        = 9;
@@ -366,7 +366,7 @@ void func_020d4c18(struct Shop *shop) {
     window.unk16    = 0x13C;
     window.unk18    = 0xFFFF;
     window.callback = NULL;
-    shop->window    = func_020a91c4(&window);
+    shop->window    = createWindow(&window);
 
     startMenuDisplaysTask();
     loadMainWindowFrameInSlot(3, 2);
@@ -377,28 +377,29 @@ void func_020d4c18(struct Shop *shop) {
     startMainActorTask();
     count = 0;
     for (i = 0; i < 10; i++) {
-        s32 id = func_020a2d98(i);
+        s32 id = getPartyDigimonId(i);
         if (id != 0) {
-            data_021f5cf0[count]  = id;
-            digimon               = getDigimon(id);
-            kind                  = (u16) func_020a3224(digimon->species);
-            shop->actors[count]   = func_020c8410(kind, data_021383f0[count][0], data_021383f0[count][1], (u16) (count + 2));
+            data_021f5cf0[count] = id;
+            digimon              = getDigimon(id);
+            kind                 = (u16) getSpeciesKey(digimon->species);
+            shop->actors[count] =
+                createMainActorInFreeSlot(kind, data_021383f0[count][0], data_021383f0[count][1], (u16) (count + 2));
             actor                 = getMainActor(shop->actors[count]);
             actor->unk80          = 1;
             actor->extra.priority = 2;
             count++;
         }
     }
-    func_020d5108(0x1D);
-    func_020d51a8(shop);
-    func_020d324c();
+    drawShopLabelWindow(0x1D);
+    drawShopMoney(shop);
+    buildEquipmentShopLists();
     shop->unk2E = 0;
     shop->state = 1;
     shop->step  = 0;
 }
 
 /* The equipment shop's fade in, then its menu (state 2). */
-void func_020d4b1c(struct Shop *shop) {
+void fadeInEquipmentShop(struct Shop *shop) {
     switch (shop->step) {
         case 0:
             shop->timer = SHOP_FADE_FRAMES;
@@ -420,7 +421,7 @@ void func_020d4b1c(struct Shop *shop) {
 
 /* The equipment shop's menu (state 2): buy, sell or leave; A or a tap picks
  * the choice under the cursor or on the shop's menu. */
-void func_020d4990(struct Shop *shop) {
+void tickEquipmentShopMenu(struct Shop *shop) {
     s32 action;
     u16 touched;
     u8 choice;
@@ -462,12 +463,12 @@ void func_020d4990(struct Shop *shop) {
         playSound(1);
         hideSlotSprite(0x81);
         if (shop->choice == 0) {
-            func_020d5108(0x1F);
+            drawShopLabelWindow(0x1F);
         } else if (shop->choice == 1) {
-            func_020d5108(0x20);
+            drawShopLabelWindow(0x20);
         }
         shop->cursor = 0;
-        func_020d2d34(shop);
+        refreshEquipmentShopList(shop);
         setSlotSpriteAnimation(0x8B, (u16) (shop->unk27 + 3));
         shop->state = 3;
         return;
@@ -488,7 +489,7 @@ void func_020d4990(struct Shop *shop) {
 /* The equipment shop's list (state 3): picks the entry under the cursor to buy
  * or sell, switches the equipment kind with L and R, and redraws the list when
  * the cursor moves. */
-void func_020d44e4(struct Shop *shop) {
+void tickEquipmentShopList(struct Shop *shop) {
     u16 text[8];
     s32 action;
     u8 entryIndex;
@@ -503,7 +504,7 @@ void func_020d44e4(struct Shop *shop) {
     money      = addMoney(0);
     if (isShopBackPressed() == 1) {
         action = 2;
-    } else if (func_020d5340(shop) == 1) {
+    } else if (handleShopListInput(shop) == 1) {
         action = 1;
     } else if (getPadPressed() & 0x200) {
         if (shop->unk27 != 0) {
@@ -521,8 +522,8 @@ void func_020d44e4(struct Shop *shop) {
         if (shop->choice == 0) {
             if (canAddItem(entry->id, 1) == 1) {
                 if (entry->price <= money) {
-                    func_0209d004();
-                    setTextArg(0, func_0209d5f4((s16) entry->id));
+                    clearTextArgs();
+                    setTextArg(0, getItemName((s16) entry->id));
                     formatNumber(entry->price, 6, text, 0);
                     text[6] = 0x34;
                     text[7] = TEXT_END;
@@ -545,8 +546,8 @@ void func_020d44e4(struct Shop *shop) {
             return;
         } else if (shop->choice == 1) {
             if (entry->unkC == 0 && entry->price > 0) {
-                func_0209d004();
-                setTextArg(0, func_0209d5f4((s16) entry->id));
+                clearTextArgs();
+                setTextArg(0, getItemName((s16) entry->id));
                 formatNumber(entry->price, 6, text, 0);
                 text[6] = 0x34;
                 text[7] = TEXT_END;
@@ -565,21 +566,21 @@ void func_020d44e4(struct Shop *shop) {
     }
     if (action == 2) {
         playSound(3);
-        func_020d5598(shop);
+        clearShopListRows(shop);
         restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
         hideSlotSprite(0x82);
         hideSlotSprite(0x83);
         hideSlotSprite(0x84);
-        func_020d5108(0x1D);
+        drawShopLabelWindow(0x1D);
         if (shop->choice == 0) {
-            func_020d27cc(shop);
+            clearEquipmentStockCount(shop);
         }
         for (i = 0; i < SHOP_DIGIMON_COUNT; i++) {
             hideSlotSprite(i + 2);
         }
         setShopDigimonAnimation(7, shop);
-        func_020d2910(shop);
+        closeShopEquipmentDisplay(shop);
         setSlotSpriteAnimation(0x8B, 6);
         showSlotSprite(0x81);
         shop->state = 2;
@@ -589,17 +590,17 @@ void func_020d44e4(struct Shop *shop) {
         restoreSubPalette((u8) (shop->cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
         hideSlotSprite(0x82);
-        func_020d2d34(shop);
+        refreshEquipmentShopList(shop);
         return;
     }
     if (entryIndex == shop->cursor + shop->scroll) {
         return;
     }
     playSound(0);
-    func_020d569c(shop->unk27, shop);
+    drawShopListRows(shop->unk27, shop);
     restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
     stopSubPaletteEffects(shop->cursorFlash);
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     if (shop->scroll != 0) {
         showSlotSprite(0x82);
     } else {
@@ -611,22 +612,22 @@ void func_020d44e4(struct Shop *shop) {
         hideSlotSprite(0x83);
     }
     if (shop->choice == 0) {
-        func_020d27d8(entry->id, shop);
+        drawEquipmentStockCount(entry->id, shop);
     }
-    func_020d2c5c(shop);
+    showEquippedDigimon(shop);
     showWhoCanEquip(entry->id, shop);
-    func_02052a98(0, entry->id);
+    setEquipmentDisplayItem(0, entry->id);
 }
 
 /* The equipment shop's confirmation (state 4): buys or sells the entry under
  * the cursor on yes, and goes back to the list on no. */
-void func_020d4314(struct Shop *shop) {
+void tickEquipmentShopConfirm(struct Shop *shop) {
     struct ShopEntry *entry;
     s32 answer;
     s32 message;
 
     if (isShopBackPressed() != 1) {
-        answer = func_020ac6b8();
+        answer = getMessageWindowResult();
         if (answer != 0) {
             if (answer != 1 && answer != 0x270F) {
                 return;
@@ -649,18 +650,18 @@ void func_020d4314(struct Shop *shop) {
                 message = 0xD2;
             }
             playSound(0xA);
-            func_020d51a8(shop);
-            func_0209d004();
-            setTextArg(0, func_0209d5f4((s16) entry->id));
-            func_020ac650((s16) message, -1, 2);
+            drawShopMoney(shop);
+            clearTextArgs();
+            setTextArg(0, getItemName((s16) entry->id));
+            showFarmMessageWindowText((s16) message, -1, 2);
             shop->state = 5;
             shop->step  = 0;
             return;
         }
     }
     playSound(3);
-    func_020ac6f8();
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    closeMessageWindow();
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     if (shop->scroll != 0) {
         showSlotSprite(0x82);
     } else {
@@ -677,7 +678,7 @@ void func_020d4314(struct Shop *shop) {
 /* The equipment shop's result message (state 5): waits for it to close, then
  * redraws the buy list or the sell list; when nothing is left to sell, clears
  * the shop's list. */
-void func_020d4000(struct Shop *shop) {
+void tickEquipmentShopResult(struct Shop *shop) {
     s32 i;
 
     switch (shop->step) {
@@ -701,10 +702,10 @@ void func_020d4000(struct Shop *shop) {
                 shop->timer--;
                 return;
             }
-            if (func_020ac6b8() != 0) {
+            if (getMessageWindowResult() != 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             shop->timer = 0x1E;
             shop->step++;
             dy.value      = 0;
@@ -719,38 +720,39 @@ void func_020d4000(struct Shop *shop) {
                 return;
             }
             if (shop->choice == 0) {
-                func_020d569c(shop->unk27, shop);
-                shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                drawShopListRows(shop->unk27, shop);
+                shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
                 shop->state       = 3;
-                func_020d27d8(SHOP_LIST[shop->cursor + shop->scroll].id, shop);
+                drawEquipmentStockCount(SHOP_LIST[shop->cursor + shop->scroll].id, shop);
                 return;
             }
             if (shop->choice == 1) {
                 if (shop->unk27 == 0) {
-                    shop->count = (u8) func_020d308c();
+                    shop->count = (u8) fillWeaponShopSellList();
                 } else if (shop->unk27 == 1) {
-                    shop->count = (u8) func_020d3004();
+                    shop->count = (u8) fillArmorShopSellList();
                 } else if (shop->unk27 == 2) {
-                    shop->count = (u8) func_020d2f7c();
+                    shop->count = (u8) fillAccessoryShopSellList();
                 }
                 if (shop->count != 0) {
                     shop->cursor = 0;
                     shop->scroll = 0;
-                    func_020d569c(shop->unk27, shop);
-                    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                    drawShopListRows(shop->unk27, shop);
+                    shop->cursorFlash =
+                        startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
                     hideSlotSprite(0x82);
                     if (shop->count > 6) {
                         showSlotSprite(0x83);
-                        func_020d52c8(shop);
+                        placeShopScrollThumb(shop);
                     } else {
                         hideSlotSprite(0x83);
                         hideSlotSprite(0x84);
                     }
-                    func_020d2c5c(shop);
+                    showEquippedDigimon(shop);
                     showWhoCanEquip(SHOP_LIST[shop->cursor].id, shop);
-                    func_02052a98(0, SHOP_LIST[shop->cursor].id);
+                    setEquipmentDisplayItem(0, SHOP_LIST[shop->cursor].id);
                 } else {
-                    func_020d5598(shop);
+                    clearShopListRows(shop);
                     hideSlotSprite(0x82);
                     hideSlotSprite(0x83);
                     hideSlotSprite(0x84);
@@ -758,7 +760,7 @@ void func_020d4000(struct Shop *shop) {
                         hideSlotSprite(i + 2);
                     }
                     setShopDigimonAnimation(7, shop);
-                    func_020d2910(shop);
+                    closeShopEquipmentDisplay(shop);
                 }
                 shop->state = 3;
             }
@@ -768,7 +770,7 @@ void func_020d4000(struct Shop *shop) {
 
 /* The equipment shop's last state: fades out, takes the shop down and ends its
  * task. */
-void func_020d3e64(struct Shop *shop) {
+void closeEquipmentShop(struct Shop *shop) {
     s32 i;
     struct ShopBg *bg;
 
@@ -805,9 +807,9 @@ void func_020d3e64(struct Shop *shop) {
             for (i = 0xFF; i >= 0; i--) {
                 releaseSlotSprite(i);
             }
-            func_020a98a8(2);
-            func_020a9844(2);
-            func_0207e6bc(1);
+            releaseMainGfxSlotsWithFile(2);
+            releaseSubGfxSlotsWithFile(2);
+            setShopClosed(1);
             endTask(getCurrentTask());
             shop->state = 7;
             break;
@@ -816,7 +818,7 @@ void func_020d3e64(struct Shop *shop) {
 
 /* Fills the first equipment shop's table (data_021f7128) with the equipment
  * whose kind and slot fit, 0x32 to 0xBA. */
-void func_020d3dac(void) {
+void fillFirstEquipmentShopTable(void) {
     struct ShopEntry *entry;
     u8 *data;
     u8 counts[8];
@@ -827,7 +829,7 @@ void func_020d3dac(void) {
         counts[j] = 0;
     }
     for (i = 0; i < 0x89; i++) {
-        data = func_020a142c((u16) (i + 0x32));
+        data = getEquipmentData((u16) (i + 0x32));
         if (data[3] > 7) {
             continue;
         }
@@ -844,7 +846,7 @@ void func_020d3dac(void) {
 
 /* Appends a quarter of the second equipment shop's table (data_021f6c28),
  * 0xBB to 0x162, with the equipment whose kind and slot fit. */
-void func_020d3cf4(s32 value) {
+void appendSecondEquipmentShopTable(s32 value) {
     struct ShopEntry *entry;
     u8 *data;
     s32 from;
@@ -858,7 +860,7 @@ void func_020d3cf4(s32 value) {
         to = 0xA8;
     }
     for (i = from; i < to; i++) {
-        data = func_020a142c((u16) (i + 0xBB));
+        data = getEquipmentData((u16) (i + 0xBB));
         if (data[3] > 7) {
             continue;
         }
@@ -875,20 +877,20 @@ void func_020d3cf4(s32 value) {
 
 /* Fills the two equipment shops' lists with their fixed ids and each one's
  * record. */
-void func_020d3c5c(void) {
+void fillEquipmentShopFixedLists(void) {
     struct ShopEntry *entry;
     u8 *data;
     u32 i;
 
     entry = data_021f68c8;
     for (i = 0; i < SHOP_EQUIPMENT_LIST_C; i++, entry++) {
-        data         = func_020a142c(data_02138494[i]);
+        data         = getEquipmentData(data_02138494[i]);
         entry->id    = data_02138494[i];
         entry->unk2  = *(s16 *) (data + 4);
         entry->price = *(u16 *) (data + 6);
     }
     for (i = 0; i < SHOP_EQUIPMENT_LIST_D; i++, entry++) {
-        data         = func_020a142c(data_021385b0[i]);
+        data         = getEquipmentData(data_021385b0[i]);
         entry->id    = data_021385b0[i];
         entry->unk2  = *(s16 *) (data + 4);
         entry->price = *(u16 *) (data + 6);
@@ -897,7 +899,7 @@ void func_020d3c5c(void) {
 
 /* Generates the two equipment shops' four lists of random slot picks from
  * their tables, for the first 19 and second 23 ids. */
-void func_020d3428(void) {
+void generateEquipmentShopLists(void) {
     u32 mode;
     s32 slot;
     u8 index;
@@ -925,7 +927,7 @@ void func_020d3428(void) {
     /* Each pass keeps its own table, row and j locals, and the first pass's
      * scan loop its own index: the compiler gives each live range its own
      * stack slot and registers (match depends on separate locals). */
-    mode  = func_020a0eb0();
+    mode  = getSaveUnk3E34();
     index = 0;
     for (i = 0; i < 3; i++) {
         ids[index++] = data_02138328[i];
@@ -979,7 +981,7 @@ void func_020d3428(void) {
             }
         }
     }
-    func_0207e5f4(0, ids);
+    setShopTable1Ids(0, ids);
     if (mode >= 2) {
         index = 0;
         for (i = 0; i < 3; i++) {
@@ -1030,7 +1032,7 @@ void func_020d3428(void) {
                 }
             }
         }
-        func_0207e5f4(1, ids);
+        setShopTable1Ids(1, ids);
     }
     index = 0;
     for (i = 0; i < 7; i++) {
@@ -1085,7 +1087,7 @@ void func_020d3428(void) {
             }
         }
     }
-    func_0207e5ac(0, ids);
+    setShopTable2Ids(0, ids);
     if (mode < 2) {
         return;
     }
@@ -1138,13 +1140,13 @@ void func_020d3428(void) {
             }
         }
     }
-    func_0207e5ac(1, ids);
+    setShopTable2Ids(1, ids);
 }
 
-/* Fills the two equipment shops' lists from the tables func_020d3dac and
- * func_020d3cf4 filled, with the ids of the lists func_0207e628 and
- * func_0207e5e0 hold. */
-void func_020d324c(void) {
+/* Fills the two equipment shops' lists from the tables fillFirstEquipmentShopTable and
+ * appendSecondEquipmentShopTable filled, with the ids of the lists getShopTable1Ids and
+ * getShopTable2Ids hold. */
+void buildEquipmentShopLists(void) {
     s32 j;
     s32 k;
     struct ShopEntry *row;
@@ -1157,11 +1159,11 @@ void func_020d324c(void) {
     s32 i;
     s32 found;
 
-    ids   = func_0207e628(func_0207e694());
+    ids   = getShopTable1Ids(getShopListKind());
     entry = data_021f6018;
-    func_0207e694();
+    getShopListKind();
     for (i = 0; i < 3; i++, ids++, entry++) {
-        data         = func_020a142c(*ids);
+        data         = getEquipmentData(*ids);
         entry->id    = *ids;
         entry->price = *(u16 *) (data + 6);
     }
@@ -1180,15 +1182,15 @@ void func_020d324c(void) {
             }
         }
     }
-    ids   = func_0207e5e0(func_0207e694());
+    ids   = getShopTable2Ids(getShopListKind());
     entry = data_021f6148;
-    func_0207e694();
+    getShopListKind();
     for (i = 0; i < 7; i++, ids++, entry++) {
-        data         = func_020a142c(*ids);
+        data         = getEquipmentData(*ids);
         entry->id    = *ids;
         entry->price = *(u16 *) (data + 6);
     }
-    func_0207e694();
+    getShopListKind();
     for (; i < 0x17; i++, ids++, entry++) {
         found = 0;
         for (j = 0, row2 = (struct ShopEntry *) data_021f6c28; j < 8; j++, row2 += 10) {
@@ -1206,9 +1208,9 @@ void func_020d324c(void) {
     }
 }
 
-/* Puts the equipment list data_021f6018 (func_020d324c) in the shop's list and
+/* Puts the equipment list data_021f6018 (buildEquipmentShopLists) in the shop's list and
  * returns its count. */
-s32 func_020d31ec(void) {
+s32 fillEquipmentShopListA(void) {
     s32 i;
     struct ShopEntryBytes *dst = (struct ShopEntryBytes *) SHOP_LIST;
     struct ShopEntryBytes *src = (struct ShopEntryBytes *) data_021f6018;
@@ -1219,14 +1221,14 @@ s32 func_020d31ec(void) {
     return SHOP_EQUIPMENT_LIST_A;
 }
 
-/* Puts the equipment list data_021f6148 (func_020d324c) in the shop's list and
+/* Puts the equipment list data_021f6148 (buildEquipmentShopLists) in the shop's list and
  * returns its count. */
-s32 func_020d3188(void) {
+s32 fillEquipmentShopListB(void) {
     struct ShopEntryBytes *dst = (struct ShopEntryBytes *) SHOP_LIST;
     struct ShopEntryBytes *src = (struct ShopEntryBytes *) data_021f6148;
     s32 i;
 
-    func_0207e694();
+    getShopListKind();
     for (i = 0; i < SHOP_EQUIPMENT_LIST_B; i++, dst++, src++) {
         *dst = *src;
     }
@@ -1235,13 +1237,13 @@ s32 func_020d3188(void) {
 
 /* Puts the first or the second equipment shop's list in the shop's list and
  * returns its count. */
-s32 func_020d3114(void) {
+s32 fillEquipmentShopList(void) {
     s32 i;
     struct ShopEntryBytes *dst = (struct ShopEntryBytes *) SHOP_LIST;
     struct ShopEntryBytes *src;
     s32 count;
 
-    if (func_0207e694() == 0) {
+    if (getShopListKind() == 0) {
         src   = (struct ShopEntryBytes *) data_021f68c8;
         count = SHOP_EQUIPMENT_LIST_C;
     } else {
@@ -1256,7 +1258,7 @@ s32 func_020d3114(void) {
 
 /* Puts the player's weapons in the shop's list at half their price and
  * returns their count. */
-s16 func_020d308c(void) {
+s16 fillWeaponShopSellList(void) {
     struct EquipSlot *list[EQUIP_STOCK_SIZE];
     struct EquipSlot *slot;
     s32 i;
@@ -1264,14 +1266,14 @@ s16 func_020d308c(void) {
     struct ShopEntry *entry;
     u32 price;
 
-    count = func_0205c3b4(list, WEAPON_STOCK);
+    count = listWeaponSlots(list, WEAPON_STOCK);
     entry = SHOP_LIST;
     for (i = 0; i < count; i++, entry++) {
         slot        = list[i];
         entry->id   = slot->item;
         entry->unk8 = slot->id;
         entry->unkC = slot->owner;
-        price       = *(u16 *) (func_020a142c(entry->id) + 6);
+        price       = *(u16 *) (getEquipmentData(entry->id) + 6);
         if (price != 0) {
             entry->price = price >> 1;
         } else {
@@ -1283,7 +1285,7 @@ s16 func_020d308c(void) {
 
 /* Puts the player's armor in the shop's list at half its price and returns
  * their count. */
-s16 func_020d3004(void) {
+s16 fillArmorShopSellList(void) {
     struct EquipSlot *list[EQUIP_STOCK_SIZE];
     struct EquipSlot *slot;
     s32 i;
@@ -1291,14 +1293,14 @@ s16 func_020d3004(void) {
     struct ShopEntry *entry;
     u32 price;
 
-    count = func_0205c2f4(list, ARMOR_STOCK);
+    count = listArmorSlots(list, ARMOR_STOCK);
     entry = SHOP_LIST;
     for (i = 0; i < count; i++, entry++) {
         slot        = list[i];
         entry->id   = slot->item;
         entry->unk8 = slot->id;
         entry->unkC = slot->owner;
-        price       = *(u16 *) (func_020a142c(entry->id) + 6);
+        price       = *(u16 *) (getEquipmentData(entry->id) + 6);
         if (price != 0) {
             entry->price = price >> 1;
         } else {
@@ -1310,7 +1312,7 @@ s16 func_020d3004(void) {
 
 /* Puts the player's accessories in the shop's list at half their price and
  * returns their count. */
-s16 func_020d2f7c(void) {
+s16 fillAccessoryShopSellList(void) {
     struct EquipSlot *list[EQUIP_STOCK_SIZE];
     struct EquipSlot *slot;
     s32 i;
@@ -1318,14 +1320,14 @@ s16 func_020d2f7c(void) {
     struct ShopEntry *entry;
     u32 price;
 
-    count = func_0205c22c(list, ACCESSORY_STOCK);
+    count = listAccessorySlots(list, ACCESSORY_STOCK);
     entry = SHOP_LIST;
     for (i = 0; i < count; i++, entry++) {
         slot        = list[i];
         entry->id   = slot->item;
         entry->unk8 = slot->id;
         entry->unkC = slot->owner;
-        price       = *(u16 *) (func_020a142c(entry->id) + 6);
+        price       = *(u16 *) (getEquipmentData(entry->id) + 6);
         if (price != 0) {
             entry->price = price >> 1;
         } else {
@@ -1337,33 +1339,33 @@ s16 func_020d2f7c(void) {
 
 /* Refreshes the equipment shop's list for the chosen kind and side; when the
  * list is empty, clears the rows and the Digimon shown. */
-void func_020d2d34(struct Shop *shop) {
+void refreshEquipmentShopList(struct Shop *shop) {
     s32 i;
 
     setSlotSpriteAnimation(0x8B, (u16) (shop->unk27 + 3));
     playSound(0xD);
     if (shop->choice == 0) {
         if (shop->unk27 == 0) {
-            shop->count = (u8) func_020d31ec();
+            shop->count = (u8) fillEquipmentShopListA();
         } else if (shop->unk27 == 1) {
-            shop->count = (u8) func_020d3188();
+            shop->count = (u8) fillEquipmentShopListB();
         } else if (shop->unk27 == 2) {
-            shop->count = (u8) func_020d3114();
+            shop->count = (u8) fillEquipmentShopList();
         }
     } else if (shop->choice == 1) {
         if (shop->unk27 == 0) {
-            shop->count = (u8) func_020d308c();
+            shop->count = (u8) fillWeaponShopSellList();
         } else if (shop->unk27 == 1) {
-            shop->count = (u8) func_020d3004();
+            shop->count = (u8) fillArmorShopSellList();
         } else if (shop->unk27 == 2) {
-            shop->count = (u8) func_020d2f7c();
+            shop->count = (u8) fillAccessoryShopSellList();
         }
     }
     if (shop->count != 0) {
         shop->cursor = 0;
         shop->scroll = 0;
-        func_020d569c(shop->unk27, shop);
-        shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+        drawShopListRows(shop->unk27, shop);
+        shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
         if (shop->count > 6) {
             showSlotSprite(0x83);
             showSlotSprite(0x84);
@@ -1372,34 +1374,34 @@ void func_020d2d34(struct Shop *shop) {
             hideSlotSprite(0x84);
         }
         if (shop->choice == 0) {
-            func_020d27d8(SHOP_LIST[shop->cursor].id, shop);
+            drawEquipmentStockCount(SHOP_LIST[shop->cursor].id, shop);
         }
-        func_020d2c5c(shop);
+        showEquippedDigimon(shop);
         showWhoCanEquip(SHOP_LIST[shop->cursor].id, shop);
         if (shop->unk2E == 0) {
-            func_020d2980(SHOP_LIST[shop->cursor].id, shop);
+            showShopEquipmentDisplay(SHOP_LIST[shop->cursor].id, shop);
             return;
         }
-        func_02052a98(0, SHOP_LIST[shop->cursor].id);
+        setEquipmentDisplayItem(0, SHOP_LIST[shop->cursor].id);
         return;
     }
-    func_020d5598(shop);
+    clearShopListRows(shop);
     hideSlotSprite(0x82);
     hideSlotSprite(0x83);
     hideSlotSprite(0x84);
     if (shop->choice == 0) {
-        func_020d27cc(shop);
+        clearEquipmentStockCount(shop);
     }
     for (i = 0; i < SHOP_DIGIMON_COUNT; i++) {
         hideSlotSprite(i + 2);
     }
     setShopDigimonAnimation(7, shop);
-    func_020d2910(shop);
+    closeShopEquipmentDisplay(shop);
 }
 
 /* Shows which of the Digimon in the shop have the entry under the cursor
  * equipped, or are its owner when selling. */
-void func_020d2c5c(struct Shop *shop) {
+void showEquippedDigimon(struct Shop *shop) {
     struct ShopEntry *entry;
     s32 id;
     s32 i;
@@ -1435,7 +1437,7 @@ void showWhoCanEquip(s32 item, struct Shop *shop) {
     struct Actor *actor;
     u8 *equipment;
 
-    equipment = func_020a142c(item);
+    equipment = getEquipmentData(item);
     count     = 0;
     for (i = 0; i < SHOP_DIGIMON_COUNT; i++) {
         if (data_021f5cf0[i] != 0) {
@@ -1457,7 +1459,7 @@ void showWhoCanEquip(s32 item, struct Shop *shop) {
 }
 
 /* How many of a piece of equipment the third equipment stock holds. */
-u8 func_020d2b20(s32 item) {
+u8 countWeaponStockItems(s32 item) {
     s32 i;
     u8 count;
     struct EquipSlot *slot;
@@ -1473,7 +1475,7 @@ u8 func_020d2b20(s32 item) {
 }
 
 /* How many of a piece of equipment the second equipment stock holds. */
-u8 func_020d2ac4(s32 item) {
+u8 countArmorStockItems(s32 item) {
     s32 i;
     u8 count;
     struct EquipSlot *slot;
@@ -1489,7 +1491,7 @@ u8 func_020d2ac4(s32 item) {
 }
 
 /* How many of a piece of equipment the first equipment stock holds. */
-u8 func_020d2a68(s32 item) {
+u8 countAccessoryStockItems(s32 item) {
     s32 i;
     u8 count;
     struct EquipSlot *slot;
@@ -1523,8 +1525,8 @@ void setShopDigimonAnimation(s16 animation, struct Shop *shop) {
     }
 }
 
-/* Shows func_02052c00's display of a piece of equipment in window unk25. */
-void func_020d2980(u16 item, struct Shop *shop) {
+/* Shows openEquipmentDisplay's display of a piece of equipment in window unk25. */
+void showShopEquipmentDisplay(u16 item, struct Shop *shop) {
     struct Params02052c00 params;
 
     params.item   = item;
@@ -1537,23 +1539,23 @@ void func_020d2980(u16 item, struct Shop *shop) {
     params.unkE   = SHOP_BGS[1].chars + 0x50;
     params.unk10  = 2;
     params.unk12  = 0;
-    func_02052c00(0, &params);
+    openEquipmentDisplay(0, &params);
     shop->unk2E = 1;
 }
 
-/* Takes down func_020d2980's display and clears its window. */
-void func_020d2910(struct Shop *shop) {
+/* Takes down showShopEquipmentDisplay's display and clears its window. */
+void closeShopEquipmentDisplay(struct Shop *shop) {
     freeEquipmentDisplaySprites(0);
     closeEquipmentDisplay(0);
     freeTextBank();
-    func_020a8a98(shop->unk25, 0, 0, 0xD, 0x10, 0);
-    func_020867fc(0, 0x12, 7, 0xD, 0x10, 0);
+    fillWindowMap24(shop->unk25, 0, 0, 0xD, 0x10, 0);
+    clearMainBgRect(0, 0x12, 7, 0xD, 0x10, 0);
     shop->unk2E = 0;
 }
 
 /* Writes label 0x1B and how many of a piece of equipment the shop's stock
  * holds in the shop's window. */
-void func_020d27d8(u16 item, struct Shop *shop) {
+void drawEquipmentStockCount(u16 item, struct Shop *shop) {
     u16 text[16];
     s32 count;
     s32 i;
@@ -1562,56 +1564,56 @@ void func_020d27d8(u16 item, struct Shop *shop) {
         text[i] = 0;
     }
     if (shop->unk27 == 0) {
-        count = func_020d2b20(item);
+        count = countWeaponStockItems(item);
     } else if (shop->unk27 == 1) {
-        count = func_020d2ac4(item);
+        count = countArmorStockItems(item);
     } else if (shop->unk27 == 2) {
-        count = func_020d2a68(item);
+        count = countAccessoryStockItems(item);
     }
-    func_020a68cc(shop->window, 6, 0x11, 6, 2, func_0209ec68(0x1B), 0x11C, 0xB, 3, 2, 0);
+    drawWindowTextBg2(shop->window, 6, 0x11, 6, 2, getSystemText(0x1B), 0x11C, 0xB, 3, 2, 0);
     text[0] = TEXT_UNKE9;
     text[1] = 0x81;
     formatNumber(count, 2, &text[2], 0);
     text[4] = TEXT_UNKE9;
     text[5] = TEXT_END;
-    func_020a68cc(shop->window, 0x10, 0x11, 3, 2, text, 0x128, 0xB, 3, 2, 2);
+    drawWindowTextBg2(shop->window, 0x10, 0x11, 3, 2, text, 0x128, 0xB, 3, 2, 2);
 }
 
-/* Clears what func_020d0f30 wrote. */
-void func_020d27cc(struct Shop *shop) {
-    func_020d0ef8(shop);
+/* Clears what drawItemStockCount wrote. */
+void clearEquipmentStockCount(struct Shop *shop) {
+    clearItemStockCount(shop);
 }
 
 /* The item shop (modes 2 and 3): runs its state. */
 void runItemShop(struct Shop *shop) {
     switch (shop->state) {
         case 0:
-            func_020d2354(shop);
+            initItemShop(shop);
             break;
         case 1:
-            func_020d2258(shop);
+            fadeInItemShop(shop);
             break;
         case 2:
-            func_020d1ffc(shop);
+            tickItemShopMenu(shop);
             break;
         case 3:
-            func_020d1c38(shop);
+            tickItemShopList(shop);
             break;
         case 4:
-            func_020d1760(shop);
+            tickItemShopQuantity(shop);
             break;
         case 5:
-            func_020d1478(shop);
+            tickItemShopResult(shop);
             break;
         case 6:
-            func_020d12dc(shop);
+            closeItemShop(shop);
             break;
     }
 }
 
 /* The item shop's first state: fills its catalogs once, then loads its
  * backgrounds, sprites and windows and goes to its fade in (state 1). */
-void func_020d2354(struct Shop *shop) {
+void initItemShop(struct Shop *shop) {
     struct WindowParams window;
     struct ShopBg *loadBg;
     u32 palette;
@@ -1659,7 +1661,7 @@ void func_020d2354(struct Shop *shop) {
             }
         }
         loadBg->unk2[0] = palette >> 4;
-        palette         = func_020d5d44(flags, palette, loadBg, params);
+        palette         = loadShopBackground(flags, palette, loadBg, params);
     }
     setSubBgOffset(1, 0, 0);
 
@@ -1682,7 +1684,7 @@ void func_020d2354(struct Shop *shop) {
             }
         }
         loadBg->unk2[0] = palette >> 4;
-        palette         = func_020d5d44(flags, palette, loadBg, params2);
+        palette         = loadShopBackground(flags, palette, loadBg, params2);
     }
 
     sprite = data_0213839c;
@@ -1712,9 +1714,9 @@ void func_020d2354(struct Shop *shop) {
         }
     }
 
-    func_020aa340(0, 1);
-    func_020aa308(0, 1);
-    shop->unk22 = func_020aa1a4(0x68, -1, 0xA);
+    setMainWindowBackgrounds(0, 1);
+    setSubWindowBackgrounds(0, 1);
+    shop->unk22 = loadSubFontFileSlot(0x68, -1, 0xA);
 
     window.flags    = 1;
     window.x        = 9;
@@ -1730,20 +1732,20 @@ void func_020d2354(struct Shop *shop) {
     window.unk16    = 0x13C;
     window.unk18    = 0xFFFF;
     window.callback = NULL;
-    shop->window    = func_020a91c4(&window);
+    shop->window    = createWindow(&window);
 
     startMenuDisplaysTask();
     loadMainWindowFrameInSlot(1, 2);
     shop->unk25 = createMenuWindow(1, 0, 0x11, 7);
-    func_020d5108(0x1D);
-    func_020d51a8(shop);
+    drawShopLabelWindow(0x1D);
+    drawShopMoney(shop);
     hideMainLayers(0x1F);
     shop->state = 1;
     shop->step  = 0;
 }
 
 /* The item shop's fade in, then its menu (state 2). */
-void func_020d2258(struct Shop *shop) {
+void fadeInItemShop(struct Shop *shop) {
     switch (shop->step) {
         case 0:
             shop->timer = SHOP_FADE_FRAMES;
@@ -1765,7 +1767,7 @@ void func_020d2258(struct Shop *shop) {
 
 /* The item shop's menu (state 2): buy, sell or leave; A or a tap picks the
  * choice under the cursor or on the shop's menu. */
-void func_020d1ffc(struct Shop *shop) {
+void tickItemShopMenu(struct Shop *shop) {
     s32 action;
     u16 touched;
     u8 choice;
@@ -1807,25 +1809,25 @@ void func_020d1ffc(struct Shop *shop) {
         if (shop->choice == 0) {
             shop->count = (u8) fillItemShopList();
         } else if (shop->choice == 1) {
-            shop->count = (u8) func_020d1144();
+            shop->count = (u8) fillItemShopSellList();
         }
         if (shop->count != 0) {
             shop->cursor = 0;
             shop->scroll = 0;
-            func_020d569c(0, shop);
-            shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+            drawShopListRows(0, shop);
+            shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
             if (shop->count > 6) {
                 showSlotSprite(0x83);
                 showSlotSprite(0x84);
             }
             hideSlotSprite(0x81);
             if (shop->choice == 0) {
-                func_020d5108(0x21);
+                drawShopLabelWindow(0x21);
             } else if (shop->choice == 1) {
-                func_020d5108(0x23);
+                drawShopLabelWindow(0x23);
             }
-            func_020d107c(SHOP_LIST[shop->cursor].id, shop);
-            func_020d0f30(shop, SHOP_LIST[shop->cursor].id);
+            showItemShopRecord(SHOP_LIST[shop->cursor].id, shop);
+            drawItemStockCount(shop, SHOP_LIST[shop->cursor].id);
             playSound(1);
             shop->state = 3;
         } else {

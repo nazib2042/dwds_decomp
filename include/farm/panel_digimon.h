@@ -12,16 +12,16 @@ extern s32 data_021e5cb0;
 struct ActorView;
 struct Digimon;
 
-void func_ov005_0227f688(void);
-void func_ov005_0227fbb8(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk33, u16 unk2C);
-void func_ov005_0227fd00(void);
-void func_ov005_0227fda8(struct Digimon *digimon);
-void func_ov005_0227fdd8(struct Digimon *digimon);
-void func_ov005_0227fe54(s32 digimon);
-void func_ov005_0227fe6c(s32 digimon);
-void func_ov005_0227fc64(void);
-void func_ov005_0227fe08(s32 digimon);
-void func_ov005_0227fe84(struct ActorView *view);
-void func_ov005_0227febc(void);
+void tickResultsGoodsListTask(void);
+void openResultsGoodsList(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk33, u16 unk2C);
+void closeFarmDigimonPanel(void);
+void showDigimonInFarmPanelB(struct Digimon *digimon);
+void showDigimonInFarmPanel(struct Digimon *digimon);
+void showDigimonInFarmPanelBById(s32 digimon);
+void showDigimonInFarmPanelById(s32 digimon);
+void closeFarmDigimonPanelB(void);
+void redrawDigimonInFarmPanel(s32 digimon);
+void endFarmActorView(struct ActorView *view);
+void tickFarmActorViewTask(void);
 
 #endif /* FARM_PANEL_DIGIMON_H */

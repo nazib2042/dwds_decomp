@@ -9,26 +9,26 @@
 
 extern s32 data_02119350[];
 
-/* The task of the experience screen (func_0209f2b0), as far as the code in C
+/* The task of the experience screen (runExperienceScreen), as far as the code in C
  * reads it. */
 struct ExpScreen {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
-    /* 0x20 */ struct Digimon *digimon; /* set by func_0209f980 */
+    /* 0x20 */ struct Digimon *digimon; /* set by openExperienceScreen */
     /* 0x24 */ s8 gfxSlots[3];
     /* 0x27 */ u8 unk27;
-    /* 0x28 */ u16 unk28;     /* freed with func_0208577c */
-    /* 0x2A */ u16 unk2A;     /* freed with func_02085710 */
+    /* 0x28 */ u16 unk28;     /* freed with popMainVramToMark */
+    /* 0x2A */ u16 unk2A;     /* freed with popSubVramToMark */
     /* 0x2C */ u8 windows[5];
     /* 0x31 */ s8 unk31;      /* freed with stopMainPaletteEffectsButFades */
     /* 0x32 */ s8 unk32;      /* freed with stopSubPaletteEffectsButFades */
 };
 
-void *func_0209ec68(s16 index);
-BOOL func_0209ed64(void);
-void func_0209ed80(u8 windowA, u8 windowB, u8 windowC, struct Digimon *digimon);
-void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon);
-void func_0209f2b0(void);
-void func_0209ec80(void);
+void *getSystemText(s16 index);
+BOOL isExperienceScreenOpen(void);
+void fillExperienceWindows(u8 windowA, u8 windowB, u8 windowC, struct Digimon *digimon);
+void drawExperienceStatus(u8 windowA, u8 windowB, struct Digimon *digimon);
+void runExperienceScreen(void);
+void closeExperienceScreen(void);
 
 #endif /* MENUS_EXPERIENCE_EXPERIENCE_SCREEN_H */

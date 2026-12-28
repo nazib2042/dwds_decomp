@@ -11,7 +11,7 @@
 
 /* Makes a main screen actor of a map character at a place, with its palette,
  * its animation frame and its second sprite. */
-void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
+void createMainActor(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     struct Actor *actor;
     struct MapAnimFile *animFile;
     s32 vram;
@@ -19,7 +19,7 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     if (index >= ACTOR_COUNT) {
         return;
     }
-    func_020c7060(index);
+    endMainActor(index);
     actor            = &MAIN_ACTORS[index];
     actor->x         = x;
     actor->y         = y;
@@ -29,20 +29,20 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->frameTime = 0;
     actor->flags |= ACTOR_ACTIVE;
     actor->unk8A     = 0;
-    vram             = func_020c6ecc(kind, palette);
+    vram             = loadMainActorGraphics(kind, palette);
     actor->unk86     = 0;
     actor->vramBlock = vram;
     actor->graphics  = data_021ebe58[data_02107f34[actor->kind].graphics];
-    func_020c6d50(kind);
+    loadActorAnim(kind);
     actor->animFile   = data_021eb4bc[data_02107f36[actor->kind][0]];
     actor->animFrame  = actor->animFile->frames;
     actor->unk2E      = actor->animFrame->width >> 1;
     actor->unk30      = actor->animFrame->height >> 1;
     actor->halfWidth  = actor->animFrame->width >> 1;
     actor->halfHeight = actor->animFrame->height >> 1;
-    func_020c6c88(kind, palette);
+    loadMainActorPalette(kind, palette);
     actor->unk98 = &data_021ed7f4[data_02107f38[actor->kind][0]];
-    func_020c6b3c(kind);
+    loadMapCharacterMask(kind);
     switch (actor->animFile->shape) {
         case 0:
             actor->shapeSize = 0;
@@ -84,7 +84,7 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
             actor->shapeSize = 0;
             break;
     }
-    actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+    actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
     actor->cell      = actor->animFrame->cell;
     actor->drawnCell = -1;
     actor->palette   = palette;
@@ -105,12 +105,12 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->extra.kind         = 0x26F + actor->animFile->unk2;
     actor->extra.animation    = 0;
     actor->extra.frameTime    = 0;
-    vram                      = func_020c6ecc(actor->extra.kind, 0x2F);
+    vram                      = loadMainActorGraphics(actor->extra.kind, 0x2F);
     actor->extra.unk2E        = 0;
     actor->extra.vramBlock    = vram;
-    func_020c6d50(actor->extra.kind);
-    func_020c6c88(actor->extra.kind, 0x2F);
-    func_020c6b3c(actor->extra.kind);
+    loadActorAnim(actor->extra.kind);
+    loadMainActorPalette(actor->extra.kind, 0x2F);
+    loadMapCharacterMask(actor->extra.kind);
     actor->extra.graphics  = data_021ebe58[data_02107f34[actor->extra.kind].graphics];
     actor->extra.animFile  = data_021eb4bc[data_02107f36[actor->extra.kind][0]];
     actor->extra.animFrame = actor->extra.animFile->frames;
@@ -156,7 +156,7 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
             actor->extra.shapeSize = 0;
             break;
     }
-    actor->extra.animFrame = func_020c6734(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
+    actor->extra.animFrame = getActorAnimationFrame(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
     actor->extra.cell      = actor->extra.animFrame->cell;
     actor->extra.drawnCell = -1;
     actor->extra.palette   = 0x2F;
@@ -170,7 +170,7 @@ void func_020c79fc(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
 
 /* Makes a sub screen actor of a map character at a place, with its palette,
  * its animation frame and its second sprite. */
-void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
+void createSubActor(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     struct Actor *actor;
     struct MapAnimFile *animFile;
     s32 vram;
@@ -178,7 +178,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     if (index >= ACTOR_COUNT) {
         return;
     }
-    func_020c6fb8(index);
+    endSubActor(index);
     actor            = &SUB_ACTORS[index];
     actor->x         = x;
     actor->y         = y;
@@ -188,20 +188,20 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->frameTime = 0;
     actor->flags |= ACTOR_ACTIVE;
     actor->unk8A     = 0;
-    vram             = func_020c6de0(kind, palette);
+    vram             = loadSubActorGraphics(kind, palette);
     actor->unk86     = 0;
     actor->vramBlock = vram;
     actor->graphics  = data_021ebe58[data_02107f34[actor->kind].graphics];
-    func_020c6d50(kind);
+    loadActorAnim(kind);
     actor->animFile   = data_021eb4bc[data_02107f36[actor->kind][0]];
     actor->animFrame  = actor->animFile->frames;
     actor->unk2E      = actor->animFrame->width >> 1;
     actor->unk30      = actor->animFrame->height >> 1;
     actor->halfWidth  = actor->animFrame->width >> 1;
     actor->halfHeight = actor->animFrame->height >> 1;
-    func_020c6bc0(kind, palette);
+    loadSubActorPalette(kind, palette);
     actor->unk98 = &data_021ed7f4[data_02107f38[actor->kind][0]];
-    func_020c6b3c(kind);
+    loadMapCharacterMask(kind);
     switch (actor->animFile->shape) {
         case 0:
             actor->shapeSize = 0;
@@ -243,7 +243,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
             actor->shapeSize = 0;
             break;
     }
-    actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+    actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
     actor->cell      = actor->animFrame->cell;
     actor->drawnCell = -1;
     actor->palette   = palette;
@@ -264,12 +264,12 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
     actor->extra.kind         = 0x26F + actor->animFile->unk2;
     actor->extra.animation    = 0;
     actor->extra.frameTime    = 0;
-    vram                      = func_020c6de0(actor->extra.kind, 0x2F);
+    vram                      = loadSubActorGraphics(actor->extra.kind, 0x2F);
     actor->extra.unk2E        = 0;
     actor->extra.vramBlock    = vram;
-    func_020c6d50(actor->extra.kind);
-    func_020c6bc0(actor->extra.kind, 0x2F);
-    func_020c6b3c(actor->extra.kind);
+    loadActorAnim(actor->extra.kind);
+    loadSubActorPalette(actor->extra.kind, 0x2F);
+    loadMapCharacterMask(actor->extra.kind);
     actor->extra.graphics  = data_021ebe58[data_02107f34[actor->extra.kind].graphics];
     actor->extra.animFile  = data_021eb4bc[data_02107f36[actor->extra.kind][0]];
     actor->extra.animFrame = actor->extra.animFile->frames;
@@ -315,7 +315,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
             actor->extra.shapeSize = 0;
             break;
     }
-    actor->extra.animFrame = func_020c6734(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
+    actor->extra.animFrame = getActorAnimationFrame(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
     actor->extra.cell      = actor->extra.animFrame->cell;
     actor->extra.drawnCell = -1;
     actor->extra.palette   = 0x2F;
@@ -328,7 +328,7 @@ void func_020c7520(s32 kind, s32 x, s32 y, s32 palette, u32 index) {
 }
 
 /* Sets the flags of the main screen's actor at index to the given ones, and
- * starts what its new mode needs: leading, following or func_020c4c70. */
+ * starts what its new mode needs: leading, following or startMainActorAnimate. */
 void setMainActorFlags(u32 index, s32 flags) {
     struct Actor *actor;
     u32 mode;
@@ -356,13 +356,13 @@ void setMainActorFlags(u32 index, s32 flags) {
             startActorFollowing(actor);
             break;
         case 0x50:
-            func_020c4c70(actor->index);
+            startMainActorAnimate(actor->index);
             break;
     }
 }
 
 /* Sets the flags of the sub screen's actor at index to the given ones, and
- * starts what its new mode needs: leading, following or func_020c4bd4. */
+ * starts what its new mode needs: leading, following or startSubActorAnimate. */
 void setSubActorFlags(u32 index, s32 flags) {
     struct Actor *actor;
     u32 mode;
@@ -390,13 +390,13 @@ void setSubActorFlags(u32 index, s32 flags) {
             startActorFollowing(actor);
             break;
         case 0x50:
-            func_020c4bd4(actor->index);
+            startSubActorAnimate(actor->index);
             break;
     }
 }
 
 /* Adds flags to the main screen's actor at index, and starts what a new mode
- * needs: leading, following or func_020c4c70. */
+ * needs: leading, following or startMainActorAnimate. */
 void addMainActorFlags(u32 index, s32 flags) {
     struct Actor *actor;
     u32 mode;
@@ -424,13 +424,13 @@ void addMainActorFlags(u32 index, s32 flags) {
             startActorFollowing(actor);
             break;
         case 0x50:
-            func_020c4c70(actor->index);
+            startMainActorAnimate(actor->index);
             break;
     }
 }
 
 /* Adds flags to the sub screen's actor at index, and starts what a new mode
- * needs: leading, following or func_020c4bd4. */
+ * needs: leading, following or startSubActorAnimate. */
 void addSubActorFlags(u32 index, s32 flags) {
     struct Actor *actor;
     u32 mode;
@@ -458,7 +458,7 @@ void addSubActorFlags(u32 index, s32 flags) {
             startActorFollowing(actor);
             break;
         case 0x50:
-            func_020c4bd4(actor->index);
+            startSubActorAnimate(actor->index);
             break;
     }
 }
@@ -495,7 +495,7 @@ void deleteMainActors(void) {
 
     i = 0;
     do {
-        func_020c7060(i);
+        endMainActor(i);
         i++;
     } while (i < ACTOR_COUNT);
 }
@@ -506,7 +506,7 @@ void deleteSubActors(void) {
 
     i = 0;
     do {
-        func_020c6fb8(i);
+        endSubActor(i);
         i++;
     } while (i < ACTOR_COUNT);
 }

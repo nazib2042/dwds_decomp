@@ -16,7 +16,7 @@
 /* Command 0x33: goes on if a global variable shares a bit with a value, and
  * jumps ahead otherwise. The variable is the operand's low 12 bits, not an
  * operand of the globals' range, so the read lands past the globals. */
-s32 func_0208ff08(struct ScriptThread *thread) {
+s32 cmdJumpUnlessGlobalSharesBit(struct ScriptThread *thread) {
     u16 *pc;
     s16 var;
     s32 value;
@@ -33,7 +33,7 @@ s32 func_0208ff08(struct ScriptThread *thread) {
 }
 
 /* Command 0x34: the same, going on if the value or the variable is nonzero. */
-s32 func_0208fe94(struct ScriptThread *thread) {
+s32 cmdJumpUnlessGlobalOrValueSet(struct ScriptThread *thread) {
     u16 *pc;
     s16 var;
     s32 value;
@@ -51,7 +51,7 @@ s32 func_0208fe94(struct ScriptThread *thread) {
 
 /* Command 0x35: jumps ahead and waits for the next frame if the variable
  * holds a value, read as by command 0x33. */
-s32 func_0208fe14(struct ScriptThread *thread) {
+s32 cmdJumpIfGlobalEqualsAndWait(struct ScriptThread *thread) {
     u16 *pc   = thread->pc;
     s16 var   = pc[1] & 0xFFF;
     s32 value = resolveOperand(thread, (s16) pc[2]);
@@ -66,7 +66,7 @@ s32 func_0208fe14(struct ScriptThread *thread) {
 
 /* Command 0x8C: draws a random number below the second operand into the local
  * variable of the first. */
-s32 func_0208fdd8(struct ScriptThread *thread) {
+s32 cmdRandomToVar(struct ScriptThread *thread) {
     s16 var;
 
     var               = readOperand(thread);
@@ -74,15 +74,15 @@ s32 func_0208fdd8(struct ScriptThread *thread) {
     return 1;
 }
 
-/* Command 0x8D: starts func_020a7bac's task with two operands and sleeps until
- * it ends (func_0208fc90). */
-s32 func_0208fd5c(struct ScriptThread *thread) {
+/* Command 0x8D: starts openMarkerTextBox's task with two operands and sleeps until
+ * it ends (waitForMarkerTextBoxTask). */
+s32 cmdOpenMarkerTextBox(struct ScriptThread *thread) {
     s16 a = readOperand(thread);
     s16 b = readOperand(thread);
     struct ThreadWaitTask *task;
 
-    func_020a7bac(a, 0xFFFF, 0xFFFF, b, 0);
-    task         = createTask(func_0208fc90, 0xF000);
+    openMarkerTextBox(a, 0xFFFF, 0xFFFF, b, 0);
+    task         = createTask(waitForMarkerTextBoxTask, 0xF000);
     task->state  = 0;
     task->thread = thread->index;
     suspendScriptThread(thread->index);
@@ -90,26 +90,26 @@ s32 func_0208fd5c(struct ScriptThread *thread) {
 }
 
 /* Command 0x8F: the same with a third operand, given plus one. */
-s32 func_0208fccc(struct ScriptThread *thread) {
+s32 cmdOpenMarkerTextBoxWithMode(struct ScriptThread *thread) {
     s16 a = readOperand(thread);
     s16 b = readOperand(thread);
     s16 c = readOperand(thread);
     struct ThreadWaitTask *task;
 
-    func_020a7bac(a, 0xFFFF, 0xFFFF, b, c + 1);
-    task         = createTask(func_0208fc90, 0xF000);
+    openMarkerTextBox(a, 0xFFFF, 0xFFFF, b, c + 1);
+    task         = createTask(waitForMarkerTextBoxTask, 0xF000);
     task->state  = 0;
     task->thread = thread->index;
     suspendScriptThread(thread->index);
     return 0;
 }
 
-/* Wakes its thread once func_020a7bac's task has ended. */
-void func_0208fc90(void) {
+/* Wakes its thread once openMarkerTextBox's task has ended. */
+void waitForMarkerTextBoxTask(void) {
     struct ThreadWaitTask *task;
 
     task = (struct ThreadWaitTask *) getCurrentTask();
-    if (func_020a7538() != 0) {
+    if (isMarkerTextBoxOpen() != 0) {
         return;
     }
     wakeScriptThread(getScriptThread((u8) task->thread)->index);
@@ -118,14 +118,14 @@ void func_0208fc90(void) {
 
 /* Starts a main screen sprite task for an actor and sleeps the thread until
  * it ends. */
-s32 func_0208fbe8(struct ScriptThread *thread) {
+s32 cmdStartMainActorTimedSprite(struct ScriptThread *thread) {
     s16 anim;
     struct Rect rect;
     struct TimedSpriteTask *task;
 
     anim = readOperand(thread);
-    func_020b1888(&rect, readOperand(thread));
-    task         = createTask(func_0208fae8, 0xF000);
+    getMainActorRect(&rect, readOperand(thread));
+    task         = createTask(runTimedMainSpriteTask, 0xF000);
     task->state  = 0;
     task->thread = thread->index;
     task->frames = 0x46;
@@ -136,14 +136,14 @@ s32 func_0208fbe8(struct ScriptThread *thread) {
 }
 
 /* The same on the sub screen, with a sound. */
-s32 func_0208fb38(struct ScriptThread *thread) {
+s32 cmdStartSubActorTimedSprite(struct ScriptThread *thread) {
     s16 anim;
     struct Rect rect;
     struct TimedSpriteTask *task;
 
     anim = readOperand(thread);
-    func_020b17b4(&rect, readOperand(thread));
-    task         = createTask(func_0208fa98, 0xF000);
+    getSubActorRect(&rect, readOperand(thread));
+    task         = createTask(runTimedSubSpriteTask, 0xF000);
     task->state  = 0;
     task->thread = thread->index;
     task->frames = 0x46;
@@ -156,7 +156,7 @@ s32 func_0208fb38(struct ScriptThread *thread) {
 
 /* Frees command 0x8E's main screen sprite once its frames are over, and wakes
  * the thread. */
-void func_0208fae8(void) {
+void runTimedMainSpriteTask(void) {
     struct TimedSpriteTask *task;
 
     task         = (struct TimedSpriteTask *) getCurrentTask();
@@ -170,7 +170,7 @@ void func_0208fae8(void) {
 }
 
 /* The same for command 0xCF's sub screen sprite. */
-void func_0208fa98(void) {
+void runTimedSubSpriteTask(void) {
     struct TimedSpriteTask *task;
 
     task         = (struct TimedSpriteTask *) getCurrentTask();
@@ -199,7 +199,7 @@ s32 cmdStartThread(struct ScriptThread *thread) {
 /* Command 0x91: starts a thread and puts its index into a local variable. The
  * thread starts at the operand itself, not at an offset of the event
  * scripts. */
-s32 func_0208fa20(struct ScriptThread *thread) {
+s32 cmdStartThreadFromOperand(struct ScriptThread *thread) {
     s32 var;
     s32 pc;
 
@@ -235,7 +235,7 @@ s32 cmdStartChildThread(struct ScriptThread *thread) {
 
 /* Command: starts a child thread on an event script in the operand's child
  * slot, and copies the parent's screen sprites to it. */
-s32 func_0208f908(struct ScriptThread *thread) {
+s32 cmdStartChildThreadWithSprites(struct ScriptThread *thread) {
     s16 slot;
     u8 index;
     u16 *script;
@@ -271,7 +271,7 @@ s32 cmdWaitForChildSlot(struct ScriptThread *thread) {
 }
 
 /* Command 0x95: waits until a thread is in use. */
-s32 func_0208f8a8(struct ScriptThread *thread) {
+s32 cmdWaitForScriptThreadUsed(struct ScriptThread *thread) {
     if (isScriptThreadUsed((u8) readOperand(thread)) != 1) {
         thread->pc -= 2;
         return 0;
@@ -280,19 +280,19 @@ s32 func_0208f8a8(struct ScriptThread *thread) {
 }
 
 /* Command 0x96: fades the sub screen's palettes in. */
-s32 func_0208f888(struct ScriptThread *thread) {
-    func_0208f7f8(0, 4);
+s32 cmdFadeMainScreenPalettesIn(struct ScriptThread *thread) {
+    fadeMainScreenPalettesIn(0, 4);
     return 1;
 }
 
 /* Command 0x97: fades the main screen's palettes in. */
-s32 func_0208f868(struct ScriptThread *thread) {
-    func_0208f788(0, 4);
+s32 cmdFadeSubScreenPalettesIn(struct ScriptThread *thread) {
+    fadeSubScreenPalettesIn(0, 4);
     return 1;
 }
 
 /* Fades the sub screen's palettes in (fadeInMainPalette). */
-void func_0208f7f8(s16 interval, s16 step) {
+void fadeMainScreenPalettesIn(s16 interval, s16 step) {
     fadeInMainPalette(0, 0x100, 0, interval, step);
     fadeInMainPalette(0x900, 0x100, 0, interval, step);
     fadeInMainPalette(0xA00, 0x310, 0, interval, step);
@@ -300,7 +300,7 @@ void func_0208f7f8(s16 interval, s16 step) {
 }
 
 /* Fades the main screen's palettes in (fadeInSubPalette). */
-void func_0208f788(s16 interval, s16 step) {
+void fadeSubScreenPalettesIn(s16 interval, s16 step) {
     fadeInSubPalette(0, 0x100, 0, interval, step);
     fadeInSubPalette(0x900, 0x100, 0, interval, step);
     fadeInSubPalette(0xA00, 0x310, 0, interval, step);
@@ -308,19 +308,19 @@ void func_0208f788(s16 interval, s16 step) {
 }
 
 /* Command 0x163: fades the sub screen's palettes in at a given pace. */
-s32 func_0208f754(struct ScriptThread *thread) {
+s32 cmdFadeMainPaletteInPaced(struct ScriptThread *thread) {
     s16 interval;
 
     interval = readOperand(thread);
-    func_0208f7f8(interval, readOperand(thread));
+    fadeMainScreenPalettesIn(interval, readOperand(thread));
     return 1;
 }
 
 /* Command 0x164: fades the main screen's palettes in at a given pace. */
-s32 func_0208f720(struct ScriptThread *thread) {
+s32 cmdFadeSubPaletteInPaced(struct ScriptThread *thread) {
     s16 interval;
 
     interval = readOperand(thread);
-    func_0208f788(interval, readOperand(thread));
+    fadeSubScreenPalettesIn(interval, readOperand(thread));
     return 1;
 }

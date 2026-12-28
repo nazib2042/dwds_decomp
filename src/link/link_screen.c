@@ -51,7 +51,7 @@ struct LinkPartnerRow {
     /* 0x1A */ u8 unk1A[2];
     /* 0x1C */ s32 unk1C; /* the save's unk1E0 */
     /* 0x20 */ struct FriendData friendData;
-    /* 0x2C */ s64 key; /* func_020b50f0's */
+    /* 0x2C */ s64 key; /* getWifiFriendKey's */
 };
 
 /* The link beacon's unk18 data: the session's kind and its own row. */
@@ -87,7 +87,7 @@ void runLinkSession(void) {
 
     session = (struct LinkSession *) getCurrentTask();
     save    = (struct LinkSaveView *) &data_021db5f8;
-    func_02042e78();
+    emptyBgLinkHook();
     if (session->state >= 0x32) {
         if ((DISPLAY_FLAGS & 0x10) != 0) {
             DISPLAY_FLAGS &= ~0x10;
@@ -97,7 +97,7 @@ void runLinkSession(void) {
         DISPLAY_FLAGS &= ~0x10;
     }
     if (session->state != 0x236e) {
-        func_020b551c();
+        tickLinkStateMachine();
     }
     switch (session->state) {
         case 0:
@@ -109,23 +109,23 @@ void runLinkSession(void) {
             setSubBgOffset(1, 0, 0);
             setSubBgOffset(2, 0, 0);
             setSubBgOffset(3, 0, 0);
-            func_020aa308(2, 1);
-            func_020aa340(2, 1);
+            setSubWindowBackgrounds(2, 1);
+            setMainWindowBackgrounds(2, 1);
             loadLinkScreenFonts();
             session->state++;
             break;
         case 1:
             showMainLinkIcon(0, 0);
-            func_02042a6c(&session->work->bgs[1], 0x72, 0, 0);
-            func_02042aa8(&session->work->bgs[0], 0x72, 0, 0);
-            session->unk50 = func_02083e78(1, 0xC, 6, 1, 10000);
-            session->unk54 = func_02083e78(0x11, 8, 6, 1, 10000);
-            session->unk58 = func_02083ea8(1, 0xC, 6, 1, 10000);
-            session->unk5C = func_02083ea8(0x11, 8, 6, 1, 10000);
+            loadSubBgGraphicsDefault(&session->work->bgs[1], 0x72, 0, 0);
+            loadMainBgGraphicsDefault(&session->work->bgs[0], 0x72, 0, 0);
+            session->unk50 = startSubPaletteFlash(1, 0xC, 6, 1, 10000);
+            session->unk54 = startSubPaletteFlash(0x11, 8, 6, 1, 10000);
+            session->unk58 = startMainPaletteFlash(1, 0xC, 6, 1, 10000);
+            session->unk5C = startMainPaletteFlash(0x11, 8, 6, 1, 10000);
             session->state = 0xA;
             break;
         case 0xA:
-            func_0206e38c(session);
+            stepLinkStartPrompt(session);
             break;
         case 0xB:
             session->state = *(u16 *) &session->unk34;
@@ -139,7 +139,7 @@ void runLinkSession(void) {
             session->unk3C = 0;
             break;
         case 0x14:
-            func_0206e160(session);
+            stepLinkSaveAndLeavePrompt(session);
             break;
         case 0x15:
             session->state = 0x28;
@@ -157,7 +157,7 @@ void runLinkSession(void) {
             session->unk36 = 0;
             break;
         case 0x29:
-            func_02042918(&session->work->bgs[2], 0x71, 1, 0xA, 0, 0, 0, 1, 0x1F, 0x17, 0x20, 0x20);
+            loadMainBgGraphicsEntry(&session->work->bgs[2], 0x71, 1, 0xA, 0, 0, 0, 1, 0x1F, 0x17, 0x20, 0x20);
             G2_SetBlendAlpha(2, 0x21, 8, 8);
             session->work->unk14C[0] = createMainSprite(0x3F7, 0x18, 0x20, 3, 0);
             addMainSpriteFlags(session->work->unk14C[0], 0x10);
@@ -191,7 +191,7 @@ void runLinkSession(void) {
             result = func_020b75f4();
             if (result != 1) {
                 if (result == 9 || result == 10) {
-                    func_020b5980();
+                    freeLinkAndResetState();
                     session->state = 0x32;
                     session->unk36 = 0;
                 }
@@ -201,20 +201,20 @@ void runLinkSession(void) {
             }
             break;
         case 0x32:
-            func_020878d4();
-            if (session->unk36++ > 0xF0 || func_020b599c() == 1) {
+            clearDisplayFlag2();
+            if (session->unk36++ > 0xF0 || readLinkState() == 1) {
                 if (func_020b75e4() == 3) {
-                    func_020b5954();
+                    enterLinkShutdownState();
                     session->state = 0x236e;
                     session->unk36 = 0;
                 } else {
-                    func_0207270c(2, 0);
+                    dispatchLinkMode(2, 0);
                     session->unk36 = 0;
                 }
                 break;
             }
-            if (func_020b599c() == 0) {
-                func_0207270c(0, 0);
+            if (readLinkState() == 0) {
+                dispatchLinkMode(0, 0);
                 session->state++;
                 session->unk36 = 0;
             }
@@ -225,8 +225,8 @@ void runLinkSession(void) {
                 session->state = 0x2332;
                 break;
             }
-            if (func_020b599c() == 1 || func_020b75e4() != 0) {
-                func_0207270c(2, 0);
+            if (readLinkState() == 1 || func_020b75e4() != 0) {
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x32;
                 break;
@@ -237,25 +237,25 @@ void runLinkSession(void) {
             }
             break;
         case 0x3c:
-            func_020878d4();
+            clearDisplayFlag2();
             if (session->unk78 != 0) {
                 session->unk36 = 0;
                 session->state = 0x2332;
                 break;
             }
-            if (session->unk36++ > 0xF0 || func_020b599c() == 1) {
+            if (session->unk36++ > 0xF0 || readLinkState() == 1) {
                 if (func_020b75e4() == 3) {
-                    func_020b5954();
+                    enterLinkShutdownState();
                     session->state = 0x236e;
                     session->unk36 = 0;
                 } else {
-                    func_0207270c(2, 0);
+                    dispatchLinkMode(2, 0);
                     session->unk36 = 0;
                 }
                 break;
             }
-            if (func_020b599c() == 0) {
-                func_0207270c(0, 0);
+            if (readLinkState() == 0) {
+                dispatchLinkMode(0, 0);
                 session->state++;
                 session->unk36 = 0;
             }
@@ -266,8 +266,8 @@ void runLinkSession(void) {
                 session->state = 0x2332;
                 break;
             }
-            if (func_020b599c() == 1 || func_020b75e4() != 0) {
-                func_0207270c(2, 0);
+            if (readLinkState() == 1 || func_020b75e4() != 0) {
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x3c;
                 break;
@@ -279,12 +279,12 @@ void runLinkSession(void) {
             break;
         case 0x46:
             if (session->unk36++ > 0x78) {
-                func_0207270c(2, 0);
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x32;
                 break;
             }
-            if (func_020b599c() == 2) {
+            if (readLinkState() == 2) {
                 clearMainSpriteFlags(session->work->unk14C[0], 0x10);
                 switch (session->kind) {
                     case LINK_KIND(LINK_TRADE):
@@ -303,7 +303,7 @@ void runLinkSession(void) {
                         setMainSpriteAnim(session->work->unk14C[0], 4, -1);
                         break;
                 }
-                func_0207270c(5, 0);
+                dispatchLinkMode(5, 0);
                 session->state++;
                 session->unk36 = 0;
             }
@@ -314,19 +314,19 @@ void runLinkSession(void) {
                 session->state = 0x2332;
                 break;
             }
-            if (func_020b599c() == 1 || func_020b75e4() != 0) {
-                func_0207270c(2, 0);
+            if (readLinkState() == 1 || func_020b75e4() != 0) {
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x32;
                 break;
             }
             if (session->unk36++ > 0x78) {
-                func_0207270c(2, 0);
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x32;
                 break;
             }
-            if (func_020b599c() == 6) {
+            if (readLinkState() == 6) {
                 openLinkList(session);
                 if (session->work->unk14C[1] == -1) {
                     session->work->unk14C[1] = createMainSprite(0x3F6, 0xA8, 0x94, 4, 0);
@@ -338,12 +338,12 @@ void runLinkSession(void) {
             break;
         case 0xB4:
             if (session->unk36++ > 0xF0) {
-                func_0207270c(2, 0);
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x3C;
                 break;
             }
-            if (func_020b599c() == 2) {
+            if (readLinkState() == 2) {
                 clearMainSpriteFlags(session->work->unk14C[0], 0x10);
                 switch (session->kind) {
                     case LINK_KIND(LINK_TRADE):
@@ -362,7 +362,7 @@ void runLinkSession(void) {
                         setMainSpriteAnim(session->work->unk14C[0], 4, -1);
                         break;
                 }
-                func_0207270c(3, 0);
+                dispatchLinkMode(3, 0);
                 session->state++;
                 session->unk36 = 0;
             }
@@ -373,19 +373,19 @@ void runLinkSession(void) {
                 session->state = 0x2332;
                 break;
             }
-            if (func_020b599c() == 1 || func_020b75e4() != 0) {
-                func_0207270c(2, 0);
+            if (readLinkState() == 1 || func_020b75e4() != 0) {
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x3C;
                 break;
             }
             if (session->unk36++ > 0x78) {
-                func_0207270c(2, 0);
+                dispatchLinkMode(2, 0);
                 session->unk36 = 0;
                 session->state = 0x3C;
                 break;
             }
-            if (func_020b599c() == 4) {
+            if (readLinkState() == 4) {
                 session->state++;
                 session->unk36 = 0;
             }
@@ -405,10 +405,10 @@ void runLinkSession(void) {
                 session->state = 0x2332;
                 break;
             }
-            switch (func_020b65a0()) {
+            switch (getPartnerLinkAid()) {
                 case 0:
-                    if (func_020b599c() == 6) {
-                        func_0206f5bc(session, session->unk74);
+                    if (readLinkState() == 6) {
+                        drawLinkStatusRow(session, session->unk74);
                         session->unk74 = 0;
                     }
                     break;
@@ -422,7 +422,7 @@ void runLinkSession(void) {
             session->step  = 0;
             break;
         case 0x52:
-            func_0207270c(0xB, 0);
+            dispatchLinkMode(0xB, 0);
             session->state = 0x78;
             session->unk36 = 0;
             session->step  = 0;
@@ -433,13 +433,13 @@ void runLinkSession(void) {
             session->step  = 0;
             break;
         case 0x55:
-            func_0207270c(0xB, 0);
+            dispatchLinkMode(0xB, 0);
             session->state = 0x64;
             session->unk36 = 0;
             session->step  = 0;
             break;
         case 0x56:
-            func_0207270c(0xB, 0);
+            dispatchLinkMode(0xB, 0);
             session->state = 0x6E;
             session->unk36 = 0;
             session->step  = 0;
@@ -453,13 +453,13 @@ void runLinkSession(void) {
             session->step  = 0;
             break;
         case 0x5a:
-            if (func_020b599c() == 6) {
+            if (readLinkState() == 6) {
                 choice  = session->choice;
-                partner = (struct LinkPartnerRow *) ((u8 *) func_020b5248(choice[0] - 1) + 4);
+                partner = (struct LinkPartnerRow *) ((u8 *) getScannedParentBeacon(choice[0] - 1) + 4);
                 memcpy(session->unk24, partner, 0x34);
                 session->unk4C = ((struct LinkPartnerRow *) session->unk24)->unk19;
-                func_02042ee0(0, 0, 0x20, 0x18);
-                func_0207270c(6, choice[0] - 1);
+                clearMainBgArea(0, 0, 0x20, 0x18);
+                dispatchLinkMode(6, choice[0] - 1);
                 freeMainSprite(session->work->unk14C[1]);
                 session->work->unk14C[1] = -1;
                 session->unk74           = 1;
@@ -508,13 +508,13 @@ void runLinkSession(void) {
             session->unk36 = 0;
             break;
         case 0x82:
-            func_0206e7e0(session);
+            openTrainingChoicePrompt(session);
             session->state = 0x8C;
             break;
         case 0x8c:
             break;
         case 0x8d:
-            if (session->unk4C == 0 && (func_0209ff28() >= 1 || func_020a3418() >= 0x28)) {
+            if (session->unk4C == 0 && (countDigimonWithStatus2Or4() >= 1 || countKeptDigimon() >= 0x28)) {
                 session->state = 0x96;
             } else {
                 session->state = 0xB4;
@@ -529,7 +529,7 @@ void runLinkSession(void) {
             break;
         case 0x97:
             if ((getPadPressed() & PAD_BUTTON_A) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 session->state++;
             }
             break;
@@ -576,12 +576,12 @@ void runLinkSession(void) {
             break;
         case 0xad:
             if ((getPadPressed() & PAD_BUTTON_A) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 session->state++;
             }
             break;
         case 0xae:
-            func_0204252c(&session->work->bgs[2], 1, 0xA, 0, 0, 0, 1, 0x1F, 0x17, 0x20, 0x20);
+            putMainBgGraphics(&session->work->bgs[2], 1, 0xA, 0, 0, 0, 1, 0x1F, 0x17, 0x20, 0x20);
             G2_SetBlendAlpha(2, 0x21, 8, 8);
             session->work->unk14C[0] = createMainSprite(0x3F7, 0x18, 0x20, 3, 0);
             addMainSpriteFlags(session->work->unk14C[0], 0x10);
@@ -597,16 +597,16 @@ void runLinkSession(void) {
                 session->state = 0x2332;
                 break;
             }
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 session->unk36 = 0;
                 session->state = 0x14A;
                 addMainSpriteFlags(session->work->unk14C[0], 0x10);
                 openFarmMessage(0xE8, 1, 8, 5, 5, 6);
                 break;
             }
-            switch (func_020b65a0()) {
+            switch (getPartnerLinkAid()) {
                 case 0:
-                    if (func_020b599c() == 8) {
+                    if (readLinkState() == 8) {
                         ((struct LinkPartnerRow *) session->unk20)->name   = save->playerName;
                         ((struct LinkPartnerRow *) session->unk20)->rank   = save->unk3E34;
                         ((struct LinkPartnerRow *) session->unk20)->score  = save->unk3E38;
@@ -619,19 +619,19 @@ void runLinkSession(void) {
                         if (!isLinkTransferBusy()) {
                             startLinkTransfer((s32) session->unk20, 0x34, 1);
                         }
-                        func_0206f55c(session, session->unk74);
+                        printLinkSystemText(session, session->unk74);
                         session->unk74 = 0;
                         if ((getPadPressed() & PAD_BUTTON_B) != 0 || isSpriteTapped((u16) session->work->unk15C[1]) != 0) {
                             session->state = 0x140;
                         }
-                    } else if (func_020b599c() == 9) {
+                    } else if (readLinkState() == 9) {
                         session->state = 0x136;
                     }
                     break;
                 case 1:
-                    if (func_020b599c() == 4) {
-                        func_0206f4b4(session);
-                        func_0206f74c(session, session->unk74);
+                    if (readLinkState() == 4) {
+                        readSessionLinkPacket(session);
+                        updateSessionBeacon(session, session->unk74);
                         session->unk74 = 0;
                         if ((getPadPressed() & PAD_BUTTON_B) != 0 || isSpriteTapped((u16) session->work->unk15C[1]) != 0) {
                             closeLinkPrompt(session);
@@ -644,7 +644,7 @@ void runLinkSession(void) {
         case 0x14a:
             if ((getPadPressed() & (PAD_BUTTON_A | PAD_BUTTON_B)) != 0 ||
                 isSpriteTapped((u16) session->work->unk15C[1]) != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 setMainSpriteFlags(session->work->unk14C[0], 1);
                 session->unk36 = 0;
                 session->state = 0x320;
@@ -658,7 +658,7 @@ void runLinkSession(void) {
                     flag           = 1;
                     break;
                 case LINK_KIND(LINK_TRAINING):
-                    if (session->unk4C == 1 && func_0209fedc(session->unk24->unk1C) == 0) {
+                    if (session->unk4C == 1 && hasDigimonRecordUnk10C(session->unk24->unk1C) == 0) {
                         session->state = 0xAA;
                     } else {
                         session->state = 0x1F4;
@@ -679,23 +679,23 @@ void runLinkSession(void) {
                     break;
             }
             if (flag != 0) {
-                switch (func_020b65a0()) {
+                switch (getPartnerLinkAid()) {
                     case 0:
                         break;
                     case 1:
-                        func_0207270c(4, 0);
+                        dispatchLinkMode(4, 0);
                         break;
                 }
             }
             session->unk36 = 0;
             break;
         case 0x140:
-            switch (func_020b65a0()) {
+            switch (getPartnerLinkAid()) {
                 case 0:
                     break;
                 case 1:
                     if (session->unk4A == 1) {
-                        func_0207270c(0xB, 0);
+                        dispatchLinkMode(0xB, 0);
                     }
                     break;
             }
@@ -704,26 +704,26 @@ void runLinkSession(void) {
             break;
         case 0x1f4:
             session->unk74 = 1;
-            func_02071d34();
+            freeLinkSessionResources();
             session->state = 0x1FE;
             break;
         case 0x1fe:
-            if (func_020b599c() == 1 || session->unk78 != 0) {
+            if (readLinkState() == 1 || session->unk78 != 0) {
                 session->state = 0x233c;
-            } else if (func_020b65a0() != 0 && countLinkedConsoles() == 1) {
+            } else if (getPartnerLinkAid() != 0 && countLinkedConsoles() == 1) {
                 session->state = 0x233c;
             }
             break;
         case 0x208:
             session->unk74 = 1;
-            func_02071d34();
+            freeLinkSessionResources();
             session->state = 0x212;
             break;
         case 0x212:
             break;
         case 0x21c:
             session->unk74 = 1;
-            func_02071d34();
+            freeLinkSessionResources();
             session->state = 0x226;
             break;
         case 0x226:
@@ -732,16 +732,16 @@ void runLinkSession(void) {
             if (session->unk36++ < 8) {
                 break;
             }
-            if (func_020b65a0() == 0) {
-                func_02042ee0(8, 0x10, 0x16, 2);
-                func_02042d58(8, 0x10, func_0209cd08(0x48), 0, session->work->unk178);
+            if (getPartnerLinkAid() == 0) {
+                clearMainBgArea(8, 0x10, 0x16, 2);
+                drawMainBgText(8, 0x10, getMenuHelpText(0x48), 0, session->work->unk178);
             }
             session->unk74 = 1;
             session->state++;
             session->unk36 = 0;
             break;
         case 0x321:
-            result = func_020b65a0();
+            result = getPartnerLinkAid();
             switch (result) {
                 case 0:
                     session->unk36 = 0;
@@ -753,7 +753,7 @@ void runLinkSession(void) {
             }
             break;
         case 0x258:
-            func_0206da48(session);
+            stepBattleLinkExchange(session);
             break;
         case 0x259:
             session->state = 0x208;
@@ -788,15 +788,15 @@ void runLinkSession(void) {
             session->state++;
             break;
         case 0x2bd:
-            if (func_020b50ac((s32) data_021db618, (s32) ((struct LinkPartnerRow *) session->unk24)->key,
-                              (s32) (((struct LinkPartnerRow *) session->unk24)->key >> 32)) == 3) {
-                func_020b5128((struct WifiData *) data_021db618, session->unk24->unk20);
+            if (addWifiFriendByKey((s32) data_021db618, (s32) ((struct LinkPartnerRow *) session->unk24)->key,
+                                   (s32) (((struct LinkPartnerRow *) session->unk24)->key >> 32)) == 3) {
+                addWifiFriendData((struct WifiData *) data_021db618, session->unk24->unk20);
             }
             /* match depends on loading the key's high word directly: reading it
              * through the 64-bit field makes mwcc use r4 instead of r3. */
-            func_0206afe4((struct WifiData *) data_021db618, (s32) ((struct LinkPartnerRow *) session->unk24)->key,
-                          (s32) * (s32 *) ((u8 *) session->unk24 + 0x30),
-                          (s32) ((struct LinkPartnerRow *) session->unk24)->friendData.bytes, session->unk24);
+            copyExchangePartnerRow((struct WifiData *) data_021db618, (s32) ((struct LinkPartnerRow *) session->unk24)->key,
+                                   (s32) * (s32 *) ((u8 *) session->unk24 + 0x30),
+                                   (s32) ((struct LinkPartnerRow *) session->unk24)->friendData.bytes, session->unk24);
             setTextArg(0, session->unk24);
             openFarmMessage(0xAA, 1, 8, 5, 5, 6);
             session->state++;
@@ -809,7 +809,7 @@ void runLinkSession(void) {
             break;
         case 0x2bf:
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             session->state++;
             break;
         case 0x2c0:
@@ -825,7 +825,7 @@ void runLinkSession(void) {
             break;
         case 0x2c1:
             if ((getPadPressed() & PAD_BUTTON_A) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 session->state++;
             }
             break;
@@ -865,15 +865,15 @@ void runLinkSession(void) {
             break;
         case 0x2333:
             openFarmMessage(0x81, 1, 8, 5, 5, 6);
-            func_0207270c(2, 0);
+            dispatchLinkMode(2, 0);
             session->unk3C = 0;
             session->state++;
             break;
         case 0x2334:
             if ((getPadPressed() & PAD_BUTTON_A) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
-                func_02071d34();
-                func_02071b28(3);
+                closeMessageWindow();
+                freeLinkSessionResources();
+                setLinkSessionResultCode(3);
                 session->state = 0x2364;
             }
             break;
@@ -881,30 +881,30 @@ void runLinkSession(void) {
             session->state++;
             break;
         case 0x233d:
-            func_02071b28(3);
-            func_0207270c(2, 0);
+            setLinkSessionResultCode(3);
+            dispatchLinkMode(2, 0);
             session->unk3C = 0;
             session->state = 0x2364;
             break;
         case 0x2346:
-            func_02071d34();
+            freeLinkSessionResources();
             session->state++;
             break;
         case 0x2347:
-            func_02071b28(2);
-            func_0207270c(2, 0);
+            setLinkSessionResultCode(2);
+            dispatchLinkMode(2, 0);
             session->unk3C = 0;
             session->state = 0x2364;
             break;
         case 0x235a:
-            func_02071d34();
-            func_02071b28(2);
+            freeLinkSessionResources();
+            setLinkSessionResultCode(2);
             session->state = 0x2364;
             break;
         case 0x2364:
             break;
         case 0x270f:
-            if (func_020b599c() == 0) {
+            if (readLinkState() == 0) {
                 endTask(session);
             }
             break;
@@ -914,7 +914,7 @@ void runLinkSession(void) {
 
 /* Fills the link beacon with the session's kind and its own row, and redraws
  * the prompt's message when the status changes. */
-void func_0206f74c(struct LinkSession *session, s32 reset) {
+void updateSessionBeacon(struct LinkSession *session, s32 reset) {
     struct LinkSaveView *save;
     struct LinkBeaconData *data;
     struct LinkPartnerRow *row;
@@ -933,11 +933,11 @@ void func_0206f74c(struct LinkSession *session, s32 reset) {
         while (1) {
             *p8 = 0;
             *p4 = -1;
-            func_02042ee0(4, 9, 0x18, 6);
+            clearMainBgArea(4, 9, 0x18, 6);
             break;
         }
     }
-    data            = func_020b5230();
+    data            = getLocalBeacon();
     row             = &data->row;
     data->kind      = session->kind;
     row->name       = save->playerName;
@@ -950,30 +950,30 @@ void func_0206f74c(struct LinkSession *session, s32 reset) {
     row->unk1C      = save->unk1E0;
     row->friendData = *(struct FriendData *) session->unk20->unk20;
     row->key        = session->work->unk168;
-    /* match depends on calling the func_020b527c wrapper: wifi.h declares it
+    /* match depends on calling the getLinkedConsoleBitmap wrapper: wifi.h declares it
      * void, but it tail-calls func_020b7604 and returns its u16 result. */
-    session->unk4A = ((u16(*)(void)) func_020b527c)();
+    session->unk4A = ((u16(*)(void)) getLinkedConsoleBitmap)();
     if (session->unk4A == 1) {
         if (session->unk4A != data_021b77c8) {
             closeLinkPrompt(session);
-            func_02042ee0(0, 0xC, 0x20, 6);
+            clearMainBgArea(0, 0xC, 0x20, 6);
             if (session->kind == LINK_KIND(LINK_WIFI)) {
-                func_02042ce8(8, 0x10, func_0209cd08(0x40), 0, session->work->unk178, 0);
+                drawMainBgTextWithFlags(8, 0x10, getMenuHelpText(0x40), 0, session->work->unk178, 0);
             } else {
-                func_02042ce8(8, 0x10, func_0209cd08(0x2C), 0, session->work->unk178, 0);
+                drawMainBgTextWithFlags(8, 0x10, getMenuHelpText(0x2C), 0, session->work->unk178, 0);
             }
             data_021b77c8 = session->unk4A;
         }
     } else if (session->unk4A != data_021b77c8) {
-        func_02042ee0(7, 0x10, 0x14, 2);
+        clearMainBgArea(7, 0x10, 0x14, 2);
         if (session->kind == LINK_KIND(LINK_WIFI)) {
-            func_02042ce8(4, 0xC, func_0209cd08(0x41), 0, session->work->unk178, 0);
-            func_02042be8(7, 0x10, func_0209cd08(0x42), 0, session->work->unk17A[4], 0, 0x10);
-            func_02042be8(0x12, 0x10, func_0209cd08(0x43), 0, session->work->unk17A[5], 0, 0x10);
+            drawMainBgTextWithFlags(4, 0xC, getMenuHelpText(0x41), 0, session->work->unk178, 0);
+            drawMainBgTextWidth(7, 0x10, getMenuHelpText(0x42), 0, session->work->unk17A[4], 0, 0x10);
+            drawMainBgTextWidth(0x12, 0x10, getMenuHelpText(0x43), 0, session->work->unk17A[5], 0, 0x10);
         } else {
-            func_02042ce8(4, 0xC, func_0209cd08(0x2D), 0, session->work->unk178, 0);
-            func_02042ce8(7, 0x10, func_0209cd08(0x2E), 0, session->work->unk17A[4], 0);
-            func_02042ce8(0x12, 0x10, func_0209cd08(0x2F), 0, session->work->unk17A[5], 0);
+            drawMainBgTextWithFlags(4, 0xC, getMenuHelpText(0x2D), 0, session->work->unk178, 0);
+            drawMainBgTextWithFlags(7, 0x10, getMenuHelpText(0x2E), 0, session->work->unk17A[4], 0);
+            drawMainBgTextWithFlags(0x12, 0x10, getMenuHelpText(0x2F), 0, session->work->unk17A[5], 0);
         }
         data_021b77c8 = session->unk4A;
     }
@@ -982,25 +982,25 @@ void func_0206f74c(struct LinkSession *session, s32 reset) {
     state = (s32 *) &data_021b77c4;
     switch (session->kind) {
         case LINK_KIND(LINK_TRADE):
-            func_0206d5d0(session, 0, state);
+            drawTradePartnerRow(session, 0, state);
             break;
         case LINK_KIND(LINK_TRAINING):
-            func_0206d158(session, 0, state);
+            drawTrainingPartnerRow(session, 0, state);
             break;
         case LINK_KIND(LINK_MATCHING):
-            func_0206ccac(session, 0, state);
+            drawMatchingPartnerRow(session, 0, state);
             break;
         case LINK_KIND(LINK_BATTLE):
-            func_0206c8cc(session, 0, state);
+            drawBattlePartnerRow(session, 0, state);
             break;
         case LINK_KIND(LINK_WIFI):
-            func_0206c590(session, 0, state);
+            drawWifiPartnerRow(session, 0, state);
             break;
     }
 }
 
 /* Shows or draws the link's four-hole status row for the session's mode. */
-void func_0206f5bc(struct LinkSession *session, s32 reset) {
+void drawLinkStatusRow(struct LinkSession *session, s32 reset) {
     s32 i;
 
     if (reset != 0) {
@@ -1008,51 +1008,51 @@ void func_0206f5bc(struct LinkSession *session, s32 reset) {
             data_021b77e8[i] = -1;
         }
     }
-    func_020b652c();
-    func_02042ee0(0, 0x10, 0x20, 2);
+    takeParentListChangedFlag();
+    clearMainBgArea(0, 0x10, 0x20, 2);
     if (session->kind == LINK_KIND(LINK_WIFI)) {
-        func_02042ce8(8, 0x10, func_0209cd08(0x3F), 0, session->work->unk178, 0);
+        drawMainBgTextWithFlags(8, 0x10, getMenuHelpText(0x3F), 0, session->work->unk178, 0);
     } else {
-        func_02042ce8(0xA, 0x10, func_0209cd08(0x2B), 0, session->work->unk178, 0);
+        drawMainBgTextWithFlags(0xA, 0x10, getMenuHelpText(0x2B), 0, session->work->unk178, 0);
     }
     session->unk40 = 4;
     for (i = 0; i < session->unk40; i++) {
         switch (session->kind) {
             case LINK_KIND(LINK_TRADE):
-                func_0206c0a4(session, i, &data_021b77e8[i]);
+                drawTradeStatusRow(session, i, &data_021b77e8[i]);
                 break;
             case LINK_KIND(LINK_TRAINING):
-                func_0206bd24(session, i, &data_021b77e8[i]);
+                drawTrainingStatusRow(session, i, &data_021b77e8[i]);
                 break;
             case LINK_KIND(LINK_MATCHING):
-                func_0206b8a0(session, i, &data_021b77e8[i]);
+                drawMatchingStatusRow(session, i, &data_021b77e8[i]);
                 break;
             case LINK_KIND(LINK_BATTLE):
-                func_0206b480(session, i, &data_021b77e8[i]);
+                drawBattleStatusRow(session, i, &data_021b77e8[i]);
                 break;
             case LINK_KIND(LINK_WIFI):
-                func_0206b0fc(session, i, &data_021b77e8[i]);
+                drawExchangeFriendRow(session, i, &data_021b77e8[i]);
                 break;
         }
     }
 }
 
 /* Prints system text 0x3D with the session's unk178, when show is set. */
-void func_0206f55c(struct LinkSession *session, s32 show) {
+void printLinkSystemText(struct LinkSession *session, s32 show) {
     if (show == 0) {
         return;
     }
-    func_02042ee0(0, 0x10, 0x20, 2);
-    func_02042d58(8, 0x10, func_0209cd08(0x3D), 0, (s32) session->work->unk178);
+    clearMainBgArea(0, 0x10, 0x20, 2);
+    drawMainBgText(8, 0x10, getMenuHelpText(0x3D), 0, (s32) session->work->unk178);
 }
 
 /* Reads the received link packet and copies its data into the block its type
  * names; returns the packet's type. */
-u8 func_0206f4b4(struct LinkSession *session) {
+u8 readSessionLinkPacket(struct LinkSession *session) {
     struct LinkPacket *packet;
 
     getSendPacket();
-    packet = getReceivedPacket(func_020b65a0() == 1);
+    packet = getReceivedPacket(getPartnerLinkAid() == 1);
     /* match depends on the default arm being first: mwcc predicates its store
      * into the case 5 fallthrough. */
     switch (packet->type) {
@@ -1094,25 +1094,25 @@ void clearLinkScreens(void) {
 
 /* Loads the link screen's fonts. */
 void loadLinkScreenFonts(void) {
-    func_020a9ae0(2, 0, 0xF);
-    func_020a9ae0(1, 1, 0xF);
-    func_020a9ae0(4, 2, 0xF);
-    func_020a9ae0(5, 3, 0xF);
-    func_020a9ae0(3, 4, 0xF);
-    func_020a9c40(2, 5, 0xE);
-    func_020a9c40(0, 7, 0xF);
+    loadSubFontEntry(2, 0, 0xF);
+    loadSubFontEntry(1, 1, 0xF);
+    loadSubFontEntry(4, 2, 0xF);
+    loadSubFontEntry(5, 3, 0xF);
+    loadSubFontEntry(3, 4, 0xF);
+    loadMainFontEntry(2, 5, 0xE);
+    loadMainFontEntry(0, 7, 0xF);
 }
 
 /* Frees the link screen's fonts. */
 void freeLinkScreenFonts(void) {
-    func_020a9844(2);
-    func_020a9844(1);
-    func_020a9844(4);
-    func_020a9844(5);
-    func_020a9844(3);
-    func_020a98a8(2);
-    func_020a98a8(1);
-    func_020a98a8(0);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(3);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(0);
 }
 
 /* Shows the link level icon on the sub screen, at the top right corner. */
@@ -1120,12 +1120,12 @@ void showSubLinkIcon(s32 palette, u16 unk12) {
     if (SUB_LINK_ICON == -1) {
         SUB_LINK_ICON = createMainSprite(0x3F2, 0xF0, 0, palette, unk12);
         setMainSpriteBgPriority(SUB_LINK_ICON, 0);
-        func_0203e878(SUB_LINK_ICON, 0);
+        setMainSpriteUnk1D(SUB_LINK_ICON, 0);
     } else {
         freeMainSprite(SUB_LINK_ICON);
         SUB_LINK_ICON = createMainSprite(0x3F2, 0xF0, 0, palette, unk12);
         setMainSpriteBgPriority(SUB_LINK_ICON, 0);
-        func_0203e878(SUB_LINK_ICON, 0);
+        setMainSpriteUnk1D(SUB_LINK_ICON, 0);
     }
 }
 
@@ -1138,14 +1138,14 @@ void showMainLinkIcon(s32 palette, u16 unk12) {
         sprite         = createSubSprite(0x3F2, 0xF0, 0, palette, unk12);
         MAIN_LINK_ICON = sprite;
         setSubSpriteBgPriority(sprite, 0);
-        func_0203e848(MAIN_LINK_ICON, 0);
+        setSubSpriteUnk1D(MAIN_LINK_ICON, 0);
         return;
     }
     freeSubSprite(SUB_LINK_ICON);
     sprite         = createSubSprite(0x3F2, 0xF0, 0, palette, unk12);
     MAIN_LINK_ICON = sprite;
     setSubSpriteBgPriority(sprite, 0);
-    func_0203e848(MAIN_LINK_ICON, 0);
+    setSubSpriteUnk1D(MAIN_LINK_ICON, 0);
 }
 
 /* Frees the sub screen's link level icon. */
@@ -1168,11 +1168,11 @@ s32 freeMainLinkIcon(void) {
     return (s32) &MAIN_LINK_ICON;
 }
 
-/* Shows the link level (0 to 3) of func_020b5288 on the icons. */
+/* Shows the link level (0 to 3) of getLinkSignalLevel on the icons. */
 void updateLocalLinkIcons(void) {
     s32 level;
 
-    switch (func_020b5288()) {
+    switch (getLinkSignalLevel()) {
         default:
         case 0:
             level = 0;
@@ -1259,16 +1259,16 @@ void onLinkListButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
         setMainSpritePos(session->work->cursorSprite, data_021357ac[session->choice[0] * 4],
                          data_021357ac[session->choice[0] * 4 + 1]);
     }
-    if (func_020b599c() != 6) {
+    if (readLinkState() != 6) {
         return;
     }
     if (session->choice[0] > 0) {
-        row = &((struct LinkBeaconData *) func_020b5248(session->choice[0] - 1))->row;
+        row = &((struct LinkBeaconData *) getScannedParentBeacon(session->choice[0] - 1))->row;
     }
     if ((getPadPressed() & PAD_BUTTON_A) != 0 || takeButtonGroupTap(id) != 0) {
         if (session->choice[0] > 0 && hasScannedParent(session->choice[0] - 1) != 0) {
             if (session->kind == LINK_KIND(LINK_TRAINING) && row->unk19 == 0 &&
-                (func_0209ff28() >= 1 || func_020a3418() >= 0x28)) {
+                (countDigimonWithStatus2Or4() >= 1 || countKeptDigimon() >= 0x28)) {
                 closeLinkList(session);
                 session->state += 7;
                 return;

@@ -8,20 +8,20 @@
 
 struct ScriptThread;
 
-s32 func_020932c8(struct ScriptThread *thread);
-s32 func_02093440(struct ScriptThread *thread);
-s32 func_020935b0(struct ScriptThread *thread);
-s32 func_02093714(struct ScriptThread *thread);
-s32 func_020932e0(struct ScriptThread *thread);
-s32 func_020932f8(struct ScriptThread *thread);
-s32 func_0209339c(struct ScriptThread *thread);
-s32 func_02093198(struct ScriptThread *thread);
-s32 func_0209301c(struct ScriptThread *thread);
-s32 func_02093068(struct ScriptThread *thread);
-s32 func_0209309c(struct ScriptThread *thread);
-s32 func_020930e8(struct ScriptThread *thread);
-s32 func_0209311c(struct ScriptThread *thread);
-s32 func_020931fc(struct ScriptThread *thread);
-s32 func_02093270(struct ScriptThread *thread);
+s32 cmdStopSubMap(struct ScriptThread *thread);
+s32 cmdCreatePartySubActors(struct ScriptThread *thread);
+s32 cmdCreatePartyMainActors(struct ScriptThread *thread);
+s32 cmdCreateSubActorAt(struct ScriptThread *thread);
+s32 cmdStopMainMap(struct ScriptThread *thread);
+s32 cmdAlignPartySubActors(struct ScriptThread *thread);
+s32 cmdAlignPartyMainActors(struct ScriptThread *thread);
+s32 cmdStartMainActorWander(struct ScriptThread *thread);
+s32 cmdResumeSubActorWander(struct ScriptThread *thread);
+s32 cmdResumeMainActorWander(struct ScriptThread *thread);
+s32 cmdPauseSubActorWander(struct ScriptThread *thread);
+s32 cmdPauseMainActorWander(struct ScriptThread *thread);
+s32 cmdStartSubActorWander(struct ScriptThread *thread);
+s32 cmdJumpEventScriptAndRemember(struct ScriptThread *thread);
+s32 cmdJumpEventScript(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_ACTOR_SPAWN_H */

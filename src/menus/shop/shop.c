@@ -28,8 +28,8 @@ void openShop(void) {
         }
     }
     initSpriteSlots();
-    func_020a9c40(2, 0xE, 0xF);
-    func_020a9ae0(2, 0xF, 0xF);
+    loadMainFontEntry(2, 0xE, 0xF);
+    loadSubFontEntry(2, 0xF, 0xF);
     for (i = 0; i < SHOP_BG_COUNT; i++) {
         SHOP_BGS[i].chars = 0xFFFF;
     }
@@ -44,19 +44,19 @@ void runShop(void) {
 
     switch (shop->opening) {
         case 0:
-            func_020d3dac();
+            fillFirstEquipmentShopTable();
             shop->timer = 0;
             shop->opening++;
             break;
         case 1:
-            func_020d3cf4(shop->timer & 0xFF);
+            appendSecondEquipmentShopTable(shop->timer & 0xFF);
             shop->timer++;
             if (shop->timer >= 4) {
                 shop->opening++;
             }
             break;
         case 2:
-            func_020d3c5c();
+            fillEquipmentShopFixedLists();
             if (getGameFlag(0x3F0) == 0) {
                 shop->opening = 3;
             } else {
@@ -64,13 +64,13 @@ void runShop(void) {
             }
             break;
         case 3:
-            func_020d3428();
-            func_020cde88();
+            generateEquipmentShopLists();
+            selectShopFarmGoods();
             setGameFlag(0x3F0);
             shop->opening++;
             break;
         case 4:
-            switch (func_0207e6ac()) {
+            switch (getShopMode()) {
                 case 0:
                 case 1:
                     runEquipmentShop(shop);

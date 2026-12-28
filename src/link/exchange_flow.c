@@ -16,7 +16,7 @@
 
 /* Steps the exchange's trade selection state: sends the chosen Digimon to
  * the partner and checks that it can be traded. */
-void func_020674bc(struct Exchange *exchange, s32 unk) {
+void stepTradeSelection(struct Exchange *exchange, s32 unk) {
     s32 chosen;
     u16 reason;
 
@@ -32,12 +32,12 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
             return;
         case 1:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
             ((s16 *) exchange->unk54)[0] = getDigimonListCursor();
-            ((s16 *) exchange->unk54)[1] = func_020adb8c();
+            ((s16 *) exchange->unk54)[1] = getDigimonListTabPage();
             chosen                       = getChosenDigimon();
             if (chosen == 0) {
                 return;
@@ -53,7 +53,7 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
             }
         case 10:
             closeDigimonList();
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             return;
         case 11:
@@ -87,12 +87,12 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 3;
             exchange->wait = 0;
             return;
         case 20:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             return;
         case 21:
@@ -101,18 +101,18 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
             return;
         case 22:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->state += 2;
                     exchange->wait = 0;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->state += 3;
                     exchange->wait = 0;
                     return;
@@ -120,8 +120,8 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
             return;
         case 9999:
             closeDigimonList();
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             exchange->state += 9;
             break;
     }
@@ -129,7 +129,7 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's second selection state: sends the chosen Digimon and
  * shows the trade restriction's messages. */
-void func_020670bc(struct Exchange *exchange, s32 unk) {
+void stepSecondTradeSelection(struct Exchange *exchange, s32 unk) {
     s32 chosen;
     u16 reason;
 
@@ -145,12 +145,12 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
             return;
         case 1:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
             ((s16 *) exchange->unk54)[0] = getDigimonListCursor();
-            ((s16 *) exchange->unk54)[1] = func_020adb8c();
+            ((s16 *) exchange->unk54)[1] = getDigimonListTabPage();
             chosen                       = getChosenDigimon();
             if (chosen == 0) {
                 return;
@@ -166,7 +166,7 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
             }
         case 10:
             closeDigimonList();
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             return;
         case 11:
@@ -200,12 +200,12 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 3;
             exchange->wait = 0;
             return;
         case 20:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             return;
         case 21:
@@ -214,18 +214,18 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
             return;
         case 22:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->state += 2;
                     exchange->wait = 0;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->state += 3;
                     exchange->wait = 0;
                     return;
@@ -233,8 +233,8 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
             return;
         case 9999:
             closeDigimonList();
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             exchange->state += 9;
             break;
     }
@@ -242,7 +242,7 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's training selection state: sends the chosen Digimon
  * and checks the training identity. */
-void func_02066d94(struct Exchange *exchange, s32 unk) {
+void stepTrainingSelection(struct Exchange *exchange, s32 unk) {
     struct Digimon *digimon;
     s32 chosen;
 
@@ -258,12 +258,12 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
             return;
         case 1:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
             ((s16 *) exchange->unk54)[0] = getDigimonListCursor();
-            ((s16 *) exchange->unk54)[1] = func_020adb8c();
+            ((s16 *) exchange->unk54)[1] = getDigimonListTabPage();
             chosen                       = getChosenDigimon();
             if (chosen == 0) {
                 return;
@@ -279,12 +279,12 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
             }
         case 10:
             closeDigimonList();
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             return;
         case 11:
             digimon = (struct Digimon *) getDigimon(exchange->unk48);
-            if (digimon->unk10C == func_020719e0()) {
+            if (digimon->unk10C == getPartnerSaveId()) {
                 exchange->state++;
                 return;
             }
@@ -295,12 +295,12 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 3;
             exchange->wait = 0;
             return;
         case 20:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             return;
         case 21:
@@ -309,18 +309,18 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
             return;
         case 22:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->state += 2;
                     exchange->wait = 0;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->state += 3;
                     exchange->wait = 0;
                     return;
@@ -328,8 +328,8 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
             return;
         case 9999:
             closeDigimonList();
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             exchange->state += 9;
             break;
     }
@@ -337,7 +337,7 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's first transfer state: shows the chosen Digimon's panel
  * and swaps its data across the link. */
-void func_02066794(struct Exchange *exchange, s32 unk) {
+void stepFirstTransfer(struct Exchange *exchange, s32 unk) {
     struct Digimon *digimon;
 
     switch (exchange->subState) {
@@ -346,7 +346,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             memcpy(exchange->unk2C, digimon, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id     = 0;
             ((struct Digimon *) exchange->unk2C)->homeId = digimon->id;
-            func_0206872c(exchange);
+            openExchangePanelScreen(exchange);
             openDigimonPanel(exchange->unk2C, 10, 0);
             exchange->subState++;
             break;
@@ -361,19 +361,19 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             if (unk != 3) {
                 return;
             }
-            func_02068638(exchange);
-            func_02071b4c();
+            closeExchangePanelScreen(exchange);
+            clearLinkSessionResultCode();
             exchange->subState = 9999;
             break;
         case 11:
             exchange->subState = 0x14;
             break;
         case 12:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState = 0x1E;
             break;
         case 20:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             break;
         case 21:
@@ -384,21 +384,21 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             break;
         case 22:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
             if (exchange->packetType != 0 && exchange->packetType != 2) {
-                func_020ac6f8();
+                closeMessageWindow();
                 exchange->subState = 0;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0x32;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0;
                     return;
             }
@@ -412,7 +412,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             break;
         case 51:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -430,7 +430,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
                     return;
                 }
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState = 0x5A;
             break;
         case 52:
@@ -445,7 +445,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             break;
         case 60:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -468,11 +468,11 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             break;
         case 70:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
-            func_02068bd8((struct Digimon *) getDigimon(exchange->unk48), exchange->unk28);
+            applyTrainedDigimonBonus((struct Digimon *) getDigimon(exchange->unk48), exchange->unk28);
             exchange->state += 2;
             exchange->wait     = 0;
             exchange->subState = 0;
@@ -483,22 +483,22 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
             break;
         case 91:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState++;
             break;
         case 92:
             exchange->subState = 0;
             break;
         case 9999:
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             exchange->state += 9;
             break;
     }
@@ -506,7 +506,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's second transfer state: receives the partner's Digimon
  * for training. */
-void func_020661c4(struct Exchange *exchange, s32 unk) {
+void stepSecondTransfer(struct Exchange *exchange, s32 unk) {
     struct Digimon *digimon;
 
     switch (exchange->subState) {
@@ -515,7 +515,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             memcpy(exchange->unk2C, digimon, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id     = 0;
             ((struct Digimon *) exchange->unk2C)->homeId = digimon->id;
-            func_0206872c(exchange);
+            openExchangePanelScreen(exchange);
             openDigimonPanel(exchange->unk2C, 10, 0);
             exchange->subState++;
             break;
@@ -530,19 +530,19 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             if (unk != 3) {
                 return;
             }
-            func_02068638(exchange);
-            func_02071b4c();
+            closeExchangePanelScreen(exchange);
+            clearLinkSessionResultCode();
             exchange->subState = 9999;
             break;
         case 11:
             exchange->subState = 0x14;
             break;
         case 12:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState = 0x1E;
             break;
         case 20:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             break;
         case 21:
@@ -552,17 +552,17 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             break;
         case 22:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0x32;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0;
                     return;
             }
@@ -576,7 +576,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             break;
         case 51:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -594,7 +594,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
                     return;
                 }
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState = 0x5A;
             break;
         case 52:
@@ -609,7 +609,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             break;
         case 60:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -632,7 +632,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             break;
         case 70:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -647,22 +647,22 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
             break;
         case 91:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState++;
             break;
         case 92:
             exchange->subState = 0;
             break;
         case 9999:
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             exchange->state += 9;
             break;
     }
@@ -670,13 +670,13 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's third transfer state: takes back the trained Digimon
  * and sends the partner's own back. */
-void func_02065bac(struct Exchange *exchange, s32 unk) {
+void stepThirdTransfer(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             memcpy(exchange->unk2C, getDigimon(exchange->unk48), sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id = 0;
-            func_0206872c(exchange);
-            func_ov005_02280d24(exchange->unk48, 10, 0);
+            openExchangePanelScreen(exchange);
+            openFarmDigimonPanelById(exchange->unk48, 10, 0);
             exchange->subState++;
             break;
         case 1:
@@ -690,41 +690,41 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             if (unk != 3) {
                 return;
             }
-            func_02068638(exchange);
-            func_02071b4c();
+            closeExchangePanelScreen(exchange);
+            clearLinkSessionResultCode();
             exchange->subState = 9999;
             break;
         case 11:
-            func_02068638(exchange);
+            closeExchangePanelScreen(exchange);
             exchange->subState = 0x14;
             break;
         case 12:
-            func_02068638(exchange);
+            closeExchangePanelScreen(exchange);
             exchange->subState = 0x1E;
             break;
         case 20:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             exchange->subState++;
             break;
         case 21:
             setTextArg(0, ((struct Digimon *) exchange->unk30)->name);
-            setTextArg(1, func_0207198c());
+            setTextArg(1, getPartnerRow());
             openFarmMessage(0x8B, 1, 0xA, 8, 0xA, 0);
             exchange->subState++;
             break;
         case 22:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0x32;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0;
                     return;
             }
@@ -738,7 +738,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             break;
         case 51:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -756,7 +756,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
                     return;
                 }
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState = 0x5A;
             break;
         case 52:
@@ -771,7 +771,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             break;
         case 60:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -794,7 +794,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             break;
         case 70:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
@@ -813,22 +813,22 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
             break;
         case 91:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 break;
             }
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState++;
             break;
         case 92:
             exchange->subState = 0;
             break;
         case 9999:
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             exchange->state += 9;
             break;
     }
@@ -836,7 +836,7 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's saving and ending state: swaps the final packets,
  * saves the exchange and copies its save block back into the game's save. */
-void func_02065220(struct Exchange *exchange, s32 unk) {
+void stepSaveAndEndExchange(struct Exchange *exchange, s32 unk) {
     u16 *name;
 
     switch (exchange->subState) {
@@ -850,13 +850,13 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
                 exchange->wait = 0;
             }
             if (exchange->packetType != 0 && exchange->packetType != 2) {
-                func_020ac6f8();
+                closeMessageWindow();
                 exchange->subState = 0x46;
             }
             if (unk != 3) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState = 0x46;
             return;
         case 1:
@@ -875,7 +875,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
                 startLinkTransfer((s32) exchange->unk24, 4, 2);
             }
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             exchange->subState++;
             return;
         case 11:
@@ -929,7 +929,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             exchange->wait = 0;
             return;
         case 31:
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState++;
             return;
         case 32:
@@ -939,7 +939,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
                     break;
                 case 2:
                     setTextArg(0, ((struct Digimon *) exchange->unk30)->name);
-                    setTextArg(1, func_0207198c());
+                    setTextArg(1, getPartnerRow());
                     openFarmMessage(0x86, 1, 0xA, 8, 0xA, 2);
                     break;
                 case 3:
@@ -954,7 +954,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             if (exchange->wait++ < 0x78) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->subState++;
             exchange->wait = 0;
             return;
@@ -978,7 +978,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
                     break;
             }
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
             }
             exchange->subState++;
             return;
@@ -997,7 +997,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 2;
             return;
         case 80:
@@ -1058,13 +1058,13 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
                     break;
             }
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
             }
             exchange->subState++;
             return;
         case 91:
             runSaveWriter();
-            func_0206262c();
+            requestSaveWriter2();
             exchange->subState++;
             return;
         case 92:
@@ -1086,7 +1086,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 2;
             return;
     }
@@ -1094,7 +1094,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
 
 /* Steps the exchange's final trade state: shows the closing messages and
  * waits for the final packet swaps before the session ends. */
-void func_02064e84(struct Exchange *exchange, s32 unk) {
+void stepFinalTradeExchange(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             openFarmMessage(0x7D, 1, 0xA, 8, 0xA, 0);
@@ -1102,24 +1102,24 @@ void func_02064e84(struct Exchange *exchange, s32 unk) {
             return;
         case 1:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
             if (*(s32 *) exchange->unk20 == 8) {
-                func_020ac6f8();
+                closeMessageWindow();
                 exchange->subState = 0x14;
                 exchange->wait     = 0;
                 return;
             }
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0xA;
                     exchange->wait     = 0;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     exchange->subState = 0x14;
                     exchange->wait     = 0;
                     return;
@@ -1131,7 +1131,7 @@ void func_02064e84(struct Exchange *exchange, s32 unk) {
             return;
         case 11:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
@@ -1140,22 +1140,22 @@ void func_02064e84(struct Exchange *exchange, s32 unk) {
                 startLinkTransfer((s32) exchange->unk24, 4, 2);
             }
             if (*(s32 *) exchange->unk20 == 6) {
-                func_020ac6f8();
+                closeMessageWindow();
                 exchange->subState++;
                 exchange->wait = 0;
             } else if (*(s32 *) exchange->unk20 == 8) {
-                func_020ac6f8();
+                closeMessageWindow();
                 exchange->subState = 0x14;
                 exchange->wait     = 0;
             }
             if ((getPadPressed() & 2) != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 exchange->subState = 0;
             }
             return;
         case 12:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->subState = 9999;
                 return;
             }
@@ -1185,12 +1185,12 @@ void func_02064e84(struct Exchange *exchange, s32 unk) {
             if (exchange->wait++ < 0x3C) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 2;
             exchange->wait = 0;
             return;
         case 9999:
-            func_020ac6f8();
+            closeMessageWindow();
             exchange->state += 9;
             return;
     }

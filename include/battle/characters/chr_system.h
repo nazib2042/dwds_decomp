@@ -10,7 +10,7 @@
 void clearBattleChrState(void);
 struct BgEffect;
 struct BgEffectFrame;
-struct BgEffectFrame *func_ov001_021fd2f8(struct BgEffect *effect);
+struct BgEffectFrame *findBgEffectFrame(struct BgEffect *effect);
 void startMainBgEffect(s32 effect, s32 vramSlot, s16 x, s16 y, u16 limit, u32 slot);
 void startSubBgEffect(s32 effect, s32 vramSlot, s16 x, s16 y, u16 limit, u32 slot);
 void disableEffectTileOffset(void);

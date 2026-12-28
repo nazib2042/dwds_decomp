@@ -41,8 +41,8 @@ void tickBgScreen(void) {
 
     switch (task->state) {
         case 0:
-            func_02042a6c(task->graphics, 0xF, 3, 0);
-            func_02042aa8(&task->graphics[1], 0xF, 3, 0);
+            loadSubBgGraphicsDefault(task->graphics, 0xF, 3, 0);
+            loadMainBgGraphicsDefault(&task->graphics[1], 0xF, 3, 0);
             fadeInMainPalette(0, 0x100, 0, 0, 4);
             fadeInMainPalette(0x900, 0x100, 0, 0, 4);
             fadeInMainPalette(0xA00, 0x7FD, 0, 0, 4);
@@ -55,26 +55,26 @@ void tickBgScreen(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            task->unk28 = func_02083e78(2, 0xE, 6, 1, 10000);
-            task->unk2C = func_02083ea8(2, 0xE, 6, 1, 10000);
+            task->unk28 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
+            task->unk2C = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
             task->state++;
             break;
         case 2:
             setNameEntry(1, 1, 8, (u8 *) task->arg + 8);
-            func_02083628();
-            func_0208357c(2, 1);
+            setNameEntryFlag();
+            setNameEntryValues(2, 1);
             setNameEntryDigimon(*(s32 *) task->arg);
             task->state++;
             break;
         case 3:
-            func_02083754();
+            startNameEntryScriptTask();
             task->state++;
             break;
         case 4:
             task->state = 0xA;
             break;
         case 10:
-            if (func_02083738() != 0) {
+            if (isNameEntryArg2Two() != 0) {
                 task->state++;
             }
             break;
@@ -125,7 +125,7 @@ void clearScreens(void) {
 }
 
 /* Whether a tap is inside the rectangle (x, y) of width by height. */
-s32 func_020419c0(s32 x, s32 y, s32 width, s32 height) {
+s32 isTapInRect(s32 x, s32 y, s32 width, s32 height) {
     s16 touchX;
     s16 touchY;
 
@@ -219,12 +219,12 @@ void createMainSpriteAt(s32 kind, s32 x, s32 y, s32 palette, u16 arg, u32 index)
     sprite->unk36         = 0;
     sprite->unk38         = 0x10000;
     sprite->unk3C         = 0x10000;
-    func_02040928(sprite, kind, arg);
-    func_020405d8(sprite, kind);
+    setupMainSpriteChars(sprite, kind, arg);
+    setupSubSpriteCells(sprite, kind);
     if (((struct CharacterData *) sprite->unk40)->format == GX_TEXFMT_PLTT256) {
-        func_02040468(sprite, kind, palette, arg);
+        setupMainSpritePalette256(sprite, kind, palette, arg);
     } else {
-        func_02040224(sprite, kind, palette, arg);
+        setupMainSpritePalette(sprite, kind, palette, arg);
     }
     switch (*(s32 *) ((struct CharacterData *) sprite->unk40)->unk8) {
         case 0x10:
@@ -266,13 +266,13 @@ void createSubSpriteAt(s32 kind, s32 x, s32 y, s32 palette, u16 arg, u32 index) 
     sprite->unk36         = 0;
     sprite->unk38         = 0x10000;
     sprite->unk3C         = 0x10000;
-    func_02040774(sprite, kind, arg);
-    func_020405d8(sprite, kind);
+    setupSubSpriteChars(sprite, kind, arg);
+    setupSubSpriteCells(sprite, kind);
     sprite->unk2A = 1;
     if (((struct CharacterData *) sprite->unk40)->format == GX_TEXFMT_PLTT256) {
-        func_02040350(sprite, kind, palette, arg);
+        setupSubSpritePalette256(sprite, kind, palette, arg);
     } else {
-        func_020400f8(sprite, kind, palette, arg);
+        setupSubSpritePalette(sprite, kind, palette, arg);
     }
     switch (*(s32 *) ((struct CharacterData *) sprite->unk40)->unk8) {
         case 0x10:

@@ -68,19 +68,19 @@ struct TextListTask {
 struct TextListTask *findTextList(s32 id);
 void redrawTextList(s32 id);
 void closeTextList(s32 id);
-void func_0204c58c(s32 kind);
-void func_0204c5e0(s32 kind);
-s32 func_0204c634(s32 index);
-void func_0204bfd8(s32 id, s32 value);
+void clearTextKindFlag(s32 kind);
+void setTextKindFlag(s32 kind);
+s32 advanceTextListPreset(s32 index);
+void setTextListRowData(s32 id, s32 value);
 void setTextListPos(s32 id, s16 position);
-void func_0204bff8(s32 id, s32 row, s8 value);
+void setTextListRowFlag(s32 id, s32 row, s8 value);
 void drawTextList(struct TextListTask *task);
 void freeTextListImages(struct TextListTask *task);
 void tickTextList(void);
 void initTextLists(void);
 void setTextListPreset(s32 index, s16 *value, s16 x, s16 y);
 s32 createTextList(struct TextListParams *params);
-s8 func_0204c730(u16 *text);
-s8 func_0204c77c(u16 *text);
+s8 countTextLengthUpTo16(u16 *text);
+s8 findTextTerminator(u16 *text);
 
 #endif /* MENUS_WIDGETS_TEXT_LIST_H */

@@ -61,7 +61,7 @@
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
-/* The work of the Digimon menu's unk5C buttons (func_ov006_022859a4). */
+/* The work of the Digimon menu's unk5C buttons (handleUnk5CButtons). */
 struct Ov006Unk5CWork {
     /* 0x0 */ u8 state;
     /* 0x1 */ u8 palettes[5];
@@ -75,15 +75,15 @@ struct Ov006Unk5CWork {
 /* Leaves the Digimon menu: frees its displays, its characters, its text
  * windows, its sprites, backgrounds and fonts, closes its windows and unloads
  * their frames. */
-void func_ov006_0228b218(struct DigimonMenu *menu) {
+void destroyDigimonMenu(struct DigimonMenu *menu) {
     s32 i;
 
-    func_ov006_02287e54();
-    func_ov006_02287d5c();
-    func_ov006_02287ca4();
-    func_ov006_022873d0(menu);
-    func_ov006_02286688(menu);
-    func_ov002_0224b800();
+    closeDigimonMenuDetail();
+    closeDigimonMenuThirdWindowStatus();
+    closeDigimonMenuFifthWindowStatus();
+    closeDigimonMenuIconPopup(menu);
+    removeUnk5CButtons(menu);
+    freeBattleUnitPanelTexts();
     removeAllMainBattleChrs();
     removeAllSubBattleChrs();
     endBattleChrs();
@@ -104,7 +104,7 @@ void func_ov006_0228b218(struct DigimonMenu *menu) {
     freeMainSprites();
     freeSubSprites();
     freeDigimonMenuBgs(menu);
-    func_ov006_02288020();
+    clearDigimonMenuScreenBuffers();
     unloadDigimonMenuFonts();
     if (menu->windows[0] != 0xFF) {
         closeWindow(menu->windows[0]);
@@ -154,7 +154,7 @@ void openDigimonMenu(void) {
     clearItemCache();
     loadOverlay(0);
     loadOverlay(3);
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     menu                 = (struct DigimonMenu *) createTask(tickDigimonMenu, 0x11A);
     DIGIMON_MENU_TASK_ID = getTaskId(menu);
     DIGIMON_MENU         = menu;
@@ -214,9 +214,9 @@ void openDigimonMenu(void) {
     menu->hidden           = 0;
 
     loadDigimonMenuBgs(menu);
-    func_ov006_022880d0(menu);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
+    uploadDigimonMenuBackgrounds(menu);
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
     loadDigimonMenuFonts();
     loadMainWindowFrameInSlot(1, 2);
     loadSubWindowFrameInSlot(0, 2);
@@ -224,8 +224,8 @@ void openDigimonMenu(void) {
     menu->work->unk328 = createSubSprite(0x3A9, 0, 0, 0xF, 0);
     menu->work->unk324 = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
     menu->work->unk32C = createMainSprite(0x21E, 0xA4, 0xB0, 0xE, 0);
-    func_ov002_0224b80c();
-    func_ov002_0224b824();
+    initBattleUnitPanels();
+    initBattleSpriteSlots();
 }
 
 /* Sets the Digimon menu's screens up again, as openDigimonMenu first did,
@@ -236,14 +236,14 @@ void restoreDigimonMenu(void) {
     struct DigimonMenu *menu;
 
     loadOverlay(3);
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     initMainBattleChrs(0x100);
     initSubBattleChrs(0x100);
     menu = findTask(DIGIMON_MENU_TASK_ID);
     loadDigimonMenuBgs(menu);
-    func_ov006_022880d0(menu);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
+    uploadDigimonMenuBackgrounds(menu);
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
     loadDigimonMenuFonts();
     loadMainWindowFrameInSlot(1, 2);
     loadSubWindowFrameInSlot(0, 2);
@@ -251,8 +251,8 @@ void restoreDigimonMenu(void) {
     menu->work->unk328 = createSubSprite(0x3A9, 0, 0, 0xF, 0);
     menu->work->unk324 = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
     menu->work->unk32C = createMainSprite(0x21E, 0xA4, 0xB0, 0xE, 0);
-    func_ov002_0224b80c();
-    func_ov002_0224b824();
+    initBattleUnitPanels();
+    initBattleSpriteSlots();
 }
 
 /* The Digimon menu task's onEnd: frees its blocks and forgets the task. */
@@ -276,13 +276,13 @@ void onDigimonMenuEnd(void) {
     freeTextBank();
 }
 
-void func_ov006_0228b218(struct DigimonMenu *menu);
-void func_ov006_02282e04(struct DigimonMenu *menu);
-void func_ov006_02283854(struct DigimonMenu *menu);
-void func_ov006_022842a8(struct DigimonMenu *menu);
+void destroyDigimonMenu(struct DigimonMenu *menu);
+void openDigimonMenuThirdTabList(struct DigimonMenu *menu);
+void openDigimonMenuSecondTabList(struct DigimonMenu *menu);
+void openDigimonMenuFirstTabList(struct DigimonMenu *menu);
 
 /* Runs the Digimon menu's task: its state machine, then updates what
- * func_ov006_02281cd8 draws. */
+ * updateDigimonMenuBattleCharacter draws. */
 void tickDigimonMenu(void) {
     struct DigimonMenu *menu;
 
@@ -292,7 +292,7 @@ void tickDigimonMenu(void) {
     switch (menu->state) {
         case 0x0:
             menu->windows[2] = createMenuWindow(0, 1, -0x10, 8);
-            func_ov006_02287dc4(menu);
+            drawDigimonMenuThirdWindowStatus(menu);
             createMainSpriteAt(0x21E, 0xA4, 0xB0, 0xE, 0, menu->work->unk32C);
             menu->state++;
             break;
@@ -313,33 +313,33 @@ void tickDigimonMenu(void) {
             }
             break;
         case 0x3:
-            func_0204cd98(0x100, 0, 0xB);
-            func_0205b76c(0x14, &menu->work->helpText, 2, 0, 2, 1);
+            createUnitPanelSprites(0x100, 0, 0xB);
+            createWideTextWindow(0x14, &menu->work->helpText, 2, 0, 2, 1);
             menu->state++;
             menu->timer = 0;
             break;
         case 0x4:
-            func_ov002_0224b818();
-            func_ov002_0224b830();
+            updateBattleUnitPanels();
+            updateBattleSpriteSlots();
             if (menu->timer++ < 8) {
                 break;
             }
-            func_0204c8e8(0, 0);
-            func_ov006_02287458(menu);
+            moveUnitPanelSprites(0, 0);
+            openDigimonMenuIconPopup(menu);
             menu->state = 0xA;
             menu->timer = 0;
             break;
         case 0xA:
-            func_ov002_0224b818();
-            func_ov002_0224b830();
+            updateBattleUnitPanels();
+            updateBattleSpriteSlots();
             break;
         case 0x3F2: {
             struct WindowCloseParams params;
 
             freeUnitPanels();
-            func_ov006_02287d5c();
+            closeDigimonMenuThirdWindowStatus();
             closeBackButton();
-            func_ov006_022873d0(menu);
+            closeDigimonMenuIconPopup(menu);
             params.window = menu->windows[2];
             params.flags  = 2;
             startWindowClose(&params);
@@ -365,21 +365,21 @@ void tickDigimonMenu(void) {
             break;
         case 0x2332:
             freeUnitPanels();
-            func_ov006_022873d0(menu);
-            func_ov006_02287d5c();
+            closeDigimonMenuIconPopup(menu);
+            closeDigimonMenuThirdWindowStatus();
             removeAllMainBattleChrs();
             removeAllSubBattleChrs();
             menu->state = 0x384;
             break;
         case 0x64:
-            func_ov006_02286704(menu);
+            createUnk5CButtons(menu);
             menu->windows[1] = createMenuWindow(2, 1, -0x10, 8);
             menu->windows[4] = createMenuWindow(0, 0, -0x1F, 4);
             menu->windows[6] = createMenuWindow(0xB, 0, 0x20, 0xE);
             createMainSpriteAt(0x21E, 0xA4, 0xB0, 0xE, 0, menu->work->unk32C);
-            func_ov006_02287e74(menu);
-            func_ov006_02287cc4(menu);
-            func_ov006_02281c98();
+            drawDigimonMenuDetail(menu);
+            drawDigimonMenuFifthWindowStatus(menu);
+            redrawDigimonMenuBattleCharacter();
             menu->state++;
             break;
         case 0x65: {
@@ -421,7 +421,7 @@ void tickDigimonMenu(void) {
             if (menu->timer++ < 8) {
                 break;
             }
-            func_0205b76c(0x15, &menu->work->helpText, 2, 0, 2, 1);
+            createWideTextWindow(0x15, &menu->work->helpText, 2, 0, 2, 1);
             menu->state = 0x6E;
             menu->timer = 0;
             break;
@@ -431,8 +431,8 @@ void tickDigimonMenu(void) {
             struct WindowCloseParams params;
 
             closeBackButton();
-            func_ov006_02287e54();
-            func_ov006_02287ca4();
+            closeDigimonMenuDetail();
+            closeDigimonMenuFifthWindowStatus();
             params.window = menu->windows[1];
             params.flags  = 2;
             startWindowClose(&params);
@@ -442,7 +442,7 @@ void tickDigimonMenu(void) {
             params.window = menu->windows[6];
             params.flags  = 2;
             startWindowClose(&params);
-            func_ov006_022866dc(menu);
+            scheduleUnk5CButtonsStep(menu);
             menu->state++;
             break;
         }
@@ -455,7 +455,7 @@ void tickDigimonMenu(void) {
             a = isWindowCloseDone(menu->windows[1]);
             b = isWindowCloseDone(menu->windows[4]);
             c = isWindowCloseDone(menu->windows[6]);
-            d = func_ov006_0228666c(menu);
+            d = areUnk5CButtonsClosed(menu);
             if (a != 0 && b != 0 && c != 0 && d != 0) {
                 menu->state++;
             }
@@ -499,8 +499,8 @@ void tickDigimonMenu(void) {
         case 0x2396: {
             struct WindowCloseParams params;
 
-            func_ov006_02287e54();
-            func_ov006_02287ca4();
+            closeDigimonMenuDetail();
+            closeDigimonMenuFifthWindowStatus();
             params.window = menu->windows[1];
             params.flags  = 2;
             startWindowClose(&params);
@@ -510,7 +510,7 @@ void tickDigimonMenu(void) {
             params.window = menu->windows[6];
             params.flags  = 2;
             startWindowClose(&params);
-            func_ov006_022866dc(menu);
+            scheduleUnk5CButtonsStep(menu);
             menu->unk2C->cursor = 0;
             freeTextBank();
             menu->state++;
@@ -525,7 +525,7 @@ void tickDigimonMenu(void) {
             a = isWindowCloseDone(menu->windows[1]);
             b = isWindowCloseDone(menu->windows[4]);
             c = isWindowCloseDone(menu->windows[6]);
-            d = func_ov006_0228666c(menu);
+            d = areUnk5CButtonsClosed(menu);
             if (a != 0 && b != 0 && c != 0 && d != 0) {
                 menu->state++;
             }
@@ -555,10 +555,10 @@ void tickDigimonMenu(void) {
             menu->windows[1] = createMenuWindow(0, 1, -0x11, 7);
             menu->windows[3] = createMenuWindow(4, 0, -0x20, 3);
             menu->windows[2] = createMenuWindow(1, 1, 0x20, 7);
-            func_0205b76c(0xC, &menu->work->helpText, 2, 0, 2, 1);
-            func_ov006_02287af4(menu);
+            createWideTextWindow(0xC, &menu->work->helpText, 2, 0, 2, 1);
+            openTechniquePageDisplays(menu);
             createMainSpriteAt(0x224, 0xA4, 0xB0, 0xE, 0, menu->work->unk32C);
-            func_ov006_02281c58();
+            hideDigimonMenuBattleCharacter();
             menu->state++;
             break;
         case 0xC9: {
@@ -613,7 +613,7 @@ void tickDigimonMenu(void) {
             params.window = menu->windows[2];
             params.flags  = 2;
             startWindowClose(&params);
-            func_ov006_02287ab4();
+            closeTechniquePageDisplays();
             menu->state++;
             break;
         }
@@ -643,7 +643,7 @@ void tickDigimonMenu(void) {
                 closeWindow(menu->windows[2]);
                 menu->windows[2] = 0xFF;
             }
-            func_ov006_02281c18();
+            showDigimonMenuBattleCharacter();
             menu->state = 0x64;
             freeTextBank();
             break;
@@ -652,8 +652,8 @@ void tickDigimonMenu(void) {
             menu->windows[3] = createMenuWindow(3, 0, -0x11, 2);
             menu->windows[4] = createMenuWindow(8, 0, 0x20, 4);
             menu->windows[5] = createMenuWindow(0xE, 0, 0x20, 0xF);
-            func_0205b76c(0xD, &menu->work->helpText, 2, 0, 2, 1);
-            func_ov006_022877cc(menu);
+            createWideTextWindow(0xD, &menu->work->helpText, 2, 0, 2, 1);
+            openTraitPageDisplays(menu);
             createMainSpriteAt(0x223, 0xA4, 0xB0, 0xE, 0, menu->work->unk32C);
             menu->state++;
             break;
@@ -720,7 +720,7 @@ void tickDigimonMenu(void) {
             params.window = menu->windows[5];
             params.flags  = 2;
             startWindowClose(&params);
-            func_ov006_0228778c();
+            closeTraitPageDisplays();
             menu->state++;
             break;
         }
@@ -772,15 +772,15 @@ void tickDigimonMenu(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            func_ov006_0228b218(menu);
+            destroyDigimonMenu(menu);
             menu->state++;
             return;
         case 0xDE:
-            func_0209f980((s32) menu->work->digimon);
+            openExperienceScreen((s32) menu->work->digimon);
             menu->state++;
             return;
         case 0xDF:
-            if (func_0209ed64() == 0) {
+            if (isExperienceScreenOpen() == 0) {
                 menu->state++;
             }
             return;
@@ -789,7 +789,7 @@ void tickDigimonMenu(void) {
             menu->state++;
             return;
         case 0xE1:
-            func_ov006_02281c98();
+            redrawDigimonMenuBattleCharacter();
             menu->state = 0x64;
             freeTextBank();
             break;
@@ -806,7 +806,7 @@ void tickDigimonMenu(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            func_ov006_0228b218(menu);
+            destroyDigimonMenu(menu);
             menu->state++;
             return;
         case 0xE8:
@@ -823,7 +823,7 @@ void tickDigimonMenu(void) {
             menu->state++;
             return;
         case 0xEB:
-            func_ov006_02281c98();
+            redrawDigimonMenuBattleCharacter();
             menu->state = 0x64;
             freeTextBank();
             break;
@@ -831,8 +831,8 @@ void tickDigimonMenu(void) {
             menu->windows[1] = createMenuWindow(0, 1, -0x11, 7);
             menu->windows[3] = createMenuWindow(3, 0, -0x11, 2);
             menu->windows[4] = createMenuWindow(9, 0, 0x20, 4);
-            func_0205b76c(0xE, &menu->work->helpText, 2, 0, 2, 1);
-            func_ov006_022875b4(menu);
+            createWideTextWindow(0xE, &menu->work->helpText, 2, 0, 2, 1);
+            showEquipSlotDisplays(menu);
             createMainSpriteAt(0x226, 0xA4, 0xB0, 0xE, 0, menu->work->unk32C);
             menu->state++;
             break;
@@ -913,7 +913,7 @@ void tickDigimonMenu(void) {
             params.window = menu->windows[4];
             params.flags  = 2;
             startWindowClose(&params);
-            func_ov006_02287574();
+            closeEquipSlotDisplays();
             menu->state++;
             break;
         }
@@ -1013,7 +1013,7 @@ void tickDigimonMenu(void) {
             }
             break;
         case 0x51E:
-            func_ov006_022842a8(menu);
+            openDigimonMenuFirstTabList(menu);
             menu->state++;
             break;
         case 0x51F:
@@ -1031,7 +1031,7 @@ void tickDigimonMenu(void) {
             menu->state = 0x245E;
             break;
         case 0x906:
-            func_ov006_02283854(menu);
+            openDigimonMenuSecondTabList(menu);
             menu->state++;
             break;
         case 0x907:
@@ -1047,7 +1047,7 @@ void tickDigimonMenu(void) {
             menu->state = 0x245E;
             break;
         case 0xCEE:
-            func_ov006_02282e04(menu);
+            openDigimonMenuThirdTabList(menu);
             menu->state++;
             break;
         case 0xCEF:
@@ -1084,7 +1084,7 @@ void tickDigimonMenu(void) {
         case 0x2460:
             freeTextBank();
             menu->windows[4] = createMenuWindow(9, 0, 0x20, 4);
-            func_ov006_02287728(menu);
+            showEquipSlotEquippedDisplay(menu);
             menu->state++;
             break;
         case 0x2461: {
@@ -1108,13 +1108,13 @@ void tickDigimonMenu(void) {
             menu->state = 0xF5;
             break;
         case 0x140:
-            func_ov006_02282654(menu);
+            openDigimonMenuRowPopup(menu);
             menu->state++;
             break;
         case 0x141:
             break;
         case 0x528:
-            func_ov006_02282620(menu);
+            closeDigimonMenuRowPopup(menu);
             switch (menu->tab->cursor) {
                 case 0:
                     menu->state = 0x526;
@@ -1128,8 +1128,8 @@ void tickDigimonMenu(void) {
             }
             break;
         case 0x910:
-            func_ov006_02282620(menu);
-            func_ov006_02282140(menu);
+            closeDigimonMenuRowPopup(menu);
+            openDigimonMenuTwoChoices(menu);
             menu->state++;
             break;
         case 0x911:
@@ -1190,7 +1190,7 @@ void tickDigimonMenu(void) {
             menu->state = 0x2468;
             break;
         case 0x2468:
-            func_ov006_02282620(menu);
+            closeDigimonMenuRowPopup(menu);
             switch (menu->tab->cursor) {
                 case 0:
                     resumeFirstTabList(menu);
@@ -1207,14 +1207,14 @@ void tickDigimonMenu(void) {
             }
             break;
         case 0x384:
-            func_ov006_0228b218(menu);
+            destroyDigimonMenu(menu);
             menu->state++;
             return;
         case 0x385:
             endTask(menu);
             return;
     }
-    func_ov006_02281cd8(menu);
+    updateDigimonMenuBattleCharacter(menu);
 }
 
 /* Loads the graphics of the Digimon menu's four backgrounds: entries 0xF, 0xF,
@@ -1223,25 +1223,25 @@ void tickDigimonMenu(void) {
 void loadDigimonMenuBgs(struct DigimonMenu *menu) {
     const char **files;
 
-    files                         = func_0204871c(0xF);
+    files                         = getBgGraphicsFiles(0xF);
     menu->work->bg[0].paletteFile = loadPaletteFile(&menu->work->bg[0].palette, files[0]);
     menu->work->bg[0].charFile    = loadCharFile(&menu->work->bg[0].chars, files[1]);
     menu->work->bg[0].screenFile  = loadScreenFile(&menu->work->bg[0].screen, files[2]);
-    files                         = func_0204871c(0xF);
+    files                         = getBgGraphicsFiles(0xF);
     menu->work->bg[1].paletteFile = loadPaletteFile(&menu->work->bg[1].palette, files[0]);
     menu->work->bg[1].charFile    = loadCharFile(&menu->work->bg[1].chars, files[1]);
     menu->work->bg[1].screenFile  = loadScreenFile(&menu->work->bg[1].screen, files[2]);
-    files                         = func_0204871c(4);
+    files                         = getBgGraphicsFiles(4);
     menu->work->bg[2].paletteFile = loadPaletteFile(&menu->work->bg[2].palette, files[0]);
     menu->work->bg[2].charFile    = loadCharFile(&menu->work->bg[2].chars, files[1]);
     menu->work->bg[2].screenFile  = loadScreenFile(&menu->work->bg[2].screen, files[2]);
-    files                         = func_0204871c(0x63);
+    files                         = getBgGraphicsFiles(0x63);
     menu->work->bg[3].paletteFile = loadPaletteFile(&menu->work->bg[3].palette, files[0]);
     menu->work->bg[3].charFile    = loadCharFile(&menu->work->bg[3].chars, files[1]);
     menu->work->bg[3].screenFile  = loadScreenFile(&menu->work->bg[3].screen, files[2]);
 }
 
-/* Frees the backgrounds' graphics that func_ov006_022880d0 and
+/* Frees the backgrounds' graphics that uploadDigimonMenuBackgrounds and
  * loadDigimonMenuBgs set up. */
 void freeDigimonMenuBgs(struct DigimonMenu *menu) {
     stopSubPaletteEffectsButFades(menu->subPaletteEffect);
@@ -1298,7 +1298,7 @@ void freeDigimonMenuBgs(struct DigimonMenu *menu) {
 
 /* Loads the Digimon menu's backgrounds: copies their characters and screens
  * to VRAM, loads their palettes and starts the palette effects. */
-void func_ov006_022880d0(struct DigimonMenu *menu) {
+void uploadDigimonMenuBackgrounds(struct DigimonMenu *menu) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -1314,7 +1314,7 @@ void func_ov006_022880d0(struct DigimonMenu *menu) {
     palette = menu->work->bg[0].palette;
     size    = getPaletteSize((s32) menu->work->bg[0].paletteFile, palette);
     loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    menu->subPaletteEffect = func_02083e78(2, 0xE, 6, 1, 10000);
+    menu->subPaletteEffect = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData             = menu->work->bg[0].screen;
     *(u8 *) &screen.bg     = 0;
     screen.unk2            = 0;
@@ -1338,7 +1338,7 @@ void func_ov006_022880d0(struct DigimonMenu *menu) {
     palette = menu->work->bg[1].palette;
     size    = getPaletteSize((s32) menu->work->bg[1].paletteFile, palette);
     loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    menu->mainPaletteEffect = func_02083ea8(2, 0xE, 6, 1, 10000);
+    menu->mainPaletteEffect = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData              = menu->work->bg[1].screen;
     *(u8 *) &screen.bg      = 0;
     screen.unk2             = 0;
@@ -1390,8 +1390,8 @@ void func_ov006_022880d0(struct DigimonMenu *menu) {
 }
 
 /* Clears the VRAM of both screens' backgrounds and sprites, their OAM and
- * their blending: the same as func_ov006_0227fd6c. */
-void func_ov006_02288020(void) {
+ * their blending: the same as clearItemMenuScreenBuffers. */
+void clearDigimonMenuScreenBuffers(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -1414,36 +1414,36 @@ void func_ov006_02288020(void) {
  * font00, font_s, font_s2 and font_n on the main screen, font_s and font_s2
  * once more with palette 0x10, and the first four on the sub screen. */
 void loadDigimonMenuFonts(void) {
-    func_020a9c40(1, 3, 0xF);
-    func_020a9c40(2, 5, 0xF);
-    func_020a9c40(4, 7, 0xF);
-    func_020a9c40(5, 9, 0xF);
-    func_020a9c40(3, 0xA, 0xF);
-    func_020a9c40(4, 0xB, 0x10);
-    func_020a9c40(5, 0xC, 0x10);
-    func_020a9ae0(1, 2, 0xF);
-    func_020a9ae0(2, 4, 0xF);
-    func_020a9ae0(4, 6, 0xF);
-    func_020a9ae0(5, 8, 0xF);
+    loadMainFontEntry(1, 3, 0xF);
+    loadMainFontEntry(2, 5, 0xF);
+    loadMainFontEntry(4, 7, 0xF);
+    loadMainFontEntry(5, 9, 0xF);
+    loadMainFontEntry(3, 0xA, 0xF);
+    loadMainFontEntry(4, 0xB, 0x10);
+    loadMainFontEntry(5, 0xC, 0x10);
+    loadSubFontEntry(1, 2, 0xF);
+    loadSubFontEntry(2, 4, 0xF);
+    loadSubFontEntry(4, 6, 0xF);
+    loadSubFontEntry(5, 8, 0xF);
 }
 
 /* Unloads the fonts of loadDigimonMenuFonts. */
 void unloadDigimonMenuFonts(void) {
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(4);
-    func_020a98a8(3);
-    func_020a98a8(5);
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(3);
+    releaseMainGfxSlotsWithFile(5);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
 }
 
 /* Shows the Digimon in drawDigimonDetail's display, in the second window. */
-void func_ov006_02287e74(struct DigimonMenu *menu) {
+void drawDigimonMenuDetail(struct DigimonMenu *menu) {
     struct Params02059d8c params;
 
     params.digimon  = menu->work->digimon;
@@ -1467,14 +1467,14 @@ void func_ov006_02287e74(struct DigimonMenu *menu) {
     drawDigimonDetail(0, &params);
 }
 
-/* Closes the display of func_ov006_02287e74. */
-void func_ov006_02287e54(void) {
+/* Closes the display of drawDigimonMenuDetail. */
+void closeDigimonMenuDetail(void) {
     freeDigimonDetailSprites(0);
-    func_02059c50(0);
+    closeDigimonDetailDisplay(0);
 }
 
 /* Shows the Digimon's status in the third window. */
-void func_ov006_02287dc4(struct DigimonMenu *menu) {
+void drawDigimonMenuThirdWindowStatus(struct DigimonMenu *menu) {
     struct StatusParams params;
 
     MI_CpuFill8(&params, 0, sizeof(params));
@@ -1505,17 +1505,17 @@ void redrawDigimonMenuStatus(void) {
         return;
     }
     menu = findTask(DIGIMON_MENU_TASK_ID);
-    func_02058590(0, menu->work->digimon);
+    updateStatusWindow(0, menu->work->digimon);
 }
 
 /* Closes the status display. */
-void func_ov006_02287d5c(void) {
+void closeDigimonMenuThirdWindowStatus(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
 }
 
 /* Shows the Digimon's status in the fifth window. */
-void func_ov006_02287cc4(struct DigimonMenu *menu) {
+void drawDigimonMenuFifthWindowStatus(struct DigimonMenu *menu) {
     struct StatusParams params;
 
     MI_CpuFill8(&params, 0, sizeof(params));
@@ -1539,14 +1539,14 @@ void func_ov006_02287cc4(struct DigimonMenu *menu) {
 }
 
 /* Closes the status display. */
-void func_ov006_02287ca4(void) {
+void closeDigimonMenuFifthWindowStatus(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
 }
 
-/* Shows the Digimon in three displays: func_02054e00's, func_02056940's of its
+/* Shows the Digimon in three displays: openAbilityListDisplay's, openAbilityDisplay's of its
  * first technique once it has its species' level for it, and its status. */
-void func_ov006_02287af4(struct DigimonMenu *menu) {
+void openTechniquePageDisplays(struct DigimonMenu *menu) {
     struct StatusParams status;
     struct Params02056940 second;
     struct Params02054e00 first;
@@ -1572,7 +1572,7 @@ void func_ov006_02287af4(struct DigimonMenu *menu) {
     first.unk22    = 1;
     first.unk24    = 2;
     first.unk26    = 0;
-    func_02054e00(0, &first);
+    openAbilityListDisplay(0, &first);
     digimon = menu->work->digimon;
     if (digimon->level >= species->unk34) {
         second.item = digimon->skills[0];
@@ -1591,7 +1591,7 @@ void func_ov006_02287af4(struct DigimonMenu *menu) {
     second.unk14  = 0x50;
     second.unk16  = 2;
     second.unk18  = 1;
-    func_02056940(0, &second);
+    openAbilityDisplay(0, &second);
     MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->work->digimon;
     status.window  = menu->windows[1];
@@ -1612,26 +1612,26 @@ void func_ov006_02287af4(struct DigimonMenu *menu) {
     drawStatusWindow(0, &status);
 }
 
-/* Closes the displays of func_ov006_02287af4. */
-void func_ov006_02287ab4(void) {
+/* Closes the displays of openTechniquePageDisplays. */
+void closeTechniquePageDisplays(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     freeAbilityDisplaySprites(0);
     closeAbilityDisplay(0);
-    func_02054cb8(0);
+    freeAbilityListDisplaySprites(0);
     closeAbilityListDisplay(0);
 }
 
 /* Clears the ability display's area of a window and, for a valid ability,
  * draws its name as text at x, y on the window's background, using tiles as
  * its tile base. */
-void func_ov006_02287954(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 flags) {
+void drawDigimonMenuAbilityName(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 flags) {
     struct TextWindow text;
     void *name;
 
     memset(&text, -1, sizeof(text));
     getWindow(window);
-    func_020a8a98(window, x, y, 8, 2, 0);
+    fillWindowMap24(window, x, y, 8, 2, 0);
     if (ability == -1) {
         redrawWindow(window);
     }
@@ -1641,7 +1641,7 @@ void func_ov006_02287954(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg
         name = getAbilityName(ability);
     }
     if (name != NULL) {
-        func_020a5848();
+        setTextFlag80();
         text.unk4   = bg;
         text.unkA   = tiles + 1;
         text.font   = 2;
@@ -1650,10 +1650,10 @@ void func_ov006_02287954(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg
         text.unk1C  = allocVramTransferData(0x200);
         text.unk20  = allocVramTransferData(0x20);
         text.flags  = flags;
-        func_020a6b10(&text);
-        func_020a5338(&text, name, 0, 0x270F);
-        func_020a5bbc(&text, x, y, window);
-        func_020a5830();
+        initTextCanvas(&text);
+        printTextToCanvas(&text, name, 0, 0x270F);
+        drawWindowPictureBg2(&text, x, y, window);
+        clearTextFlag80();
     }
     if (text.width == 0 || text.height == 0) {
         return;
@@ -1662,9 +1662,9 @@ void func_ov006_02287954(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg
     CLEAR(&text, sizeof(text));
 }
 
-/* Shows the Digimon in func_02053200's display, its first learned trait in
- * func_020539ac's, its species' trait in the sixth window and its status. */
-void func_ov006_022877cc(struct DigimonMenu *menu) {
+/* Shows the Digimon in openMoveListDisplay's display, its first learned trait in
+ * openMoveDisplay's, its species' trait in the sixth window and its status. */
+void openTraitPageDisplays(struct DigimonMenu *menu) {
     struct Params020539ac second;
     struct Params02053200 first;
     struct StatusParams status;
@@ -1680,7 +1680,7 @@ void func_ov006_022877cc(struct DigimonMenu *menu) {
     first.unk10   = 1;
     first.unk12   = 2;
     first.unk14   = 0;
-    func_02053200(0, &first);
+    openMoveListDisplay(0, &first);
     second.unkA   = menu->work->digimon->abilities[0];
     second.unkC   = menu->work->digimon->unk2C[0];
     second.window = menu->windows[3];
@@ -1694,8 +1694,8 @@ void func_ov006_022877cc(struct DigimonMenu *menu) {
     second.unk18  = 2;
     second.unk16  = 0xC1;
     second.unk1A  = 0;
-    func_020539ac(0, &second);
-    func_ov006_02287954(species->unk28, menu->windows[5], 1, 1, 0x177, 2, 0);
+    openMoveDisplay(0, &second);
+    drawDigimonMenuAbilityName(species->unk28, menu->windows[5], 1, 1, 0x177, 2, 0);
     MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->work->digimon;
     status.window  = menu->windows[1];
@@ -1716,18 +1716,18 @@ void func_ov006_022877cc(struct DigimonMenu *menu) {
     drawStatusWindow(0, &status);
 }
 
-/* Closes the displays of func_ov006_022877cc. */
-void func_ov006_0228778c(void) {
+/* Closes the displays of openTraitPageDisplays. */
+void closeTraitPageDisplays(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     freeMoveListDisplaySprite(0);
     closeMoveListDisplay(0);
     freeMoveDisplaySprite(0);
     closeMoveDisplay(0);
 }
 
-/* Shows the Digimon in func_02051edc's display, in the fifth window. */
-void func_ov006_02287728(struct DigimonMenu *menu) {
+/* Shows the Digimon in openEquippedDisplay's display, in the fifth window. */
+void showEquipSlotEquippedDisplay(struct DigimonMenu *menu) {
     struct Params02051edc params;
 
     params.window  = menu->windows[4];
@@ -1740,22 +1740,22 @@ void func_ov006_02287728(struct DigimonMenu *menu) {
     params.unk12   = 0xB9;
     params.unk14   = 2;
     params.unk16   = 0;
-    func_02051edc(0, &params);
+    openEquippedDisplay(0, &params);
 }
 
-/* Shows the Digimon in func_02051dd8's display. */
-void func_ov006_02287710(struct DigimonMenu *menu) {
-    func_02051dd8(0, (s32) menu->work->digimon);
+/* Shows the Digimon in setEquippedDisplayDigimon's display. */
+void refreshEquipSlotEquippedDisplay(struct DigimonMenu *menu) {
+    setEquippedDisplayDigimon(0, (s32) menu->work->digimon);
 }
 
 /* Redraws the Digimon's status. */
-void func_ov006_022876f8(struct DigimonMenu *menu) {
-    func_02058590(0, menu->work->digimon);
+void redrawEquipSlotStatus(struct DigimonMenu *menu) {
+    updateStatusWindow(0, menu->work->digimon);
 }
 
-/* Shows the Digimon in func_02051edc's display, the equipment cursor's item
- * in func_02052c00's display and its status in window 1. */
-void func_ov006_022875b4(struct DigimonMenu *menu) {
+/* Shows the Digimon in openEquippedDisplay's display, the equipment cursor's item
+ * in openEquipmentDisplay's display and its status in window 1. */
+void showEquipSlotDisplays(struct DigimonMenu *menu) {
     struct Params02052c00 equip;
     struct Params02051edc first;
     struct StatusParams status;
@@ -1770,7 +1770,7 @@ void func_ov006_022875b4(struct DigimonMenu *menu) {
     first.unk12   = 0xB9;
     first.unk14   = 2;
     first.unk16   = 0;
-    func_02051edc(0, &first);
+    openEquippedDisplay(0, &first);
     equip.item   = getEquippedItem(menu->work->digimon->id, (u8) menu->equipSlots->cursor);
     equip.window = menu->windows[3];
     equip.x      = 0;
@@ -1781,7 +1781,7 @@ void func_ov006_022875b4(struct DigimonMenu *menu) {
     equip.unkE   = 1;
     equip.unk10  = 2;
     equip.unk12  = 0;
-    func_02052c00(0, &equip);
+    openEquipmentDisplay(0, &equip);
     MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->work->digimon;
     status.window  = menu->windows[1];
@@ -1802,11 +1802,11 @@ void func_ov006_022875b4(struct DigimonMenu *menu) {
     drawStatusWindow(0, &status);
 }
 
-/* Closes the status display, func_02051edc's and the item display of
+/* Closes the status display, openEquippedDisplay's and the item display of
  * freeEquipmentDisplaySprites and closeEquipmentDisplay. */
-void func_ov006_02287574(void) {
+void closeEquipSlotDisplays(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     freeEquippedDisplaySprites(0);
     closeEquippedDisplay(0);
     freeEquipmentDisplaySprites(0);
@@ -1816,13 +1816,13 @@ void func_ov006_02287574(void) {
 /* Puts the icons' characters and palette in place, makes the eight unk58
  * buttons with the cursor of unk28, blends background 3 over the others and
  * shows the sprite 0x3DC. */
-void func_ov006_02287458(struct DigimonMenu *menu) {
+void openDigimonMenuIconPopup(struct DigimonMenu *menu) {
     s32 i;
     struct ButtonGroup *group;
     struct Ov006Unk58Work *work;
 
-    func_ov006_02281f70();
-    menu->unk58 = createButtonGroup(0x30, menu->unk28->cursor, func_ov006_022869cc);
+    queueDigimonMenuIconGraphics();
+    menu->unk58 = createButtonGroup(0x30, menu->unk28->cursor, handleUnk58Buttons);
     for (i = 0; i < 8; i++) {
         addRectButton(data_ov006_0229f1a8[i * 4], data_ov006_0229f1a8[i * 4 + 1], data_ov006_0229f1a8[i * 4 + 2],
                       data_ov006_0229f1a8[i * 4 + 3], 0, menu->unk58);
@@ -1842,12 +1842,12 @@ void func_ov006_02287458(struct DigimonMenu *menu) {
     menu->work->unk364 = createMainSprite(0x3DC, 0xB8, 0x98, 0xC, 0);
 }
 
-/* Removes what func_ov006_02287458 shows and clears the icons of both sets. */
-void func_ov006_022873d0(struct DigimonMenu *menu) {
+/* Removes what openDigimonMenuIconPopup shows and clears the icons of both sets. */
+void closeDigimonMenuIconPopup(struct DigimonMenu *menu) {
     freeMainSprite(menu->work->unk364);
     menu->work->unk364 = -1;
-    func_ov006_02281dd8(0, 0, 0, 0, 0, 0);
-    func_ov006_02281dd8(0, 0, 0, 0, 0, 1);
+    drawDigimonMenuIconFlags(0, 0, 0, 0, 0, 0);
+    drawDigimonMenuIconFlags(0, 0, 0, 0, 0, 1);
     if (menu->unk58 != -1) {
         closeButtonGroup(menu->unk58);
         menu->unk58 = -1;
@@ -1857,7 +1857,7 @@ void func_ov006_022873d0(struct DigimonMenu *menu) {
 /* The unk58 buttons' callback: moves their cursor around the eight buttons,
  * then updates the five icons and the Digimon shown when the cursor changes,
  * and handles starting and leaving the swap mode (unk7 0xA). */
-void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleUnk58Buttons(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 taskId;
     struct Ov006Unk58Work *work;
     struct DigimonMenu *menu;
@@ -2027,9 +2027,10 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
         work->unk6 = 0;
         G2_SetBlendAlpha(8, 0x17, 0xA, 0xC);
         if (menu->unk28->cursor < 5) {
-            func_ov006_02281dd8(0, 0, 0, 0, 0, 1);
-            func_ov006_02281dd8(work->unk4 & 0x10, work->unk4 & 0x8, work->unk4 & 0x4, work->unk4 & 0x2, work->unk4 & 0x1, 0);
-            func_0204c818(panels, work->unk4, 0);
+            drawDigimonMenuIconFlags(0, 0, 0, 0, 0, 1);
+            drawDigimonMenuIconFlags(work->unk4 & 0x10, work->unk4 & 0x8, work->unk4 & 0x4, work->unk4 & 0x2, work->unk4 & 0x1,
+                                     0);
+            collectUnitPanelSlots(panels, work->unk4, 0);
             for (i = 0; i < 3; i++) {
                 digimon             = getDigimon(panels[i]);
                 menu->work->digimon = digimon;
@@ -2038,11 +2039,12 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
                 }
             }
             redrawDigimonMenuStatus();
-            func_ov006_02281c98();
+            redrawDigimonMenuBattleCharacter();
         } else {
-            func_ov006_02281dd8(0, 0, 0, 0, 0, 0);
-            func_ov006_02281dd8(work->unk4 & 0x10, work->unk4 & 0x8, work->unk4 & 0x4, work->unk4 & 0x2, work->unk4 & 0x1, 1);
-            func_0204c818(panels, work->unk4, 1);
+            drawDigimonMenuIconFlags(0, 0, 0, 0, 0, 0);
+            drawDigimonMenuIconFlags(work->unk4 & 0x10, work->unk4 & 0x8, work->unk4 & 0x4, work->unk4 & 0x2, work->unk4 & 0x1,
+                                     1);
+            collectUnitPanelSlots(panels, work->unk4, 1);
             for (i = 0; i < 3; i++) {
                 digimon             = getDigimon(panels[i]);
                 menu->work->digimon = digimon;
@@ -2051,7 +2053,7 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
                 }
             }
             redrawDigimonMenuStatus();
-            func_ov006_02281c98();
+            redrawDigimonMenuBattleCharacter();
         }
         setMainSpriteAnim(menu->work->unk33C, menu->unk28->cursor, -1);
     }
@@ -2074,7 +2076,7 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
                 work->unk7 = 0xA;
                 return;
             }
-            if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+            if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
                 playSound(3);
                 menu->state = 0x2332;
                 return;
@@ -2082,7 +2084,7 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
             return;
         case 0xA:
             work->unk9 = work->unk9 + work->unkA;
-            func_020846bc((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, work->unk9);
+            shiftMainPalette((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, work->unk9);
             if (work->unk9 >= 0x10 || work->unk9 <= 0) {
                 work->unkA *= -1;
             }
@@ -2090,9 +2092,9 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
                 if (work->unk8 < 5) {
                     if (menu->unk28->cursor < 5) {
                         playSound(1);
-                        func_020846bc((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
+                        shiftMainPalette((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
                         swapUnitPanels(work->unk8, menu->unk28->cursor);
-                        func_020a1070(work->unk8, menu->unk28->cursor);
+                        swapPartyDigimon(work->unk8, menu->unk28->cursor);
                         work->unk7 = 0;
                         work->unk6 = 1;
                         work->unk9 = 0;
@@ -2103,9 +2105,9 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
                         return;
                     }
                     playSound(1);
-                    func_020846bc((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
+                    shiftMainPalette((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
                     swapUnitPanels(work->unk8, menu->unk28->cursor);
-                    func_020a1070(work->unk8, menu->unk28->cursor);
+                    swapPartyDigimon(work->unk8, menu->unk28->cursor);
                     work->unk7 = 0;
                     work->unk6 = 1;
                     work->unk9 = 0;
@@ -2119,18 +2121,18 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
                     return;
                 }
                 playSound(1);
-                func_020846bc((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
+                shiftMainPalette((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
                 swapUnitPanels(work->unk8, menu->unk28->cursor);
-                func_020a1070(work->unk8, menu->unk28->cursor);
+                swapPartyDigimon(work->unk8, menu->unk28->cursor);
                 work->unk7 = 0;
                 work->unk6 = 1;
                 work->unk9 = 0;
                 work->unkA = 1;
                 return;
             }
-            if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+            if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
                 playSound(3);
-                func_020846bc((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
+                shiftMainPalette((s16) (((getSlotUnitPanel(work->unk8) + 5) * 0x10) + 0x900), 0x10, 0);
                 work->unk7 = 0;
                 work->unk6 = 1;
                 work->unk9 = 0;
@@ -2141,7 +2143,7 @@ void func_ov006_022869cc(s16 button, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Creates the Digimon menu's five unk340 sprites and its unk5C button group and sets up their work. */
-void func_ov006_02286704(struct DigimonMenu *menu) {
+void createUnk5CButtons(struct DigimonMenu *menu) {
     struct Ov006Unk5CWork *work;
     struct ButtonGroup *group;
     s32 i;
@@ -2160,7 +2162,7 @@ void func_ov006_02286704(struct DigimonMenu *menu) {
     setMainSpriteAnim(menu->work->unk340[2], 0xC, -1);
     setMainSpriteAnim(menu->work->unk340[3], 9, -1);
     setMainSpriteAnim(menu->work->unk340[4], 3, -1);
-    menu->unk5C = createButtonGroup(0x38, menu->unk2C->cursor, func_ov006_022859a4);
+    menu->unk5C = createButtonGroup(0x38, menu->unk2C->cursor, handleUnk5CButtons);
     for (i = 0; i < 5; i++) {
         addRectButton(data_ov006_0229f0f8[i * 4], data_ov006_0229f0f8[i * 4 + 1], data_ov006_0229f0f8[i * 4 + 2],
                       data_ov006_0229f0f8[i * 4 + 3], 0, menu->unk5C);
@@ -2171,11 +2173,11 @@ void func_ov006_02286704(struct DigimonMenu *menu) {
     for (i = 0; i < 5; i++) {
         work->palettes[i] = i;
     }
-    func_0203e878(menu->work->unk340[0], (u16) (work->palettes[0] + 0x40));
-    func_0203e878(menu->work->unk340[1], (u16) (work->palettes[1] + 0x40));
-    func_0203e878(menu->work->unk340[2], (u16) (work->palettes[2] + 0x40));
-    func_0203e878(menu->work->unk340[3], (u16) (work->palettes[3] + 0x40));
-    func_0203e878(menu->work->unk340[4], (u16) (work->palettes[4] + 0x40));
+    setMainSpriteUnk1D(menu->work->unk340[0], (u16) (work->palettes[0] + 0x40));
+    setMainSpriteUnk1D(menu->work->unk340[1], (u16) (work->palettes[1] + 0x40));
+    setMainSpriteUnk1D(menu->work->unk340[2], (u16) (work->palettes[2] + 0x40));
+    setMainSpriteUnk1D(menu->work->unk340[3], (u16) (work->palettes[3] + 0x40));
+    setMainSpriteUnk1D(menu->work->unk340[4], (u16) (work->palettes[4] + 0x40));
     work->angle   = 0;
     work->radius  = 0;
     work->unk8    = 0;
@@ -2183,19 +2185,19 @@ void func_ov006_02286704(struct DigimonMenu *menu) {
     work->changed = 1;
 }
 
-/* Calls func_0205b5b4(2, 0) and puts the callback of the unk5C buttons at
+/* Calls copyMenuBackgroundStrip(2, 0) and puts the callback of the unk5C buttons at
  * its step 20. */
-void func_ov006_022866dc(struct DigimonMenu *menu) {
+void scheduleUnk5CButtonsStep(struct DigimonMenu *menu) {
     struct ButtonGroup *group;
 
-    func_0205b5b4(2, 0);
+    copyMenuBackgroundStrip(2, 0);
     group = findTask(menu->unk5C);
-    /* Its callback, func_ov006_022859a4, keeps its state in work's first byte. */
+    /* Its callback, handleUnk5CButtons, keeps its state in work's first byte. */
     *(u8 *) group->work = 20;
 }
 
 /* Removes the five unk340 sprites and the unk5C buttons. */
-void func_ov006_02286688(struct DigimonMenu *menu) {
+void removeUnk5CButtons(struct DigimonMenu *menu) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -2208,13 +2210,13 @@ void func_ov006_02286688(struct DigimonMenu *menu) {
 }
 
 /* Whether the buttons of unk5C are gone. */
-u8 func_ov006_0228666c(struct DigimonMenu *menu) {
+u8 areUnk5CButtonsClosed(struct DigimonMenu *menu) {
     return menu->unk5C == -1;
 }
 
 /* The callback of the unk5C buttons and their five sprites: opens them on a
  * spiral, then handles the selected one, and closes them on the reverse. */
-void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleUnk5CButtons(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct Ov006Unk5CWork *work;
     struct DigimonMenu *menu;
     struct Sprite *sprite;
@@ -2307,7 +2309,7 @@ void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group) {
                     setMainSpriteAnim(menu->work->unk340[4], 4, -1);
                     break;
             }
-            func_0205b62c((u16) (menu->unk2C->cursor + 6), &menu->work->choiceText, 2, 0, 2, 0);
+            createNarrowTextWindow((u16) (menu->unk2C->cursor + 6), &menu->work->choiceText, 2, 0, 2, 0);
             setButtonGroupCursor(menu->unk2C->cursor, menu->unk5C);
             work->state = 0xA;
             return;
@@ -2369,7 +2371,7 @@ void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group) {
             sprite->y = (SINE_TABLE[angle] * work->radius) / 256 + 0x3C;
             return;
         case 0x16:
-            func_ov006_02286688(menu);
+            removeUnk5CButtons(menu);
             return;
         case 0xA:
             switch (button) {
@@ -2411,7 +2413,7 @@ void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group) {
             }
             if (work->changed == 1) {
                 work->changed = 0;
-                func_0205b62c((u16) (menu->unk2C->cursor + 6), &menu->work->choiceText, 2, 0, 2, 0);
+                createNarrowTextWindow((u16) (menu->unk2C->cursor + 6), &menu->work->choiceText, 2, 0, 2, 0);
                 setMainSpriteAnim(menu->work->unk340[0], 0, -1);
                 setMainSpriteAnim(menu->work->unk340[1], 6, -1);
                 setMainSpriteAnim(menu->work->unk340[2], 0xC, -1);
@@ -2504,20 +2506,20 @@ void func_ov006_022859a4(s16 button, s16 cursor, struct ButtonGroup *group) {
                         work->palettes[4] = 0;
                         break;
                 }
-                /* match depends on func_0203e878 being called without sprite_draw.h's u8
+                /* match depends on setMainSpriteUnk1D being called without sprite_draw.h's u8
                  * prototype, whose truncation would add a mask. */
-                func_0203e878(menu->work->unk340[0], (u16) (work->palettes[0] + 0x40));
-                func_0203e878(menu->work->unk340[1], (u16) (work->palettes[1] + 0x40));
-                func_0203e878(menu->work->unk340[2], (u16) (work->palettes[2] + 0x40));
-                func_0203e878(menu->work->unk340[3], (u16) (work->palettes[3] + 0x40));
-                func_0203e878(menu->work->unk340[4], (u16) (work->palettes[4] + 0x40));
+                setMainSpriteUnk1D(menu->work->unk340[0], (u16) (work->palettes[0] + 0x40));
+                setMainSpriteUnk1D(menu->work->unk340[1], (u16) (work->palettes[1] + 0x40));
+                setMainSpriteUnk1D(menu->work->unk340[2], (u16) (work->palettes[2] + 0x40));
+                setMainSpriteUnk1D(menu->work->unk340[3], (u16) (work->palettes[3] + 0x40));
+                setMainSpriteUnk1D(menu->work->unk340[4], (u16) (work->palettes[4] + 0x40));
             }
             if (((getPadPressed() & PAD_BUTTON_A) != 0 && getTouchHeld() == 0) || takeButtonGroupTap(taskId) != 0) {
                 playSound(1);
                 menu->state = 0x456;
                 return;
             }
-            if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+            if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
                 playSound(3);
                 menu->state = 0x2396;
             }
@@ -2540,18 +2542,18 @@ void openTechniqueRows(struct DigimonMenu *menu) {
         }
     }
     menu->techniques->cursor = 0;
-    menu->rowButtons         = createButtonGroup(0x30, menu->techniques->cursor, func_ov006_02285424);
+    menu->rowButtons         = createButtonGroup(0x30, menu->techniques->cursor, handleTechniqueRows);
     for (i = 0; i < count; i++) {
         addRectButton(data_ov006_0229f178[i * 4], data_ov006_0229f178[i * 4 + 1], data_ov006_0229f178[i * 4 + 2],
                       data_ov006_0229f178[i * 4 + 3], 0, menu->rowButtons);
     }
     findTask(menu->rowButtons);
-    func_020846bc((s16) (menu->techniques->cursor + 0x31), 1, 8);
+    shiftMainPalette((s16) (menu->techniques->cursor + 0x31), 1, 8);
 }
 
 /* Removes the buttons of the techniques' rows and their light. */
 void closeTechniqueRows(struct DigimonMenu *menu) {
-    func_020846bc(0x31, 6, 0);
+    shiftMainPalette(0x31, 6, 0);
     if (menu->rowButtons != -1) {
         closeButtonGroup(menu->rowButtons);
         menu->rowButtons = -1;
@@ -2562,7 +2564,7 @@ void closeTechniqueRows(struct DigimonMenu *menu) {
  * shows the row's technique, the level it needs of the species (for the first
  * four) or whether the Digimon has it. B or the rect at (16, 168) shows the
  * abilities, and A or the rect at (160, 132) goes to state 0x23F0. */
-void func_ov006_02285424(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleTechniqueRows(s16 button, s16 cursor, struct ButtonGroup *group) {
     /* match depends on: this declaration order gives the menu pointer r4 and
      * the changed flag r5. */
     s32 changed;
@@ -2613,87 +2615,87 @@ void func_ov006_02285424(s16 button, s16 cursor, struct ButtonGroup *group) {
             break;
     }
     if (changed == TRUE) {
-        func_020846bc(0x31, 6, 0);
-        func_020846bc((s16) (menu->techniques->cursor + 0x31), 1, 8);
+        shiftMainPalette(0x31, 6, 0);
+        shiftMainPalette((s16) (menu->techniques->cursor + 0x31), 1, 8);
         switch (menu->techniques->cursor) {
             case 0:
                 if (menu->work->digimon->unk62[0] == 0xFFFF) {
                     species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk34) {
-                        func_02056788(0, menu->work->digimon->skills[0]);
+                        setAbilityDisplayItem(0, menu->work->digimon->skills[0]);
                     } else {
-                        func_02056788(0, 0xFFFF);
+                        setAbilityDisplayItem(0, 0xFFFF);
                     }
                 } else if (menu->work->digimon->skills[0] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->skills[0]);
+                    setAbilityDisplayItem(0, menu->work->digimon->skills[0]);
                 } else {
-                    func_02056788(0, 0xFFFF);
+                    setAbilityDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 1:
                 if (menu->work->digimon->unk62[1] == 0xFFFF) {
                     species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk35[0]) {
-                        func_02056788(0, menu->work->digimon->skills[1]);
+                        setAbilityDisplayItem(0, menu->work->digimon->skills[1]);
                     } else {
-                        func_02056788(0, 0xFFFF);
+                        setAbilityDisplayItem(0, 0xFFFF);
                     }
                 } else if (menu->work->digimon->skills[1] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->skills[1]);
+                    setAbilityDisplayItem(0, menu->work->digimon->skills[1]);
                 } else {
-                    func_02056788(0, 0xFFFF);
+                    setAbilityDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 2:
                 if (menu->work->digimon->unk62[2] == 0xFFFF) {
                     species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk35[1]) {
-                        func_02056788(0, menu->work->digimon->skills[2]);
+                        setAbilityDisplayItem(0, menu->work->digimon->skills[2]);
                     } else {
-                        func_02056788(0, 0xFFFF);
+                        setAbilityDisplayItem(0, 0xFFFF);
                     }
                 } else if (menu->work->digimon->skills[2] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->skills[2]);
+                    setAbilityDisplayItem(0, menu->work->digimon->skills[2]);
                 } else {
-                    func_02056788(0, 0xFFFF);
+                    setAbilityDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 3:
                 if (menu->work->digimon->unk62[3] == 0xFFFF) {
                     species = loadSpeciesData(menu->work->digimon->species);
                     if (menu->work->digimon->level >= species->unk35[2]) {
-                        func_02056788(0, menu->work->digimon->skills[3]);
+                        setAbilityDisplayItem(0, menu->work->digimon->skills[3]);
                     } else {
-                        func_02056788(0, 0xFFFF);
+                        setAbilityDisplayItem(0, 0xFFFF);
                     }
                 } else if (menu->work->digimon->skills[3] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->skills[3]);
+                    setAbilityDisplayItem(0, menu->work->digimon->skills[3]);
                 } else {
-                    func_02056788(0, 0xFFFF);
+                    setAbilityDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 4:
                 if (menu->work->digimon->skills[4] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->skills[4]);
+                    setAbilityDisplayItem(0, menu->work->digimon->skills[4]);
                 } else {
-                    func_02056788(0, 0xFFFF);
+                    setAbilityDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 5:
                 if (menu->work->digimon->skills[5] != 0xFFFF) {
-                    func_02056788(0, menu->work->digimon->skills[5]);
+                    setAbilityDisplayItem(0, menu->work->digimon->skills[5]);
                 } else {
-                    func_02056788(0, 0xFFFF);
+                    setAbilityDisplayItem(0, 0xFFFF);
                 }
                 break;
         }
     }
     if ((getPadPressed() & 0x4) || isRectTappedInclusive(0xA0, 0x84, 0x4C, 0x10) != 0) {
         playSound(1);
-        func_02054808(0, menu->work->digimon);
+        toggleAbilityListDisplay(0, menu->work->digimon);
         return;
     }
-    if ((getPadPressed() & PAD_BUTTON_B) || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x23F0;
     }
@@ -2705,20 +2707,20 @@ void openTraitRows(struct DigimonMenu *menu) {
     s32 i;
 
     menu->traits->cursor = 0;
-    menu->rowButtons     = createButtonGroup(0x30, menu->traits->cursor, func_ov006_02285154);
+    menu->rowButtons     = createButtonGroup(0x30, menu->traits->cursor, handleTraitRows);
     for (i = 0; i < 5; i++) {
         addRectButton(data_ov006_0229f120[i * 4], data_ov006_0229f120[i * 4 + 1], data_ov006_0229f120[i * 4 + 2],
                       data_ov006_0229f120[i * 4 + 3], 0, menu->rowButtons);
     }
     findTask(menu->rowButtons);
-    func_020846bc((s16) (menu->traits->cursor + 0x37), 1, 8);
+    shiftMainPalette((s16) (menu->traits->cursor + 0x37), 1, 8);
     menu->work->unk368 = createMainSprite(0x3C8, 0xC8, 0x70, 4, 0);
     setMainSpriteAnim(menu->work->unk368, 2, -1);
 }
 
 /* Removes the traits' rows: their light, their buttons and the sprite. */
 void closeTraitRows(struct DigimonMenu *menu) {
-    func_020846bc(0x37, 5, 0);
+    shiftMainPalette(0x37, 5, 0);
     if (menu->rowButtons != -1) {
         closeButtonGroup(menu->rowButtons);
         menu->rowButtons = -1;
@@ -2730,7 +2732,7 @@ void closeTraitRows(struct DigimonMenu *menu) {
  * row's trait, one of the four the Digimon has learned (abilities) or, last, its
  * species' (unk28). B or a touch of the rect at (16, 168) leaves for state
  * 0x23FA. */
-void func_ov006_02285154(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleTraitRows(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct DigimonMenu *menu;
     struct Digimon *digimon;
     struct SpeciesData *species;
@@ -2746,32 +2748,32 @@ void func_ov006_02285154(s16 button, s16 cursor, struct ButtonGroup *group) {
         changed              = TRUE;
     }
     if (changed == TRUE) {
-        func_020846bc(0x37, 5, 0);
-        func_020846bc((s16) (menu->traits->cursor + 0x37), 1, 8);
+        shiftMainPalette(0x37, 5, 0);
+        shiftMainPalette((s16) (menu->traits->cursor + 0x37), 1, 8);
         switch (menu->traits->cursor) {
             case 0:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->abilities[0], digimon->unk2C[0]);
+                setMoveDisplayMoveAndSpecies(0, digimon->abilities[0], digimon->unk2C[0]);
                 break;
             case 1:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->abilities[1], digimon->unk2C[1]);
+                setMoveDisplayMoveAndSpecies(0, digimon->abilities[1], digimon->unk2C[1]);
                 break;
             case 2:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->abilities[2], digimon->unk2C[2]);
+                setMoveDisplayMoveAndSpecies(0, digimon->abilities[2], digimon->unk2C[2]);
                 break;
             case 3:
                 digimon = menu->work->digimon;
-                func_02053868(0, digimon->abilities[3], digimon->unk2C[3]);
+                setMoveDisplayMoveAndSpecies(0, digimon->abilities[3], digimon->unk2C[3]);
                 break;
             case 4:
                 species = loadSpeciesData(menu->work->digimon->species);
-                func_02053868(0, species->unk28, -1);
+                setMoveDisplayMoveAndSpecies(0, species->unk28, -1);
                 break;
         }
     }
-    if ((getPadPressed() & PAD_BUTTON_B) || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x23FA;
     }
@@ -2786,44 +2788,44 @@ void openEquipSlotRows(struct DigimonMenu *menu) {
 
     menu->equipSlots->prevCursor = 0;
     menu->equipSlots->cursor     = menu->equipSlots->prevCursor;
-    menu->equipSlotButtons       = createButtonGroup(0x30, menu->equipSlots->cursor, func_ov006_02284d28);
+    menu->equipSlotButtons       = createButtonGroup(0x30, menu->equipSlots->cursor, handleEquipSlotRows);
     for (i = 0; i < 3; i++) {
         addRectButton(data_ov006_0229f0c0[i * 4], data_ov006_0229f0c0[i * 4 + 1], data_ov006_0229f0c0[i * 4 + 2],
                       data_ov006_0229f0c0[i * 4 + 3], 0, menu->equipSlotButtons);
     }
-    func_020846bc((s16) (menu->equipSlots->cursor + 0x37), 1, 8);
+    shiftMainPalette((s16) (menu->equipSlots->cursor + 0x37), 1, 8);
     switch (menu->equipSlots->cursor) {
         case 0:
             slot = findEquippedWeapon(menu->work->digimon->id);
             if (slot != NULL) {
-                func_02052a98(0, slot->item);
+                setEquipmentDisplayItem(0, slot->item);
             } else {
-                func_02052a98(0, 0xFFFF);
+                setEquipmentDisplayItem(0, 0xFFFF);
             }
             break;
         case 1:
             slot = findEquippedArmor(menu->work->digimon->id);
             if (slot != NULL) {
-                func_02052a98(0, slot->item);
+                setEquipmentDisplayItem(0, slot->item);
             } else {
-                func_02052a98(0, 0xFFFF);
+                setEquipmentDisplayItem(0, 0xFFFF);
             }
             break;
         case 2:
             slot = findEquippedAccessory(menu->work->digimon->id);
             if (slot != NULL) {
-                func_02052a98(0, slot->item);
+                setEquipmentDisplayItem(0, slot->item);
             } else {
-                func_02052a98(0, 0xFFFF);
+                setEquipmentDisplayItem(0, 0xFFFF);
             }
             break;
     }
-    func_ov006_022876f8(menu);
+    redrawEquipSlotStatus(menu);
 }
 
 /* Removes the equipment's rows: their light and their buttons. */
 void closeEquipSlotRows(struct DigimonMenu *menu) {
-    func_020846bc(0x37, 4, 0);
+    shiftMainPalette(0x37, 4, 0);
     if (menu->equipSlotButtons != -1) {
         closeButtonGroup(menu->equipSlotButtons);
         menu->equipSlotButtons = -1;
@@ -2842,7 +2844,7 @@ void resumeEquipSlotRows(struct DigimonMenu *menu) {
 
 /* The equipment's rows' callback: moves the cursor to a touched row and
  * shows its item, leaves with A, and returns to the previous state with B. */
-void func_ov006_02284d28(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleEquipSlotRows(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct EquipSlot *slot;
     s32 changed;
     s32 taskId;
@@ -2874,31 +2876,31 @@ void func_ov006_02284d28(s16 button, s16 cursor, struct ButtonGroup *group) {
             break;
     }
     if (changed == TRUE) {
-        func_020846bc(0x37, 4, 0);
-        func_020846bc((s16) (menu->equipSlots->cursor + 0x37), 1, 8);
+        shiftMainPalette(0x37, 4, 0);
+        shiftMainPalette((s16) (menu->equipSlots->cursor + 0x37), 1, 8);
         switch (menu->equipSlots->cursor) {
             case 0:
                 slot = findEquippedWeapon(menu->work->digimon->id);
                 if (slot != NULL) {
-                    func_02052a98(0, slot->item);
+                    setEquipmentDisplayItem(0, slot->item);
                 } else {
-                    func_02052a98(0, 0xFFFF);
+                    setEquipmentDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 1:
                 slot = findEquippedArmor(menu->work->digimon->id);
                 if (slot != NULL) {
-                    func_02052a98(0, slot->item);
+                    setEquipmentDisplayItem(0, slot->item);
                 } else {
-                    func_02052a98(0, 0xFFFF);
+                    setEquipmentDisplayItem(0, 0xFFFF);
                 }
                 break;
             case 2:
                 slot = findEquippedAccessory(menu->work->digimon->id);
                 if (slot != NULL) {
-                    func_02052a98(0, slot->item);
+                    setEquipmentDisplayItem(0, slot->item);
                 } else {
-                    func_02052a98(0, 0xFFFF);
+                    setEquipmentDisplayItem(0, 0xFFFF);
                 }
                 break;
         }
@@ -2910,7 +2912,7 @@ void func_ov006_02284d28(s16 button, s16 cursor, struct ButtonGroup *group) {
         pauseEquipSlotRows(menu);
         return;
     }
-    if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x2418;
     }
@@ -2927,7 +2929,7 @@ void openEquipSlotPopup(struct DigimonMenu *menu) {
     sprite                  = getMainSprite(menu->work->popupSprite);
     menu->popup->prevCursor = 0;
     menu->popup->cursor     = menu->popup->prevCursor;
-    menu->popupButtons      = createButtonGroup(0x30, menu->popup->cursor, func_ov006_0228498c);
+    menu->popupButtons      = createButtonGroup(0x30, menu->popup->cursor, handleEquipSlotPopup);
     for (i = 0; i < 3; i++) {
         addRectButton(sprite->x, (s16) (sprite->y + i * 16 + 0x18), 0x50, 0x10, 0, menu->popupButtons);
     }
@@ -2944,7 +2946,7 @@ void closeEquipSlotPopup(struct DigimonMenu *menu) {
 
 /* The menu of three by an equipment row's callback: equips or unequips the
  * item of the kind chosen, leaves with A, and returns with B. */
-void func_ov006_0228498c(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleEquipSlotPopup(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct EquipSlot *slot;
     s32 taskId;
     struct DigimonMenu *menu;
@@ -2999,9 +3001,9 @@ void func_ov006_0228498c(s16 button, s16 cursor, struct ButtonGroup *group) {
                         unequipAccessory(menu->work->digimon->id);
                         break;
                 }
-                func_ov006_02287710(menu);
-                func_ov006_022876f8(menu);
-                func_02052a98(0, 0xFFFF);
+                refreshEquipSlotEquippedDisplay(menu);
+                redrawEquipSlotStatus(menu);
+                setEquipmentDisplayItem(0, 0xFFFF);
                 menu->state = 0x1095;
                 return;
             case 2:
@@ -3012,7 +3014,7 @@ void func_ov006_0228498c(s16 button, s16 cursor, struct ButtonGroup *group) {
         }
         return;
     }
-    if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x1095;
     }
@@ -3024,7 +3026,7 @@ void openDigimonMenuTabs(struct DigimonMenu *menu) {
     s32 i;
 
     menu->work->tabSprite = createMainSprite(0x3D9, 0, 0, 8, 0);
-    menu->tabButtons      = createButtonGroup(0x30, menu->tab->cursor, func_ov006_02284744);
+    menu->tabButtons      = createButtonGroup(0x30, menu->tab->cursor, handleDigimonMenuTabs);
     for (i = 0; i < 3; i++) {
         addRectButton(data_ov006_0229f090[i * 4], data_ov006_0229f090[i * 4 + 1], data_ov006_0229f090[i * 4 + 2],
                       data_ov006_0229f090[i * 4 + 3], 0, menu->tabButtons);
@@ -3048,7 +3050,7 @@ void pauseDigimonMenuTabs(struct DigimonMenu *menu) {
 
 /* The three tabs' callback: moves the cursor to a touched tab, shows its
  * sprite, and with A or a tap leaves for the tab's state. */
-void func_ov006_02284744(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleDigimonMenuTabs(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 taskId;
     struct DigimonMenu *menu;
     s32 changed;
@@ -3087,13 +3089,13 @@ void func_ov006_02284744(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
 }
 
-s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots);
-s16 func_0205c410(u16 *list, struct EquipSlot *slots);
+s16 listWeaponSlots(struct EquipSlot **list, struct EquipSlot *slots);
+s16 listWeaponIds(u16 *list, struct EquipSlot *slots);
 
 /* Opens the first tab's list of weapons: fills its equipment and name lists,
  * puts the cursor on the equipped piece, and makes its scroll bar, text list,
  * buttons, row sprites and item display. */
-void func_ov006_022842a8(struct DigimonMenu *menu) {
+void openDigimonMenuFirstTabList(struct DigimonMenu *menu) {
     struct TextListParams params;
     struct {
         s16 value;
@@ -3114,7 +3116,7 @@ void func_ov006_022842a8(struct DigimonMenu *menu) {
     s32 i;
 
     list = menu->list0;
-    func_0205c3b4(menu->work->equipment, WEAPON_STOCK);
+    listWeaponSlots(menu->work->equipment, WEAPON_STOCK);
     list->cursor = 0;
     list->scroll = 0;
     if ((*(struct EquipSlot **) (menu->work->unk36E + 2)) != NULL) {
@@ -3130,9 +3132,9 @@ void func_ov006_022842a8(struct DigimonMenu *menu) {
             }
         }
     }
-    func_0205c410((u16 *) (menu->work->unk36E + 6), WEAPON_STOCK);
+    listWeaponIds((u16 *) (menu->work->unk36E + 6), WEAPON_STOCK);
     for (i = 0; i < 0x89; i++) {
-        ((void **) (menu->work->unk36E + 0xAA))[i] = func_0209d5f4((s16) (i + 0x32));
+        ((void **) (menu->work->unk36E + 0xAA))[i] = getItemName((s16) (i + 0x32));
     }
     names           = (void **) (menu->work->unk36E + 0xAA);
     list->count     = countWeapons();
@@ -3189,7 +3191,7 @@ void func_ov006_022842a8(struct DigimonMenu *menu) {
         }
     }
     menu->unk70        = createTextList(&params);
-    menu->list0Buttons = createButtonGroup(0x30, list->cursor, func_ov006_02283cf4);
+    menu->list0Buttons = createButtonGroup(0x30, list->cursor, handleDigimonMenuFirstTabList);
     window             = getWindow(menu->windows[4]);
     for (i = 0; i < 6; i++) {
         if (menu->work->rowSprites[i] == -1) {
@@ -3205,12 +3207,12 @@ void func_ov006_022842a8(struct DigimonMenu *menu) {
         addRectButton(data_ov006_0229f148[i * 4], data_ov006_0229f148[i * 4 + 1], data_ov006_0229f148[i * 4 + 2],
                       data_ov006_0229f148[i * 4 + 3], 0, menu->list0Buttons);
     }
-    func_020846bc((s16) (menu->list0->cursor + 0x31), 1, 8);
+    shiftMainPalette((s16) (menu->list0->cursor + 0x31), 1, 8);
     slot = menu->work->equipment[menu->list0->cursor + menu->list0->scroll];
     if (slot != NULL) {
-        func_02052a98(0, slot->item);
+        setEquipmentDisplayItem(0, slot->item);
     } else {
-        func_02052a98(0, 0xFFFF);
+        setEquipmentDisplayItem(0, 0xFFFF);
     }
 }
 
@@ -3238,9 +3240,9 @@ void closeFirstTabList(struct DigimonMenu *menu) {
         closeButtonGroup(menu->list0Buttons);
         menu->list0Buttons = -1;
     }
-    func_020846bc(0x31, 6, 0);
+    shiftMainPalette(0x31, 6, 0);
     window = getWindow(menu->windows[4]);
-    func_020a8a98(menu->windows[4], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[4], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[4]);
 }
 
@@ -3257,7 +3259,7 @@ void resumeFirstTabList(struct DigimonMenu *menu) {
 /* The callback of the first tab's list: scrolls it with the d-pad, the scroll
  * bar and the row buttons, follows its cursor, shows the cursor's weapon and
  * its row sprites, leaves with A, and returns with B. */
-void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleDigimonMenuFirstTabList(s16 button, s16 cursor, struct ButtonGroup *group) {
     /* match depends on: the row loop's own row and slot variables, and this
      * declaration order, give its registers. */
     s32 taskId;
@@ -3280,7 +3282,7 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list0->cursor) {
             case 0:
                 if (menu->list0->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list0->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f148, menu->list0->rows) != 1) {
                     playSound(changed);
                     menu->list0->scroll--;
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -3289,7 +3291,7 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list0->scroll < menu->list0->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list0->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f148, menu->list0->rows) != 1) {
                     playSound(changed);
                     menu->list0->scroll++;
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -3328,9 +3330,9 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
             slot = menu->work->equipment[i + menu->list0->scroll];
             if (slot != NULL) {
                 if (canEquip(menu->work->digimon->id, slot->id)) {
-                    func_0204bff8(menu->unk70, (s16) i, 0);
+                    setTextListRowFlag(menu->unk70, (s16) i, 0);
                 } else {
-                    func_0204bff8(menu->unk70, (s16) i, 1);
+                    setTextListRowFlag(menu->unk70, (s16) i, 1);
                 }
             }
         }
@@ -3342,12 +3344,12 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
     if (changed == 1) {
         slot = menu->work->equipment[menu->list0->cursor + menu->list0->scroll];
         if (slot != NULL) {
-            func_02052a98(0, slot->item);
+            setEquipmentDisplayItem(0, slot->item);
         } else {
-            func_02052a98(0, 0xFFFF);
+            setEquipmentDisplayItem(0, 0xFFFF);
         }
-        func_020846bc(0x31, 6, 0);
-        func_020846bc((s16) (menu->list0->cursor + 0x31), 1, 8);
+        shiftMainPalette(0x31, 6, 0);
+        shiftMainPalette((s16) (menu->list0->cursor + 0x31), 1, 8);
     }
     window = getWindow(menu->windows[4]);
     for (row = 0; row < 6; row++) {
@@ -3371,19 +3373,19 @@ void func_ov006_02283cf4(s16 button, s16 cursor, struct ButtonGroup *group) {
             return;
         }
     }
-    if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x527;
     }
 }
 
-s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots);
-s16 func_0205c350(u16 *list, struct EquipSlot *slots);
+s16 listArmorSlots(struct EquipSlot **list, struct EquipSlot *slots);
+s16 listArmorIds(u16 *list, struct EquipSlot *slots);
 
 /* Opens the second tab's list of armor: fills its equipment and name lists,
  * puts the cursor on the equipped piece, and makes its scroll bar, text list,
  * buttons, row sprites and item display. */
-void func_ov006_02283854(struct DigimonMenu *menu) {
+void openDigimonMenuSecondTabList(struct DigimonMenu *menu) {
     struct TextListParams params;
     struct {
         s16 value;
@@ -3404,7 +3406,7 @@ void func_ov006_02283854(struct DigimonMenu *menu) {
     s32 i;
 
     list = menu->list1;
-    func_0205c2f4(menu->work->equipment, ARMOR_STOCK);
+    listArmorSlots(menu->work->equipment, ARMOR_STOCK);
     list->cursor = 0;
     list->scroll = 0;
     if ((*(struct EquipSlot **) (menu->work->unk36E + 2)) != NULL) {
@@ -3420,9 +3422,9 @@ void func_ov006_02283854(struct DigimonMenu *menu) {
             }
         }
     }
-    func_0205c350((u16 *) (menu->work->unk36E + 6), ARMOR_STOCK);
+    listArmorIds((u16 *) (menu->work->unk36E + 6), ARMOR_STOCK);
     for (i = 0; i < 0xA8; i++) {
-        ((void **) (menu->work->unk36E + 0xAA))[i] = func_0209d5f4((s16) (i + 0xBB));
+        ((void **) (menu->work->unk36E + 0xAA))[i] = getItemName((s16) (i + 0xBB));
     }
     names           = (void **) (menu->work->unk36E + 0xAA);
     list->count     = countArmor();
@@ -3479,7 +3481,7 @@ void func_ov006_02283854(struct DigimonMenu *menu) {
         }
     }
     menu->unk70        = createTextList(&params);
-    menu->list1Buttons = createButtonGroup(0x30, list->cursor, func_ov006_022832a8);
+    menu->list1Buttons = createButtonGroup(0x30, list->cursor, handleDigimonMenuSecondTabList);
     window             = getWindow(menu->windows[4]);
     for (i = 0; i < 6; i++) {
         if (menu->work->rowSprites[i] == -1) {
@@ -3495,12 +3497,12 @@ void func_ov006_02283854(struct DigimonMenu *menu) {
         addRectButton(data_ov006_0229f148[i * 4], data_ov006_0229f148[i * 4 + 1], data_ov006_0229f148[i * 4 + 2],
                       data_ov006_0229f148[i * 4 + 3], 0, menu->list1Buttons);
     }
-    func_020846bc((s16) (menu->list1->cursor + 0x31), 1, 8);
+    shiftMainPalette((s16) (menu->list1->cursor + 0x31), 1, 8);
     slot = menu->work->equipment[menu->list1->cursor + menu->list1->scroll];
     if (slot != NULL) {
-        func_02052a98(0, slot->item);
+        setEquipmentDisplayItem(0, slot->item);
     } else {
-        func_02052a98(0, 0xFFFF);
+        setEquipmentDisplayItem(0, 0xFFFF);
     }
 }
 
@@ -3528,9 +3530,9 @@ void closeSecondTabList(struct DigimonMenu *menu) {
         closeButtonGroup(menu->list1Buttons);
         menu->list1Buttons = -1;
     }
-    func_020846bc(0x31, 6, 0);
+    shiftMainPalette(0x31, 6, 0);
     window = getWindow(menu->windows[4]);
-    func_020a8a98(menu->windows[4], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[4], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[4]);
 }
 
@@ -3547,7 +3549,7 @@ void resumeSecondTabList(struct DigimonMenu *menu) {
 /* The callback of the second tab's list: scrolls it with the d-pad, the scroll
  * bar and the row buttons, follows its cursor, shows the cursor's armor and
  * its row sprites, leaves with A, and returns with B. */
-void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleDigimonMenuSecondTabList(s16 button, s16 cursor, struct ButtonGroup *group) {
     /* match depends on: the row loop's own row and slot variables, and this
      * declaration order, give its registers. */
     s32 taskId;
@@ -3570,7 +3572,7 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list1->cursor) {
             case 0:
                 if (menu->list1->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list1->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f148, menu->list1->rows) != 1) {
                     menu->list1->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -3579,7 +3581,7 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list1->scroll < menu->list1->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list1->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f148, menu->list1->rows) != 1) {
                     menu->list1->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -3618,9 +3620,9 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
             slot = menu->work->equipment[i + menu->list1->scroll];
             if (slot != NULL) {
                 if (canEquip(menu->work->digimon->id, slot->id)) {
-                    func_0204bff8(menu->unk70, (s16) i, 0);
+                    setTextListRowFlag(menu->unk70, (s16) i, 0);
                 } else {
-                    func_0204bff8(menu->unk70, (s16) i, 1);
+                    setTextListRowFlag(menu->unk70, (s16) i, 1);
                 }
             }
         }
@@ -3632,12 +3634,12 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
     if (changed == 1) {
         slot = menu->work->equipment[menu->list1->cursor + menu->list1->scroll];
         if (slot != NULL) {
-            func_02052a98(0, slot->item);
+            setEquipmentDisplayItem(0, slot->item);
         } else {
-            func_02052a98(0, 0xFFFF);
+            setEquipmentDisplayItem(0, 0xFFFF);
         }
-        func_020846bc(0x31, 6, 0);
-        func_020846bc((s16) (menu->list1->cursor + 0x31), 1, 8);
+        shiftMainPalette(0x31, 6, 0);
+        shiftMainPalette((s16) (menu->list1->cursor + 0x31), 1, 8);
     }
     window = getWindow(menu->windows[4]);
     for (row = 0; row < 6; row++) {
@@ -3660,19 +3662,19 @@ void func_ov006_022832a8(s16 button, s16 cursor, struct ButtonGroup *group) {
             menu->state = 0x140;
         }
     }
-    if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x90F;
     }
 }
 
-s16 func_0205c288(u16 *list, struct EquipSlot *slots);
-s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots);
+s16 listAccessoryIds(u16 *list, struct EquipSlot *slots);
+s16 listAccessorySlots(struct EquipSlot **list, struct EquipSlot *slots);
 
 /* Opens the third tab's list of accessories: fills its name and equipment
  * lists, puts the cursor on the equipped piece, and makes its scroll bar, text
  * list, buttons, row sprites and item display. */
-void func_ov006_02282e04(struct DigimonMenu *menu) {
+void openDigimonMenuThirdTabList(struct DigimonMenu *menu) {
     struct TextListParams params;
     struct {
         s16 value;
@@ -3693,12 +3695,12 @@ void func_ov006_02282e04(struct DigimonMenu *menu) {
     s32 i;
 
     list = menu->list2;
-    func_0205c288((u16 *) (menu->work->unk36E + 6), ACCESSORY_STOCK);
+    listAccessoryIds((u16 *) (menu->work->unk36E + 6), ACCESSORY_STOCK);
     for (i = 0; i < 0x4A; i++) {
-        ((void **) (menu->work->unk36E + 0xAA))[i] = func_0209d5f4((s16) (i + 0x163));
+        ((void **) (menu->work->unk36E + 0xAA))[i] = getItemName((s16) (i + 0x163));
     }
     names = (void **) (menu->work->unk36E + 0xAA);
-    func_0205c22c(menu->work->equipment, ACCESSORY_STOCK);
+    listAccessorySlots(menu->work->equipment, ACCESSORY_STOCK);
     list->cursor = 0;
     list->scroll = 0;
     if ((*(struct EquipSlot **) (menu->work->unk36E + 2)) != NULL) {
@@ -3768,7 +3770,7 @@ void func_ov006_02282e04(struct DigimonMenu *menu) {
         }
     }
     menu->unk70        = createTextList(&params);
-    menu->list2Buttons = createButtonGroup(0x30, list->cursor, func_ov006_02282850);
+    menu->list2Buttons = createButtonGroup(0x30, list->cursor, handleDigimonMenuThirdTabList);
     window             = getWindow(menu->windows[4]);
     for (i = 0; i < 6; i++) {
         if (menu->work->rowSprites[i] == -1) {
@@ -3784,12 +3786,12 @@ void func_ov006_02282e04(struct DigimonMenu *menu) {
         addRectButton(data_ov006_0229f148[i * 4], data_ov006_0229f148[i * 4 + 1], data_ov006_0229f148[i * 4 + 2],
                       data_ov006_0229f148[i * 4 + 3], 0, menu->list2Buttons);
     }
-    func_020846bc((s16) (menu->list2->cursor + 0x31), 1, 8);
+    shiftMainPalette((s16) (menu->list2->cursor + 0x31), 1, 8);
     slot = menu->work->equipment[menu->list2->cursor + menu->list2->scroll];
     if (slot != NULL) {
-        func_02052a98(0, slot->item);
+        setEquipmentDisplayItem(0, slot->item);
     } else {
-        func_02052a98(0, 0xFFFF);
+        setEquipmentDisplayItem(0, 0xFFFF);
     }
 }
 
@@ -3817,9 +3819,9 @@ void closeThirdTabList(struct DigimonMenu *menu) {
         closeButtonGroup(menu->list2Buttons);
         menu->list2Buttons = -1;
     }
-    func_020846bc(0x31, 6, 0);
+    shiftMainPalette(0x31, 6, 0);
     window = getWindow(menu->windows[4]);
-    func_020a8a98(menu->windows[4], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[4], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[4]);
 }
 
@@ -3836,7 +3838,7 @@ void resumeThirdTabList(struct DigimonMenu *menu) {
 /* The callback of the third tab's list: scrolls it with the d-pad, the scroll
  * bar and the row buttons, follows its cursor, shows the cursor's accessory
  * and its row sprites, leaves with A, and returns with B. */
-void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleDigimonMenuThirdTabList(s16 button, s16 cursor, struct ButtonGroup *group) {
     /* match depends on: the row loop's own row and slot variables, and this
      * declaration order, give its registers. */
     s32 taskId;
@@ -3859,7 +3861,7 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list2->cursor) {
             case 0:
                 if (menu->list2->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list2->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f148, menu->list2->rows) != 1) {
                     menu->list2->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list2->scroll);
@@ -3868,7 +3870,7 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list2->scroll < menu->list2->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f148, menu->list2->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f148, menu->list2->rows) != 1) {
                     menu->list2->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list2->scroll);
@@ -3907,9 +3909,9 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
             slot = menu->work->equipment[i + menu->list2->scroll];
             if (slot != NULL) {
                 if (canEquip(menu->work->digimon->id, slot->id)) {
-                    func_0204bff8(menu->unk70, (s16) i, 0);
+                    setTextListRowFlag(menu->unk70, (s16) i, 0);
                 } else {
-                    func_0204bff8(menu->unk70, (s16) i, 1);
+                    setTextListRowFlag(menu->unk70, (s16) i, 1);
                 }
             }
         }
@@ -3921,12 +3923,12 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
     if (changed == 1) {
         slot = menu->work->equipment[menu->list2->cursor + menu->list2->scroll];
         if (slot != NULL) {
-            func_02052a98(0, slot->item);
+            setEquipmentDisplayItem(0, slot->item);
         } else {
-            func_02052a98(0, 0xFFFF);
+            setEquipmentDisplayItem(0, 0xFFFF);
         }
-        func_020846bc(0x31, 6, 0);
-        func_020846bc((s16) (menu->list2->cursor + 0x31), 1, 8);
+        shiftMainPalette(0x31, 6, 0);
+        shiftMainPalette((s16) (menu->list2->cursor + 0x31), 1, 8);
     }
     window = getWindow(menu->windows[4]);
     for (row = 0; row < 6; row++) {
@@ -3950,7 +3952,7 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
             return;
         }
     }
-    if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0xCF7;
     }
@@ -3958,7 +3960,7 @@ void func_ov006_02282850(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Shows the menu of three by the row of the cursor in the list of the tab
  * picked, with the cursor on its first choice, and makes their touch buttons. */
-void func_ov006_02282654(struct DigimonMenu *menu) {
+void openDigimonMenuRowPopup(struct DigimonMenu *menu) {
     struct ScrollList *list;
     struct Sprite *sprite;
     s32 i;
@@ -3986,7 +3988,7 @@ void func_ov006_02282654(struct DigimonMenu *menu) {
     }
     menu->popup->prevCursor = 0;
     menu->popup->cursor     = menu->popup->prevCursor;
-    menu->popupButtons      = createButtonGroup(0x30, menu->popup->cursor, func_ov006_0228221c);
+    menu->popupButtons      = createButtonGroup(0x30, menu->popup->cursor, handleDigimonMenuRowPopupButtons);
     if (list->cursor == 5) {
         for (i = 0; i < 3; i++) {
             addRectButton(sprite->x, (s16) (sprite->y + i * 16 - 0x38), 0x50, 0x10, 0, menu->popupButtons);
@@ -3999,7 +4001,7 @@ void func_ov006_02282654(struct DigimonMenu *menu) {
 }
 
 /* Closes the menu of three by a row. */
-void func_ov006_02282620(struct DigimonMenu *menu) {
+void closeDigimonMenuRowPopup(struct DigimonMenu *menu) {
     freeMainSprite(menu->work->popupSprite);
     if (menu->popupButtons != -1) {
         closeButtonGroup(menu->popupButtons);
@@ -4010,7 +4012,7 @@ void func_ov006_02282620(struct DigimonMenu *menu) {
 /* The callback of the menu of three by a row: a touch moves the cursor and
  * changes the sprite's animation; A or a tap acts on the row and B or the back
  * button returns. */
-void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleDigimonMenuRowPopupButtons(s16 button, s16 cursor, struct ButtonGroup *group) {
     /* match depends on: this declaration order gives the menu pointer r4, the
      * list r5, taskId r6 and the changed flag r7. */
     s32 changed;
@@ -4058,7 +4060,7 @@ void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
                         if (slot == NULL) {
                             return;
                         }
-                        if (func_0205bc40(menu->work->digimon->id, slot->id) == 0) {
+                        if (equipStockItem(menu->work->digimon->id, slot->id) == 0) {
                             return;
                         }
                         playSound(1);
@@ -4073,7 +4075,7 @@ void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
                         if (slot == NULL) {
                             return;
                         }
-                        if (func_0205bc40(menu->work->digimon->id, slot->id) == 0) {
+                        if (equipStockItem(menu->work->digimon->id, slot->id) == 0) {
                             return;
                         }
                         playSound(1);
@@ -4088,7 +4090,7 @@ void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
                         if (slot == NULL) {
                             return;
                         }
-                        if (func_0205bc40(menu->work->digimon->id, slot->id) == 0) {
+                        if (equipStockItem(menu->work->digimon->id, slot->id) == 0) {
                             return;
                         }
                         playSound(1);
@@ -4145,7 +4147,7 @@ void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
         }
         return;
     }
-    if ((getPadPressed() & PAD_BUTTON_B) || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & PAD_BUTTON_B) || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x2468;
     }
@@ -4153,13 +4155,13 @@ void func_ov006_0228221c(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Shows the two choices of unk50 with the cursor on the first, and makes
  * their touch buttons. */
-void func_ov006_02282140(struct DigimonMenu *menu) {
+void openDigimonMenuTwoChoices(struct DigimonMenu *menu) {
     s32 i;
 
     menu->work->unk360 = createMainSprite(0x3DE, 0, 0, 0xA, 0);
-    func_0203e878(menu->work->unk360, 0x3F);
+    setMainSpriteUnk1D(menu->work->unk360, 0x3F);
     menu->unk50->cursor = 0;
-    menu->unk6C         = createButtonGroup(0x30, menu->unk50->cursor, func_ov006_02282018);
+    menu->unk6C         = createButtonGroup(0x30, menu->unk50->cursor, handleDigimonMenuTwoChoiceButtons);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229f400[i * 4], data_ov006_0229f400[i * 4 + 1], data_ov006_0229f400[i * 4 + 2],
                       data_ov006_0229f400[i * 4 + 3], 0, menu->unk6C);
@@ -4167,7 +4169,7 @@ void func_ov006_02282140(struct DigimonMenu *menu) {
 }
 
 /* Closes the two choices of unk50. */
-void func_ov006_0228210c(struct DigimonMenu *menu) {
+void closeDigimonMenuTwoChoices(struct DigimonMenu *menu) {
     freeMainSprite(menu->work->unk360);
     if (menu->unk6C != -1) {
         closeButtonGroup(menu->unk6C);
@@ -4177,7 +4179,7 @@ void func_ov006_0228210c(struct DigimonMenu *menu) {
 
 /* The two choices' callback: a touch moves the cursor, and A or a tap goes on
  * to the next state for the first and the one after for the second. */
-void func_ov006_02282018(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleDigimonMenuTwoChoiceButtons(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 id;
     struct DigimonMenu *menu;
     s32 changed;
@@ -4196,11 +4198,11 @@ void func_ov006_02282018(s16 button, s16 cursor, struct ButtonGroup *group) {
         playSound(1);
         switch (menu->unk50->cursor) {
             case 0:
-                func_ov006_0228210c(menu);
+                closeDigimonMenuTwoChoices(menu);
                 menu->state += 1;
                 break;
             case 1:
-                func_ov006_0228210c(menu);
+                closeDigimonMenuTwoChoices(menu);
                 menu->state += 2;
                 break;
         }
@@ -4209,7 +4211,7 @@ void func_ov006_02282018(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Queues the copy of background 3's characters to their VRAM, past 0x3000,
  * and loads its palette. */
-void func_ov006_02281f70(void) {
+void queueDigimonMenuIconGraphics(void) {
     struct DigimonMenu *menu = findTask(DIGIMON_MENU_TASK_ID);
     struct VramCopy copy     = {0};
     struct CharacterData *chars;
@@ -4229,9 +4231,9 @@ void func_ov006_02281f70(void) {
 
 /* Draws, on background 3, the icons of 6 by 8 tiles whose flag is set and
  * clears the others: five of them in mode 0, else only flag1 to flag3 at the
- * three places after those five. The same as func_ov006_0227d600, for the
+ * three places after those five. The same as drawItemMenuIconFlags, for the
  * Digimon menu. */
-void func_ov006_02281dd8(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode) {
+void drawDigimonMenuIconFlags(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode) {
     struct DigimonMenu *menu = findTask(DIGIMON_MENU_TASK_ID);
     u8 flags[5]              = {flag0, flag1, flag2, flag3, flag4};
     struct ScreenCopy copy   = {0};
@@ -4279,7 +4281,7 @@ void func_ov006_02281dd8(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mo
 
 /* Draws or hides the cursor Digimon's battle character on the sub screen,
  * and places it afresh when the Digimon menu is redrawn. */
-void func_ov006_02281cd8(struct DigimonMenu *menu) {
+void updateDigimonMenuBattleCharacter(struct DigimonMenu *menu) {
     struct SpriteOffset *offset;
     s32 chr;
 
@@ -4290,7 +4292,7 @@ void func_ov006_02281cd8(struct DigimonMenu *menu) {
     if (menu->redraw == 1) {
         menu->redraw = 0;
         if (menu->work->digimon != NULL) {
-            chr    = func_020a31d8(menu->work->digimon->species);
+            chr    = getSpeciesFormNumber(menu->work->digimon->species);
             offset = getSpriteOffset(chr);
             placeSubBattleChr(chr, offset->x + 0xB8, offset->y + offset->y / 2 + 0xA8, 0, 0, 0, 0, 0);
             clearSubBattleChrFlags(0, 0x10);
@@ -4304,9 +4306,9 @@ void func_ov006_02281cd8(struct DigimonMenu *menu) {
     }
 }
 
-/* Makes the Digimon menu redraw what func_ov006_02281cd8 draws, if it is
+/* Makes the Digimon menu redraw what updateDigimonMenuBattleCharacter draws, if it is
  * open. */
-void func_ov006_02281c98(void) {
+void redrawDigimonMenuBattleCharacter(void) {
     struct DigimonMenu *menu;
 
     if (DIGIMON_MENU == NULL) {
@@ -4316,8 +4318,8 @@ void func_ov006_02281c98(void) {
     menu->redraw = TRUE;
 }
 
-/* Hides what func_ov006_02281cd8 draws, if the Digimon menu is open. */
-void func_ov006_02281c58(void) {
+/* Hides what updateDigimonMenuBattleCharacter draws, if the Digimon menu is open. */
+void hideDigimonMenuBattleCharacter(void) {
     struct DigimonMenu *menu;
 
     if (DIGIMON_MENU == NULL) {
@@ -4327,8 +4329,8 @@ void func_ov006_02281c58(void) {
     menu->hidden = TRUE;
 }
 
-/* Shows again what func_ov006_02281cd8 draws, if the Digimon menu is open. */
-void func_ov006_02281c18(void) {
+/* Shows again what updateDigimonMenuBattleCharacter draws, if the Digimon menu is open. */
+void showDigimonMenuBattleCharacter(void) {
     struct DigimonMenu *menu;
 
     if (DIGIMON_MENU == NULL) {

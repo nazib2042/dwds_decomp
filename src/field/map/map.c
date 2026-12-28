@@ -45,7 +45,7 @@ void clearSubMapState(void) {
 void startMainMap(void) {
     clearMainMapState();
     startMainMapTask();
-    func_020a3454(1);
+    setupDisplayModeScreens(1);
     setMainBgOffset(0, 0, 0);
     setMainBgOffset(1, 0, 0);
     setMainBgOffset(2, 0, 0);
@@ -56,7 +56,7 @@ void startMainMap(void) {
 void startSubMap(void) {
     clearSubMapState();
     startSubMapTask();
-    func_020a3454(2);
+    setupDisplayModeScreens(2);
     setSubBgOffset(0, 0, 0);
     setSubBgOffset(1, 0, 0);
     setSubBgOffset(2, 0, 0);
@@ -65,14 +65,14 @@ void startSubMap(void) {
 
 /* Loads the main screen's map: its files, its layers' sizes, its characters
  * and its actors. */
-void func_ov000_021ff4f4(u16 map, s16 x, s16 y) {
+void loadMainMap(u16 map, s16 x, s16 y) {
     struct MapActorSpawn *spawn;
     s32 i;
     s32 index;
 
-    func_ov000_021feb6c(map);
-    func_ov000_0220140c(map);
-    func_ov000_02202048(map);
+    loadMainMapLayers(map);
+    loadMainMapLayerFiles(map);
+    loadMainMapFile(map);
     MAIN_MAP_STATE.id = map;
     if (data_021ab7b0->layers[0].unk6 == 0 && data_021ab7b0->layers[0].unk2 == 0x64 && data_021ab7b0->layers[0].unk4 == 0x64 &&
         data_ov000_0220d884 != NULL) {
@@ -124,17 +124,17 @@ void func_ov000_021ff4f4(u16 map, s16 x, s16 y) {
     MAIN_MAP_STATE.layerY[1].part.whole = y;
     MAIN_MAP_STATE.layerX[2].part.whole = x;
     MAIN_MAP_STATE.layerY[2].part.whole = y;
-    func_ov000_021fe23c();
+    uploadMainMapLayers();
     spawn = data_0212d2c0[map];
     for (i = 0; i < 16; i++, spawn++) {
         if (spawn->character == 0xFFFF) {
             return;
         }
-        index = func_020c8410(spawn->character, spawn->x, spawn->y, spawn->unkC);
-        func_020c4c70(index);
+        index = createMainActorInFreeSlot(spawn->character, spawn->x, spawn->y, spawn->unkC);
+        startMainActorAnimate(index);
         setActorAnimation(getMainActor(index), spawn->animation);
-        func_020c2088(index, spawn->unk8);
-        func_020c2158(index, spawn->unkA);
+        setMainActorUnk82(index, spawn->unk8);
+        setMainActorPriority(index, spawn->unkA);
     }
 }
 
@@ -146,9 +146,9 @@ void loadSubMap(u16 map, s16 x, s16 y) {
     const u16 *characters;
     s32 index;
 
-    func_ov000_021fe598(map);
-    func_ov000_0220130c(map);
-    func_ov000_02201fc0(map);
+    loadSubMapLayers(map);
+    loadSubMapLayerFiles(map);
+    loadSubMapFile(map);
     SUB_MAP_STATE.id = map;
     if (data_021ab7a8->layers[0].unk6 == 0 && data_021ab7a8->layers[0].unk2 == 0x64 && data_021ab7a8->layers[0].unk4 == 0x64 &&
         data_ov000_0220d89c != NULL) {
@@ -200,7 +200,7 @@ void loadSubMap(u16 map, s16 x, s16 y) {
     SUB_MAP_STATE.layerY[1].part.whole = y;
     SUB_MAP_STATE.layerX[2].part.whole = x;
     SUB_MAP_STATE.layerY[2].part.whole = y;
-    func_ov000_021fdee0();
+    uploadSubMapLayers();
     characters = &data_ov000_02204de8[map * 16];
     for (i = 0; i < 16; i++) {
         if (characters[i] != 0xFFFF) {
@@ -212,10 +212,10 @@ void loadSubMap(u16 map, s16 x, s16 y) {
         if (spawn->character == 0xFFFF) {
             return;
         }
-        index = func_020c7ed8(spawn->character, spawn->x, spawn->y, spawn->unkC);
-        func_020c4bd4(index);
+        index = createSubActorInFreeSlot(spawn->character, spawn->x, spawn->y, spawn->unkC);
+        startSubActorAnimate(index);
         setActorAnimation(getSubActor(index), spawn->animation);
-        func_020c2070(index, spawn->unk8);
+        setSubActorUnk82(index, spawn->unk8);
         setSubActorPriority(index, spawn->unkA);
     }
 }

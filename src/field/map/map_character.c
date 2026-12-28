@@ -13,7 +13,7 @@
 /* Scrolls the sub screen's map to (x, y) over value frames; -1 stops it
  * where it is. The destination is measured from the layer the map's data
  * selects. */
-void func_ov000_021fb95c(s16 x, s16 y, s16 value) {
+void scrollSubMapTo(s16 x, s16 y, s16 value) {
     union Fixed16 dx;
     union Fixed16 dy;
     s16 length;
@@ -70,7 +70,7 @@ void func_ov000_021fb95c(s16 x, s16 y, s16 value) {
 
 /* Scrolls the main screen's map to (x, y) over value frames; -1 stops it
  * where it is. */
-void func_ov000_021fb830(s16 x, s16 y, s16 value) {
+void scrollMainMapBy(s16 x, s16 y, s16 value) {
     union Fixed16 dx;
     union Fixed16 dy;
     s16 length;
@@ -238,7 +238,7 @@ void stopMainMapSpriteTask(void) {
     }
     endTaskById(MAIN_MAP_SPRITE_TASK_ID);
     MAIN_MAP_SPRITE_TASK_ID = -1;
-    func_0208577c(4, (u16) MAIN_MAP_SPRITE_VRAM_BASE);
+    popMainVramToMark(4, (u16) MAIN_MAP_SPRITE_VRAM_BASE);
 }
 
 /* The same for the sub screen. */
@@ -248,7 +248,7 @@ void stopSubMapSpriteTask(void) {
     }
     endTaskById(SUB_MAP_SPRITE_TASK_ID);
     SUB_MAP_SPRITE_TASK_ID = -1;
-    func_02085710(4, (u16) SUB_MAP_SPRITE_VRAM_BASE);
+    popSubVramToMark(4, (u16) SUB_MAP_SPRITE_VRAM_BASE);
 }
 
 /* Loads a map character for the sub screen's sprites: its graphics, into
@@ -256,9 +256,9 @@ void stopSubMapSpriteTask(void) {
 void loadSubMapCharacter(u16 character, s32 slot) {
     s32 palette = slot + 0x30;
 
-    func_ov000_021fa780(character, palette);
+    loadSubMapCharacterGraphics(character, palette);
     loadMapCharacterAnim(character);
-    func_ov000_021fa628(character, palette);
+    loadMapCharacterPalette(character, palette);
 }
 
 /* Drops a map character's files and, once no sprite uses its graphics, their
@@ -267,7 +267,7 @@ void releaseMainMapCharacter(s32 character) {
     u16 graphics;
     u16 block;
 
-    func_ov000_021fa444(character);
+    releaseMapCharacterFiles(character);
     graphics = data_02107f34[character].graphics;
     if (data_021ea308[graphics] != 0) {
         return;
@@ -285,7 +285,7 @@ void releaseSubMapCharacter(s32 character) {
     u16 graphics;
     u16 block;
 
-    func_ov000_021fa444(character);
+    releaseMapCharacterFiles(character);
     graphics = data_02107f34[character].graphics;
     if (data_021ea308[graphics] != 0) {
         return;

@@ -18,9 +18,9 @@ void stopSubBgEffectTask(void) {
  * VRAM it reserves for vramSlot, its cells and its colours into palette. The
  * move script's command 0. */
 void loadMainBgEffect(s32 effect, s32 vramSlot, s32 palette) {
-    func_ov001_021fdeec(effect);
+    loadBgEffectFile(effect);
     loadMainBgEffectChars(effect, 0, vramSlot, data_ov001_02212df0[effect]);
-    func_ov001_021fe034(effect, data_ov001_02212df0[effect]);
+    loadMainBgEffectCells(effect, data_ov001_02212df0[effect]);
     loadMainBgEffectPalette(effect, palette);
 }
 
@@ -28,15 +28,15 @@ void loadMainBgEffect(s32 effect, s32 vramSlot, s32 palette) {
  * it reserves for vramSlot, its cells and its colours into palette. The move
  * script's command 1. */
 void loadSubBgEffect(s32 effect, s32 vramSlot, s32 palette) {
-    func_ov001_021fdeec(effect);
+    loadBgEffectFile(effect);
     loadSubBgEffectChars(effect, 0, vramSlot, data_ov001_02212df0[effect]);
-    func_ov001_021fdf6c(effect, data_ov001_02212df0[effect]);
+    loadSubBgEffectCells(effect, data_ov001_02212df0[effect]);
     loadSubBgEffectPalette(effect, palette);
 }
 
 /* Unloads an effect: forgets the users of its files and frees them. The move
- * script's command 2; command 3 runs the same code, func_ov001_021fe408. */
-void func_ov001_021fe44c(s32 effect) {
+ * script's command 2; command 3 runs the same code, unloadBgEffectCmd3. */
+void unloadBgEffectCmd2(s32 effect) {
     BG_EFFECT_CHAR_USERS[effect]    = 0;
     data_ov001_02212574[effect]     = 0;
     BG_EFFECT_PALETTE_USERS[effect] = 0;
@@ -46,7 +46,7 @@ void func_ov001_021fe44c(s32 effect) {
 
 /* Unloads an effect: forgets the users of its files and frees them. The move
  * script's command 3. */
-void func_ov001_021fe408(s32 effect) {
+void unloadBgEffectCmd3(s32 effect) {
     BG_EFFECT_CHAR_USERS[effect]    = 0;
     data_ov001_02212574[effect]     = 0;
     BG_EFFECT_PALETTE_USERS[effect] = 0;
@@ -66,7 +66,7 @@ s16 loadMainBgEffectChars(s32 effect, s32 bg, s32 vramSlot, struct BgEffectFile 
     for (i = 0; i < count; i++) {
         if (data_ov001_02216a74[effect][i] == NULL) {
             joinPath(path, data_ov001_022013c0, data_ov001_02200564[effect][1][i]);
-            func_02043fc4(&data_ov001_0221a0b4[effect][i], path);
+            loadCompressedGfxAtFront(&data_ov001_0221a0b4[effect][i], path);
             NNS_G2dGetUnpackedCharacterData(data_ov001_0221a0b4[effect][i], &data_ov001_02216a74[effect][i]);
         }
     }
@@ -93,7 +93,7 @@ s16 loadSubBgEffectChars(s32 effect, s32 bg, s32 vramSlot, struct BgEffectFile *
     for (i = 0; i < count; i++) {
         if (data_ov001_02216a74[effect][i] == NULL) {
             joinPath(path, data_ov001_022013b4, data_ov001_02200564[effect][1][i]);
-            func_02043fc4(&data_ov001_0221a0b4[effect][i], path);
+            loadCompressedGfxAtFront(&data_ov001_0221a0b4[effect][i], path);
             NNS_G2dGetUnpackedCharacterData(data_ov001_0221a0b4[effect][i], &data_ov001_02216a74[effect][i]);
         }
     }
@@ -119,7 +119,7 @@ s16 getSubBgEffectVram(s32 effect, s32 vramSlot) {
 
 /* Loads a main screen effect's cell files unless they are in, and counts one
  * more user. */
-void func_ov001_021fe034(s32 effect, struct BgEffectFile *file) {
+void loadMainBgEffectCells(s32 effect, struct BgEffectFile *file) {
     char path[64];
     s32 count;
     s32 i;
@@ -128,7 +128,7 @@ void func_ov001_021fe034(s32 effect, struct BgEffectFile *file) {
     for (i = 0; i < count; i++) {
         if (data_ov001_02224374[effect][i] == NULL) {
             joinPath(path, data_ov001_022013a8, data_ov001_02200564[effect][0][i]);
-            func_02043fc4(&data_ov001_0221d6f4[effect][i], path);
+            loadCompressedGfxAtFront(&data_ov001_0221d6f4[effect][i], path);
             NNS_G2dGetUnpackedScreenData(data_ov001_0221d6f4[effect][i], &data_ov001_02224374[effect][i]);
         }
     }
@@ -136,7 +136,7 @@ void func_ov001_021fe034(s32 effect, struct BgEffectFile *file) {
 }
 
 /* The same for the sub screen. */
-void func_ov001_021fdf6c(s32 effect, struct BgEffectFile *file) {
+void loadSubBgEffectCells(s32 effect, struct BgEffectFile *file) {
     char path[64];
     s32 count;
     s32 i;
@@ -145,7 +145,7 @@ void func_ov001_021fdf6c(s32 effect, struct BgEffectFile *file) {
     for (i = 0; i < count; i++) {
         if (data_ov001_02224374[effect][i] == NULL) {
             joinPath(path, data_ov001_0220139c, data_ov001_02200564[effect][0][i]);
-            func_02043fc4(&data_ov001_0221d6f4[effect][i], path);
+            loadCompressedGfxAtFront(&data_ov001_0221d6f4[effect][i], path);
             NNS_G2dGetUnpackedScreenData(data_ov001_0221d6f4[effect][i], &data_ov001_02224374[effect][i]);
         }
     }
@@ -154,12 +154,12 @@ void func_ov001_021fdf6c(s32 effect, struct BgEffectFile *file) {
 
 /* Loads an effect's "<n>d" file from /dat/bgeff/ unless it is in, and counts
  * one more user. */
-void func_ov001_021fdeec(s32 effect) {
+void loadBgEffectFile(s32 effect) {
     char path[64];
 
     if (data_ov001_02212df0[effect] == NULL && data_ov001_022123c0[effect] == 0) {
         joinPath(path, data_ov001_02201390, data_ov001_02200570[effect][0]);
-        func_02043fc4(&data_ov001_02212df0[effect], path);
+        loadCompressedGfxAtFront(&data_ov001_02212df0[effect], path);
     }
     data_ov001_022123c0[effect]++;
 }
@@ -172,7 +172,7 @@ void loadMainBgEffectPalette(s32 effect, s32 palette) {
 
     if (data_ov001_02212728[effect] == NULL && BG_EFFECT_PALETTE_USERS[effect] == 0) {
         joinPath(path, data_ov001_02201384, data_ov001_0220056c[effect][0]);
-        func_02043fc4(&data_ov001_02212a8c[effect], path);
+        loadCompressedGfxAtFront(&data_ov001_02212a8c[effect], path);
         NNS_G2dGetUnpackedPaletteData(data_ov001_02212a8c[effect], &data_ov001_02212728[effect]);
     }
     if (MAIN_BG_EFFECT_PALETTES[effect] == 0xFFFF) {
@@ -188,7 +188,7 @@ void loadSubBgEffectPalette(s32 effect, s32 palette) {
 
     if (data_ov001_02212728[effect] == NULL && BG_EFFECT_PALETTE_USERS[effect] == 0) {
         joinPath(path, data_ov001_02201378, data_ov001_0220056c[effect][0]);
-        func_02043fc4(&data_ov001_02212a8c[effect], path);
+        loadCompressedGfxAtFront(&data_ov001_02212a8c[effect], path);
         NNS_G2dGetUnpackedPaletteData(data_ov001_02212a8c[effect], &data_ov001_02212728[effect]);
     }
     if (SUB_BG_EFFECT_PALETTES[effect] == 0xFFFF) {

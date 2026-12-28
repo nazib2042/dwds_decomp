@@ -9,7 +9,7 @@
 
 struct ButtonGroup;
 
-/* The task func_ov005_02290df8 runs, as far as event_script.c reads it: the
+/* The task tickFarmEventMenuTask runs, as far as event_script.c reads it: the
  * list of events a farm's goods can trigger and the event picked from it. */
 struct Task02290df8 {
     /* 0x00 */ struct Task task;
@@ -35,14 +35,14 @@ struct Task02290df8 {
 
 extern s16 data_021e5ca8; /* the event menu's result: -1 for none, 9999 cancels */
 
-void func_ov005_0228f048(u8 window, s16 text, s16 row, s16 sprite);
-void func_ov005_0228f0d0(s16 touched, s16 selected, struct ButtonGroup *group);
-void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group);
-void func_ov005_0228f5d4(s16 value, s16 x, s16 y);
-void func_ov005_0228f82c(s16 x, s16 y);
+void drawEventListCursorRow(u8 window, s16 text, s16 row, s16 sprite);
+void onFarmEventListButton(s16 touched, s16 selected, struct ButtonGroup *group);
+void onFarmEventDigimonButton(s16 touched, s16 selected, struct ButtonGroup *group);
+void drawScriptNumber(s16 value, s16 x, s16 y);
+void startEventScript1B5(s16 x, s16 y);
 
 /* Called here but not declared in their modules' headers yet. */
-void func_020b12dc(s32 index, u16 sprite, s32 id);
-void func_ov005_0228586c(struct FarmTask *task, s32 flags);
+void setGroupButtonSprite(s32 index, u16 sprite, s32 id);
+void handleFarmScreenInput(struct FarmTask *task, s32 flags);
 
 #endif /* FARM_EVENT_SCRIPT_H */

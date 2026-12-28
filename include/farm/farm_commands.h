@@ -5,9 +5,9 @@
 
 #include "types.h"
 
-void func_020b3614(void);
+void tickFarmCommandTask(void);
 void startFarmTask(s16 slot);
-s32 func_020b35cc(s32 mask);
+s32 findDigimonIdWithStatusMask(s32 mask);
 
 extern s16 data_02137864[3][4]; /* the farm task's texts by choice and step */
 

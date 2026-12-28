@@ -7,12 +7,12 @@
 extern struct Panel PANELS[PANEL_COUNT];
 
 /* The panels of menus/field_menu/panel.c's: 10 by 4 tile areas of a window with two
- * images and a sprite, and the party panels of func_020490d0. */
+ * images and a sprite, and the party panels of redrawPartyPanels. */
 
 #define PANEL_WIDTH 10 /* in tiles */
 #define PANEL_HEIGHT 4
 
-/* What func_02048eb4 opens a panel with. */
+/* What openPanel opens a panel with. */
 struct Params02048eb4 {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -48,7 +48,7 @@ struct PanelView {
 };
 
 /* struct PartyPanel's fields beyond the ones named in engine/data.h, as
- * func_020490d0 uses them. */
+ * redrawPartyPanels uses them. */
 struct PartyPanelView {
     /* 0x000 */ u8 window;
     /* 0x001 */ u8 flags;
@@ -70,10 +70,10 @@ struct PartyPanelView {
     /* 0x0D0 */ struct NumberSprite numbers[2];
 };
 
-void func_020490d0(void);
-void func_02048eb4(s32 index, struct Params02048eb4 *params);
+void redrawPartyPanels(void);
+void openPanel(s32 index, struct Params02048eb4 *params);
 void closePanel(s16 index);
 void freePanelSprite(s16 index);
-void func_020489b8(void);
+void redrawPanels(void);
 
 #endif /* MENUS_FIELD_MENU_PANEL_H */

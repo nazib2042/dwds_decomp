@@ -21,7 +21,7 @@
 /* match depends on the nested PANEL_CHANGED test and on the function returning
  * void: the test reuses the loaded flags register, and void leaves r0 free for
  * the hoisted constants and loop counter. */
-void func_02057770(void) {
+void redrawStatusWindows(void) {
     struct Window *window;
     struct StatusWindowView *status;
     struct WindowImage *image;
@@ -115,14 +115,14 @@ void func_02057770(void) {
         }
         if (status->flags & PANEL_CHANGED) {
             status->flags &= ~PANEL_CHANGED;
-            func_020a8a98(status->window, status->unk6, status->unk8, 0xE, 5, 0);
-            func_020a8a98(status->window, status->x, status->y, 0xA, 0xA, 0);
+            fillWindowMap24(status->window, status->unk6, status->unk8, 0xE, 5, 0);
+            fillWindowMap24(status->window, status->x, status->y, 0xA, 0xA, 0);
             if (status->digimon == NULL) {
                 redrawWindow(status->window);
                 continue;
             }
-            func_020a4bf4(&status->numbers[0], (s16) (status->x + 2), (s16) (status->y - 2), status->window);
-            func_020a4bf4(&status->numbers[1], (s16) (status->x + 9), (s16) (status->y - 2), status->window);
+            drawNumberInWindow(&status->numbers[0], (s16) (status->x + 2), (s16) (status->y - 2), status->window);
+            drawNumberInWindow(&status->numbers[1], (s16) (status->x + 9), (s16) (status->y - 2), status->window);
             if (status->images[6].width != 0 && status->images[6].height != 0) {
                 freeWindowImage(&status->images[6]);
                 memset(&status->images[6], 0, sizeof(struct WindowImage));
@@ -140,10 +140,10 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0xE0);
             image->map    = allocVramTransferData(0xE);
             image->flags  = status->screenFlags;
-            func_020a6b10(image);
-            func_020a6120(image, 5);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, status->x, (s16) (status->y - 1), status->window);
+            initTextCanvas(image);
+            setWindowImageUnk10(image, 5);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, status->x, (s16) (status->y - 1), status->window);
             if (status->images[7].width != 0 && status->images[7].height != 0) {
                 freeWindowImage(&status->images[7]);
                 memset(&status->images[7], 0, sizeof(struct WindowImage));
@@ -161,10 +161,10 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0xE0);
             image->map    = allocVramTransferData(0xE);
             image->flags  = status->screenFlags;
-            func_020a6b10(image);
-            func_020a6120(image, 5);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 7), (s16) (status->y - 1), status->window);
+            initTextCanvas(image);
+            setWindowImageUnk10(image, 5);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 7), (s16) (status->y - 1), status->window);
             if (status->images[8].width != 0 && status->images[8].height != 0) {
                 freeWindowImage(&status->images[8]);
                 memset(&status->images[8], 0, sizeof(struct WindowImage));
@@ -180,13 +180,13 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x40);
             image->map    = allocVramTransferData(4);
             image->flags  = status->screenFlags;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 0xC), (s16) (status->y - 3), status->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 0xC), (s16) (status->y - 3), status->window);
             if (status->screenFlags & PANEL_ON_SUB_SCREEN) {
-                func_020a0b90(status->digimon->unk1A, (u16) status->sprites[2]);
+                setSubDigimonIconAnim(status->digimon->unk1A, (u16) status->sprites[2]);
             } else {
-                func_020a0bc8(status->digimon->unk1A, (u16) status->sprites[2]);
+                setMainDigimonIconAnim(status->digimon->unk1A, (u16) status->sprites[2]);
             }
             if (status->images[0].width != 0 && status->images[0].height != 0) {
                 freeWindowImage(&status->images[0]);
@@ -202,17 +202,17 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x200);
             image->map    = allocVramTransferData(0x20);
             image->flags  = status->screenFlags;
-            func_020a6b10(image);
-            func_020a5338(image, name, 0, 0x270F);
-            func_020a5bbc(image, status->unk6, status->unk8, status->window);
-            func_0204c5e0(status->values[0]);
+            initTextCanvas(image);
+            printTextToCanvas(image, name, 0, 0x270F);
+            drawWindowPictureBg2(image, status->unk6, status->unk8, status->window);
+            setTextKindFlag(status->values[0]);
             if (status->images[1].width != 0 && status->images[1].height != 0) {
                 freeWindowImage(&status->images[1]);
                 memset(&status->images[1], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->attack, 3, buffer, 0);
-            width         = func_0204c77c(buffer);
+            width         = findTextTerminator(buffer);
             image         = &status->images[1];
             image->bg     = status->unk30;
             image->tiles  = status->unk32 + 0x11;
@@ -222,18 +222,18 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = status->screenFlags | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 5 + (3 - width)), status->y, status->window);
-            func_0204c58c(status->values[0]);
-            func_0204c5e0(status->values[1]);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 5 + (3 - width)), status->y, status->window);
+            clearTextKindFlag(status->values[0]);
+            setTextKindFlag(status->values[1]);
             if (status->images[2].width != 0 && status->images[2].height != 0) {
                 freeWindowImage(&status->images[2]);
                 memset(&status->images[2], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->defense, 3, buffer, 0);
-            width         = func_0204c77c(buffer);
+            width         = findTextTerminator(buffer);
             image         = &status->images[2];
             image->bg     = status->unk30;
             image->tiles  = status->unk32 + 0x19;
@@ -243,18 +243,18 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = status->screenFlags | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 2), status->window);
-            func_0204c58c(status->values[1]);
-            func_0204c5e0(status->values[2]);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 2), status->window);
+            clearTextKindFlag(status->values[1]);
+            setTextKindFlag(status->values[2]);
             if (status->images[3].width != 0 && status->images[3].height != 0) {
                 freeWindowImage(&status->images[3]);
                 memset(&status->images[3], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->spirit, 3, buffer, 0);
-            width         = func_0204c77c(buffer);
+            width         = findTextTerminator(buffer);
             image         = &status->images[3];
             image->bg     = status->unk30;
             image->tiles  = status->unk32 + 0x21;
@@ -264,18 +264,18 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = status->screenFlags | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 4), status->window);
-            func_0204c58c(status->values[2]);
-            func_0204c5e0(status->values[3]);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 4), status->window);
+            clearTextKindFlag(status->values[2]);
+            setTextKindFlag(status->values[3]);
             if (status->images[4].width != 0 && status->images[4].height != 0) {
                 freeWindowImage(&status->images[4]);
                 memset(&status->images[4], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->speed, 3, buffer, 0);
-            width         = func_0204c77c(buffer);
+            width         = findTextTerminator(buffer);
             image         = &status->images[4];
             image->bg     = status->unk30;
             image->tiles  = status->unk32 + 0x29;
@@ -285,18 +285,18 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = status->screenFlags | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 6), status->window);
-            func_0204c58c(status->values[3]);
-            func_0204c5e0(status->values[4]);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 6), status->window);
+            clearTextKindFlag(status->values[3]);
+            setTextKindFlag(status->values[4]);
             if (status->images[5].width != 0 && status->images[5].height != 0) {
                 freeWindowImage(&status->images[5]);
                 memset(&status->images[5], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->maxLevel, 3, buffer, 0);
-            width         = func_0204c77c(buffer);
+            width         = findTextTerminator(buffer);
             image         = &status->images[5];
             image->bg     = status->unk30;
             image->tiles  = status->unk32 + 0x31;
@@ -306,10 +306,10 @@ void func_02057770(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = status->screenFlags | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 0x270F);
-            func_020a5bbc(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 8), status->window);
-            func_0204c58c(status->values[4]);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 0x270F);
+            drawWindowPictureBg2(image, (s16) (status->x + 5 + (3 - width)), (s16) (status->y + 8), status->window);
+            clearTextKindFlag(status->values[4]);
         }
     }
 }

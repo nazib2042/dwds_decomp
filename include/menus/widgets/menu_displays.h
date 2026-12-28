@@ -23,9 +23,9 @@ extern struct Task *MENU_DISPLAYS_TASK;
 
 void releaseMenuDisplays(void);
 void resetMenuDisplays(void);
-void func_0205b5b4(u8 bg, s32 flags);
-void func_0205b62c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags);
-void func_0205b76c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags);
+void copyMenuBackgroundStrip(u8 bg, s32 flags);
+void createNarrowTextWindow(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags);
+void createWideTextWindow(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags);
 void closeBackButton(void);
 void createBackButton(s16 *state, s16 nextState, s16 x, s16 y, s16 width, s16 height, s32 keys);
 void onBackButton(s16 touched, s16 cursor, struct ButtonGroup *group);

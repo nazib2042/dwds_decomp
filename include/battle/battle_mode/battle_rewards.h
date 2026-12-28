@@ -10,11 +10,11 @@ struct Battle;
 
 void addEnemyExp(struct Battle *battle);
 void addEnemyBits(struct Battle *battle);
-void func_ov002_0224d1ec(struct Battle *battle);
-void func_ov002_0224d3a0(struct Battle *battle);
-s32 func_ov002_0224d640(struct Battle *battle);
-s32 func_ov002_0224d75c(struct Battle *battle, s32 index, s32 delta);
-s32 func_ov002_0224d818(struct Battle *battle, s32 index, s32 delta);
-void func_ov002_0224d8d4(struct Battle *battle, s32 unit);
+void fillBattleRewardEnemyRates(struct Battle *battle);
+void rollEnemyItemDrops(struct Battle *battle);
+s32 addBeatenEnemyExp(struct Battle *battle);
+s32 addBattleUnitMp(struct Battle *battle, s32 index, s32 delta);
+s32 addBattleUnitHp(struct Battle *battle, s32 index, s32 delta);
+void resolveBattleAction(struct Battle *battle, s32 unit);
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_REWARDS_H */

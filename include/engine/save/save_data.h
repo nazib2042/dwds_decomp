@@ -17,7 +17,7 @@ struct ButtonGroup;
 struct SaveWriter {
     /* 0x0 */ u16 state;      /* 0 idle, 1 writing, 9999 failed */
     /* 0x2 */ u8 unk2[2];
-    /* 0x4 */ u8 requests[4]; /* set by func_02062654, func_0206267c and func_0206262c */
+    /* 0x4 */ u8 requests[4]; /* set by requestSaveWriter0, requestSaveWriter1And3 and requestSaveWriter2 */
     /* 0x8 */ u8 tries[4];
     /* 0xC */ void *buffer;   /* SAVE_SIZE rounded up to the card's pages */
 };
@@ -63,25 +63,25 @@ extern u16 data_0211692c[];
 extern u16 data_02116920[];
 extern u16 data_02116938[];
 
-void func_0206262c(void);
-void func_02062654(void);
+void requestSaveWriter2(void);
+void requestSaveWriter0(void);
 u8 getSaveTaskResult(void);
-void func_02062888();
+void emptySaveTaskHook();
 void onSaveTaskEnd(void);
-void func_02062ad4(void);
-void func_02062b28(void);
-void func_02062b48(void);
+void clearSaveBgStrip(void);
+void freeSaveMenuFonts(void);
+void loadSaveMenuFonts(void);
 void clearSaveMenuScreens(void);
-void func_02062ea4(void);
-void func_02062908(struct SaveMenu *menu, s32 index);
+void clearSaveChoiceWindow(void);
+void drawSaveSlotMessage(struct SaveMenu *menu, s32 index);
 void runSaveTask(void);
 s32 runSaveWriter(void);
 void startSaveTask(struct ScriptThread *thread);
 void freeSaveMenuBgs(struct SaveMenu *menu);
 BOOL isSaveWriterIdle(void);
 void resetSaveWriter(void);
-void func_0206267c(void);
-void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group);
+void requestSaveWriter1And3(void);
+void saveChoiceButtonCallback(s32 touched, s32 selected, struct ButtonGroup *group);
 void createSaveChoiceButtons(struct SaveMenu *menu);
 
 #define data_021db7f8 (*(s32 *) ((u8 *) &data_021db5f8 + 0x200))

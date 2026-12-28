@@ -29,7 +29,7 @@ static inline void freeBackButtonGroup(void) {
 }
 
 /* Clears a text window and makes it a 20 by 4 tile window on bg. */
-void func_0205b76c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags) {
+void createWideTextWindow(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags) {
     struct ScreenCopy copy;
     void *message;
 
@@ -54,8 +54,8 @@ void func_0205b76c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 fon
     } else {
         copyMainBgScreenAndFlush((u8 *) &copy);
     }
-    func_020a5848();
-    message        = func_0209cd08(text);
+    setTextFlag80();
+    message        = getMenuHelpText(text);
     window->unk4   = bg;
     window->unkA   = unkA + 1;
     window->font   = font;
@@ -64,14 +64,14 @@ void func_0205b76c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 fon
     window->unk1C  = allocVramTransferData(0xA00);
     window->unk20  = allocVramTransferData(0xA0);
     window->flags  = flags;
-    func_020a6b10(window);
-    func_020a5338(window, message, 0, 0x270F);
-    func_020a5d1c(9, 2, window);
-    func_020a5830();
+    initTextCanvas(window);
+    printTextToCanvas(window, message, 0, 0x270F);
+    drawWindowImage(9, 2, window);
+    clearTextFlag80();
 }
 
 /* Clears a text window and makes it a 12 by 4 tile window on bg. */
-void func_0205b62c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags) {
+void createNarrowTextWindow(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 font, u16 flags) {
     struct ScreenCopy copy;
     void *message;
 
@@ -96,8 +96,8 @@ void func_0205b62c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 fon
     } else {
         copyMainBgScreenAndFlush((u8 *) &copy);
     }
-    func_020a5848();
-    message        = func_0209cd08(text);
+    setTextFlag80();
+    message        = getMenuHelpText(text);
     window->unk4   = bg;
     window->unkA   = unkA + 1;
     window->font   = font;
@@ -106,15 +106,15 @@ void func_0205b62c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 fon
     window->unk1C  = allocVramTransferData(0x600);
     window->unk20  = allocVramTransferData(0x60);
     window->flags  = flags;
-    func_020a6b10(window);
-    func_020a5338(window, message, 0, 0x270F);
-    func_020a5d1c(0x12, 0xF, window);
-    func_020a5830();
+    initTextCanvas(window);
+    printTextToCanvas(window, message, 0, 0x270F);
+    drawWindowImage(0x12, 0xF, window);
+    clearTextFlag80();
 }
 
 /* Copies a background strip to the main screen, or to the sub screen when
  * flags bit 0 is set. */
-void func_0205b5b4(u8 bg, s32 flags) {
+void copyMenuBackgroundStrip(u8 bg, s32 flags) {
     struct ScreenCopy copy;
 
     copy.bg        = bg;

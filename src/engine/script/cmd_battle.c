@@ -26,9 +26,9 @@
 
 /* Returns from the farm to the field: fades out, ends the map, its actors and
  * the sprites, starts startFarmTask with getFarmSlotAt's result, waits
- * for func_020b4b64, loads the map, script and farm overlays again and sets
+ * for isFarmTaskInactive, loads the map, script and farm overlays again and sets
  * global variable 9 to 1. */
-void func_0208ce74(void) {
+void runReturnToFieldTask(void) {
     s32 wait;
     struct StateTask *task;
 
@@ -50,8 +50,8 @@ void func_0208ce74(void) {
             task->state = task->state + 1;
             return;
         case 1:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state = task->state + 1;
             return;
         case 2:
@@ -69,7 +69,7 @@ void func_0208ce74(void) {
             task->state = task->state + 1;
             return;
         case 4:
-            if (func_020b4b64() == 1) {
+            if (isFarmTaskInactive() == 1) {
                 task->state = 0x2710;
             }
             return;
@@ -88,25 +88,25 @@ void func_0208ce74(void) {
 
 /* Command 0xE2: sets global variable 9 to 19 and 27 to 3, and ends the
  * thread's frame. */
-s32 func_0208ce40(struct ScriptThread *thread) {
+s32 cmdSetGlobal9And27To3(struct ScriptThread *thread) {
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 3);
     return 0;
 }
 
 /* Command 0x133: sets global variable 9 to 19 and 27 to 13. */
-s32 func_0208ce0c(struct ScriptThread *thread) {
+s32 cmdSetGlobal9And27To13(struct ScriptThread *thread) {
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 0xD);
     return 0;
 }
 
 /* Command 0x134: clears global variables 21 and 22 and starts
- * func_020812a0's task. */
-s32 func_0208cdbc(struct ScriptThread *thread) {
+ * runLinkBattleTask's task. */
+s32 cmdStartLinkBattle(struct ScriptThread *thread) {
     struct StateTask *task;
 
-    task = createTask(&func_020812a0, 0x117);
+    task = createTask(&runLinkBattleTask, 0x117);
     setScriptGlobal(SCRIPT_GLOBAL(21), 0);
     setScriptGlobal(SCRIPT_GLOBAL(22), 0);
     task->state = 0;
@@ -118,7 +118,7 @@ s32 func_0208cdbc(struct ScriptThread *thread) {
  * out, ends the map, its actors and the sprites, runs the program until
  * isExchangeEnded says it is done, then loads the overlays and the map again,
  * fades in, resumes the scripts and sets global variable 9 to 1. */
-void func_0208ca98(void) {
+void runTradeExchangeTask(void) {
     s32 wait;
     struct StateTask *task;
 
@@ -141,8 +141,8 @@ void func_0208ca98(void) {
             task->state = task->state + 1;
             return;
         case 1:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state = task->state + 1;
             return;
         case 2:
@@ -181,51 +181,51 @@ void func_0208ca98(void) {
             return;
         case 0x2712:
             resumeScripts();
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             setScriptGlobal(SCRIPT_GLOBAL(9), 1);
             endTask(task);
             return;
     }
 }
 
-/* Command 0x12C: starts func_0208ca98's task. */
-s32 func_0208ca64(struct ScriptThread *thread) {
+/* Command 0x12C: starts runTradeExchangeTask's task. */
+s32 cmdStartTradeExchange(struct ScriptThread *thread) {
     struct StateTask *task;
 
-    task        = createTask(&func_0208ca98, 0x103);
+    task        = createTask(&runTradeExchangeTask, 0x103);
     task->state = 0;
     task->wait  = 0;
     return 1;
 }
 
 /* Command 0xFC: does nothing. */
-s32 func_0208ca5c(struct ScriptThread *thread) {
+s32 cmdNoopFC(struct ScriptThread *thread) {
     return 1;
 }
 
 /* Command 0xC9: sets global variable 9 to 19 and 27 to 1. */
-s32 func_0208ca28(struct ScriptThread *thread) {
+s32 cmdSetGlobal9And27To1(struct ScriptThread *thread) {
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 1);
     return 0;
 }
 
 /* Command 0xE3: clears global variables 21 and 22, starts the battle
- * (func_020816e8's task) and calls func_ov005_02286198(0xF00). */
+ * (runScriptedBattleTask's task) and calls advanceFarmDayTimer(0xF00). */
 s32 cmdStartBattle(struct ScriptThread *thread) {
     struct StateTask *task;
 
-    task = createTask(&func_020816e8, 0x117);
+    task = createTask(&runScriptedBattleTask, 0x117);
     setScriptGlobal(SCRIPT_GLOBAL(21), 0);
     setScriptGlobal(SCRIPT_GLOBAL(22), 0);
     task->state = 0;
     task->wait  = 0;
-    func_ov005_02286198(0xF00);
+    advanceFarmDayTimer(0xF00);
     return 1;
 }
 
 /* Command 0x12B: sets global variable 9 to 19 and 27 to 4. */
-s32 func_0208c99c(struct ScriptThread *thread) {
+s32 cmdSetGlobal9And27To4(struct ScriptThread *thread) {
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 4);
     return 0;
@@ -233,7 +233,7 @@ s32 func_0208c99c(struct ScriptThread *thread) {
 
 /* Command 0xE4: goes on if global variable 22 is 0, and jumps ahead
  * otherwise. */
-s32 func_0208c960(struct ScriptThread *thread) {
+s32 cmdJumpUnlessGlobal22Zero(struct ScriptThread *thread) {
     if (getScriptGlobal(SCRIPT_GLOBAL(22)) == 0) {
         thread->pc += 1;
     } else {
@@ -244,7 +244,7 @@ s32 func_0208c960(struct ScriptThread *thread) {
 
 /* Command 0xE5: goes on if global variable 22 is 1, and jumps ahead
  * otherwise. */
-s32 func_0208c924(struct ScriptThread *thread) {
+s32 cmdJumpUnlessGlobal22One(struct ScriptThread *thread) {
     if (getScriptGlobal(SCRIPT_GLOBAL(22)) == 1) {
         thread->pc += 1;
     } else {
@@ -254,25 +254,25 @@ s32 func_0208c924(struct ScriptThread *thread) {
 }
 
 /* Command 0xE6: setBattleFlags with the operand. */
-s32 func_0208c904(struct ScriptThread *thread) {
+s32 cmdSetBattleFlags(struct ScriptThread *thread) {
     setBattleFlags(readOperand(thread));
     return 1;
 }
 
-/* Command 0xE7: func_02080ec4 with the operand. */
-s32 func_0208c8e4(struct ScriptThread *thread) {
-    func_02080ec4(readOperand(thread));
+/* Command 0xE7: setBattleBgId with the operand. */
+s32 cmdSetBattleBackground(struct ScriptThread *thread) {
+    setBattleBgId(readOperand(thread));
     return 1;
 }
 
-/* Command 0xE8: func_02080ea4 with the operand. */
-s32 func_0208c8c8(struct ScriptThread *thread) {
-    func_02080ea4(readOperand(thread));
+/* Command 0xE8: setBattleMusicId with the operand. */
+s32 cmdSetBattleMusic(struct ScriptThread *thread) {
+    setBattleMusicId(readOperand(thread));
     return 1;
 }
 
-/* Command 0xE9: func_02080e64 with five operands. */
-s32 func_0208c864(struct ScriptThread *thread) {
+/* Command 0xE9: setBattleOpponentIds with five operands. */
+s32 cmdSetBattleParameters(struct ScriptThread *thread) {
     s16 a;
     s16 b;
     s16 c;
@@ -282,13 +282,13 @@ s32 func_0208c864(struct ScriptThread *thread) {
     b = readOperand(thread);
     c = readOperand(thread);
     d = readOperand(thread);
-    func_02080e64(a, b, c, d, readOperand(thread));
+    setBattleOpponentIds(a, b, c, d, readOperand(thread));
     return 1;
 }
 
-/* Command 0xEA: calls func_020a03f0. */
-s32 func_0208c84c(struct ScriptThread *thread) {
-    func_020a03f0();
+/* Command 0xEA: calls healPartyDigimon. */
+s32 cmdHealParty(struct ScriptThread *thread) {
+    healPartyDigimon();
     return 1;
 }
 

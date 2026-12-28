@@ -27,7 +27,7 @@ void startFriendCodeMenu(void) {
     struct WifiMenu *menu;
     struct WifiMenuWork *work;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     menu              = createTask(runFriendCodeMenu, 0x11B);
     menu->task.onEnd  = onFriendCodeMenuEnd;
     WIFI_MENU_TASK_ID = getTaskId(menu);
@@ -48,7 +48,7 @@ void runFriendCodeMenu(void) {
     u16 *buffer;
 
     menu = (struct WifiMenu *) getCurrentTask();
-    func_02042e78();
+    emptyBgLinkHook();
     /* The state is a halfword: the cast reads and steps it unsigned. */
     switch ((u16) menu->state) {
         case 0:
@@ -60,28 +60,28 @@ void runFriendCodeMenu(void) {
             setSubBgOffset(1, 0, 0);
             setSubBgOffset(2, 0, 0);
             setSubBgOffset(3, 0, 0);
-            func_020aa308(2, 1);
-            func_020aa340(2, 1);
+            setSubWindowBackgrounds(2, 1);
+            setMainWindowBackgrounds(2, 1);
             loadWifiMenuFonts();
             menu->state = (u16) menu->state + 1;
             return;
         case 1:
-            func_02042a6c(&menu->work->bgs[1], 0x72, 0, 0);
-            func_02042aa8(&menu->work->bgs[0], 0x72, 0, 0);
+            loadSubBgGraphicsDefault(&menu->work->bgs[1], 0x72, 0, 0);
+            loadMainBgGraphicsDefault(&menu->work->bgs[0], 0x72, 0, 0);
             menu->sprite   = createMainSprite(0x40C, 0, 0xC0, 0, 0);
-            menu->unk64[0] = func_02083e78(1, 0xC, 6, 1, 10000);
-            menu->unk64[1] = func_02083e78(0x11, 8, 6, 1, 10000);
-            menu->unk6C[0] = func_02083ea8(1, 0xC, 6, 1, 10000);
-            menu->unk6C[1] = func_02083ea8(0x11, 8, 6, 1, 10000);
+            menu->unk64[0] = startSubPaletteFlash(1, 0xC, 6, 1, 10000);
+            menu->unk64[1] = startSubPaletteFlash(0x11, 8, 6, 1, 10000);
+            menu->unk6C[0] = startMainPaletteFlash(1, 0xC, 6, 1, 10000);
+            menu->unk6C[1] = startMainPaletteFlash(0x11, 8, 6, 1, 10000);
             menu->state    = 10;
             return;
         case 10:
-            key = func_020b50f0(data_021db618);
+            key = getWifiFriendKey(data_021db618);
             if (key == 0) {
                 openFarmMessage(0xC9, 1, 4, 0xC, 0xF, 0x806);
             } else {
                 buffer = (u16 *) allocVramTransferData(0x1A);
-                func_0209d168(key, 0xC, buffer, 1);
+                formatNumber64(key, 0xC, buffer, 1);
                 setTextArg(0, buffer);
                 openFarmMessage(0xC8, 1, 4, 0xC, 0xF, 6);
             }
@@ -94,7 +94,7 @@ void runFriendCodeMenu(void) {
             if (!(getPadPressed() & 1) && !(getPadPressed() & 2) && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             menu->state = 0x270F;
             return;
         case 0x270F:
@@ -156,7 +156,7 @@ u8 isFriendCodeMenuEnded(void) {
 
 /* Sets up the displays and backgrounds for script program 104's save and the
  * Friend Code menu. */
-void func_02072f68(void) {
+void setupWifiMenuDisplay(void) {
     initMainVramStacks(1, 0, 1, 1, 1);
     initSubVramStacks(1, 0, 1, 1, 1);
     REG_POWCNT1 |= 0x8000;
@@ -193,7 +193,7 @@ void startProgram104(void) {
     struct Program104 *task;
     struct Program104Work *work;
 
-    func_02072f68();
+    setupWifiMenuDisplay();
     task                = createTask(runProgram104, 0x11B);
     PROGRAM_104_TASK_ID = getTaskId(task);
     PROGRAM_104         = task;

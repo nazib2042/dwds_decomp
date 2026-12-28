@@ -19,7 +19,7 @@ s32 findItemSlot(s32 item) {
 /* Adds amount of a consumable item to the stock (taking slots away when it
  * is negative), keeping the stock sorted by item; returns the item's slot,
  * NULL if there is none. */
-void *func_0205c728(u32 item, s32 amount) {
+void *adjustItemStock(u32 item, s32 amount) {
     struct ItemSlot temp;
     s32 i;
     s32 index;
@@ -204,7 +204,7 @@ s16 countKeyItems(void) {
 
 /* Lists the consumable items in stock, from their slots, in list; returns
  * how many were listed. */
-s16 func_0205c474(u16 *list, struct ItemSlot *items) {
+s16 listConsumableItemIds(u16 *list, struct ItemSlot *items) {
     s32 i;
     s32 count;
 
@@ -220,7 +220,7 @@ s16 func_0205c474(u16 *list, struct ItemSlot *items) {
 
 /* Lists the weapons in stock as ids from ITEM_ID_WEAPONS; returns how many
  * were listed. */
-s16 func_0205c410(u16 *list, struct EquipSlot *slots) {
+s16 listWeaponIds(u16 *list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
@@ -235,7 +235,7 @@ s16 func_0205c410(u16 *list, struct EquipSlot *slots) {
 }
 
 /* Lists the weapons in stock as their equipment slots, in list; returns how many were listed. */
-s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots) {
+s16 listWeaponSlots(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
@@ -251,7 +251,7 @@ s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots) {
 
 /* Lists the pieces of armor in stock as ids from ITEM_ID_ARMOR; returns how
  * many were listed. */
-s16 func_0205c350(u16 *list, struct EquipSlot *slots) {
+s16 listArmorIds(u16 *list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
@@ -267,7 +267,7 @@ s16 func_0205c350(u16 *list, struct EquipSlot *slots) {
 
 /* Lists the pieces of armor in stock as their equipment slots, in list; returns how many were
  * listed. */
-s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots) {
+s16 listArmorSlots(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
@@ -283,7 +283,7 @@ s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots) {
 
 /* Lists the accessories in stock as ids from ITEM_ID_ACCESSORIES; returns
  * how many were listed. */
-s16 func_0205c288(u16 *list, struct EquipSlot *slots) {
+s16 listAccessoryIds(u16 *list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
@@ -298,7 +298,7 @@ s16 func_0205c288(u16 *list, struct EquipSlot *slots) {
 }
 
 /* Lists the accessories in stock as their equipment slots, in list; returns how many were listed. */
-s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots) {
+s16 listAccessorySlots(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
@@ -314,7 +314,7 @@ s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots) {
 
 /* Lists the consumable items in stock, from their slots, in list; returns
  * how many were listed. */
-s16 func_0205c1cc(u16 *list, struct ItemSlot *items) {
+s16 listShopConsumableItemIds(u16 *list, struct ItemSlot *items) {
     s32 i;
     s32 count;
 
@@ -330,7 +330,7 @@ s16 func_0205c1cc(u16 *list, struct ItemSlot *items) {
 
 /* Lists the key items that are there as ids from ITEM_ID_KEY_ITEMS, in list;
  * returns how many were listed. */
-s16 func_0205c164(void *listData, void *itemsData) {
+s16 listKeyItemIds(void *listData, void *itemsData) {
     u16 *list  = listData;
     u16 *items = itemsData;
     s32 i;

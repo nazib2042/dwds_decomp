@@ -18,13 +18,13 @@
 #define NUMBER_UNK2 2
 #define MAIN_SCREEN_BGS 4 /* the backgrounds below 4 are the main screen's */
 #define ID_RESERVED 0xFFFFFF00 /* ids from here on are not handed out */
-#define FLAGS_CLEARED_END 0x45 /* func_020a45c0 clears 0 to 0x45 */
+#define FLAGS_CLEARED_END 0x45 /* resetGameFlags clears 0 to 0x45 */
 #define FLAGS2_START 1000 /* and 1000 to 1099 */
 #define FLAGS2_END 1100
 
 /* Builds the number's tiles, and its tile map or OAM entries, from its
  * value, unk0C and maximum. */
-void func_020a4d18(struct NumberSprite *number) {
+void buildNumberTiles(struct NumberSprite *number) {
     u16 color4;
     s32 i;
     s32 y;
@@ -122,7 +122,7 @@ void func_020a4d18(struct NumberSprite *number) {
 }
 
 /* Gives back the tiles of a number drawn with sprites, when it is in use. */
-s32 func_020a4c9c(void *sprite) {
+s32 freeNumberTiles(void *sprite) {
     struct NumberSprite *number = sprite;
     s32 inUse;
     u8 screen;
@@ -136,24 +136,24 @@ s32 func_020a4c9c(void *sprite) {
     if (flags & NUMBER_UNK2) {
         screen = number->unk01;
         if (screen < MAIN_SCREEN_BGS) {
-            return func_02085710(screen, number->unk02);
+            return popSubVramToMark(screen, number->unk02);
         }
-        return func_02085520(screen, number->unk02);
+        return popSubVramTopToMark(screen, number->unk02);
     }
     screen = number->unk01;
     if (screen < MAIN_SCREEN_BGS) {
-        return func_0208577c(screen, number->unk02);
+        return popMainVramToMark(screen, number->unk02);
     }
-    return func_0208558c(screen, number->unk02);
+    return popMainVramTopToMark(screen, number->unk02);
 }
 
 /* Draws a number into a window at (x, y), and redraws the window. */
-void func_020a4bf4(struct NumberSprite *number, s16 x, s16 y, u8 index) {
+void drawNumberInWindow(struct NumberSprite *number, s16 x, s16 y, u8 index) {
     struct Window *window;
 
     window = getWindow(index);
-    func_020a4d18(number);
-    func_020a8c40(index, x, y, number->digits, 1, number->unk1C);
+    buildNumberTiles(number);
+    copyTilesToWindowMap24(index, x, y, number->digits, 1, number->unk1C);
     /* match depends on the s32 cast of the s8 digits: the binary narrows the
      * count to s16 again (lsl, asr) before each call. */
     if (window->flags & 1) {
@@ -165,7 +165,7 @@ void func_020a4bf4(struct NumberSprite *number, s16 x, s16 y, u8 index) {
 }
 
 /* Places the number at (x, y), updating its OAM entries. */
-void func_020a4ad4(struct NumberSprite *number, s16 x, s16 y) {
+void setNumberPosition(struct NumberSprite *number, s16 x, s16 y) {
     s32 i;
     s16 px;
     s16 py;
@@ -203,14 +203,14 @@ void func_020a4ad4(struct NumberSprite *number, s16 x, s16 y) {
 }
 
 /* Redraws the number's OAM entries and loads its characters. */
-void func_020a4980(struct NumberSprite *number) {
+void redrawNumberSprites(struct NumberSprite *number) {
     s32 i;
     s16 x;
     s16 y;
     union OamAttr *base;
     union OamAttr *attr;
 
-    func_020a4d18(number);
+    buildNumberTiles(number);
     base = (union OamAttr *) number->unk1C;
     for (i = 0; i < (number->digits + 1) / 2; i++) {
         if ((u16) base[i].attr[3] == 0xFFFF) {
@@ -238,14 +238,14 @@ void func_020a4980(struct NumberSprite *number) {
         }
     }
     if (number->flags & NUMBER_UNK2) {
-        func_020a4818(number->unk02, number->digits, (u16 *) number->unkA0);
+        uploadSubNumberChars(number->unk02, number->digits, (u16 *) number->unkA0);
     } else {
-        func_020a48cc(number->unk02, number->digits, (u16 *) number->unkA0);
+        uploadMainNumberChars(number->unk02, number->digits, (u16 *) number->unkA0);
     }
 }
 
 /* The same, on the main screen. */
-void func_020a48cc(u16 vram, u16 digits, u16 *pixels) {
+void uploadMainNumberChars(u16 vram, u16 digits, u16 *pixels) {
     s32 i;
     s32 j;
     u16 *buffer;
@@ -263,7 +263,7 @@ void func_020a48cc(u16 vram, u16 digits, u16 *pixels) {
 
 /* Copies the number's pixels into a VRAM transfer buffer for a sub screen
  * background and loads them. */
-void func_020a4818(u16 vram, u16 digits, u16 *pixels) {
+void uploadSubNumberChars(u16 vram, u16 digits, u16 *pixels) {
     s32 i;
     s32 j;
     u16 *buffer;
@@ -314,27 +314,27 @@ void initNewGame(void) {
         }
     }
     data_021da774 = count;
-    func_020a4694(SAVE);
+    resetSaveNewGame(SAVE);
     setPlayTime(0, 0, 0);
-    func_020a07e8(1);
+    setDay(1);
 }
 
 /* Does nothing. */
-void func_020a472c(void) {}
+void noop(void) {}
 
 /* Clears the save and starts it as a new game. */
-void func_020a4694(struct SaveData *save) {
+void resetSaveNewGame(struct SaveData *save) {
     memset(save, 0, 0x7DC0);
-    save->unk1E0     = func_020a4670();
+    save->unk1E0     = randomProduct16();
     save->lastId     = save->unk1E0;
     save->firstChar  = 0;
     save->secondChar = -1;
     save->money      = 100;
     save->food       = 0;
     save->unk3E34    = 0;
-    func_020a2f14();
-    func_020a3074(save);
-    func_020a2fa0(save);
+    clearPartySlots();
+    initDigimonRecords(save);
+    clearEquipmentAndItems(save);
     clearFarms();
     save->unk443C = 0;
     MIi_CpuClear32(0, &PLAY_TIME, 8);
@@ -342,7 +342,7 @@ void func_020a4694(struct SaveData *save) {
 }
 
 /* Returns the product of two random numbers below 0xFFFF. */
-s32 func_020a4670(void) {
+s32 randomProduct16(void) {
     s32 random;
 
     random = getRandom(0xFFFF);
@@ -378,7 +378,7 @@ s32 getGameFlag(s32 flag) {
 }
 
 /* Clears the game flags 0 to 0x45 and 1000 to 1099. */
-void func_020a45c0(void) {
+void resetGameFlags(void) {
     s32 flag;
     s32 flag2;
 

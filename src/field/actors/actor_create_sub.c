@@ -11,7 +11,7 @@
 
 /* Makes a sub screen actor of a map character at a place, in the first free
  * slot. Returns its slot, or -1 when none is free. */
-s32 func_020c7ed8(s32 kind, s32 x, s32 y, s32 palette) {
+s32 createSubActorInFreeSlot(s32 kind, s32 x, s32 y, s32 palette) {
     s32 i;
     s32 slot;
     struct Actor *actor;
@@ -35,20 +35,20 @@ s32 func_020c7ed8(s32 kind, s32 x, s32 y, s32 palette) {
     actor->frameTime = 0;
     actor->flags |= ACTOR_ACTIVE;
     actor->unk8A     = 0;
-    vram             = func_020c6de0(kind, palette);
+    vram             = loadSubActorGraphics(kind, palette);
     actor->unk86     = 0;
     actor->vramBlock = vram;
     actor->graphics  = data_021ebe58[data_02107f34[actor->kind].graphics];
-    func_020c6d50(kind);
+    loadActorAnim(kind);
     actor->animFile   = data_021eb4bc[data_02107f36[actor->kind][0]];
     actor->animFrame  = actor->animFile->frames;
     actor->unk2E      = actor->animFrame->width >> 1;
     actor->unk30      = actor->animFrame->height >> 1;
     actor->halfWidth  = actor->animFrame->width >> 1;
     actor->halfHeight = actor->animFrame->height >> 1;
-    func_020c6bc0(kind, palette);
+    loadSubActorPalette(kind, palette);
     actor->unk98 = &data_021ed7f4[data_02107f38[actor->kind][0]];
-    func_020c6b3c(kind);
+    loadMapCharacterMask(kind);
     switch (actor->animFile->shape) {
         case 0:
             actor->shapeSize = 0;
@@ -90,7 +90,7 @@ s32 func_020c7ed8(s32 kind, s32 x, s32 y, s32 palette) {
             actor->shapeSize = 0;
             break;
     }
-    actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+    actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
     actor->cell      = actor->animFrame->cell;
     actor->drawnCell = -1;
     actor->palette   = palette;
@@ -109,12 +109,12 @@ s32 func_020c7ed8(s32 kind, s32 x, s32 y, s32 palette) {
         actor->extra.kind         = 0x26F + actor->animFile->unk2;
         actor->extra.animation    = 0;
         actor->extra.frameTime    = 0;
-        vram                      = func_020c6de0(actor->extra.kind, 0x2F);
+        vram                      = loadSubActorGraphics(actor->extra.kind, 0x2F);
         actor->extra.unk2E        = 0;
         actor->extra.vramBlock    = vram;
-        func_020c6d50((u16) (0x26F + actor->animFile->unk2));
-        func_020c6c88((u16) (0x26F + actor->animFile->unk2), 0x2F);
-        func_020c6b3c((u16) (0x26F + actor->animFile->unk2));
+        loadActorAnim((u16) (0x26F + actor->animFile->unk2));
+        loadMainActorPalette((u16) (0x26F + actor->animFile->unk2), 0x2F);
+        loadMapCharacterMask((u16) (0x26F + actor->animFile->unk2));
         actor->extra.graphics  = data_021ebe58[data_02107f34[actor->extra.kind].graphics];
         actor->extra.animFile  = data_021eb4bc[data_02107f36[actor->extra.kind][0]];
         actor->extra.animFrame = actor->extra.animFile->frames;
@@ -160,7 +160,8 @@ s32 func_020c7ed8(s32 kind, s32 x, s32 y, s32 palette) {
                 actor->extra.shapeSize = 0;
                 break;
         }
-        actor->extra.animFrame = func_020c6734(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
+        actor->extra.animFrame =
+            getActorAnimationFrame(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
         actor->extra.cell      = actor->extra.animFrame->cell;
         actor->extra.drawnCell = -1;
         actor->extra.palette   = 0x2F;

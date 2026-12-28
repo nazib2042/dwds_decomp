@@ -16,7 +16,7 @@
  * in a BOOL before branching, reading the range's first two bytes as a u16,
  * and the order of the bestScore/masks updates in the single-target enemy
  * branch. */
-void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId) {
+void buildEnemySupportAction(struct Battle *battle, s32 unit, s32 skillId) {
     struct BattleUnit *target;
     struct BattleStats *stats;
     u8 tieCount;
@@ -43,7 +43,7 @@ void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId) {
     BOOL fullRange;
 
     action = (u8 *) battle->unk3DF0;
-    skill  = func_020a1268(skillId);
+    skill  = getSkillData(skillId);
     reach  = skill->range.bytes[3] & 0x1F;
     count  = 0;
     for (i = 0; i < 5; i++) {
@@ -217,7 +217,7 @@ void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId) {
                     }
                 }
                 if (choice == 0) {
-                    bestMasks[0] = func_ov002_02250cf0(battle, targetCount, targets);
+                    bestMasks[0] = pickRandomSlotMask(battle, targetCount, targets);
                 } else if (choice == 1) {
                     bestMasks[0] = bestMasks[getRandom(levelCount)];
                 } else if (choice == 2) {
@@ -424,7 +424,7 @@ void func_ov002_0224f82c(struct Battle *battle, s32 unit, s32 skillId) {
 /* Clears a unit's stat change when its timer runs out, or counts it down;
  * when the unit is one of a species group, clears the enemies' too. Returns
  * the stat kind when it runs out, or 0xFF. */
-u8 func_ov002_0224f720(struct Battle *battle, s32 index) {
+u8 tickStatChangeTimer(struct Battle *battle, s32 index) {
     struct BattleUnit *target;
     struct BattleStats *stats;
     u8 kind;
@@ -437,8 +437,8 @@ u8 func_ov002_0224f720(struct Battle *battle, s32 index) {
     kind   = stats->statKind;
     if (kind != 0xFF) {
         if (stats->statUnk == 0) {
-            if (func_0207f930(stats->id) >= 2) {
-                if (stats->id == func_0207f8d0(stats->id)) {
+            if (getSpeciesGroupCount(stats->id) >= 2) {
+                if (stats->id == getSpeciesGroupFirstId(stats->id)) {
                     count  = 6;
                     target = &battle->units[FIRST_ENEMY_UNIT];
                 } else {
@@ -470,7 +470,7 @@ u8 func_ov002_0224f720(struct Battle *battle, s32 index) {
 
 /* Counts down a unit's status; once its timer is out, clears it and returns
  * the status, else 0xFF. */
-u8 func_ov002_0224f6d0(struct Battle *battle, s32 index) {
+u8 tickStatusTimer(struct Battle *battle, s32 index) {
     struct BattleUnit *unit;
     struct BattleStats *stats;
     u8 status;
@@ -491,7 +491,7 @@ u8 func_ov002_0224f6d0(struct Battle *battle, s32 index) {
 
 /* The special action of a unit's status: 0xFFFA above 0x19, 0xFFFB above
  * 0x32, or 0xFFFC, one time in 0x65 when the status value is above zero. */
-s32 func_ov002_0224f610(struct Battle *battle, s32 index) {
+s32 getStatusSpecialAction(struct Battle *battle, s32 index) {
     struct BattleUnit *unit;
     struct BattleStats *stats;
     s32 action;
@@ -534,13 +534,13 @@ zero:
 }
 
 /* The command 0xFFFE in place of the unit's, one time in three, when its
- * Digimon's stage is above what func_020a0eb0's value (0 to 5) allows; 0
+ * Digimon's stage is above what getSaveUnk3E34's value (0 to 5) allows; 0
  * otherwise. */
-s32 func_ov002_0224f570(struct Battle *battle, s32 unit) {
+s32 getHighStageSpecialAction(struct Battle *battle, s32 unit) {
     s32 stage;
 
     stage = getSpeciesStage(battle->units[unit].stats.id);
-    switch (func_020a0eb0()) {
+    switch (getSaveUnk3E34()) {
         case 0:
             if (stage <= 1) {
                 return 0;
@@ -569,7 +569,7 @@ s32 func_ov002_0224f570(struct Battle *battle, s32 unit) {
 
 /* The command 0xFFFD in place of an ally's, one time in four, while its
  * unkBA is below 33; 0 otherwise. */
-s32 func_ov002_0224f520(struct Battle *battle, s32 unit) {
+s32 getLowUnkBAAction(struct Battle *battle, s32 unit) {
     s32 value;
 
     value = battle->units[unit].stats.unkBA;

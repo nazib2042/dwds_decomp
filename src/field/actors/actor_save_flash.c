@@ -10,7 +10,7 @@
 #include "field/actors/route_commands.h"
 
 /* Adds to the main screen's actor's route: set its animation. */
-void func_020c3088(s32 animation) {
+void addMainRouteAnimation(s32 animation) {
     struct Actor *actor;
     struct ActorRoute *route;
     s16 *codes;
@@ -27,7 +27,7 @@ void func_020c3088(s32 animation) {
 }
 
 /* Adds to the sub screen's actor's route: set its animation. */
-void func_020c3024(s32 animation) {
+void addSubRouteAnimation(s32 animation) {
     struct Actor *actor;
     struct ActorRoute *route;
     s16 *codes;
@@ -96,7 +96,7 @@ void addSubRoutePauseAnimation(void) {
 }
 
 /* Adds to the main screen's actor's route: set its cell. */
-void func_020c2e50(s32 cell) {
+void addMainRouteCell(s32 cell) {
     struct Actor *actor;
     struct ActorRoute *route;
     s16 *codes;
@@ -113,7 +113,7 @@ void func_020c2e50(s32 cell) {
 }
 
 /* Adds to the sub screen's actor's route: set its cell. */
-void func_020c2dec(s32 cell) {
+void addSubRouteCell(s32 cell) {
     struct Actor *actor;
     struct ActorRoute *route;
     s16 *codes;
@@ -151,12 +151,12 @@ void stopSubActorRoute(u16 id) {
 
 /* Starts a palette flash of the given step on the main screen's actor,
  * replacing any current one, with the actor's colors. */
-void func_020c2d0c(s32 index, u16 step) {
+void startMainActorFlash(s32 index, u16 step) {
     struct Actor *actor;
     struct Resource *added;
     struct ActorFlash *flash;
 
-    func_020c2bec(index);
+    clearMainActorFlash(index);
     actor = getMainActor(index);
     addResource((struct Resource *) actor->updates, (s32) updateMainActorFlash, &added, (void **) &flash,
                 sizeof(struct ActorFlash), NULL);
@@ -169,12 +169,12 @@ void func_020c2d0c(s32 index, u16 step) {
 }
 
 /* The same for the sub screen's actor. */
-void func_020c2c74(s32 index, u16 step) {
+void startSubActorFlash(s32 index, u16 step) {
     struct Actor *actor;
     struct Resource *added;
     struct ActorFlash *flash;
 
-    func_020c2b64(index);
+    clearSubActorFlash(index);
     actor = getSubActor(index);
     addResource((struct Resource *) actor->updates, (s32) updateSubActorFlash, &added, (void **) &flash,
                 sizeof(struct ActorFlash), NULL);
@@ -187,7 +187,7 @@ void func_020c2c74(s32 index, u16 step) {
 }
 
 /* Removes the main screen's actor's palette flash, loading its palette back. */
-void func_020c2bec(s32 index) {
+void clearMainActorFlash(s32 index) {
     struct Actor *actor;
     s32 i;
 
@@ -209,7 +209,7 @@ void func_020c2bec(s32 index) {
 }
 
 /* Removes the sub screen's actor's palette flash, loading its palette back. */
-void func_020c2b64(s32 index) {
+void clearSubActorFlash(s32 index) {
     struct Actor *actor;
     s32 i;
 
@@ -238,11 +238,11 @@ void updateMainActorFlash(s32 param, struct ActorFlash *flash) {
 
     memcpy(flash->colors, flash->palette, sizeof(flash->colors));
     if (flash->delta > 0) {
-        func_02043da0(&flash->offset, 0, 0, flash->step);
-        func_02043da0(flash->colors, 0, 15, flash->offset);
+        addColorToRange(&flash->offset, 0, 0, flash->step);
+        addColorToRange(flash->colors, 0, 15, flash->offset);
     } else {
-        func_02043cdc(&flash->offset, 0, 0, flash->step);
-        func_02043da0(flash->colors, 0, 15, flash->offset);
+        subtractColorFromRange(&flash->offset, 0, 0, flash->step);
+        addColorToRange(flash->colors, 0, 15, flash->offset);
     }
     loadMainPalette((u16) (actor->palette * 16 + 0xA00), 16, (s32) flash->colors);
     flash->level += flash->delta;
@@ -259,11 +259,11 @@ void updateSubActorFlash(s32 param, struct ActorFlash *flash) {
 
     memcpy(flash->colors, flash->palette, sizeof(flash->colors));
     if (flash->delta > 0) {
-        func_02043da0(&flash->offset, 0, 0, flash->step);
-        func_02043da0(flash->colors, 0, 15, flash->offset);
+        addColorToRange(&flash->offset, 0, 0, flash->step);
+        addColorToRange(flash->colors, 0, 15, flash->offset);
     } else {
-        func_02043cdc(&flash->offset, 0, 0, flash->step);
-        func_02043da0(flash->colors, 0, 15, flash->offset);
+        subtractColorFromRange(&flash->offset, 0, 0, flash->step);
+        addColorToRange(flash->colors, 0, 15, flash->offset);
     }
     loadSubPalette((u16) (actor->palette * 16 + 0xA00), 16, (s32) flash->colors);
     flash->level += flash->delta;
@@ -275,7 +275,7 @@ void updateSubActorFlash(s32 param, struct ActorFlash *flash) {
 /* Saves the sub screen's actors into data_021e0ccc: each active actor's
  * fields, state and work; inactive records are filled with 0xFF. FOLLOW_TRAIL
  * and ACTOR_ROUTES are copied after the records. */
-void func_020c28a4(void) {
+void saveSubActors(void) {
     s32 i;
     u8 *base;
     struct Actor *actor;

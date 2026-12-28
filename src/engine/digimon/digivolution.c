@@ -12,8 +12,8 @@
 
 /* Digivolves a Digimon into the species of the given id. The ability
  * pointer receives the species' ability; the return value is whether
- * func_020a1c1c added it. */
-BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
+ * addDigivolutionSlot added it. */
+BOOL digivolveDigimon(struct Digimon *digimon, s32 species, s16 *ability) {
     /* match depends on this declaration order: register allocation follows it. */
     struct SpeciesData *speciesData;
     struct Digimon *next;
@@ -97,7 +97,7 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
     next->expCurve               = speciesData->expCurve;
     next->growth                 = speciesData->growth;
     next->stage                  = getSpeciesStage(species);
-    added                        = func_020a1c1c(next, speciesData->ability);
+    added                        = addDigivolutionSlot(next, speciesData->ability);
     *ability                     = speciesData->ability;
     next->skills[0]              = speciesData->skills[0];
     next->skills[1]              = speciesData->skills[1];
@@ -192,7 +192,7 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
 /* Converts a Digimon to the species of the given id, replacing its history
  * from the new stage on and scaling its stats and max level by the stage
  * difference. */
-BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
+BOOL convertDigimonSpecies(struct Digimon *digimon, s32 species, s16 *ability) {
     /* match depends on this declaration order: register allocation follows it. */
     u8 stage;
     u8 newStage;
@@ -215,8 +215,8 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
     history  = &digimon->history;
     stage    = getSpeciesStage(digimon->species);
     newStage = getSpeciesStage(species);
-    oldRank  = func_020a30d4(stage);
-    newRank  = func_020a30d4(newStage);
+    oldRank  = getSpeciesEffectiveStage(stage);
+    newRank  = getSpeciesEffectiveStage(newStage);
     slot     = -1;
     switch (newStage) {
         case STAGE_IN_TRAINING:
@@ -250,7 +250,7 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
     next->expCurve               = speciesData->expCurve;
     next->growth                 = speciesData->growth;
     next->stage                  = getSpeciesStage(species);
-    added                        = func_020a1c1c(next, speciesData->ability);
+    added                        = addDigivolutionSlot(next, speciesData->ability);
     *ability                     = speciesData->ability;
     next->skills[0]              = speciesData->skills[0];
     next->skills[1]              = speciesData->skills[1];
@@ -289,7 +289,7 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
 
     row = data_0210ae74[next->growth];
     /* match depends on the (s16) cast: it makes the stage index a smlabb. */
-    adjust = data_0210ae04[(s16) func_020a30d4(stage)][func_020a30d4(newStage)];
+    adjust = data_0210ae04[(s16) getSpeciesEffectiveStage(stage)][getSpeciesEffectiveStage(newStage)];
     delta  = (oldRank - newRank - 1) * 10;
     value  = digimon->attack * (row[0] - delta) / 100;
     if (value <= 0) {
@@ -354,7 +354,7 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
 
 /* Rebuilds a Digimon from its species and scales its stats and max level by
  * its growth row and the species bonus count. */
-void func_020a1c70(struct Digimon *digimon, s32 species) {
+void rebuildDigimonStats(struct Digimon *digimon, s32 species) {
     s16 *row;
     s32 value;
     s32 count;
@@ -362,9 +362,9 @@ void func_020a1c70(struct Digimon *digimon, s32 species) {
     if (species < 0 || species >= SPECIES_COUNT) {
         return;
     }
-    func_020a29c4(species, digimon);
+    buildDigimonRecord(species, digimon);
     row   = data_0210aec8[digimon->growth];
-    count = func_020a04c0(digimon->species, 0);
+    count = addSpeciesThirdCount(digimon->species, 0);
     /* match depends on reusing value for the conversion factor and the
      * result, and on the s16 casts: they truncate before clamping and
      * sign-extend maxHp when it is stored. */
@@ -427,14 +427,14 @@ void func_020a1c70(struct Digimon *digimon, s32 species) {
     }
     digimon->maxLevel  = value;
     digimon->expToNext = getLevelUpExp(digimon, digimon->level);
-    func_020a2d34(digimon, 0x40);
-    func_0209fe44(digimon);
+    setDigimonStatusBits(digimon, 0x40);
+    clearDigimonFamilyTree(digimon);
 }
 
 /* Adds an id of data_0210c11c to one of a Digimon's 4 slots: the slot that
  * has it or the first free one, recording the Digimon's species with it.
  * Returns FALSE when all 4 are taken. */
-BOOL func_020a1c1c(struct Digimon *digimon, s16 id) {
+BOOL addDigivolutionSlot(struct Digimon *digimon, s16 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {

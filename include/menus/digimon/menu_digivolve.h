@@ -7,7 +7,7 @@
 extern struct MenuDigivolveTask *MENU_DIGIVOLVE_TASK;
 
 /* The start of the conversion scene (startConvert), and the digivolution
- * scene the Digimon menu starts (startMenuDigivolve and func_0204801c) with its
+ * scene the Digimon menu starts (startMenuDigivolve and startMenuDigivolveWithUnk50) with its
  * task. */
 
 #define MENU_DIGIVOLVE_TASK_PRIORITY 0x120
@@ -21,7 +21,7 @@ struct MenuDigivolveTask {
     /* 0x22 */ u16 unk22;
     /* 0x24 */ u16 unk24;
     /* 0x26 */ u16 unk26; /* from the target's stage */
-    /* 0x28 */ s32 unk28; /* func_020a31d8's, of the species */
+    /* 0x28 */ s32 unk28; /* getSpeciesFormNumber's, of the species */
     /* 0x2C */ s32 unk2C; /* and of the target */
     /* 0x30 */ s32 species;
     /* 0x34 */ s32 target; /* the species it digivolves into */
@@ -37,7 +37,7 @@ extern u16 data_0210ad80[5];
 extern u16 data_0210ad8c[5];
 extern u16 data_0210ad98[5];
 
-void *func_02045a54(s32 index, s32 species);
+void *buildConvertCaption(s32 index, s32 species);
 void startConvert(s32 species);
 u8 isMenuDigivolveDone(void);
 void tickMenuDigivolve(void);

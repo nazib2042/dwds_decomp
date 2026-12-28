@@ -37,7 +37,7 @@
 
 /* The button group's callback: records the touch and moves the cursor's
  * highlight; the callback of the message window's buttons. */
-void func_020ac790(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void messageWindowButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct Menu *menu;
     struct Rect rect;
     s32 choice;
@@ -60,13 +60,13 @@ void func_020ac790(s16 touched, s16 cursor, struct ButtonGroup *group) {
     rect.y       = menu->cursor * 5 + 0xB;
     rect.width   = 0x1A;
     rect.height  = 5;
-    func_020a8974(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
+    drawWindowFrame24(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
     redrawWindow(menu->window);
 }
 
-/* Closes the message window's task (func_020ac6f8), ending its palette
+/* Closes the message window's task (closeMessageWindow), ending its palette
  * effects, button group, window and font slot. */
-void func_020ac6f8(void) {
+void closeMessageWindow(void) {
     struct Menu *menu;
 
     if (getUiFlag(UI_FLAG_MESSAGE) == 0) {
@@ -87,14 +87,14 @@ void func_020ac6f8(void) {
         closeButtonGroup(menu->buttons);
     }
     closeWindowAndClear(&menu->window);
-    func_020a9610((s8) menu->gfxSlot);
+    releaseFontSlot((s8) menu->gfxSlot);
     endTask(menu);
     clearUiFlag(UI_FLAG_MESSAGE);
 }
 
 /* Returns the result of the message window (struct Menu), or 9999 when none
  * is open. */
-s32 func_020ac6b8(void) {
+s32 getMessageWindowResult(void) {
     struct Menu *menu;
 
     if (getUiFlag(UI_FLAG_MESSAGE) == 0) {
@@ -105,25 +105,25 @@ s32 func_020ac6b8(void) {
 }
 
 /* Returns whether the message window's window has flag 0x200
- * (func_020a8dcc). */
-s32 func_020ac678(void) {
+ * (hasWindowFlag200). */
+s32 isMessageWindowFlag200Set(void) {
     struct Menu *menu;
 
     if (getUiFlag(UI_FLAG_MESSAGE) == 0) {
         return FALSE;
     }
     menu = findTask(MENU_TASK_ID);
-    return func_020a8dcc(menu->window);
+    return hasWindowFlag200(menu->window);
 }
 
-/* Shows one of getFarmText's texts in the message window (func_020ac2ec). */
-void func_020ac650(s32 index, s32 value, s32 value2) {
-    func_020ac2ec(getFarmText(index), value, value2);
+/* Shows one of getFarmText's texts in the message window (showMessageWindowText). */
+void showFarmMessageWindowText(s32 index, s32 value, s32 value2) {
+    showMessageWindowText(getFarmText(index), value, value2);
 }
 
 /* Shows text in the message window if it is open, or puts it in the window
  * with the cursor, palette, second color and flags. */
-void func_020ac2ec(void *text, s32 cursor, s32 flags) {
+void showMessageWindowText(void *text, s32 cursor, s32 flags) {
     struct Menu *menu;
     struct Window *window;
     struct Rect rect;
@@ -151,14 +151,14 @@ void func_020ac2ec(void *text, s32 cursor, s32 flags) {
         closeButtonGroup(menu->buttons);
         menu->buttons = 0xFFFF;
         menu->unk3E   = -1;
-        func_020a8a98(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3], window->unk4);
+        fillWindowMap24(menu->window, menu->unk50[0], menu->unk50[1], menu->unk50[2], menu->unk50[3], window->unk4);
     }
-    func_020a68cc(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, menu->text, 0, (u8) menu->palette,
-                  3, 2, 0);
-    func_020a869c(menu->window, 0, 0x3E7, 0x3E7);
+    drawWindowTextBg2(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, menu->text, 0,
+                      (u8) menu->palette, 3, 2, 0);
+    setWindowSpritePosition(menu->window, 0, 0x3E7, 0x3E7);
     if ((flags & 2) == 0) {
         menu->count    = 2;
-        menu->buttons  = createButtonGroup(7, menu->cursor, func_020ac790);
+        menu->buttons  = createButtonGroup(7, menu->cursor, messageWindowButtonCallback);
         menu->unk40[0] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8), (s16) ((window->y + menu->unk50[1]) * 8),
                                        0x60, 0x20, 0, menu->buttons);
         menu->unk40[1] = addRectButton((s16) ((window->x + menu->unk50[0]) * 8 + 0x70),
@@ -167,51 +167,52 @@ void func_020ac2ec(void *text, s32 cursor, s32 flags) {
         rect.y         = menu->cursor * 5 + 0xB;
         rect.width     = 0x1A;
         rect.height    = 5;
-        func_020a8974(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
+        drawWindowFrame24(menu->window, (s8) menu->gfxSlot, rect, menu->unk50[0], menu->unk50[1]);
         redrawWindow(menu->window);
-        func_020a869c(menu->window, 0, (s16) ((window->x + 0x17) * 8 + 0x100), (s16) ((window->y + 7) * 8));
+        setWindowSpritePosition(menu->window, 0, (s16) ((window->x + 0x17) * 8 + 0x100), (s16) ((window->y + 7) * 8));
         menu->state = 0x1F4;
     } else {
         if (menu->flags & 0x40) {
             menu->state = 0x2BC;
             return;
         }
-        func_020a869c(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8), (s16) ((window->y + menu->unk58[1]) * 8));
+        setWindowSpritePosition(menu->window, 0, (s16) ((window->x + menu->unk58[0]) * 8),
+                                (s16) ((window->y + menu->unk58[1]) * 8));
         menu->state = 0x258;
     }
 }
 
 /* Prints two texts into the message window: the first in its text rect, the
  * second at (4, 13), 0x78 pixels in, with the next palette. */
-void func_020ac220(void *text0, void *text1) {
+void printMessageWindowTexts(void *text0, void *text1) {
     struct Menu *menu;
 
     if (getUiFlag(UI_FLAG_MESSAGE) == 0) {
         return;
     }
     menu = findTask(MENU_TASK_ID);
-    func_020a68cc(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, text0, 0, (u8) menu->palette, 3,
-                  2, 0);
-    func_020a68cc(menu->window, 4, 0xD, 7, 2, text1, 0x78, (u8) (menu->palette + 1), 5, 2, 2);
+    drawWindowTextBg2(menu->window, menu->textX, menu->textY, menu->textWidth, menu->textHeight, text0, 0, (u8) menu->palette,
+                      3, 2, 0);
+    drawWindowTextBg2(menu->window, 4, 0xD, 7, 2, text1, 0x78, (u8) (menu->palette + 1), 5, 2, 2);
 }
 
-/* Clears the main screen's palettes and graphics (func_020ac11c). */
-void func_020ac1f8(void) {
+/* Clears the main screen's palettes and graphics (clearMainScreenGraphics). */
+void clearMainScreenPalettesAndGraphics(void) {
     MIi_CpuClearFast(0, HW_BG_PLTT, PALETTES_SIZE);
     clearMainPalettesDirty();
-    func_020ac11c();
+    clearMainScreenGraphics();
 }
 
-/* The same for the sub screen (func_020ac068). */
-void func_020ac1cc(void) {
+/* The same for the sub screen (clearSubScreenGraphics). */
+void clearSubScreenPalettesAndGraphics(void) {
     MIi_CpuClearFast(0, HW_DB_BG_PLTT, PALETTES_SIZE);
     clearSubPalettesDirty();
-    func_020ac068();
+    clearSubScreenGraphics();
 }
 
 /* Clears the main screen's background and object graphics and its OAM, and
  * resets its backgrounds and blending. */
-void func_020ac11c(void) {
+void clearMainScreenGraphics(void) {
     MIi_CpuClearFast(0, HW_BG_VRAM, 0x80000);
     MIi_CpuClearFast(0, HW_OBJ_VRAM, 0x40000);
     MIi_CpuClearFast(0, HW_OAM, 0x400);
@@ -228,7 +229,7 @@ void func_020ac11c(void) {
 }
 
 /* The same for the sub screen. */
-void func_020ac068(void) {
+void clearSubScreenGraphics(void) {
     MIi_CpuClearFast(0, HW_DB_BG_VRAM, 0x20000);
     MIi_CpuClearFast(0, HW_DB_OBJ_VRAM, 0x20000);
     MIi_CpuClearFast(0, HW_DB_OAM, 0x400);
@@ -248,7 +249,7 @@ void func_020ac068(void) {
 void openTitleMenu(void) {
     struct TitleMenu *menu;
 
-    menu          = createTask(&func_020aab34, 0x10A);
+    menu          = createTask(&runTitleMenu, 0x10A);
     data_021e5ae0 = getTaskId(menu);
     menu->state   = 0;
     menu->wait    = 0;

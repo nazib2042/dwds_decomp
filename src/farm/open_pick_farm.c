@@ -34,7 +34,7 @@
 
 /* The task of the window with a digimon's name and icon: shows the
  * interaction's texts, choices and results, runs its script, and closes. */
-void func_ov005_0228478c(void) {
+void tickDigimonNameWindowTask(void) {
     struct DigimonNameWindow *task;
     struct Digimon *digimon;
     const struct FarmInteractionData *interaction;
@@ -79,7 +79,7 @@ void func_ov005_0228478c(void) {
             return;
         case 1:
             data_021d8cb8 |= 8;
-            func_ov005_022846bc(task);
+            createDigimonNameWindow(task);
             actor            = getSubActor(task->actor);
             actor->frameTime = 0;
             actor->animation = 0x10;
@@ -101,84 +101,84 @@ void func_ov005_0228478c(void) {
                 task->state = 10000;
                 return;
             }
-            task->unk3C = func_0209e9cc(func_0209d6f8(textId), task->window, 5, 2, 0xF, 4, 2, 2);
+            task->unk3C = startTextPrinter(getTextBankText(textId), task->window, 5, 2, 0xF, 4, 2, 2);
             task->state = 300;
             return;
         case 300:
-            if (func_0209d8c8(task->unk3C) != 1) {
+            if (isTaskRunning(task->unk3C) != 1) {
                 task->state = 200;
             }
             return;
         case 500:
-            task->unk3C = func_0209e9cc(func_0209d6f8(task->unk44[0]), task->window, 5, 2, 0xF, 4, 2, 2);
+            task->unk3C = startTextPrinter(getTextBankText(task->unk44[0]), task->window, 5, 2, 0xF, 4, 2, 2);
             task->state++;
             return;
         case 501:
-            if (func_0209d8c8(task->unk3C) == 1) {
+            if (isTaskRunning(task->unk3C) == 1) {
                 return;
             }
-            func_ov005_0228463c(task);
+            freeDigimonNameWindow(task);
             task->wait = 0x10;
             task->state++;
             return;
         case 502:
             if (task->unk4C != 0) {
-                text  = func_0209d6f8(task->unk44[2]);
-                text2 = func_0209d6f8(task->unk44[1]);
+                text  = getTextBankText(task->unk44[2]);
+                text2 = getTextBankText(task->unk44[1]);
             } else {
-                text  = func_0209d6f8(task->unk44[1]);
-                text2 = func_0209d6f8(task->unk44[2]);
+                text  = getTextBankText(task->unk44[1]);
+                text2 = getTextBankText(task->unk44[2]);
             }
-            func_020a85a0(3, text, text2);
+            openChoiceDialog(3, text, text2);
             task->state++;
             return;
         case 503:
-            if (func_020a8610() == -1) {
+            if (getChoiceDialogResult() == -1) {
                 return;
             }
-            func_ov005_022846bc(task);
+            createDigimonNameWindow(task);
             task->state++;
             return;
         case 504: {
-            s32 result = func_020a8610();
+            s32 result = getChoiceDialogResult();
 
             if (task->unk2C == 0x27) {
                 if (result == task->unk4C) {
-                    func_020a0980(task->digimon, 5);
+                    subtractDigimonUnk72(task->digimon, 5);
                 } else {
-                    func_020a09c0(task->digimon, 5);
+                    addDigimonUnk72(task->digimon, 5);
                 }
             } else if (result == task->unk4C) {
                 addItem(interaction->items[task->unk2C - 0x23], 1);
             }
             if (result == task->unk4C) {
-                text = func_0209d6f8(task->unk44[3]);
+                text = getTextBankText(task->unk44[3]);
             } else {
-                text = func_0209d6f8(task->unk44[4]);
+                text = getTextBankText(task->unk44[4]);
             }
-            task->unk3C = func_0209e9cc(text, task->window, 5, 2, 0xF, 4, 2, 2);
+            task->unk3C = startTextPrinter(text, task->window, 5, 2, 0xF, 4, 2, 2);
             task->state++;
             return;
         }
         case 505:
-            if (func_0209d8c8(task->unk3C) != 1) {
+            if (isTaskRunning(task->unk3C) != 1) {
                 task->state = 10000;
             }
             return;
         case 600:
             if (task->unk2C == 0x4E) {
-                text = func_0209d470(data_0211738c, 3);
+                text = getTableString(data_0211738c, 3);
             } else {
-                text = func_0209d470(data_0211738c, 2);
+                text = getTableString(data_0211738c, 2);
             }
             openMessage(text, 0, 0xD, 9, 2);
             task->state++;
             return;
         case 601:
-            if (func_020ac6b8() == -1) {
+            if (getMessageWindowResult() == -1) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             if (task->unk2C == 0x4E) {
                 task->state++;
             } else {
@@ -189,12 +189,12 @@ void func_ov005_0228478c(void) {
             digimon     = getDigimon(task->digimon);
             actor       = getSubActor(task->actor);
             task->unk4E = startEventScript(0x1CB);
-            func_02094e14(task->unk4E, 0, (s16) func_020a3224(digimon->species));
-            func_02094e14(task->unk4E, 2, actor->x);
-            func_02094e14(task->unk4E, 3, actor->y);
-            func_02099eec(getDigimon(task->digimon));
-            func_02094e14(task->unk4E, 1, (s16) func_020a3224(((struct Digimon *) getDigimon(task->digimon))->species));
-            func_ov005_0228ac88();
+            setScriptThreadVar(task->unk4E, 0, (s16) getSpeciesKey(digimon->species));
+            setScriptThreadVar(task->unk4E, 2, actor->x);
+            setScriptThreadVar(task->unk4E, 3, actor->y);
+            hatchEgg(getDigimon(task->digimon));
+            setScriptThreadVar(task->unk4E, 1, (s16) getSpeciesKey(((struct Digimon *) getDigimon(task->digimon))->species));
+            freeFarmDigimonSubActors();
             task->state++;
             return;
         case 603:
@@ -202,11 +202,11 @@ void func_ov005_0228478c(void) {
                 return;
             }
             findFarmSlot(task->farm);
-            func_ov005_0228ad10();
+            createFarmDigimonSubActors();
             task->state++;
             return;
         case 604:
-            func_ov005_0227fe08(task->digimon);
+            redrawDigimonInFarmPanel(task->digimon);
             task->wait = 2;
             task->state++;
             return;
@@ -214,16 +214,16 @@ void func_ov005_0228478c(void) {
             digimon = getDigimon(task->digimon);
             setNameEntryDigimon(digimon->id);
             setNameEntry(1, 1, 8, digimon->name);
-            func_02083628();
-            func_0208357c(8, 0);
-            func_02083754();
+            setNameEntryFlag();
+            setNameEntryValues(8, 0);
+            startNameEntryScriptTask();
             task->state++;
             return;
         case 606:
-            if (func_02083738() != 1) {
+            if (isNameEntryArg2Two() != 1) {
                 return;
             }
-            func_ov005_0227fe08(task->digimon);
+            redrawDigimonInFarmPanel(task->digimon);
             addItem(0x2F, 1);
             data_021d8cb8 &= ~8;
             endTaskById(data_ov005_022a1d1c);
@@ -231,13 +231,13 @@ void func_ov005_0228478c(void) {
             return;
         case 10000:
             if ((digimon->flags & 0x400) == 0) {
-                func_020a0980(task->digimon, 0xF);
-                func_020a0908(task->digimon, 4);
+                subtractDigimonUnk72(task->digimon, 0xF);
+                addDigimonUnk70(task->digimon, 4);
                 setDigimonFlags(task->digimon, 0x400);
                 clearDigimonFlags(task->digimon, 0xC000);
-                func_ov005_0227fe08(task->digimon);
+                redrawDigimonInFarmPanel(task->digimon);
             }
-            func_ov005_0228463c(task);
+            freeDigimonNameWindow(task);
             freeTextBank();
             data_021d8cb8 &= ~8;
             endTaskById(data_ov005_022a1d1c);
@@ -247,12 +247,12 @@ void func_ov005_0228478c(void) {
 }
 
 /* Opens the window and its sprite, icon and texts for the actor. */
-void func_ov005_022846bc(struct DigimonNameWindow *task) {
+void createDigimonNameWindow(struct DigimonNameWindow *task) {
     struct WindowParams params;
     struct Rect rect;
 
-    task->gfxSlot = func_020aa1a4(0xB, -1, 0xE);
-    func_020a76fc(&rect, task->actor, 0);
+    task->gfxSlot = loadSubFontFileSlot(0xB, -1, 0xE);
+    getMainTextSpriteRect(&rect, task->actor, 0);
     params.flags    = 3;
     params.x        = rect.x;
     params.y        = rect.y;
@@ -267,18 +267,18 @@ void func_ov005_022846bc(struct DigimonNameWindow *task) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    task->window    = func_020a91c4(&params);
+    task->window    = createWindow(&params);
     task->unk32     = 0xFFFF;
     task->unk34     = 0xFFFF;
     task->icon      = 0xFFFF;
     task->nameText  = 0;
-    func_ov005_02284538(task);
-    func_ov005_022844c8(task);
-    func_ov005_022843e4(task);
+    positionDigimonNameWindowPointer(task);
+    drawDigimonNameWindowIcon(task);
+    drawDigimonNameWindowName(task);
 }
 
 /* Frees the name window's sprites, text, window and graphics slot. */
-void func_ov005_0228463c(struct DigimonNameWindow *task) {
+void freeDigimonNameWindow(struct DigimonNameWindow *task) {
     if (task->icon != 0xFFFF) {
         freeSubSprite(task->icon);
     }
@@ -289,7 +289,7 @@ void func_ov005_0228463c(struct DigimonNameWindow *task) {
         freeSubSprite(task->unk32);
     }
     if (task->nameText != 0) {
-        func_0209d900(task->nameText);
+        freeSubSpriteText(task->nameText);
     }
     if (task->window != 0xFF) {
         closeWindow(task->window);
@@ -301,7 +301,7 @@ void func_ov005_0228463c(struct DigimonNameWindow *task) {
 
 /* Puts sprite 0x21D at the window's top when the actor is above it, or its
  * bottom when below, keeping it within the window's sides. */
-void func_ov005_02284538(struct DigimonNameWindow *task) {
+void positionDigimonNameWindowPointer(struct DigimonNameWindow *task) {
     struct Window *window;
     struct Rect rect;
     s16 x;
@@ -310,7 +310,7 @@ void func_ov005_02284538(struct DigimonNameWindow *task) {
     s16 anim;
 
     window = getWindow(task->window);
-    func_020a76fc(&rect, task->actor, 0);
+    getMainTextSpriteRect(&rect, task->actor, 0);
     x   = rect.x * 8;
     top = rect.y * 8;
     if (rect.height < top) {
@@ -330,33 +330,34 @@ void func_ov005_02284538(struct DigimonNameWindow *task) {
     task->unk32 = createSubSprite(0x21D, x, y, 0xB, 0);
     setSubSpriteAnim(task->unk32, anim, -1);
     setSubSpriteBgPriority(task->unk32, 0);
-    func_0203e848(task->unk32, 0x80);
+    setSubSpriteUnk1D(task->unk32, 0x80);
 }
 
 /* Puts the icon of the digimon's species at the window's top left. */
-void func_ov005_022844c8(struct DigimonNameWindow *task) {
+void drawDigimonNameWindowIcon(struct DigimonNameWindow *task) {
     struct Window *window;
     struct Digimon *digimon;
 
     window  = getWindow(task->window);
     digimon = getDigimon(task->digimon);
     task->icon =
-        createSubSprite(func_020a31c4(digimon->species), (s16) ((window->x + 1) * 8), (s16) ((window->y + 2) * 8), 0xC, 0);
+        createSubSprite(getSpeciesUnkC(digimon->species), (s16) ((window->x + 1) * 8), (s16) ((window->y + 2) * 8), 0xC, 0);
     setSubSpriteBgPriority(task->icon, 0);
 }
 
 /* Writes the digimon's name in the window, after sprite 0x21D. */
-void func_ov005_022843e4(struct DigimonNameWindow *task) {
+void drawDigimonNameWindowName(struct DigimonNameWindow *task) {
     struct Window *window;
     struct Digimon *digimon;
 
-    window         = getWindow(task->window);
-    digimon        = getDigimon(task->digimon);
-    task->nameText = func_0209dbc8(digimon->name, (s16) ((window->x + 3) * 8 - 8), (s16) (window->y * 8), 0xD, 0, 0, 1, 0);
-    task->unk34    = createSubSprite(0x21D, (s16) ((window->x + 2) * 8 - 8), (s16) (window->y * 8 - 2), 0xB, 0);
+    window  = getWindow(task->window);
+    digimon = getDigimon(task->digimon);
+    task->nameText =
+        startSubSpriteTextTask(digimon->name, (s16) ((window->x + 3) * 8 - 8), (s16) (window->y * 8), 0xD, 0, 0, 1, 0);
+    task->unk34 = createSubSprite(0x21D, (s16) ((window->x + 2) * 8 - 8), (s16) (window->y * 8 - 2), 0xB, 0);
     setSubSpriteAnim(task->unk34, 2, -1);
     setSubSpriteBgPriority(task->unk34, 0);
-    func_0203e848(task->unk34, 0x7E);
+    setSubSpriteUnk1D(task->unk34, 0x7E);
 }
 
 /* Opens panel 5 to pick a farm for the digimon. */
@@ -366,7 +367,7 @@ void openFarmChoice(s32 digimon, s16 flags) {
     if (getUiFlag(FARM_PANEL_PICK_FARM) != 0) {
         return;
     }
-    choice          = createTask(func_ov005_022833e4, 0x109);
+    choice          = createTask(tickFarmChoiceTask, 0x109);
     data_021e5cc4   = getTaskId(choice);
     choice->state   = 0;
     choice->wait    = 0;

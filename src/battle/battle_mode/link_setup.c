@@ -47,12 +47,12 @@
  * once it is lost, the state that waits on the other DS gives up. */
 void tickLinkSetupTask(void) {
     struct LinkSetupTask *task = (struct LinkSetupTask *) getCurrentTask();
-    s32 link                   = func_02071b5c();
+    s32 link                   = getLinkSessionResultCode();
 
     if (task->linkLost == 0) {
         if (link == 3) {
             if (task->state < LINK_SETUP_CLOSE_OPTIONS) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
             }
             task->linkLost = 1;
         }
@@ -68,68 +68,68 @@ void tickLinkSetupTask(void) {
         }
     }
     if (task->linkLost == 0) {
-        task->packetType = func_ov002_02253fec(task);
+        task->packetType = receiveLinkSetupPacket(task);
     }
     switch (task->state) {
         case LINK_SETUP_INIT_PARTY:
-            func_ov002_02253754(task);
+            initLinkPartyScreen(task);
             data_ov002_0225a5c0 = 0;
             break;
         case LINK_SETUP_SHOW_PARTY:
-            func_ov002_02253624(task);
+            showLinkPartyScreen(task);
             break;
         case LINK_SETUP_ARRANGE_PARTY:
-            func_ov002_02253204(task);
+            arrangeLinkParty(task);
             break;
         case LINK_SETUP_WAIT_PARTY:
-            func_ov002_02252b44(task);
+            waitForLinkParty(task);
             break;
         case LINK_SETUP_PARTY_LINK_LOST:
-            func_ov002_02252aa8(task);
+            showPartyLinkLost(task);
             break;
         case LINK_SETUP_CLOSE_PARTY:
-            func_ov002_02252808(task);
+            closeLinkPartyScreen(task);
             break;
         case LINK_SETUP_INIT_OPTIONS:
-            func_ov002_022521bc(task);
+            initLinkOptionsScreen(task);
             break;
         case LINK_SETUP_SHOW_OPTIONS:
-            func_ov002_0225209c(task);
+            showLinkOptionsScreen(task);
             break;
         case LINK_SETUP_CHOOSE_OPTION:
-            func_ov002_02251ec8(task);
+            chooseLinkOption(task);
             break;
         case LINK_SETUP_WAIT_OPTION:
-            func_ov002_02251e18(task);
+            waitForLinkOption(task);
             break;
         case LINK_SETUP_OPTION_LINK_LOST:
-            func_ov002_02251d7c(task);
+            showOptionLinkLost(task);
             break;
         case LINK_SETUP_CLOSE_OPTIONS:
-            func_ov002_02251b2c(task);
+            closeLinkOptionsScreen(task);
             break;
         case LINK_SETUP_END:
-            func_ov002_02251910(task);
+            finishLinkSetup(task);
             endTask((void *) getCurrentTask());
             break;
     }
     if (task->state <= LINK_SETUP_CLOSE_PARTY) {
-        func_ov002_02252d48(task);
+        updateCursorDigimonPreview(task);
     }
     if (task->state <= LINK_SETUP_CLOSE_PARTY) {
         updateUnitPanels();
     }
     updateSpriteSlots();
-    func_ov002_02253f0c(task);
+    sendLinkSetupPacket(task);
 }
 
 /* Copies what a packet from the other DS carries into the buffer its type
  * names, and returns the type. */
-u8 func_ov002_02253fec(struct LinkSetupTask *task) {
+u8 receiveLinkSetupPacket(struct LinkSetupTask *task) {
     s32 aid;
     struct LinkPacket *packet;
 
-    if (func_020b65a0() == 1) {
+    if (getPartnerLinkAid() == 1) {
         aid = 1;
     } else {
         aid = 0;
@@ -153,7 +153,7 @@ u8 func_ov002_02253fec(struct LinkSetupTask *task) {
 
 /* Sends the other DS the party or the option once picked, and this DS's
  * state otherwise, when the last send is done. */
-void func_ov002_02253f0c(struct LinkSetupTask *task) {
+void sendLinkSetupPacket(struct LinkSetupTask *task) {
     if (isLinkTransferBusy() != 0) {
         return;
     }
@@ -195,7 +195,7 @@ void copyLinkWindowLayout(struct WindowLayout *layout, struct TextWindow *window
 
 /* Sets up the party screen: its backgrounds, the units' panels and sprites,
  * the window text and the link icon, then fills the panels from the party. */
-void func_ov002_02253754(struct LinkSetupTask *task) {
+void initLinkPartyScreen(struct LinkSetupTask *task) {
     struct ScreenCopy copy;
     struct TextWindow text;
     u32 i;
@@ -211,7 +211,7 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
 
     switch (task->step) {
         case 0:
-            func_020a3454(0);
+            setupDisplayModeScreens(0);
             hideMainLayers(0x1F);
             hideSubLayers(0x1F);
             clearBattleChrState();
@@ -226,20 +226,20 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
             setMainBgOffset(3, 0, 0);
             setMainBgPriorities(0, 1, 2, 3);
             setSubBgPriorities(0, 2, 1, 3);
-            func_020a9c40(2, 1, 0xA);
-            func_020a9c40(1, 2, 0x10);
-            func_020a9c40(4, 3, 0x10);
-            func_020a9c40(5, 4, 0x10);
-            func_020a9ae0(2, 5, 0xC);
-            func_020a9ae0(1, 6, 0xE);
-            func_020a9ae0(4, 7, 0xE);
-            func_020a9ae0(5, 8, 0xE);
-            func_020a9ae0(1, 9, 0x10);
-            func_020a9ae0(4, 0xA, 0x10);
-            func_020a9ae0(5, 0xB, 0x10);
+            loadMainFontEntry(2, 1, 0xA);
+            loadMainFontEntry(1, 2, 0x10);
+            loadMainFontEntry(4, 3, 0x10);
+            loadMainFontEntry(5, 4, 0x10);
+            loadSubFontEntry(2, 5, 0xC);
+            loadSubFontEntry(1, 6, 0xE);
+            loadSubFontEntry(4, 7, 0xE);
+            loadSubFontEntry(5, 8, 0xE);
+            loadSubFontEntry(1, 9, 0x10);
+            loadSubFontEntry(4, 0xA, 0x10);
+            loadSubFontEntry(5, 0xB, 0x10);
             initUnitPanels();
             initSpriteSlots();
-            func_020aa308(0, 1);
+            setSubWindowBackgrounds(0, 1);
             for (j = 0; j < 4; j++) {
                 data_ov002_022626f4[j].loaded = 0;
                 data_ov002_02262f74[j].loaded = 0;
@@ -276,7 +276,7 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
                 bg->loaded = 1;
                 color += colors;
             }
-            task->unk2C = func_02083ea8(2, 0xE, 6, 1, 10000);
+            task->unk2C = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
             loadBattleBgGraphics(0x63, &data_ov002_022624d8.gfx);
             /* match depends on: i holds the palette offset and color the loop
              * index here, swapped from the main-screen loop, to get the target's
@@ -311,7 +311,7 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
             startMenuDisplaysTask();
             loadSubWindowFrameInSlot(0, 0);
             task->unk29 = createMenuWindow(0, 1, 1, 8);
-            task->unk34 = func_02083e78(0x42, 0xE, 6, 1, 10000);
+            task->unk34 = startSubPaletteFlash(0x42, 0xE, 6, 1, 10000);
             queueSlotSprite(0x41A, 0, 8, 0xF, 0, 0x80);
             showSlotSprite(0x80);
             queueSlotSprite(0x3DB, 0x18, 0x90, 3, 0, 0);
@@ -322,16 +322,16 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
             setSlotSpritePriority(1, 1);
             loadTextBank(7);
             copyLinkWindowLayout(&data_ov002_0225a6b8, &text);
-            func_020a6b10(&text);
-            func_020a5338(&text, func_0209d6f8(0x3E), 0, 0x270F);
-            func_020a5d1c(data_ov002_0225a6b8.x, data_ov002_0225a6b8.y, &text);
+            initTextCanvas(&text);
+            printTextToCanvas(&text, getTextBankText(0x3E), 0, 0x270F);
+            drawWindowImage(data_ov002_0225a6b8.x, data_ov002_0225a6b8.y, &text);
             freeWindowImage(&text);
             G2x_SetBlendAlpha_(&REG_BLDCNT, 2, 0x1D, 0xA, 0xC);
             showMainLinkIcon(7, 0xF);
             task->step++;
             break;
         case 1:
-            party = func_020a1238();
+            party = getPartySlots();
             for (j = 0; j < LINK_PARTY_SLOT_COUNT; j++) {
                 task->party[j] = *party++;
             }
@@ -340,19 +340,19 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
             for (j = 0; j < LINK_PARTY_SLOT_COUNT; party++, j++) {
                 if (*party != 0) {
                     digimon = getDigimon(*party);
-                    func_0207d404(n, digimon->id, digimon->maxHp, digimon->maxMp);
-                    func_0207debc(n);
+                    initUnitPanelStatus(n, digimon->id, digimon->maxHp, digimon->maxMp);
+                    bindUnitPanel(n);
                     if (j < LINK_BATTLE_SLOT_COUNT) {
-                        func_0207d990(n, j * 0x30 + 8, 0x60);
+                        showUnitPanelAt(n, j * 0x30 + 8, 0x60);
                     } else {
-                        func_0207d990(n, (j - 5) * 0x30 + 0x68, 0x90);
+                        showUnitPanelAt(n, (j - 5) * 0x30 + 0x68, 0x90);
                     }
-                    func_0207d524(n, 2);
+                    applyUnitPanelPriority(n, 2);
                     n++;
                 }
             }
             task->cursor = 0;
-            func_ov002_02252f44(task->cursor);
+            drawPartySlotFrame(task->cursor);
             task->statusShown = 0;
             if (task->party[task->cursor] != 0) {
                 task->showStep = 1;
@@ -366,7 +366,7 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
 }
 
 /* Shows the screens and fades the party in. */
-void func_ov002_02253624(struct LinkSetupTask *task) {
+void showLinkPartyScreen(struct LinkSetupTask *task) {
     switch (task->step) {
         case 0:
             unlockMainPalettes();
@@ -395,7 +395,7 @@ void func_ov002_02253624(struct LinkSetupTask *task) {
 /* Lets the player arrange the party: the cursor moves over the five slots
  * that battle and the three below, X picks a Digimon up and puts it down
  * again, swapping it with the one there, and A sends the party. */
-void func_ov002_02253204(struct LinkSetupTask *task) {
+void arrangeLinkParty(struct LinkSetupTask *task) {
     struct Digimon *digimon;
     s32 i;
     s32 id;
@@ -455,9 +455,9 @@ void func_ov002_02253204(struct LinkSetupTask *task) {
             }
         }
         if (action == 1) {
-            func_ov002_02252f00();
-            func_020a1160(task->party);
-            func_ov002_02253068(task);
+            clearPartySlotFrame();
+            copyPartyToSave(task->party);
+            buildLinkPartyData(task);
             openFarmMessage(0xE2, 0, -1, 0xE, 0xF, 6);
             task->state = LINK_SETUP_WAIT_PARTY;
             task->step  = 0;
@@ -506,15 +506,15 @@ void func_ov002_02253204(struct LinkSetupTask *task) {
                         for (i = 0; i < LINK_PARTY_SLOT_COUNT; i++) {
                             if (task->party[i] != 0) {
                                 digimon = getDigimon(task->party[i]);
-                                func_0207d920(count);
-                                func_0207d404(count, digimon->id, digimon->maxHp, digimon->maxMp);
-                                func_0207debc(count);
+                                hideUnitPanel(count);
+                                initUnitPanelStatus(count, digimon->id, digimon->maxHp, digimon->maxMp);
+                                bindUnitPanel(count);
                                 if (i < LINK_BATTLE_SLOT_COUNT) {
-                                    func_0207d990(count, i * 0x30 + 8, 0x60);
+                                    showUnitPanelAt(count, i * 0x30 + 8, 0x60);
                                 } else {
-                                    func_0207d990(count, (i - 5) * 0x30 + 0x68, 0x90);
+                                    showUnitPanelAt(count, (i - 5) * 0x30 + 0x68, 0x90);
                                 }
-                                func_0207d524(count, 2);
+                                applyUnitPanelPriority(count, 2);
                                 count++;
                             }
                         }
@@ -524,21 +524,21 @@ void func_ov002_02253204(struct LinkSetupTask *task) {
                 }
             }
         } else if (oldCursor != task->cursor) {
-            func_ov002_02252f00();
-            func_ov002_02252f44(task->cursor);
+            clearPartySlotFrame();
+            drawPartySlotFrame(task->cursor);
             if (task->party[task->cursor] != 0) {
                 task->showStep = 1;
             } else if (task->statusShown == 1) {
-                func_ov002_02252cf4(task);
+                hideCursorDigimonPreview(task);
             }
         }
     }
-    func_ov002_02252bf4(task);
+    updateHeldDigimonFlash(task);
 }
 
 /* Fills the party to send with the party's first five slots, each Digimon in
  * them and the items it equips, and blank Digimon after them. */
-void func_ov002_02253068(struct LinkSetupTask *task) {
+void buildLinkPartyData(struct LinkSetupTask *task) {
     struct Digimon blank;
     struct EquipSlot *slot;
     s32 i;
@@ -582,13 +582,13 @@ void func_ov002_02253068(struct LinkSetupTask *task) {
 
 /* Draws the frame around a slot of the party on background 1: the first five
  * slots on one row and the next three under the last three. */
-void func_ov002_02252f44(u8 slot) {
+void drawPartySlotFrame(u8 slot) {
     struct BattleBg *bg;
     struct ScreenCopy copy;
     s32 size;
     s16 y;
 
-    func_020867fc(1, 0, 5, 0x20, 0xE, 0);
+    clearMainBgRect(1, 0, 5, 0x20, 0xE, 0);
     bg         = &data_ov002_022624d8;
     bg->unk218 = loadMainBgChars(1, -1, bg->gfx.chars);
     size       = getPaletteSize((s32) bg->gfx.paletteFile, bg->gfx.palette);
@@ -615,15 +615,15 @@ void func_ov002_02252f44(u8 slot) {
     setMainBgOffset(1, 0, 0);
 }
 
-/* Takes off what func_ov002_02252f44 draws on background 1. */
-void func_ov002_02252f00(void) {
-    func_020867fc(1, 0, 5, 0x20, 0xE, 0);
-    func_0208577c(1, data_ov002_022624d8.unk218);
+/* Takes off what drawPartySlotFrame draws on background 1. */
+void clearPartySlotFrame(void) {
+    clearMainBgRect(1, 0, 5, 0x20, 0xE, 0);
+    popMainVramToMark(1, data_ov002_022624d8.unk218);
 }
 
 /* Shows the status of the Digimon under the cursor, then its picture four
  * frames later. */
-void func_ov002_02252d48(struct LinkSetupTask *task) {
+void updateCursorDigimonPreview(struct LinkSetupTask *task) {
     struct StatusParams params;
     struct Digimon *digimon;
     struct SpriteOffset *offset;
@@ -661,7 +661,7 @@ void func_ov002_02252d48(struct LinkSetupTask *task) {
                 drawStatusWindow(0, &params);
                 task->statusShown = 1;
             } else {
-                func_02058590(0, digimon);
+                updateStatusWindow(0, digimon);
                 removeSubBattleChr(0);
             }
             task->showStep++;
@@ -672,7 +672,7 @@ void func_ov002_02252d48(struct LinkSetupTask *task) {
                 task->showWait--;
                 break;
             }
-            chr    = func_020a31d8(task->unk40);
+            chr    = getSpeciesFormNumber(task->unk40);
             offset = getSpriteOffset(chr);
             placeSubBattleChr(chr, offset->x + 0xC0, offset->y + offset->y / 2 + 0xB8, 0, 0, 0, 0, 0);
             clearSubBattleChrFlags(0, 0x10);
@@ -684,17 +684,17 @@ void func_ov002_02252d48(struct LinkSetupTask *task) {
 
 /* Takes the status and the picture of the Digimon under the cursor off the
  * screen. */
-void func_ov002_02252cf4(struct LinkSetupTask *task) {
+void hideCursorDigimonPreview(struct LinkSetupTask *task) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
-    func_02086758(0, 1, 8, 0xF, 0x10, 0);
+    closeStatusWindow(0);
+    clearSubBgRect(0, 1, 8, 0xF, 0x10, 0);
     removeSubBattleChr(0);
     task->statusShown = 0;
 }
 
 /* Flashes the palette of the Digimon held, a Digimon's sprite being its place
  * among the party's, and sets it back once the Digimon is let go. */
-void func_ov002_02252bf4(struct LinkSetupTask *task) {
+void updateHeldDigimonFlash(struct LinkSetupTask *task) {
     s32 i;
     u8 sprite;
     u16 palette;
@@ -710,9 +710,9 @@ void func_ov002_02252bf4(struct LinkSetupTask *task) {
     palette = (sprite + 5) * 16 + 0x900;
     if (task->holding == 0) {
         task->held = LINK_NOT_HELD;
-        func_020846bc(palette, 16, 0);
+        shiftMainPalette(palette, 16, 0);
     } else {
-        func_020846bc(palette, 16, 14 - (task->flash & ~0x80) / 2);
+        shiftMainPalette(palette, 16, 14 - (task->flash & ~0x80) / 2);
     }
     markMainPalettesDirty();
     if (task->flash & 0x80) {
@@ -730,7 +730,7 @@ void func_ov002_02252bf4(struct LinkSetupTask *task) {
 
 /* Waits for both DSs to have the other's party, then says so for three
  * seconds. */
-void func_ov002_02252b44(struct LinkSetupTask *task) {
+void waitForLinkParty(struct LinkSetupTask *task) {
     switch (task->step) {
         case 0:
             if (task->status[0] != LINK_SETUP_WAIT_PARTY || task->status[1] != LINK_SETUP_HAS_PARTY) {
@@ -739,7 +739,7 @@ void func_ov002_02252b44(struct LinkSetupTask *task) {
             if (task->otherStatus[0] != LINK_SETUP_WAIT_PARTY || task->otherStatus[1] != LINK_SETUP_HAS_PARTY) {
                 return;
             }
-            func_020ac650(0xE3, -1, 2);
+            showFarmMessageWindowText(0xE3, -1, 2);
             task->wait = 180;
             task->step++;
             break;
@@ -748,7 +748,7 @@ void func_ov002_02252b44(struct LinkSetupTask *task) {
             if (task->wait > 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             task->state = LINK_SETUP_CLOSE_PARTY;
             task->step  = 0;
             break;
@@ -756,7 +756,7 @@ void func_ov002_02252b44(struct LinkSetupTask *task) {
 }
 
 /* Says the link was lost and waits for the A button. */
-void func_ov002_02252aa8(struct LinkSetupTask *task) {
+void showPartyLinkLost(struct LinkSetupTask *task) {
     switch (task->step) {
         case 0:
             openFarmMessage(0xE7, 0, -1, 0xE, 0xF, 6);
@@ -764,7 +764,7 @@ void func_ov002_02252aa8(struct LinkSetupTask *task) {
             break;
         case 1:
             if (getPadPressed() & PAD_BUTTON_A) {
-                func_020ac6f8();
+                closeMessageWindow();
                 task->step++;
             }
             break;
@@ -777,7 +777,7 @@ void func_ov002_02252aa8(struct LinkSetupTask *task) {
 
 /* Fades the party screen out and takes it down, then goes on to the options
  * or, once the link is lost, ends. */
-void func_ov002_02252808(struct LinkSetupTask *task) {
+void closeLinkPartyScreen(struct LinkSetupTask *task) {
     s32 i;
     struct LinkBg *bg;
     struct BattleBg *data;
@@ -801,11 +801,11 @@ void func_ov002_02252808(struct LinkSetupTask *task) {
             lockMainPalettes();
             lockSubPalettes();
             for (i = 0; i < 6; i++) {
-                func_0207d920(i);
+                hideUnitPanel(i);
             }
             freeUnitPanelTexts();
             freeStatusWindowSprites(0);
-            func_020587fc(0);
+            closeStatusWindow(0);
             unloadSubWindowFrame();
             releaseMenuDisplays();
             closeWindow(task->unk29);
@@ -816,9 +816,9 @@ void func_ov002_02252808(struct LinkSetupTask *task) {
                 bg = &data_ov002_02262f74[i];
                 if (bg->loaded == 1) {
                     data = &bg->data;
-                    func_02085710(bg->layer, data->unk218);
+                    popSubVramToMark(bg->layer, data->unk218);
                     freeBattleBgGraphics(&data->gfx);
-                    func_02086758(bg->layer, 0, 0, 0x20, 0x18, 0);
+                    clearSubBgRect(bg->layer, 0, 0, 0x20, 0x18, 0);
                     bg->loaded = 0;
                 }
             }
@@ -826,9 +826,9 @@ void func_ov002_02252808(struct LinkSetupTask *task) {
                 bg = &data_ov002_022626f4[i];
                 if (bg->loaded == 1) {
                     data = &bg->data;
-                    func_0208577c(bg->layer, data->unk218);
+                    popMainVramToMark(bg->layer, data->unk218);
                     freeBattleBgGraphics(&data->gfx);
-                    func_020867fc(bg->layer, 0, 0, 0x20, 0x18, 0);
+                    clearMainBgRect(bg->layer, 0, 0, 0x20, 0x18, 0);
                     bg->loaded = 0;
                 }
             }
@@ -837,7 +837,7 @@ void func_ov002_02252808(struct LinkSetupTask *task) {
             releaseSlotSprite(1);
             stopMainPaletteEffects(task->unk2C);
             stopSubPaletteEffects(task->unk34);
-            func_02086758(0, 0, 0, 0x20, 0x20, 0);
+            clearSubBgRect(0, 0, 0, 0x20, 0x20, 0);
             if (task->linkLost == 2) {
                 task->result = LINK_FAILED;
                 task->state  = LINK_SETUP_END;
@@ -850,7 +850,7 @@ void func_ov002_02252808(struct LinkSetupTask *task) {
 
 /* Sets up the options screen: its backgrounds on both screens, the sprites
  * of the four options and the window texts. */
-void func_ov002_022521bc(struct LinkSetupTask *task) {
+void initLinkOptionsScreen(struct LinkSetupTask *task) {
     struct ScreenCopy copy;
     struct TextWindow text;
     /* The order of these declarations gives the registers of the first loop. */
@@ -903,8 +903,8 @@ void func_ov002_022521bc(struct LinkSetupTask *task) {
             bg->loaded = 1;
         }
     }
-    task->unk2C = func_02083ea8(1, 0xC, 6, 1, 10000);
-    task->unk30 = func_02083ea8(0x11, 8, 6, 1, 10000);
+    task->unk2C = startMainPaletteFlash(1, 0xC, 6, 1, 10000);
+    task->unk30 = startMainPaletteFlash(0x11, 8, 6, 1, 10000);
     color       = 0;
     n           = 0;
     for (i = 0; i < 2; i++) {
@@ -936,8 +936,8 @@ void func_ov002_022521bc(struct LinkSetupTask *task) {
             bg->loaded = 1;
         }
     }
-    task->unk34 = func_02083e78(1, 0xC, 6, 1, 10000);
-    task->unk38 = func_02083e78(0x11, 8, 6, 1, 10000);
+    task->unk34 = startSubPaletteFlash(1, 0xC, 6, 1, 10000);
+    task->unk38 = startSubPaletteFlash(0x11, 8, 6, 1, 10000);
     queueSlotSprite(0x41B, 0, 8, 0xF, 0, 0x80);
     showSlotSprite(0x80);
     task->cursor = 0;
@@ -962,21 +962,21 @@ void func_ov002_022521bc(struct LinkSetupTask *task) {
     setSlotSpritePriority(1, 1);
     loadTextBank(7);
     copyLinkWindowLayout(&data_ov002_0225a660, &text);
-    func_020a6b10(&text);
-    func_020a5338(&text, func_0209d6f8(0x3F), 0, 9999);
-    func_020a5d1c(data_ov002_0225a660.x, data_ov002_0225a660.y, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, getTextBankText(0x3F), 0, 9999);
+    drawWindowImage(data_ov002_0225a660.x, data_ov002_0225a660.y, &text);
     freeWindowImage(&text);
     copyLinkWindowLayout(&data_ov002_0225a68c, &text);
-    func_020a6b10(&text);
-    func_020a5338(&text, func_0209d6f8(0x40), 0, 9999);
-    func_020a5d1c(data_ov002_0225a68c.x, data_ov002_0225a68c.y, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, getTextBankText(0x40), 0, 9999);
+    drawWindowImage(data_ov002_0225a68c.x, data_ov002_0225a68c.y, &text);
     freeWindowImage(&text);
     task->state = LINK_SETUP_SHOW_OPTIONS;
     task->step  = 0;
 }
 
 /* Fades the options in. */
-void func_ov002_0225209c(struct LinkSetupTask *task) {
+void showLinkOptionsScreen(struct LinkSetupTask *task) {
     switch (task->step) {
         case 0:
             unlockMainPalettes();
@@ -1002,7 +1002,7 @@ void func_ov002_0225209c(struct LinkSetupTask *task) {
 
 /* Lets the player pick one of the four options, with the d-pad or by touch,
  * and explains the one under the cursor. */
-void func_ov002_02251ec8(struct LinkSetupTask *task) {
+void chooseLinkOption(struct LinkSetupTask *task) {
     struct TextWindow text;
     s32 action;
     u8 oldCursor;
@@ -1052,17 +1052,17 @@ void func_ov002_02251ec8(struct LinkSetupTask *task) {
     }
     setSlotSpriteAnimation(oldCursor + 2, (u16) (oldCursor * 2));
     setSlotSpriteAnimation(task->cursor + 2, (u16) (task->cursor * 2 + 1));
-    func_02086758(0, 9, 0xD, 0xE, 4, 0);
+    clearSubBgRect(0, 9, 0xD, 0xE, 4, 0);
     copyLinkWindowLayout(&data_ov002_0225a6e4, &text);
-    func_020a6b10(&text);
-    func_020a5338(&text, func_0209d6f8(task->cursor + 0x40), 0, 9999);
-    func_020a5d1c(data_ov002_0225a6e4.x, data_ov002_0225a6e4.y, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, getTextBankText(task->cursor + 0x40), 0, 9999);
+    drawWindowImage(data_ov002_0225a6e4.x, data_ov002_0225a6e4.y, &text);
     freeWindowImage(&text);
 }
 
 /* Waits for both DSs to have the other's option, then says so for three
  * seconds. */
-void func_ov002_02251e18(struct LinkSetupTask *task) {
+void waitForLinkOption(struct LinkSetupTask *task) {
     switch (task->step) {
         case 0:
             if (task->status[0] != LINK_SETUP_WAIT_OPTION || task->status[1] != LINK_SETUP_HAS_OPTION) {
@@ -1071,7 +1071,7 @@ void func_ov002_02251e18(struct LinkSetupTask *task) {
             if (task->otherStatus[0] != LINK_SETUP_WAIT_OPTION || task->otherStatus[1] != LINK_SETUP_HAS_OPTION) {
                 return;
             }
-            func_020ac650(0xE6, -1, 2);
+            showFarmMessageWindowText(0xE6, -1, 2);
             task->wait = 180;
             task->step++;
             break;
@@ -1080,7 +1080,7 @@ void func_ov002_02251e18(struct LinkSetupTask *task) {
             if (task->wait > 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             task->state = LINK_SETUP_CLOSE_OPTIONS;
             task->step  = 0;
             break;
@@ -1088,7 +1088,7 @@ void func_ov002_02251e18(struct LinkSetupTask *task) {
 }
 
 /* Says the link was lost and waits for the A button. */
-void func_ov002_02251d7c(struct LinkSetupTask *task) {
+void showOptionLinkLost(struct LinkSetupTask *task) {
     switch (task->step) {
         case 0:
             openFarmMessage(0xE7, 0, -1, 0xE, 0xF, 6);
@@ -1096,7 +1096,7 @@ void func_ov002_02251d7c(struct LinkSetupTask *task) {
             break;
         case 1:
             if (getPadPressed() & PAD_BUTTON_A) {
-                func_020ac6f8();
+                closeMessageWindow();
                 task->step++;
             }
             break;
@@ -1108,7 +1108,7 @@ void func_ov002_02251d7c(struct LinkSetupTask *task) {
 }
 
 /* Fades the screens out and takes them down, then ends the preparation. */
-void func_ov002_02251b2c(struct LinkSetupTask *task) {
+void closeLinkOptionsScreen(struct LinkSetupTask *task) {
     s32 i;
     struct LinkBg *bg;
     struct BattleBg *data;
@@ -1133,9 +1133,9 @@ void func_ov002_02251b2c(struct LinkSetupTask *task) {
                 bg = &data_ov002_02262f74[i];
                 if (bg->loaded == 1) {
                     data = &bg->data;
-                    func_02085710(bg->layer, data->unk218);
+                    popSubVramToMark(bg->layer, data->unk218);
                     freeBattleBgGraphics(&data->gfx);
-                    func_02086758(bg->layer, 0, 0, 0x20, 0x18, 0);
+                    clearSubBgRect(bg->layer, 0, 0, 0x20, 0x18, 0);
                     bg->loaded = 0;
                 }
             }
@@ -1143,9 +1143,9 @@ void func_ov002_02251b2c(struct LinkSetupTask *task) {
                 bg = &data_ov002_022626f4[i];
                 if (bg->loaded == 1) {
                     data = &bg->data;
-                    func_0208577c(bg->layer, data->unk218);
+                    popMainVramToMark(bg->layer, data->unk218);
                     freeBattleBgGraphics(&data->gfx);
-                    func_020867fc(bg->layer, 0, 0, 0x20, 0x18, 0);
+                    clearMainBgRect(bg->layer, 0, 0, 0x20, 0x18, 0);
                     bg->loaded = 0;
                 }
             }
@@ -1172,21 +1172,21 @@ void func_ov002_02251b2c(struct LinkSetupTask *task) {
 /* Ends the preparation. For a battle, the other DS's party and the items its
  * Digimon equip become the enemy's; both options are kept and the buffers
  * freed. */
-void func_ov002_02251910(struct LinkSetupTask *task) {
+void finishLinkSetup(struct LinkSetupTask *task) {
     s32 i;
     u8 n;
 
-    func_020a98a8(2);
-    func_020a98a8(1);
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a9844(2);
-    func_020a9844(1);
-    func_020a9844(4);
-    func_020a9844(5);
-    func_020a9844(1);
-    func_020a9844(4);
-    func_020a9844(5);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
     freeTextBank();
     stopMainPaletteEffects(-1);
     stopSubPaletteEffects(-1);
@@ -1204,8 +1204,8 @@ void func_ov002_02251910(struct LinkSetupTask *task) {
             }
         }
     }
-    func_02081004(0, *task->option);
-    func_02081004(1, *task->otherOption);
+    setLinkBattleOption(0, *task->option);
+    setLinkBattleOption(1, *task->otherOption);
     freeMainLinkIcon();
     heapFree(task->status);
     heapFree(task->otherStatus);

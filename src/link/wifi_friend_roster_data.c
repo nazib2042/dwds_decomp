@@ -16,7 +16,7 @@
 
 /* The friend roster's button callback: scrolls the rows, redraws them and
  * handles the selection keys. */
-void func_02073e70(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onFriendRosterListButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 changedCursor;
     s32 changedScroll;
     s32 id;
@@ -58,7 +58,7 @@ void func_02073e70(s16 touched, s16 cursor, struct ButtonGroup *group) {
         addMainSpriteFlags(list->unk44, 0x10);
     }
     if (changedScroll != 0) {
-        func_020736e0(list);
+        drawFriendRosterRows(list);
     }
     if (changedCursor != 0) {
         if (list->unk74 != -1) {
@@ -175,7 +175,7 @@ void *getPickedFriendRow(void) {
 }
 
 /* DWC_GetFriendDataType of the friend under the cursor. */
-s32 func_02073c0c(void) {
+s32 getPickedFriendType(void) {
     struct WifiData *wifi = (struct WifiData *) data_021db618;
     struct FriendRosterList *list;
 
@@ -188,7 +188,7 @@ s32 func_02073c0c(void) {
 
 /* Draws the 6 rows of the friend roster list that are visible from its
  * cursor on. */
-void func_020736e0(struct FriendRosterList *list) {
+void drawFriendRosterRows(struct FriendRosterList *list) {
     struct WifiData *wifi;
     s32 status;
     s32 tilesName;
@@ -220,37 +220,37 @@ void func_020736e0(struct FriendRosterList *list) {
             text    = (u16 *) allocVramTransferData(0xC);
             text[0] = text[1] = text[2] = text[3] = text[4] = 0x18;
             text[5]                                         = 0xFFFF;
-            func_020a6990(list->unk28, 3, (s16) y, 5, 2, text, (u16) tilesName, 2, 0);
+            drawWindowText(list->unk28, 3, (s16) y, 5, 2, text, (u16) tilesName, 2, 0);
             text    = (u16 *) allocVramTransferData(0x1A);
             text[0] = text[1] = text[2] = text[3] = text[4] = text[5] = text[6] = text[7] = text[8] = text[9] = text[10] =
                 text[11]                                                                                      = 0x18;
             text[12]                                                                                          = 0xFFFF;
-            func_020a6990(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
+            drawWindowText(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
         } else {
             row = (u8 *) data_021db718 + offset;
-            if (func_020736a4((u16 *) row) == 0) {
+            if (isFriendRosterRowEmpty((u16 *) row) == 0) {
                 *(u16 *) (row + 0xA) = 0xFFFF;
-                func_020a6990(list->unk28, 3, (s16) y, 5, 2, row, (u16) tilesName, 2, 0);
+                drawWindowText(list->unk28, 3, (s16) y, 5, 2, row, (u16) tilesName, 2, 0);
                 text    = (u16 *) allocVramTransferData(0x1A);
                 text[0] = text[1] = text[2] = text[3] = text[4] = text[5] = text[6] = text[7] = text[8] = text[9] = text[10] =
                     text[11]                                                                                      = 0;
                 text[12]                                                                                          = 0xFFFF;
-                func_020a6990(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
+                drawWindowText(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
             } else {
                 text    = (u16 *) allocVramTransferData(0xC);
                 text[0] = text[1] = text[2] = text[3] = text[4] = 0x14;
                 text[5]                                         = 0xFFFF;
-                func_020a6990(list->unk28, 3, (s16) y, 5, 2, text, (u16) tilesName, 2, 0);
+                drawWindowText(list->unk28, 3, (s16) y, 5, 2, text, (u16) tilesName, 2, 0);
                 if (key != 0) {
                     text = (u16 *) allocVramTransferData(0x1A);
-                    func_0209d168(key, 0xC, text, 1);
-                    func_020a6990(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
+                    formatNumber64(key, 0xC, text, 1);
+                    drawWindowText(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
                 } else {
                     text    = (u16 *) allocVramTransferData(0x1A);
                     text[0] = text[1] = text[2] = text[3] = text[4] = text[5] = text[6] = text[7] = text[8] = text[9] =
                         text[10] = text[11] = 0;
                     text[12]                = 0xFFFF;
-                    func_020a6990(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
+                    drawWindowText(list->unk28, 0xD, (s16) y, 0xC, 2, text, (u16) tilesValue, 2, 0);
                 }
             }
         }
@@ -262,7 +262,7 @@ void func_020736e0(struct FriendRosterList *list) {
 
 /* Whether the first of the first 6 halfwords of text that is not 0 is
  * 0xFFFF. */
-s32 func_020736a4(u16 *text) {
+s32 isFriendRosterRowEmpty(u16 *text) {
     s32 i;
 
     for (i = 0; i < 6; i++) {

@@ -19,7 +19,7 @@
 /* Draws the field menu entry's name: clears the old text canvas, draws its
  * background rectangle and prints the entry's name, taken from the six-entry
  * table data_021167b8, with the player name as argument 0. */
-void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, u16 flags) {
+void drawFieldMenuEntryName(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, u16 flags) {
     struct FieldMenuEntries table = data_021167b8;
     struct TextWindow *text;
     struct ScreenCopy copy;
@@ -46,10 +46,10 @@ void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, 
     } else {
         copyMainBgScreenAndFlush((u8 *) &copy);
     }
-    func_020a5848();
-    title = func_0209cd08(table.entries[((s16 *) task->unk20)[4]]);
+    setTextFlag80();
+    title = getMenuHelpText(table.entries[((s16 *) task->unk20)[4]]);
     setTextArg(0, &PLAYER_NAME);
-    title        = func_0209e344(title);
+    title        = expandText(title);
     text         = &task->work->text;
     text->unk4   = bg;
     text->unkA   = tiles + 1;
@@ -59,10 +59,10 @@ void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, 
     text->unk1C  = allocVramTransferData(0x500);
     text->unk20  = allocVramTransferData(0x50);
     text->flags  = flags;
-    func_020a6b10(text);
-    func_020a5338(text, title, 0, 0x270F);
-    func_020a5d1c(x, y, text);
-    func_020a5830();
+    initTextCanvas(text);
+    printTextToCanvas(text, title, 0, 0x270F);
+    drawWindowImage(x, y, text);
+    clearTextFlag80();
 }
 
 /* Starts the two tasks that hand the affine parameters to the hardware at the
@@ -83,7 +83,7 @@ void initBgAffine(void) {
 
 /* The files of the background graphics entry index, or NULL for an index past
  * the last (0xB1). */
-void *func_0204871c(s32 index) {
+void *getBgGraphicsFiles(s32 index) {
     if (index >= 0xB2) {
         return NULL;
     }
@@ -166,7 +166,7 @@ void flushMainBgAffine(void) {
         matrix[2]                 = MAIN_BG_AFFINE[0].matrix[2] * 0x10;
         matrix[3]                 = MAIN_BG_AFFINE[0].matrix[3] * 0x10;
         G2x_SetBGyAffine_(REG_BG2PA_ADDR, matrix, MAIN_BG_AFFINE[0].centerX, MAIN_BG_AFFINE[0].centerY, MAIN_BG_AFFINE[0].x,
-                      MAIN_BG_AFFINE[0].y);
+                          MAIN_BG_AFFINE[0].y);
     }
     if (MAIN_BG_AFFINE_CHANGED[1] != FALSE) {
         MAIN_BG_AFFINE_CHANGED[1] = FALSE;
@@ -175,7 +175,7 @@ void flushMainBgAffine(void) {
         matrix[2]                 = MAIN_BG_AFFINE[1].matrix[2] * 0x10;
         matrix[3]                 = MAIN_BG_AFFINE[1].matrix[3] * 0x10;
         G2x_SetBGyAffine_(REG_BG3PA_ADDR, matrix, MAIN_BG_AFFINE[1].centerX, MAIN_BG_AFFINE[1].centerY, MAIN_BG_AFFINE[1].x,
-                      MAIN_BG_AFFINE[1].y);
+                          MAIN_BG_AFFINE[1].y);
     }
 }
 
@@ -196,7 +196,7 @@ void flushSubBgAffine(void) {
         matrix[2]                = SUB_BG_AFFINE[0].matrix[2] * 0x10;
         matrix[3]                = SUB_BG_AFFINE[0].matrix[3] * 0x10;
         G2x_SetBGyAffine_(REG_DB_BG3PA_ADDR, matrix, SUB_BG_AFFINE[0].centerX, SUB_BG_AFFINE[0].centerY, SUB_BG_AFFINE[0].x,
-                      SUB_BG_AFFINE[0].y);
+                          SUB_BG_AFFINE[0].y);
     }
     if (SUB_BG_AFFINE_CHANGED[1] != FALSE) {
         SUB_BG_AFFINE_CHANGED[1] = FALSE;
@@ -205,7 +205,7 @@ void flushSubBgAffine(void) {
         matrix[2]                = SUB_BG_AFFINE[1].matrix[2] * 0x10;
         matrix[3]                = SUB_BG_AFFINE[1].matrix[3] * 0x10;
         G2x_SetBGyAffine_(REG_DB_BG3PA_ADDR, matrix, SUB_BG_AFFINE[1].centerX, SUB_BG_AFFINE[1].centerY, SUB_BG_AFFINE[1].x,
-                      SUB_BG_AFFINE[1].y);
+                          SUB_BG_AFFINE[1].y);
     }
 }
 
@@ -286,8 +286,8 @@ void startMenuDigivolveTask(s32 species, s32 target) {
     task->unk24            = 1;
     task->species          = species;
     task->target           = target;
-    task->unk28            = func_020a31d8(species);
-    task->unk2C            = func_020a31d8(target);
+    task->unk28            = getSpeciesFormNumber(species);
+    task->unk2C            = getSpeciesFormNumber(target);
     switch ((u32) getSpeciesStage(target)) {
         default:
             break;
@@ -313,7 +313,7 @@ void startMenuDigivolveTask(s32 species, s32 target) {
 }
 
 /* The same, with unk50 set. */
-void func_02048034(s32 species, s32 target) {
+void startMenuDigivolveTaskWithUnk50(s32 species, s32 target) {
     struct MenuDigivolveTask *task;
 
     if (MENU_DIGIVOLVE_TASK != NULL) {
@@ -330,8 +330,8 @@ void func_02048034(s32 species, s32 target) {
     task->unk24            = 1;
     task->species          = species;
     task->target           = target;
-    task->unk28            = func_020a31d8(species);
-    task->unk2C            = func_020a31d8(target);
+    task->unk28            = getSpeciesFormNumber(species);
+    task->unk2C            = getSpeciesFormNumber(target);
     switch ((u32) getSpeciesStage(target)) {
         default:
             break;
@@ -362,6 +362,6 @@ void startMenuDigivolve(s32 species, s32 target) {
 }
 
 /* Starts the scene from the Digimon menu (ov006), with unk50 set. */
-void func_0204801c(s32 species, s32 target) {
-    func_02048034(species, target);
+void startMenuDigivolveWithUnk50(s32 species, s32 target) {
+    startMenuDigivolveTaskWithUnk50(species, target);
 }

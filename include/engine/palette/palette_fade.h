@@ -30,11 +30,11 @@ void markPaletteDirty(s32 index, struct PaletteSet *palettes);
 void loadPalette(s32 index, s32 count, s32 src, struct PaletteSet *palettes);
 void loadSubPalette(s32 index, s32 count, s32 src);
 void loadMainPalette(s32 index, s32 count, s32 src);
-void func_0208448c(s32 color, s32 count, s32 step, u16 *colors);
+void blendColorsToward(s32 color, s32 count, s32 step, u16 *colors);
 void stopMainPaletteEffects(s32 index);
 s32 fadeOutSubPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
 s32 fadeOutMainPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
-void func_020846bc(s16 start, s16 count, s16 delta);
-void func_020845e4(s16 arg0, s32 arg1, s32 arg2);
+void shiftMainPalette(s16 start, s16 count, s16 delta);
+void shiftSubPalette(s16 arg0, s32 arg1, s32 arg2);
 
 #endif /* ENGINE_PALETTE_PALETTE_FADE_H */

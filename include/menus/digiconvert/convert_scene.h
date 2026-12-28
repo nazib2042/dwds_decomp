@@ -29,7 +29,7 @@ struct ConvertTask {
     /* 0x26 */ u16 unk26;
     /* 0x28 */ u16 unk28;
     /* 0x2A */ u16 unk2A; /* from the species' stage */
-    /* 0x2C */ s32 unk2C; /* func_020a31d8's, of the species */
+    /* 0x2C */ s32 unk2C; /* getSpeciesFormNumber's, of the species */
     /* 0x30 */ s32 species; /* the scanned species it converts */
     /* 0x34 */ u32 unk34; /* a main sprite */
     /* 0x38 */ void *unk38; /* getMainSprite's */
@@ -42,11 +42,11 @@ struct ConvertTask {
 
 void clearScanPercent(s32 species);
 void closeConvertStatus(void);
-void func_02046b38(s32 species, s32 x, s32 y);
-void func_02046a18(s32 species);
+void setScanDigits(s32 species, s32 x, s32 y);
+void decrementScanPercentage(s32 species);
 void createConvertedDigimon(struct ConvertTask *task);
-void func_02046dc4(struct ConvertTask *task);
-void func_02046f90(struct ConvertTask *task);
+void showConvertedDigimon(struct ConvertTask *task);
+void showConvertSceneBackground(struct ConvertTask *task);
 void freeConvertText(void);
 void initConvertText(void);
 void freeSubWindowFrame(void);

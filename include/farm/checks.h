@@ -6,16 +6,16 @@
 
 #include "types.h"
 
-void func_ov005_02291ee0(void);
-void func_ov005_02291f08(u16 actor, s32 digimon, s16 event);
-s32 func_ov005_02291cd0(s32 id);
-s32 func_ov005_02291d18(s32 id);
-s32 func_ov005_02291d70(s32 id);
-s32 func_ov005_02291dd4(s32 id);
-s32 func_ov005_02291e50(s32 id);
-void func_ov005_02291a34(void);
-void func_ov005_02291f0c(s32 id, s32 keepPicked);
-void func_ov005_02291fac(s32 id);
-void func_ov005_022920f0(void);
+void rebuildFarmDigimonActors(void);
+void doNothingOnFarmEvent(u16 actor, s32 digimon, s16 event);
+s32 checkDigimonCanDelete(s32 id);
+s32 checkDigimonCanMoveElsewhere(s32 id);
+s32 checkDigimonCanMoveToFarm(s32 id);
+s32 checkDigimonCanJoinPartyNoLimit(s32 id);
+s32 checkDigimonCanJoinParty(s32 id);
+void tickDigiconvertTransitionTask(void);
+void freeFarmTaskSprites(s32 id, s32 keepPicked);
+void createFarmTaskSprites(s32 id);
+void tickFarmDigimonInteractionTask(void);
 
 #endif /* FARM_CHECKS_H */

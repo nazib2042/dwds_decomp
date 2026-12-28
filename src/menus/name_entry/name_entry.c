@@ -25,27 +25,27 @@
 s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 
 /* Updates the name entry's current state. */
-void func_0208337c(void) {
+void tickNameEntry(void) {
     struct NameEntry *entry = (struct NameEntry *) getCurrentTask();
 
     switch (entry->state) {
         case NAME_ENTRY_OPEN:
-            func_02082c24(entry);
+            initNameEntryLayout(entry);
             break;
         case NAME_ENTRY_STATE_1:
-            func_02082b3c(entry);
+            finishNameEntrySetup(entry);
             break;
         case NAME_ENTRY_INPUT:
-            func_02081cd8(entry);
+            handleNameEntryInput(entry);
             break;
         case NAME_ENTRY_CONFIRM:
-            func_02081bf4(entry);
+            handleNameEntryConfirm(entry);
             break;
         case NAME_ENTRY_MESSAGE:
-            func_02081bd0(entry);
+            handleNameEntryMessage(entry);
             break;
         case NAME_ENTRY_CLOSE:
-            func_02081a5c(entry);
+            finishNameEntry(entry);
             break;
         case NAME_ENTRY_CLOSED:
             break;
@@ -53,15 +53,15 @@ void func_0208337c(void) {
     updateSpriteSlots();
 }
 
-/* Writes text 0x34 + unk21 of func_0209ec68's table with func_020a6808. */
-void func_02083318(struct NameEntry *entry) {
-    void *text = func_0209ec68(entry->unk21 + 0x34);
+/* Writes text 0x34 + unk21 of getSystemText's table with drawWindowTextBg3. */
+void drawNameEntryPromptText(struct NameEntry *entry) {
+    void *text = getSystemText(entry->unk21 + 0x34);
 
-    func_020a6808(entry->unk25, 1, 0, 0xE, 2, text, 0, entry->unk22, 4, 0, 0);
+    drawWindowTextBg3(entry->unk25, 1, 0, 0xE, 2, text, 0, entry->unk22, 4, 0, 0);
 }
 
 /* Draws the name's text window. */
-void func_020831c4(struct NameEntry *entry) {
+void drawNameEntryName(struct NameEntry *entry) {
     u16 text[16];
     s32 i;
 
@@ -82,11 +82,11 @@ void func_020831c4(struct NameEntry *entry) {
         text[entry->maxLength + 4] = 0x76;
         text[entry->maxLength + 5] = 0xFFFF;
     }
-    func_020a6808(entry->unk25, 0x11, 1, 0xC, 2, text, 0x1C, (u8) (entry->unk22 + 2), 3, 2, 0x82);
+    drawWindowTextBg3(entry->unk25, 0x11, 1, 0xC, 2, text, 0x1C, (u8) (entry->unk22 + 2), 3, 2, 0x82);
 }
 
 /* Draws the keyboard's labels into the windows. */
-void func_02082f84(struct NameEntry *entry) {
+void drawNameEntryKeyboard(struct NameEntry *entry) {
     u16 text[22];
     u16 *table;
     u8 palette;
@@ -120,7 +120,7 @@ void func_02082f84(struct NameEntry *entry) {
             table++;
         }
         text[index] = 0xFFFF;
-        func_020a6808(entry->unk26, 1, (s16) y, 0x14, 2, text, (u16) tiles, palette, 3, 2, 2);
+        drawWindowTextBg3(entry->unk26, 1, (s16) y, 0x14, 2, text, (u16) tiles, palette, 3, 2, 2);
         tiles += 0x2A;
         y += 2;
         i++;
@@ -140,12 +140,12 @@ void func_02082f84(struct NameEntry *entry) {
             table++;
         }
         text[index] = 0xFFFF;
-        func_020a6808(entry->unk26, 0x17, (s16) y, 5, 2, text, (u16) tiles, (u8) (entry->unk22 + 1), 3, 2, 2);
+        drawWindowTextBg3(entry->unk26, 0x17, (s16) y, 5, 2, text, (u16) tiles, (u8) (entry->unk22 + 1), 3, 2, 2);
     }
 }
 
 /* Sets up the name entry's sprites, fonts and windows. */
-void func_02082c24(struct NameEntry *entry) {
+void initNameEntryLayout(struct NameEntry *entry) {
     struct WindowParams params;
     s32 i;
     u32 j;
@@ -176,26 +176,26 @@ void func_02082c24(struct NameEntry *entry) {
     for (i = 0; i < entry->maxLength; i++) {
         showSlotSpriteByIndex(*(entry->unk30 + 8 + i));
         if (entry->unk2B == i) {
-            func_0207c890(*(entry->unk30 + 8 + i), 0);
+            setSlotSpriteUnk29ByIndex(*(entry->unk30 + 8 + i), 0);
         } else {
-            func_0207c890(*(entry->unk30 + 8 + i), 1);
+            setSlotSpriteUnk29ByIndex(*(entry->unk30 + 8 + i), 1);
         }
     }
     if (entry->unk1C & 1) {
         setSubBgOffset(0, 0, 0);
         setSubBgOffset(1, 0, 0);
-        entry->unk27 = func_020a9ae0(2, -1, (s8) (entry->unk22 + 3));
-        entry->unk28 = func_020a9ae0(0, -1, (s8) (entry->unk22 + 4));
-        func_020aa308(0, 1);
-        entry->unk23[1] = func_020aa1a4(0x73, -1, (s8) entry->unk22);
+        entry->unk27 = loadSubFontEntry(2, -1, (s8) (entry->unk22 + 3));
+        entry->unk28 = loadSubFontEntry(0, -1, (s8) (entry->unk22 + 4));
+        setSubWindowBackgrounds(0, 1);
+        entry->unk23[1] = loadSubFontFileSlot(0x73, -1, (s8) entry->unk22);
         params.flags    = 1;
     } else {
         setMainBgOffset(0, 0, 0);
         setMainBgOffset(1, 0, 0);
-        entry->unk27 = func_020a9c40(2, -1, (s8) (entry->unk22 + 3));
-        entry->unk28 = func_020a9c40(0, -1, (s8) (entry->unk22 + 4));
-        func_020aa340(0, 1);
-        entry->unk23[1] = func_020aa220(0x73, -1, (s8) entry->unk22);
+        entry->unk27 = loadMainFontEntry(2, -1, (s8) (entry->unk22 + 3));
+        entry->unk28 = loadMainFontEntry(0, -1, (s8) (entry->unk22 + 4));
+        setMainWindowBackgrounds(0, 1);
+        entry->unk23[1] = loadMainFontFileSlot(0x73, -1, (s8) entry->unk22);
         params.flags    = 0;
     }
     params.x        = 0;
@@ -211,7 +211,7 @@ void func_02082c24(struct NameEntry *entry) {
     params.unk16    = 0x36;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    entry->unk25    = func_020a91c4(&params);
+    entry->unk25    = createWindow(&params);
 
     params.x       = 1;
     params.y       = 5;
@@ -230,13 +230,13 @@ void func_02082c24(struct NameEntry *entry) {
     params.unk16    = 0x13E;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    entry->unk26    = func_020a91c4(&params);
+    entry->unk26    = createWindow(&params);
     entry->state    = NAME_ENTRY_STATE_1;
     entry->unk1E[0] = 0;
 }
 
 /* Waits for the keyboard sprites to be created and draws the keyboard. */
-void func_02082b3c(struct NameEntry *entry) {
+void finishNameEntrySetup(struct NameEntry *entry) {
     struct SpriteSlot *slot;
     s32 i;
 
@@ -254,9 +254,9 @@ void func_02082b3c(struct NameEntry *entry) {
                         entry->unk30[i] = slot->handle;
                     }
                 }
-                func_02082f84(entry);
-                func_02083318(entry);
-                func_020831c4(entry);
+                drawNameEntryKeyboard(entry);
+                drawNameEntryPromptText(entry);
+                drawNameEntryName(entry);
                 if (entry->unk21 >= 3) {
                     setSlotSpritePosition(entry->unk30[0], 0xC0, 0x30);
                     entry->unk2D = 0xA;
@@ -273,7 +273,7 @@ void func_02082b3c(struct NameEntry *entry) {
 }
 
 /* Handles the keyboard's touch and button input and the name being edited. */
-void func_02081cd8(struct NameEntry *entry) {
+void handleNameEntryInput(struct NameEntry *entry) {
     s32 action;
     s32 move;
     s32 oldCol;
@@ -519,7 +519,7 @@ void func_02081cd8(struct NameEntry *entry) {
                 }
             }
             if (entry->unk2A != 0 && zeros != entry->unk2A && entry->unk21 <= 2) {
-                func_0209d004();
+                clearTextArgs();
                 setTextArg(0, entry->name);
                 switch (entry->unk21) {
                     case 0:
@@ -539,7 +539,7 @@ void func_02081cd8(struct NameEntry *entry) {
                 playSound(1);
             } else if (entry->unk21 == 3) {
                 if (entry->unk2A == entry->maxLength && zeros != entry->unk2A) {
-                    switch (func_0207279c(entry->name)) {
+                    switch (registerFriendFromCodeText(entry->name)) {
                         case 0:
                             textId = 0xF3;
                             playSound(1);
@@ -565,7 +565,7 @@ void func_02081cd8(struct NameEntry *entry) {
             } else if (entry->unk21 == 4) {
                 index = -1;
                 if (entry->unk2A == entry->maxLength && zeros != entry->unk2A) {
-                    index = func_02081c4c(entry);
+                    index = findNameEntrySpecialCode(entry);
                 }
                 if (index >= 0) {
                     flag = 0x302 + index;
@@ -624,16 +624,16 @@ void func_02081cd8(struct NameEntry *entry) {
                 entry->unk2A              = entry->maxLength;
                 entry->name[entry->unk2A] = 0xFFFF;
             }
-            func_020831c4(entry);
+            drawNameEntryName(entry);
             /* match depends on pointer addition for the sprite handles, which
              * keeps the + 8 as an offset instead of an index step. */
             for (i = 0; i < entry->maxLength; i++) {
                 if (i == entry->unk2B) {
                     setSlotSpriteAnimation(*(entry->unk30 + 8 + i), 0);
-                    func_0207c8b8(*(entry->unk30 + 8 + i), 0);
+                    setSlotSpriteUnk29(*(entry->unk30 + 8 + i), 0);
                 } else {
                     setSlotSpriteAnimation(*(entry->unk30 + 8 + i), 1);
-                    func_0207c8b8(*(entry->unk30 + 8 + i), 1);
+                    setSlotSpriteUnk29(*(entry->unk30 + 8 + i), 1);
                 }
             }
             playSound(1);
@@ -656,14 +656,14 @@ void func_02081cd8(struct NameEntry *entry) {
                 entry->name[i] = 0xFFFF;
             }
         }
-        func_020831c4(entry);
+        drawNameEntryName(entry);
         for (i = 0; i < entry->maxLength; i++) {
             if (i == entry->unk2B) {
                 setSlotSpriteAnimation(*(entry->unk30 + 8 + i), 0);
-                func_0207c8b8(*(entry->unk30 + 8 + i), 0);
+                setSlotSpriteUnk29(*(entry->unk30 + 8 + i), 0);
             } else {
                 setSlotSpriteAnimation(*(entry->unk30 + 8 + i), 1);
-                func_0207c8b8(*(entry->unk30 + 8 + i), 1);
+                setSlotSpriteUnk29(*(entry->unk30 + 8 + i), 1);
             }
         }
         if (entry->unk2A > 0) {
@@ -719,10 +719,10 @@ void func_02081cd8(struct NameEntry *entry) {
         for (i = 0; i < entry->maxLength; i++) {
             if (i == entry->unk2B) {
                 setSlotSpriteAnimation(*(entry->unk30 + 8 + i), 0);
-                func_0207c8b8(*(entry->unk30 + 8 + i), 0);
+                setSlotSpriteUnk29(*(entry->unk30 + 8 + i), 0);
             } else {
                 setSlotSpriteAnimation(*(entry->unk30 + 8 + i), 1);
-                func_0207c8b8(*(entry->unk30 + 8 + i), 1);
+                setSlotSpriteUnk29(*(entry->unk30 + 8 + i), 1);
             }
         }
         if (action == 0) {
@@ -732,7 +732,7 @@ void func_02081cd8(struct NameEntry *entry) {
 }
 
 /* Checks the name against the three special codes and returns its index, or -1. */
-s32 func_02081c4c(struct NameEntry *entry) {
+s32 findNameEntrySpecialCode(struct NameEntry *entry) {
     s32 i;
     u32 value;
     u32 multiplier;
@@ -754,32 +754,32 @@ s32 func_02081c4c(struct NameEntry *entry) {
 
 /* Waits for the answer to the confirmation: yes closes the name entry, no or
  * a cancel goes back to typing. */
-void func_02081bf4(struct NameEntry *entry) {
-    switch (func_020ac6b8()) {
+void handleNameEntryConfirm(struct NameEntry *entry) {
+    switch (getMessageWindowResult()) {
         case 0:
             playSound(1);
-            func_020ac6f8();
+            closeMessageWindow();
             entry->state = NAME_ENTRY_CLOSE;
             return;
         case 1:
         case 9999: /* cancelled */
-            func_020ac6f8();
+            closeMessageWindow();
             entry->state = NAME_ENTRY_INPUT;
             return;
     }
 }
 
 /* Waits for the message to be closed, then closes the name entry. */
-void func_02081bd0(struct NameEntry *entry) {
-    if (func_020ac6b8() != 0) {
+void handleNameEntryMessage(struct NameEntry *entry) {
+    if (getMessageWindowResult() != 0) {
         return;
     }
-    func_020ac6f8();
+    closeMessageWindow();
     entry->state = NAME_ENTRY_CLOSE;
 }
 
 /* Waits a frame then frees the name entry's resources and ends its task. */
-void func_02081a5c(struct NameEntry *entry) {
+void finishNameEntry(struct NameEntry *entry) {
     s32 i;
 
     switch (entry->unk1E[0]) {
@@ -803,11 +803,11 @@ void func_02081a5c(struct NameEntry *entry) {
         releaseSlotSprite(i);
     }
     if (entry->unk1C & 1) {
-        func_020a982c(entry->unk27);
-        func_020a982c(entry->unk28);
+        releaseSubGfxSlot(entry->unk27);
+        releaseSubGfxSlot(entry->unk28);
     } else {
-        func_020a9838(entry->unk27);
-        func_020a9838(entry->unk28);
+        releaseMainGfxSlot(entry->unk27);
+        releaseMainGfxSlot(entry->unk28);
     }
     if (entry->unk21 == 2) {
         for (i = 0; i < entry->maxLength; i++) {
@@ -823,7 +823,7 @@ void func_02081a5c(struct NameEntry *entry) {
         *(entry->name + i + 4) = 0xFFFF;
         drawFarmName();
     }
-    func_0208364c(1);
+    setNameEntryScriptValue(1);
     endTask(getCurrentTask());
     entry->state = NAME_ENTRY_CLOSED;
 }

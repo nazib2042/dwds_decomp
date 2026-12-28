@@ -26,21 +26,21 @@ extern s32 data_02111bfc[][4];
 #define PLACE_PARTY 1
 #define PLACE_ELSEWHERE 2
 
-s32 func_020a30d4(s32 stage);
+s32 getSpeciesEffectiveStage(s32 stage);
 s32 getSpeciesStage(s32 species);
-s32 func_020a31e8(s32 key);
-s32 func_020a331c(s32 species);
-s32 func_020a3418(void);
-void func_020a3454(s32 mode);
-s32 func_020a3360(s32 id);
+s32 findSpeciesByKey(s32 key);
+s32 countDigimonOfSpecies(s32 species);
+s32 countKeptDigimon(void);
+void setupDisplayModeScreens(s32 mode);
+s32 getDigimonSortPlace(s32 id);
 s32 getDigimonPlace(s32 id);
-s32 func_020a3098(s32 species);
-u16 func_020a31b0(s32 species);
-s32 func_020a31c4(s32 species);
-s32 func_020a31d8(s32 species);
-s32 func_020a3224(s32 species);
+s32 getSpeciesRecordByte3(s32 species);
+u16 getSpeciesUnkE(s32 species);
+s32 getSpeciesUnkC(s32 species);
+s32 getSpeciesFormNumber(s32 species);
+s32 getSpeciesKey(s32 species);
 s32 countDigimonAtStage(u8 stage);
-s32 func_020a3294(s32 value);
-s32 func_020a32d8(s32 value);
+s32 countDigimonWithUnk1A(s32 value);
+s32 countDigimonWithUnk1D(s32 value);
 
 #endif /* ENGINE_SYSTEM_DISPLAY_MODES_H */

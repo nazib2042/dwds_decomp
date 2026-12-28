@@ -37,8 +37,8 @@ void tickFarmTask(void) {
         case 0:
             lockMainPalettes();
             lockSubPalettes();
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             task->unk28 = 0;
             task->unk2A = 0;
             task->iconX = 0x80;
@@ -63,24 +63,24 @@ void tickFarmTask(void) {
             data_021e5cb8 = 0;
             data_021e5cb0 = 0;
             REG_POWCNT1 |= REG_POWCNT1_DSEL_MASK;
-            func_020a3454(4);
-            func_020a3454(2);
-            func_ov005_02289b80();
+            setupDisplayModeScreens(4);
+            setupDisplayModeScreens(2);
+            initFarmScreenFonts();
             startMainActorTask();
             startSubMap();
             startSubActorTask();
-            func_020aa340(1, 2);
-            func_020aa308(0, 1);
-            task->gfxSlot = func_020aa220(0x3A, -1, 0);
-            task->unk52   = func_020a9da0(0x3B, -1, 0xE);
-            task->unk53   = func_020aa1a4(0x59, -1, 0xD);
+            setMainWindowBackgrounds(1, 2);
+            setSubWindowBackgrounds(0, 1);
+            task->gfxSlot = loadMainFontFileSlot(0x3A, -1, 0);
+            task->unk52   = loadSubFontFileBgA(0x3B, -1, 0xE);
+            task->unk53   = loadSubFontFileSlot(0x59, -1, 0xD);
             task->state++;
             break;
         case 1:
-            func_ov005_02289a78();
-            func_ov005_02288bf0(task->slot, task->unk28, task->unk2A);
-            func_ov005_0228a980((s8) task->slot);
-            func_ov005_0228ad10((s8) task->slot);
+            loadFarmMapBackground();
+            setupSubFarmMap(task->slot, task->unk28, task->unk2A);
+            createGoodsSubActors((s8) task->slot);
+            createFarmDigimonSubActors((s8) task->slot);
             task->state++;
             break;
         case 2:
@@ -117,7 +117,7 @@ void tickFarmTask(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            data_021e5c88   = func_020a91c4(&params);
+            data_021e5c88   = createWindow(&params);
             openFarmStatusBySlot((s8) task->slot, task->gfxSlot);
             task->state++;
             break;
@@ -127,10 +127,10 @@ void tickFarmTask(void) {
 
             window = (struct Window *) getWindow(data_021e5c88);
             if (window->y > 0xE) {
-                func_020a8d80(data_021e5c88, 0, -1);
+                setWindowRelativeRedrawRect(data_021e5c88, 0, -1);
                 break;
             }
-            func_ov005_0228a54c(task->unk22, task->unk24, task->unk52, task->unk53);
+            setupGoodsPanel(task->unk22, task->unk24, task->unk52, task->unk53);
             data_021e5ca4 = -1;
             task->state   = 0x12C;
             break;
@@ -149,7 +149,7 @@ void tickFarmTask(void) {
             data_021e5cac = 0;
             data_021e5ca0 |= 0x8000;
             window = (struct Window *) getWindow(data_021e5c94);
-            func_020a8e04(data_021e5c94, window->x, 0x18, 0, 2);
+            setWindowRedrawRectWithSize(data_021e5c94, window->x, 0x18, 0, 2);
             task->state = 0x1F4;
             break;
         }
@@ -157,7 +157,7 @@ void tickFarmTask(void) {
             s32 i;
             struct Window *window;
 
-            if (func_020a8dcc(data_021e5c94) != 0) {
+            if (hasWindowFlag200(data_021e5c94) != 0) {
                 break;
             }
             i = 0;
@@ -170,16 +170,16 @@ void tickFarmTask(void) {
             }
             closeWindowAndClear(&data_021e5c90);
             window = (struct Window *) getWindow(data_021e5c88);
-            func_020a8e04(data_021e5c88, window->x, 0x18, 0, 2);
+            setWindowRedrawRectWithSize(data_021e5c88, window->x, 0x18, 0, 2);
             task->state++;
             break;
         }
         case 0x1F5:
-            if (func_020a8dcc(data_021e5c88) != 0) {
+            if (hasWindowFlag200(data_021e5c88) != 0) {
                 break;
             }
-            func_ov005_02289f1c();
-            func_ov005_022890f0();
+            freeGoodsPanelUi();
+            closeFarmStatusWindow();
             releaseGfxSlot(task->gfxSlot);
             releaseGfxSlot(task->unk52);
             releaseGfxSlot(task->unk53);
@@ -195,16 +195,16 @@ void tickFarmTask(void) {
                     newTask = createTask(askExitFarm, 0x10F);
                     break;
                 case 0xA:
-                    newTask = createTask(func_ov005_022929f4, 0x10F);
+                    newTask = createTask(tickFarmPagesReturnTask, 0x10F);
                     break;
                 case 0xB:
-                    newTask = createTask(func_ov005_02292750, 0x10F);
+                    newTask = createTask(tickFarmPickTask, 0x10F);
                     break;
                 case 0x14:
-                    newTask = createTask(func_ov005_022920f0, 0x10F);
+                    newTask = createTask(tickFarmDigimonInteractionTask, 0x10F);
                     break;
                 case 0x15:
-                    commandTask         = (struct FarmCommandTask *) createTask(func_020b3614, 0x10F);
+                    commandTask         = (struct FarmCommandTask *) createTask(tickFarmCommandTask, 0x10F);
                     commandTask->flags  = 0;
                     commandTask->sort   = 0;
                     commandTask->page   = 0;
@@ -213,18 +213,18 @@ void tickFarmTask(void) {
                     newTask             = (struct FarmTaskState *) commandTask;
                     break;
                 case 0x16:
-                    newTask = createTask(func_ov005_02291a34, 0x10F);
+                    newTask = createTask(tickDigiconvertTransitionTask, 0x10F);
                     break;
                 case 0x1E:
-                    newTask = createTask(func_ov005_02290df8, 0x10F);
+                    newTask = createTask(tickFarmEventMenuTask, 0x10F);
                     break;
                 case 0x1F:
-                    listTask        = (struct Task0228e23c *) createTask(func_ov005_0228e23c, 0x10F);
+                    listTask        = (struct Task0228e23c *) createTask(tickFarmGoodsListTask, 0x10F);
                     listTask->unk50 = 0;
                     newTask         = (struct FarmTaskState *) listTask;
                     break;
                 case 0x20:
-                    newTask = createTask(func_ov005_0228b19c, 0x10F);
+                    newTask = createTask(tickFarmGoodsRemovalTask, 0x10F);
                     break;
             }
             newTask->state = 0;
@@ -246,9 +246,9 @@ void tickFarmTask(void) {
                     task->state = 10000;
                 }
             } else {
-                task->gfxSlot = func_020aa220(0x3A, -1, 0);
-                task->unk52   = func_020a9da0(0x3B, -1, 0xE);
-                task->unk53   = func_020aa1a4(0x59, -1, 0xD);
+                task->gfxSlot = loadMainFontFileSlot(0x3A, -1, 0);
+                task->unk52   = loadSubFontFileBgA(0x3B, -1, 0xE);
+                task->unk53   = loadSubFontFileSlot(0x59, -1, 0xD);
                 task->state   = 0xC8;
             }
             break;
@@ -283,18 +283,18 @@ void tickFarmTask(void) {
             }
             data_021e5cc0 = 0;
             data_021e5cac = 0;
-            func_ov005_022890f0();
+            closeFarmStatusWindow();
             data_021e5ca0 |= 0x8000;
             freeTextBank();
             closeAllWindows();
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             freeMainSprites();
             freeSubSprites();
             endMainActorTask();
             endSubActorTask();
             stopSubMapTask();
             if (data_021e5c9c != 0xFFFF) {
-                func_0208577c(3, data_021e5c9c);
+                popMainVramToMark(3, data_021e5c9c);
             }
             task->state++;
             break;
@@ -327,12 +327,12 @@ void heapFreeBlock(void *block) {
 }
 
 /* convertUnicodeToSjis, which converts Unicode text into Shift JIS. */
-void func_020b2a04(char *dest, const u16 *src, u16 length) {
+void convertUnicodeStringToSjis(char *dest, const u16 *src, u16 length) {
     convertUnicodeToSjis(dest, src, length);
 }
 
-/* Raises the flag func_020b2990 takes: a callback of func_020b5f0c. */
-void func_020b29f0(void) {
+/* Raises the flag takeSendCompleteFlag takes: a callback of onWifiUserSend. */
+void raiseSendCompleteFlag(void) {
     data_021e5c70 = 1;
 }
 
@@ -347,8 +347,8 @@ void copyReceivedData(void *data, u32 size) {
     RECEIVE_BUFFER.received = 1;
 }
 
-/* Whether func_020b29f0 raised its flag since the last call, lowering it. */
-BOOL func_020b2990(void) {
+/* Whether raiseSendCompleteFlag raised its flag since the last call, lowering it. */
+BOOL takeSendCompleteFlag(void) {
     if (data_021e5c70 == 1) {
         data_021e5c70 = 0;
         return TRUE;
@@ -357,7 +357,7 @@ BOOL func_020b2990(void) {
 }
 
 /* Whether data came into the buffer since the last call, clearing the mark. */
-BOOL func_020b296c(void) {
+BOOL consumeReceivedData(void) {
     if (RECEIVE_BUFFER.received == 1) {
         RECEIVE_BUFFER.received = 0;
         return TRUE;

@@ -20,7 +20,7 @@
 #include "nitro/gx.h"
 
 /* Clears the main screen's map layers and loads its map file and layers. */
-void func_ov000_021feb6c(u16 map) {
+void loadMainMapLayers(u16 map) {
     char path[64];
     const struct MapFileNames *filesA;
     const struct MapFileNames *filesB;
@@ -52,7 +52,7 @@ void func_ov000_021feb6c(u16 map) {
     data_ov000_0220d8b4         = NULL;
     data_021ab7b0               = NULL;
     joinPath(path, data_ov000_02206838, data_ov000_02209ba0[map]);
-    func_02043fc4(&data_021ab7b0, path);
+    loadCompressedGfxAtFront(&data_021ab7b0, path);
     if (((struct MapFileData *) data_021ab7b0)->layers[0].unkA != 0 ||
         ((struct MapFileData *) data_021ab7b0)->layers[1].unkA != 0 ||
         ((struct MapFileData *) data_021ab7b0)->layers[2].unkA != 0) {
@@ -103,17 +103,17 @@ void func_ov000_021feb6c(u16 map) {
     if (filesA != NULL) {
         if (filesA->palette != NULL) {
             joinPath(path, data_ov000_02206844, filesA->palette);
-            func_02043e9c(&data_ov000_0220d8d0, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8d0, path);
             data_ov000_0220d890 = data_ov000_0220d8d0.palette;
         }
         if (filesA->chars != NULL) {
             joinPath(path, data_ov000_02206850, filesA->chars);
-            func_02043e9c(&data_ov000_0220d8d0.chars, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8d0.chars, path);
             data_ov000_0220d894 = data_ov000_0220d8d0.chars;
         }
         if (filesA->screen != NULL) {
             joinPath(path, data_ov000_0220685c, filesA->screen);
-            func_02043fc4(&data_ov000_0220d8d0.screen, path);
+            loadCompressedGfxAtFront(&data_ov000_0220d8d0.screen, path);
             data_ov000_0220d884         = data_ov000_0220d8d0.screen;
             data_ov000_0220d884->width  = (u16) ((u32) data_ov000_0220d884->width >> 3);
             data_ov000_0220d884->height = (u16) ((u32) data_ov000_0220d884->height >> 3);
@@ -122,17 +122,17 @@ void func_ov000_021feb6c(u16 map) {
     if (filesB != NULL) {
         if (filesB->palette != NULL) {
             joinPath(path, data_ov000_02206868, filesB->palette);
-            func_02043e9c(&data_ov000_0220d8f4, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8f4, path);
             data_ov000_0220d87c = data_ov000_0220d8f4.palette;
         }
         if (filesB->chars != NULL) {
             joinPath(path, data_ov000_02206874, filesB->chars);
-            func_02043e9c(&data_ov000_0220d8f4.chars, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8f4.chars, path);
             data_ov000_0220d880 = data_ov000_0220d8f4.chars;
         }
         if (filesB->screen != NULL) {
             joinPath(path, data_ov000_02206880, filesB->screen);
-            func_02043fc4(&data_ov000_0220d8f4.screen, path);
+            loadCompressedGfxAtFront(&data_ov000_0220d8f4.screen, path);
             data_ov000_0220d878         = data_ov000_0220d8f4.screen;
             data_ov000_0220d878->width  = (u16) ((u32) data_ov000_0220d878->width >> 3);
             data_ov000_0220d878->height = (u16) ((u32) data_ov000_0220d878->height >> 3);
@@ -143,26 +143,26 @@ void func_ov000_021feb6c(u16 map) {
     }
     if (filesC->palette != NULL) {
         joinPath(path, data_ov000_0220688c, filesC->palette);
-        func_02043e9c(&data_ov000_0220d8b8, path);
+        loadCompressedGfxAtEnd(&data_ov000_0220d8b8, path);
         data_ov000_0220d888 = data_ov000_0220d8b8.palette;
     }
     if (filesC->chars != NULL) {
         joinPath(path, data_ov000_02206898, filesC->chars);
-        func_02043e9c(&data_ov000_0220d8b8.chars, path);
+        loadCompressedGfxAtEnd(&data_ov000_0220d8b8.chars, path);
         data_ov000_0220d874 = data_ov000_0220d8b8.chars;
     }
     if (filesC->screen == NULL) {
         return;
     }
     joinPath(path, data_ov000_022068a4, filesC->screen);
-    func_02043fc4(&data_ov000_0220d8b8.screen, path);
+    loadCompressedGfxAtFront(&data_ov000_0220d8b8.screen, path);
     data_ov000_0220d8b4         = data_ov000_0220d8b8.screen;
     data_ov000_0220d8b4->width  = (u16) ((u32) data_ov000_0220d8b4->width >> 3);
     data_ov000_0220d8b4->height = (u16) ((u32) data_ov000_0220d8b4->height >> 3);
 }
 
 /* Clears the sub screen's map layers and loads its map file and layers. */
-void func_ov000_021fe598(u16 map) {
+void loadSubMapLayers(u16 map) {
     char path[64];
     const struct MapFileNames *filesA;
     const struct MapFileNames *filesB;
@@ -194,7 +194,7 @@ void func_ov000_021fe598(u16 map) {
     data_ov000_0220d870         = NULL;
     data_021ab7a8               = NULL;
     joinPath(path, data_ov000_022067c0, data_ov000_02209ba0[map]);
-    func_02043fc4(&data_021ab7a8, path);
+    loadCompressedGfxAtFront(&data_021ab7a8, path);
     if (((struct MapFileData *) data_021ab7a8)->layers[0].unkA != 0 ||
         ((struct MapFileData *) data_021ab7a8)->layers[1].unkA != 0 ||
         ((struct MapFileData *) data_021ab7a8)->layers[2].unkA != 0) {
@@ -245,17 +245,17 @@ void func_ov000_021fe598(u16 map) {
     if (filesA != NULL) {
         if (filesA->palette != NULL) {
             joinPath(path, data_ov000_022067cc, filesA->palette);
-            func_02043e9c(&data_ov000_0220d8e8, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8e8, path);
             data_ov000_0220d898 = data_ov000_0220d8e8.palette;
         }
         if (filesA->chars != NULL) {
             joinPath(path, data_ov000_022067d8, filesA->chars);
-            func_02043e9c(&data_ov000_0220d8e8.chars, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8e8.chars, path);
             data_ov000_0220d88c = data_ov000_0220d8e8.chars;
         }
         if (filesA->screen != NULL) {
             joinPath(path, data_ov000_022067e4, filesA->screen);
-            func_02043fc4(&data_ov000_0220d8e8.screen, path);
+            loadCompressedGfxAtFront(&data_ov000_0220d8e8.screen, path);
             data_ov000_0220d89c         = data_ov000_0220d8e8.screen;
             data_ov000_0220d89c->width  = (u16) ((u32) data_ov000_0220d89c->width >> 3);
             data_ov000_0220d89c->height = (u16) ((u32) data_ov000_0220d89c->height >> 3);
@@ -264,17 +264,17 @@ void func_ov000_021fe598(u16 map) {
     if (filesB != NULL) {
         if (filesB->palette != NULL) {
             joinPath(path, data_ov000_022067f0, filesB->palette);
-            func_02043e9c(&data_ov000_0220d8dc, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8dc, path);
             data_ov000_0220d8a0 = data_ov000_0220d8dc.palette;
         }
         if (filesB->chars != NULL) {
             joinPath(path, data_ov000_022067fc, filesB->chars);
-            func_02043e9c(&data_ov000_0220d8dc.chars, path);
+            loadCompressedGfxAtEnd(&data_ov000_0220d8dc.chars, path);
             data_ov000_0220d8a4 = data_ov000_0220d8dc.chars;
         }
         if (filesB->screen != NULL) {
             joinPath(path, data_ov000_02206808, filesB->screen);
-            func_02043fc4(&data_ov000_0220d8dc.screen, path);
+            loadCompressedGfxAtFront(&data_ov000_0220d8dc.screen, path);
             data_ov000_0220d8a8         = data_ov000_0220d8dc.screen;
             data_ov000_0220d8a8->width  = (u16) ((u32) data_ov000_0220d8a8->width >> 3);
             data_ov000_0220d8a8->height = (u16) ((u32) data_ov000_0220d8a8->height >> 3);
@@ -285,19 +285,19 @@ void func_ov000_021fe598(u16 map) {
     }
     if (filesC->palette != NULL) {
         joinPath(path, data_ov000_02206814, filesC->palette);
-        func_02043e9c(&data_ov000_0220d8c4, path);
+        loadCompressedGfxAtEnd(&data_ov000_0220d8c4, path);
         data_ov000_0220d8ac = data_ov000_0220d8c4.palette;
     }
     if (filesC->chars != NULL) {
         joinPath(path, data_ov000_02206820, filesC->chars);
-        func_02043e9c(&data_ov000_0220d8c4.chars, path);
+        loadCompressedGfxAtEnd(&data_ov000_0220d8c4.chars, path);
         data_ov000_0220d8b0 = data_ov000_0220d8c4.chars;
     }
     if (filesC->screen == NULL) {
         return;
     }
     joinPath(path, data_ov000_0220682c, filesC->screen);
-    func_02043fc4(&data_ov000_0220d8c4.screen, path);
+    loadCompressedGfxAtFront(&data_ov000_0220d8c4.screen, path);
     data_ov000_0220d870         = data_ov000_0220d8c4.screen;
     data_ov000_0220d870->width  = (u16) ((u32) data_ov000_0220d870->width >> 3);
     data_ov000_0220d870->height = (u16) ((u32) data_ov000_0220d870->height >> 3);
@@ -305,7 +305,7 @@ void func_ov000_021fe598(u16 map) {
 
 /* Uploads the main screen's map layers, characters and palettes, and frees
  * their files. */
-void func_ov000_021fe23c(void) {
+void uploadMainMapLayers(void) {
     struct VramCopy copy = {0};
 
     if (data_ov000_0220d894 != NULL) {
@@ -336,8 +336,8 @@ void func_ov000_021fe23c(void) {
         loadMainPalette(0, (u16) (data_ov000_0220d888->size >> 1), (s32) data_ov000_0220d888->data);
     }
     if (data_ov000_0220d884 != NULL) {
-        func_0204306c(data_ov000_0220d884->data, data_021afd68, 0, 0, MAIN_MAP_STATE.layerWidth[0],
-                      MAIN_MAP_STATE.layerHeight[0]);
+        copyWrappedMapLayerWindow(data_ov000_0220d884->data, data_021afd68, 0, 0, MAIN_MAP_STATE.layerWidth[0],
+                                  MAIN_MAP_STATE.layerHeight[0]);
         copy.src  = data_021afd68;
         copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
@@ -345,7 +345,8 @@ void func_ov000_021fe23c(void) {
     }
     if (data_ov000_0220d878 != NULL) {
         void *buffer = data_021b0d68;
-        func_0204306c(data_ov000_0220d878->data, buffer, 0, 0, MAIN_MAP_STATE.layerWidth[1], MAIN_MAP_STATE.layerHeight[1]);
+        copyWrappedMapLayerWindow(data_ov000_0220d878->data, buffer, 0, 0, MAIN_MAP_STATE.layerWidth[1],
+                                  MAIN_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
@@ -353,7 +354,8 @@ void func_ov000_021fe23c(void) {
     }
     if (data_ov000_0220d8b4 != NULL) {
         void *buffer = data_021b1d68;
-        func_0204306c(data_ov000_0220d8b4->data, buffer, 0, 0, MAIN_MAP_STATE.layerWidth[1], MAIN_MAP_STATE.layerHeight[1]);
+        copyWrappedMapLayerWindow(data_ov000_0220d8b4->data, buffer, 0, 0, MAIN_MAP_STATE.layerWidth[1],
+                                  MAIN_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2_GetBG1ScrPtr();
         copy.size = 0x1000;
@@ -387,7 +389,7 @@ void func_ov000_021fe23c(void) {
 
 /* Uploads the sub screen's map layers, characters and palettes, and frees
  * their files. */
-void func_ov000_021fdee0(void) {
+void uploadSubMapLayers(void) {
     struct VramCopy copy = {0};
 
     if (data_ov000_0220d88c != NULL) {
@@ -418,8 +420,8 @@ void func_ov000_021fdee0(void) {
         loadSubPalette(0, (u16) (data_ov000_0220d8ac->size >> 1), (s32) data_ov000_0220d8ac->data);
     }
     if (data_ov000_0220d89c != NULL) {
-        func_0204306c(data_ov000_0220d89c->data, data_021abd68, 0, 0, SUB_MAP_STATE.layerWidth[0],
-                      SUB_MAP_STATE.layerHeight[0]);
+        copyWrappedMapLayerWindow(data_ov000_0220d89c->data, data_021abd68, 0, 0, SUB_MAP_STATE.layerWidth[0],
+                                  SUB_MAP_STATE.layerHeight[0]);
         copy.src  = data_021abd68;
         copy.dest = (void *) G2S_GetBG2ScrPtr();
         copy.size = 0x1000;
@@ -427,7 +429,8 @@ void func_ov000_021fdee0(void) {
     }
     if (data_ov000_0220d8a8 != NULL) {
         void *buffer = data_021acd68;
-        func_0204306c(data_ov000_0220d8a8->data, buffer, 0, 0, SUB_MAP_STATE.layerWidth[1], SUB_MAP_STATE.layerHeight[1]);
+        copyWrappedMapLayerWindow(data_ov000_0220d8a8->data, buffer, 0, 0, SUB_MAP_STATE.layerWidth[1],
+                                  SUB_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2S_GetBG3ScrPtr();
         copy.size = 0x1000;
@@ -435,7 +438,8 @@ void func_ov000_021fdee0(void) {
     }
     if (data_ov000_0220d870 != NULL) {
         void *buffer = data_021add68;
-        func_0204306c(data_ov000_0220d870->data, buffer, 0, 0, SUB_MAP_STATE.layerWidth[2], SUB_MAP_STATE.layerHeight[2]);
+        copyWrappedMapLayerWindow(data_ov000_0220d870->data, buffer, 0, 0, SUB_MAP_STATE.layerWidth[2],
+                                  SUB_MAP_STATE.layerHeight[2]);
         copy.src  = buffer;
         copy.dest = (void *) G2S_GetBG1ScrPtr();
         copy.size = 0x1000;
@@ -472,7 +476,7 @@ void freeMainMap(void) {
     void *screen;
     void *map;
 
-    func_ov000_021fbec0();
+    stopMainMapScrollEffects();
     screen = data_ov000_0220d8d0.screen;
     if (screen != NULL) {
         heapFree(screen);
@@ -494,8 +498,8 @@ void freeMainMap(void) {
         data_021ab7b0 = NULL;
     }
     G2_BlendNone();
-    func_ov000_02200838();
-    func_ov000_02201f00();
+    freeMainMapCollisionBuffers();
+    freeMainMapFile();
     deleteMainActors();
     endAllMainMapSprites();
     freeMainSprites();
@@ -508,7 +512,7 @@ void freeSubMap(void) {
     void *screen;
     void *map;
 
-    func_ov000_021fbe88();
+    stopSubMapScrollEffects();
     screen = data_ov000_0220d8e8.screen;
     if (screen != NULL) {
         heapFree(screen);
@@ -530,8 +534,8 @@ void freeSubMap(void) {
         data_021ab7a8 = NULL;
     }
     G2S_BlendNone();
-    func_ov000_022007a8();
-    func_ov000_02201e40();
+    freeSubMapCollisionBuffers();
+    freeSubMapFile();
     deleteSubActors();
     endAllSubMapSprites();
     freeSubSprites();

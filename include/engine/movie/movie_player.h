@@ -25,7 +25,7 @@ void clearMainScreen(void);
 void stopMovie(void);
 void initMovieBufferPointer(void);
 void playMovie(s32 movie, u16 first, u16 last, s32 loops);
-void func_0203e2d4(void);
+void freeMovieFrameGraphics(void);
 void loadMovieFiles(u16 movie);
 void startMovieTask(s32 movie, u16 first, u16 last, s32 loops);
 void freeMovieTask(void);

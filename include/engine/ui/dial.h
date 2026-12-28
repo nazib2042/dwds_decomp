@@ -47,16 +47,16 @@ struct DialTask {
     /* 0x3F */ u8 unk3F;
 };
 
-s16 func_02043498(struct DialTask *dial);
-s16 func_02043274(s32 x, s32 y);
-void func_020433f4(s32 id, s32 delta);
-void func_0204306c(u16 *src, u16 *dst, s32 x, s32 y, u16 width, u16 height);
+s16 getNearestDialPosition(struct DialTask *dial);
+s16 getDirectionAngle(s32 x, s32 y);
+void turnDial(s32 id, s32 delta);
+void copyWrappedMapLayerWindow(u16 *src, u16 *dst, s32 x, s32 y, u16 width, u16 height);
 void getSubMapView(s32 *x, s32 *y, u16 *width, u16 *height);
 void getMainMapView(s32 *x, s32 *y, u16 *width, u16 *height);
 void endDialTask(s32 id);
 struct DialTask *findDial(s32 id);
 s16 getDialValue(s32 id);
-struct DialTask *func_02043558(s32 id);
+struct DialTask *getDial(s32 id);
 void closeDial(s32 id);
 void setDialValue(s32 id, s16 value);
 void updateDial(struct DialTask *dial);

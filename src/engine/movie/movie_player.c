@@ -26,7 +26,7 @@ void initMovieBufferPointer(void) {
 
 /* Plays a movie's frames from first to last, loops times (-1 for ever). */
 void playMovie(s32 movie, u16 first, u16 last, s32 loops) {
-    func_020a3454(3);
+    setupDisplayModeScreens(3);
     startMovieTask(movie, first, last, loops);
     loadMovieFiles(movie);
 }
@@ -143,13 +143,13 @@ void loadMovieFiles(u16 movie) {
 }
 
 /* Frees the movie's last frame graphics. */
-void func_0203e2d4(void) {
+void freeMovieFrameGraphics(void) {
     struct ScreenCopy copy;
 
     /* match depends on the call through an old-style function pointer:
      * setup.h's u16 size would truncate the size it is given. */
     if (MOVIE_GFX->chars != NULL) {
-        ((void (*)()) func_0204448c)(0, MOVIE_GFX->chars, 0, ((struct CharacterData *) MOVIE_GFX->chars)->size);
+        ((void (*)()) copyBgScreenData)(0, MOVIE_GFX->chars, 0, ((struct CharacterData *) MOVIE_GFX->chars)->size);
     }
     if (MOVIE_GFX->palette != NULL) {
         loadBgPalette(0, MOVIE_GFX->palette);
@@ -313,7 +313,7 @@ void tickMovie(void) {
 
     switch (task->state) {
         case 0xFF:
-            func_0203e2d4();
+            freeMovieFrameGraphics();
             task->state = 0;
             return;
         case 0:
@@ -348,9 +348,9 @@ void tickMovie(void) {
         case 3:
             NNS_G2dGetUnpackedCharacterData(MOVIE_GFX->charFile, &data_021a3354);
             if (MOVIE_GFX->chars != NULL) {
-                /* match depends on the old-style call as in func_0203e2d4:
+                /* match depends on the old-style call as in freeMovieFrameGraphics:
                  * setup.h's u16 size would truncate the size given. */
-                ((void (*)()) func_0204448c)(0, MOVIE_GFX->chars, 0, ((struct CharacterData *) MOVIE_GFX->chars)->size);
+                ((void (*)()) copyBgScreenData)(0, MOVIE_GFX->chars, 0, ((struct CharacterData *) MOVIE_GFX->chars)->size);
             }
             task->frame++;
             if (task->hasNext) {

@@ -12,11 +12,11 @@
 #include "field/map/map_task_end.h"
 #include "types.h"
 
-void func_ov000_021fd41c(void);
+void updateMainMapScroll(void);
 
 /* Updates the main screen's map scroll from its leader and its layers' scroll
  * from their map file. */
-void func_ov000_021fd41c(void) {
+void updateMainMapScroll(void) {
     struct Actor *actor;
     s16 x;
     s16 y;
@@ -170,7 +170,7 @@ void func_ov000_021fd41c(void) {
 /* match depends on reading the map file's layered values into s32 locals. */
 /* Updates the sub screen's map scroll from its leader and its layers' scroll
  * from their map file. */
-void func_ov000_021fcb90(void) {
+void updateSubMapScroll(void) {
     struct Actor *actor;
     s16 x;
     s16 y;
@@ -347,7 +347,7 @@ void tickMainMap(void) {
     if (data_021ab7b0 == NULL) {
         return;
     }
-    func_ov000_021fd41c();
+    updateMainMapScroll();
     pX0    = &MAIN_MAP_STATE.layerX[0].part.whole;
     pY0    = &MAIN_MAP_STATE.layerY[0].part.whole;
     pX1    = &MAIN_MAP_STATE.layerX[1].part.whole;
@@ -450,8 +450,9 @@ void tickMainMap(void) {
         }
     }
     if (data_ov000_0220d884 != NULL) {
-        func_0204306c(data_ov000_0220d884->data, data_021afd68, MAIN_MAP_STATE.layerX[0].part.whole >> 3,
-                      MAIN_MAP_STATE.layerY[0].part.whole >> 3, MAIN_MAP_STATE.layerWidth[0], MAIN_MAP_STATE.layerHeight[0]);
+        copyWrappedMapLayerWindow(data_ov000_0220d884->data, data_021afd68, MAIN_MAP_STATE.layerX[0].part.whole >> 3,
+                                  MAIN_MAP_STATE.layerY[0].part.whole >> 3, MAIN_MAP_STATE.layerWidth[0],
+                                  MAIN_MAP_STATE.layerHeight[0]);
         copy.src  = data_021afd68;
         copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
@@ -461,8 +462,9 @@ void tickMainMap(void) {
     if (data_ov000_0220d878 != NULL) {
         void *buffer = data_021b0d68;
 
-        func_0204306c(data_ov000_0220d878->data, buffer, MAIN_MAP_STATE.layerX[1].part.whole >> 3,
-                      MAIN_MAP_STATE.layerY[1].part.whole >> 3, MAIN_MAP_STATE.layerWidth[1], MAIN_MAP_STATE.layerHeight[1]);
+        copyWrappedMapLayerWindow(data_ov000_0220d878->data, buffer, MAIN_MAP_STATE.layerX[1].part.whole >> 3,
+                                  MAIN_MAP_STATE.layerY[1].part.whole >> 3, MAIN_MAP_STATE.layerWidth[1],
+                                  MAIN_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
@@ -472,8 +474,9 @@ void tickMainMap(void) {
     if (data_ov000_0220d8b4 != NULL) {
         void *buffer = data_021b1d68;
 
-        func_0204306c(data_ov000_0220d8b4->data, buffer, MAIN_MAP_STATE.layerX[2].part.whole >> 3,
-                      MAIN_MAP_STATE.layerY[2].part.whole >> 3, MAIN_MAP_STATE.layerWidth[2], MAIN_MAP_STATE.layerHeight[2]);
+        copyWrappedMapLayerWindow(data_ov000_0220d8b4->data, buffer, MAIN_MAP_STATE.layerX[2].part.whole >> 3,
+                                  MAIN_MAP_STATE.layerY[2].part.whole >> 3, MAIN_MAP_STATE.layerWidth[2],
+                                  MAIN_MAP_STATE.layerHeight[2]);
         copy.src  = buffer;
         copy.dest = (void *) G2_GetBG1ScrPtr();
         copy.size = 0x1000;

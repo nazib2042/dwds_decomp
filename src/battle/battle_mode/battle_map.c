@@ -18,11 +18,11 @@
 
 /* Sets the map's scroll back to the start and starts its task, closes the
  * debug print and sets both screens' background offsets to 0. */
-void func_ov002_0222c318(void) {
+void startBattleMapScroll(void) {
     resetMapScroll();
     startMapScrollTask();
     closeDebugPrint();
-    func_020a3454(0);
+    setupDisplayModeScreens(0);
     setSubBgOffset(0, 0, 0);
     setSubBgOffset(1, 0, 0);
     setSubBgOffset(2, 0, 0);
@@ -35,11 +35,11 @@ void func_ov002_0222c318(void) {
 
 /* Loads the battle map's files and layers and sets the scroll's start. */
 void loadBattleMap(s32 map, s16 x, s16 y) {
-    func_ov002_0222be1c(map);
+    loadBattleMapData(map);
     BATTLE_MAP_SCROLL.x[0].part.whole = x;
     BATTLE_MAP_SCROLL.y[0].part.whole = y;
     BATTLE_MAP_SCROLL.y[1].part.whole = y;
-    func_ov002_0222bac8();
+    uploadBattleMapGraphics();
 }
 
 /* Starts the battle map's scroll task, which frees the map when it ends. */
@@ -47,13 +47,13 @@ void startMapScrollTask(void) {
     struct Task *task = createTask(tickMapScrollTask, 0x116);
 
     BATTLE_MAP_SCROLL.taskId              = getTaskId(task);
-    task->onEnd                           = func_ov002_0222b86c;
+    task->onEnd                           = freeBattleMap;
     ((struct MapScrollTask *) task)->step = 0;
 }
 
 /* Loads a battle map's two screens' files, the layers' animation and character
  * files, and clears the map's state. */
-void func_ov002_0222be1c(s32 map) {
+void loadBattleMapData(s32 map) {
     /* match depends on the order of these declarations and the order the
      * map's state is cleared: both set the registers the file setup uses. */
     const struct BattleMapFiles *files;
@@ -84,20 +84,20 @@ void func_ov002_0222be1c(s32 map) {
     if (files != NULL) {
         if (files->palette != NULL) {
             joinPath(path, data_ov002_02256f80, files->palette);
-            func_02043e9c(&data_ov002_0225a780, path);
+            loadCompressedGfxAtEnd(&data_ov002_0225a780, path);
             NNS_G2dGetUnpackedPaletteData(data_ov002_0225a780.paletteFile, &data_ov002_0225a780.palette);
             getPaletteSize((s32) data_ov002_0225a780.paletteFile, data_ov002_0225a780.palette);
             data_ov002_0225a778 = data_ov002_0225a780.palette;
         }
         if (files->chars != NULL) {
             joinPath(path, data_ov002_02256f8c, files->chars);
-            func_02043e9c(&data_ov002_0225a780.charFile, path);
+            loadCompressedGfxAtEnd(&data_ov002_0225a780.charFile, path);
             NNS_G2dGetUnpackedBGCharacterData(data_ov002_0225a780.charFile, &data_ov002_0225a780.chars);
             data_ov002_0225a764 = data_ov002_0225a780.chars;
         }
         if (files->screen != NULL) {
             joinPath(path, data_ov002_02256f98, files->screen);
-            func_02043fc4(&data_ov002_0225a780.screenFile, path);
+            loadCompressedGfxAtFront(&data_ov002_0225a780.screenFile, path);
             NNS_G2dGetUnpackedScreenData(data_ov002_0225a780.screenFile, &data_ov002_0225a780.screen);
             data_ov002_0225a774         = data_ov002_0225a780.screen;
             data_ov002_0225a774->width  = (u16) ((u32) data_ov002_0225a774->width >> 3);
@@ -113,11 +113,11 @@ void func_ov002_0222be1c(s32 map) {
             data_021ab8e8[i].frame     = 0xFFFF;
             if (layerFiles[i].anim != NULL) {
                 joinPath(path, data_ov002_02256fa4, layerFiles[i].anim);
-                func_02043fc4(&data_021ab8e8[i].anim, path);
+                loadCompressedGfxAtFront(&data_021ab8e8[i].anim, path);
             }
             if (layerFiles[i].chars != NULL) {
                 joinPath(path, data_ov002_02256fb0, layerFiles[i].chars);
-                func_02043fc4(&data_021ab8e8[i].charsFile, path);
+                loadCompressedGfxAtFront(&data_021ab8e8[i].charsFile, path);
                 NNS_G2dGetUnpackedBGCharacterData(data_021ab8e8[i].charsFile, &data_021ab8e8[i].chars);
             }
         }
@@ -125,19 +125,19 @@ void func_ov002_0222be1c(s32 map) {
     if (secondFiles != NULL) {
         if (secondFiles->palette != NULL) {
             joinPath(path, data_ov002_02256fbc, secondFiles->palette);
-            func_02043e9c(&data_ov002_0225a798, path);
+            loadCompressedGfxAtEnd(&data_ov002_0225a798, path);
             NNS_G2dGetUnpackedPaletteData(data_ov002_0225a798.paletteFile, &data_ov002_0225a798.palette);
             data_ov002_0225a76c = data_ov002_0225a798.palette;
         }
         if (secondFiles->chars != NULL) {
             joinPath(path, data_ov002_02256fc8, secondFiles->chars);
-            func_02043e9c(&data_ov002_0225a798.charFile, path);
+            loadCompressedGfxAtEnd(&data_ov002_0225a798.charFile, path);
             NNS_G2dGetUnpackedBGCharacterData(data_ov002_0225a798.charFile, &data_ov002_0225a798.chars);
             data_ov002_0225a77c = data_ov002_0225a798.chars;
         }
         if (secondFiles->screen != NULL) {
             joinPath(path, data_ov002_02256fd4, secondFiles->screen);
-            func_02043fc4(&data_ov002_0225a798.screenFile, path);
+            loadCompressedGfxAtFront(&data_ov002_0225a798.screenFile, path);
             NNS_G2dGetUnpackedScreenData(data_ov002_0225a798.screenFile, &data_ov002_0225a798.screen);
             data_ov002_0225a768         = data_ov002_0225a798.screen;
             data_ov002_0225a768->width  = (u16) ((u32) data_ov002_0225a768->width >> 3);
@@ -153,11 +153,11 @@ void func_ov002_0222be1c(s32 map) {
             data_021ab868[i].frame     = 0xFFFF;
             if (secondLayerFiles[i].anim != NULL) {
                 joinPath(path, data_ov002_02256fe0, secondLayerFiles[i].anim);
-                func_02043fc4(&data_021ab868[i].anim, path);
+                loadCompressedGfxAtFront(&data_021ab868[i].anim, path);
             }
             if (secondLayerFiles[i].chars != NULL) {
                 joinPath(path, data_ov002_02256fec, secondLayerFiles[i].chars);
-                func_02043fc4(&data_021ab868[i].charsFile, path);
+                loadCompressedGfxAtFront(&data_021ab868[i].charsFile, path);
                 NNS_G2dGetUnpackedBGCharacterData(data_021ab868[i].charsFile, &data_021ab868[i].chars);
             }
         }
@@ -166,20 +166,20 @@ void func_ov002_0222be1c(s32 map) {
 
 /* Uploads the map's palettes, characters and screens, rearranges the screens'
  * tiles and frees their files. */
-void func_ov002_0222bac8(void) {
+void uploadBattleMapGraphics(void) {
     struct VramCopy copy = {0};
     struct ScreenData *screen;
     s32 scale;
 
     if (data_ov002_0225a764 != NULL) {
-        func_0204448c(3, (struct BgGraphics *) data_ov002_0225a764, 0, data_ov002_0225a764->size);
+        copyBgScreenData(3, (struct BgGraphics *) data_ov002_0225a764, 0, data_ov002_0225a764->size);
         if (data_ov002_0225a780.charFile != NULL) {
             freeLater(data_ov002_0225a780.charFile);
             data_ov002_0225a780.charFile = NULL;
         }
     }
     if (data_ov002_0225a77c != NULL) {
-        func_0204448c(2, (struct BgGraphics *) data_ov002_0225a77c, 0, data_ov002_0225a77c->size);
+        copyBgScreenData(2, (struct BgGraphics *) data_ov002_0225a77c, 0, data_ov002_0225a77c->size);
         if (data_ov002_0225a798.charFile != NULL) {
             freeLater(data_ov002_0225a798.charFile);
             data_ov002_0225a798.charFile = NULL;
@@ -209,7 +209,7 @@ void func_ov002_0222bac8(void) {
         screen                      = data_ov002_0225a774;
         BATTLE_MAP_SCROLL.width[0]  = screen->width;
         BATTLE_MAP_SCROLL.height[0] = 0x20;
-        func_0204306c(screen->data, data_021afd68, 0, 0, BATTLE_MAP_SCROLL.width[0], BATTLE_MAP_SCROLL.height[0]);
+        copyWrappedMapLayerWindow(screen->data, data_021afd68, 0, 0, BATTLE_MAP_SCROLL.width[0], BATTLE_MAP_SCROLL.height[0]);
         copy.src  = data_021afd68;
         copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
@@ -228,7 +228,7 @@ void func_ov002_0222bac8(void) {
         BATTLE_MAP_SCROLL.height[1] = 0x20;
         scale = _s32_div_f(BATTLE_MAP_SCROLL.x[0].part.whole * 1000, BATTLE_MAP_SCROLL.width[0] * 8 - 256);
         BATTLE_MAP_SCROLL.x[1].part.whole = (u32) (scale * (BATTLE_MAP_SCROLL.width[1] * 8 - 256)) / 1000;
-        func_0204306c(screen->data, buffer, 0, 0, BATTLE_MAP_SCROLL.width[1], BATTLE_MAP_SCROLL.height[1]);
+        copyWrappedMapLayerWindow(screen->data, buffer, 0, 0, BATTLE_MAP_SCROLL.width[1], BATTLE_MAP_SCROLL.height[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;

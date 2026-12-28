@@ -92,7 +92,7 @@ void drawNumberDisplays(void) {
             continue;
         }
         display->flags &= ~PANEL_CHANGED;
-        func_020a8a98(display->window, display->x, display->y, 6, 10, 0);
+        fillWindowMap24(display->window, display->x, display->y, 6, 10, 0);
 
         if (display->images[0].width != 0 && display->images[0].height != 0) {
             freeWindowImage(&display->images[0]);
@@ -108,13 +108,13 @@ void drawNumberDisplays(void) {
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(value, countDigits(value), buffer + 1, 0);
             if (negative) {
-                func_020a5818();
+                setTextFlag400();
                 buffer[0] = 0x18;
             } else {
-                func_020a58a8();
+                setTextFlag20();
                 buffer[0] = 0x17;
             }
-            func_0204c77c(buffer);
+            findTextTerminator(buffer);
             image         = &display->images[0];
             image->bg     = display->unkE;
             image->tiles  = (s16) (display->unk10 + 0x11);
@@ -124,13 +124,13 @@ void drawNumberDisplays(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = display->unk14 | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 9999);
-            func_020a5bbc(image, display->x, display->y, display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 9999);
+            drawWindowPictureBg2(image, display->x, display->y, display->window);
             if (negative) {
-                func_020a5800();
+                clearTextFlag400();
             } else {
-                func_020a5890();
+                clearTextFlag20();
             }
         }
 
@@ -148,13 +148,13 @@ void drawNumberDisplays(void) {
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(value, countDigits(value), buffer + 1, 0);
             if (negative) {
-                func_020a5818();
+                setTextFlag400();
                 buffer[0] = 0x18;
             } else {
-                func_020a58a8();
+                setTextFlag20();
                 buffer[0] = 0x17;
             }
-            func_0204c730(buffer);
+            countTextLengthUpTo16(buffer);
             image         = &display->images[1];
             image->bg     = display->unkE;
             image->tiles  = (s16) (display->unk10 + 0x19);
@@ -164,13 +164,13 @@ void drawNumberDisplays(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = display->unk14 | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 9999);
-            func_020a5bbc(image, display->x, (s16) (display->y + 2), display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 9999);
+            drawWindowPictureBg2(image, display->x, (s16) (display->y + 2), display->window);
             if (negative) {
-                func_020a5800();
+                clearTextFlag400();
             } else {
-                func_020a5890();
+                clearTextFlag20();
             }
         }
 
@@ -188,13 +188,13 @@ void drawNumberDisplays(void) {
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(value, countDigits(value), buffer + 1, 0);
             if (negative) {
-                func_020a5818();
+                setTextFlag400();
                 buffer[0] = 0x18;
             } else {
-                func_020a58a8();
+                setTextFlag20();
                 buffer[0] = 0x17;
             }
-            func_0204c730(buffer);
+            countTextLengthUpTo16(buffer);
             image         = &display->images[2];
             image->bg     = display->unkE;
             image->tiles  = (s16) (display->unk10 + 0x21);
@@ -204,13 +204,13 @@ void drawNumberDisplays(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = display->unk14 | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 9999);
-            func_020a5bbc(image, display->x, (s16) (display->y + 4), display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 9999);
+            drawWindowPictureBg2(image, display->x, (s16) (display->y + 4), display->window);
             if (negative) {
-                func_020a5800();
+                clearTextFlag400();
             } else {
-                func_020a5890();
+                clearTextFlag20();
             }
         }
 
@@ -228,13 +228,13 @@ void drawNumberDisplays(void) {
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(value, countDigits(value), buffer + 1, 0);
             if (negative) {
-                func_020a5818();
+                setTextFlag400();
                 buffer[0] = 0x18;
             } else {
-                func_020a58a8();
+                setTextFlag20();
                 buffer[0] = 0x17;
             }
-            func_0204c730(buffer);
+            countTextLengthUpTo16(buffer);
             image         = &display->images[3];
             image->bg     = display->unkE;
             image->tiles  = (s16) (display->unk10 + 0x29);
@@ -244,13 +244,13 @@ void drawNumberDisplays(void) {
             image->pixels = allocVramTransferData(0x100);
             image->map    = allocVramTransferData(0x10);
             image->flags  = display->unk14 | 8;
-            func_020a6b10(image);
-            func_020a5338(image, buffer, 0, 9999);
-            func_020a5bbc(image, display->x, (s16) (display->y + 6), display->window);
+            initTextCanvas(image);
+            printTextToCanvas(image, buffer, 0, 9999);
+            drawWindowPictureBg2(image, display->x, (s16) (display->y + 6), display->window);
             if (negative) {
-                func_020a5800();
+                clearTextFlag400();
             } else {
-                func_020a5890();
+                clearTextFlag20();
             }
         }
     }

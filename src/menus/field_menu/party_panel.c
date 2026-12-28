@@ -21,7 +21,7 @@
 #include "menus/field_menu/field_menu.h"
 #include "menus/field_menu/panel.h"
 
-/* What func_020499b4 opens a party panel with. */
+/* What openPartyPanel opens a party panel with. */
 struct Params020499b4 {
     /* 0x00 */ u8 window;
     /* 0x02 */ s16 x;
@@ -37,7 +37,7 @@ struct Params020499b4 {
     /* 0x1A */ u16 screenFlags;
 };
 
-/* struct PartyPanel's fields as func_020499b4 and func_02049fc4 use them. */
+/* struct PartyPanel's fields as openPartyPanel and openFieldMenuPanels use them. */
 struct PartyPanelFields {
     /* 0x000 */ u8 window;
     /* 0x001 */ u8 flags;
@@ -71,10 +71,10 @@ struct FieldMenuWorkImages {
 };
 
 /* Opens the party panels of the first three Digimon of party slots 0 to 4
- * and of the three Digimon of slots 5 to 7 (func_02048eb4), and draws the
+ * and of the three Digimon of slots 5 to 7 (openPanel), and draws the
  * save's money and food and the text of data_021e0bf8's event script in the
  * work's three images. */
-void func_02049fc4(struct FieldMenuTask *task) {
+void openFieldMenuPanels(struct FieldMenuTask *task) {
     struct Params020499b4 params;
     struct Params02048eb4 panelParams;
     struct WindowImage *image;
@@ -87,7 +87,7 @@ void func_02049fc4(struct FieldMenuTask *task) {
     params.bg            = 2;
     params.screenFlags   = PANEL_ON_SUB_SCREEN;
     params.priority      = 2;
-    digimon              = getDigimon(func_020a11e0(0));
+    digimon              = getDigimon(getActivePartyDigimonId(0));
     if (digimon != NULL) {
         params.digimon        = digimon;
         params.x              = 1;
@@ -96,9 +96,9 @@ void func_02049fc4(struct FieldMenuTask *task) {
         params.iconPalette    = 1;
         params.sprite1Palette = 2;
         params.tiles          = 0;
-        func_020499b4(0, &params);
+        openPartyPanel(0, &params);
     }
-    digimon = getDigimon(func_020a11e0(1));
+    digimon = getDigimon(getActivePartyDigimonId(1));
     if (digimon != NULL) {
         params.digimon        = digimon;
         params.x              = 1;
@@ -107,9 +107,9 @@ void func_02049fc4(struct FieldMenuTask *task) {
         params.iconPalette    = 4;
         params.sprite1Palette = 5;
         params.tiles          = 0x29;
-        func_020499b4(1, &params);
+        openPartyPanel(1, &params);
     }
-    digimon = getDigimon(func_020a11e0(2));
+    digimon = getDigimon(getActivePartyDigimonId(2));
     if (digimon != NULL) {
         params.digimon        = digimon;
         params.x              = 1;
@@ -118,42 +118,42 @@ void func_02049fc4(struct FieldMenuTask *task) {
         params.iconPalette    = 7;
         params.sprite1Palette = 8;
         params.tiles          = 0x52;
-        func_020499b4(2, &params);
+        openPartyPanel(2, &params);
     }
     panelParams.window      = task->unk28;
     panelParams.unkE        = 0xE;
     panelParams.unk12       = 2;
     panelParams.screenFlags = PANEL_ON_SUB_SCREEN;
     panelParams.unk10       = 2;
-    digimon                 = getDigimon(func_020a1188(0));
+    digimon                 = getDigimon(getReservePartyDigimonId(0));
     if (digimon != NULL) {
         panelParams.digimon = digimon;
         panelParams.x       = 0x15;
         panelParams.y       = 6;
         panelParams.unkC    = 0;
         panelParams.unk14   = 0x7B;
-        func_02048eb4(0, &panelParams);
+        openPanel(0, &panelParams);
     }
-    digimon = getDigimon(func_020a1188(1));
+    digimon = getDigimon(getReservePartyDigimonId(1));
     if (digimon != NULL) {
         panelParams.digimon = digimon;
         panelParams.x       = 0x15;
         panelParams.y       = 9;
         panelParams.unkC    = 3;
         panelParams.unk14   = 0x92;
-        func_02048eb4(1, &panelParams);
+        openPanel(1, &panelParams);
     }
-    digimon = getDigimon(func_020a1188(2));
+    digimon = getDigimon(getReservePartyDigimonId(2));
     if (digimon != NULL) {
         panelParams.digimon = digimon;
         panelParams.x       = 0x15;
         panelParams.y       = 0xC;
         panelParams.unkC    = 6;
         panelParams.unk14   = 0xA9;
-        func_02048eb4(2, &panelParams);
+        openPanel(2, &panelParams);
     }
-    func_020a5848();
-    func_020a8a98(task->unk28, 4, 0x13, 7, 2, 0);
+    setTextFlag80();
+    fillWindowMap24(task->unk28, 4, 0x13, 7, 2, 0);
     if (((struct FieldMenuWorkImages *) task->work)->images[0].width != 0 &&
         ((struct FieldMenuWorkImages *) task->work)->images[0].height != 0) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[0]);
@@ -170,10 +170,10 @@ void func_02049fc4(struct FieldMenuTask *task) {
     image->pixels = allocVramTransferData(0x1C0);
     image->map    = allocVramTransferData(0x1C);
     image->flags  = 0xB;
-    func_020a6b10(image);
-    func_020a5338(image, buffer, 0, 0x270F);
-    func_020a5bbc(image, 4, 0x13, task->unk28);
-    func_020a8a98(task->unk28, 5, 0x15, 6, 2, 0);
+    initTextCanvas(image);
+    printTextToCanvas(image, buffer, 0, 0x270F);
+    drawWindowPictureBg2(image, 4, 0x13, task->unk28);
+    fillWindowMap24(task->unk28, 5, 0x15, 6, 2, 0);
     if (((struct FieldMenuWorkImages *) task->work)->images[1].width != 0 &&
         ((struct FieldMenuWorkImages *) task->work)->images[1].height != 0) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[1]);
@@ -190,16 +190,16 @@ void func_02049fc4(struct FieldMenuTask *task) {
     image->pixels = allocVramTransferData(0x180);
     image->map    = allocVramTransferData(0x18);
     image->flags  = 0xB;
-    func_020a6b10(image);
-    func_020a5338(image, buffer, 0, 0x270F);
-    func_020a5bbc(image, 5, 0x15, task->unk28);
-    func_020a8a98(task->unk28, 0x16, 0x15, 9, 2, 0);
+    initTextCanvas(image);
+    printTextToCanvas(image, buffer, 0, 0x270F);
+    drawWindowPictureBg2(image, 5, 0x15, task->unk28);
+    fillWindowMap24(task->unk28, 0x16, 0x15, 9, 2, 0);
     if (((struct FieldMenuWorkImages *) task->work)->images[2].width != 0 &&
         ((struct FieldMenuWorkImages *) task->work)->images[2].height != 0) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[2]);
         memset(&((struct FieldMenuWorkImages *) task->work)->images[2], 0, sizeof(struct WindowImage));
     }
-    text          = func_0209fc30(data_021e0bf8.eventScript);
+    text          = getAreaNameById(data_021e0bf8.eventScript);
     image         = &((struct FieldMenuWorkImages *) task->work)->images[2];
     image->bg     = 2;
     image->tiles  = 0xE1;
@@ -209,10 +209,10 @@ void func_02049fc4(struct FieldMenuTask *task) {
     image->pixels = allocVramTransferData(image->width * image->height * 0x20);
     image->map    = allocVramTransferData(image->width * image->height * 2);
     image->flags  = 1;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, 0x16, 0x15, task->unk28);
-    func_020a5830();
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, 0x16, 0x15, task->unk28);
+    clearTextFlag80();
 }
 
 /* Frees every panel of both kinds. */
@@ -231,25 +231,25 @@ void closePanels(void) {
     closePanel(2);
 }
 
-/* Sets up slot `slot` of func_020aa29c with the files of background 0x61. */
-void func_02049f18(s8 slot, s32 unk1) {
+/* Sets up slot `slot` of loadSubGfxFileOnCurrentBg with the files of background 0x61. */
+void loadFieldMenuWindowGfx(s8 slot, s32 unk1) {
     data_021b4a08 = slot;
-    func_020aa29c(func_0204871c(0x61), slot, -1, unk1);
+    loadSubGfxFileOnCurrentBg(getBgGraphicsFiles(0x61), slot, -1, unk1);
 }
 
-/* Frees that slot, if one is set up (func_020a9610). */
-void func_02049edc(void) {
+/* Frees that slot, if one is set up (releaseFontSlot). */
+void unloadFieldMenuWindowGfx(void) {
     if (data_021b4a08 == -1) {
         return;
     }
-    func_020a9610(data_021b4a08);
+    releaseFontSlot(data_021b4a08);
     data_021b4a08 = -1;
 }
 
 /* Opens the field menu's window of kind index at (x, y): its graphics slot is
  * data_021b4a08 when flags's bit 0 is set, else data_021b4a0c. Returns its
  * window, or 0xFF. */
-u8 func_02049de8(s32 index, u16 flags, s16 x, s16 y) {
+u8 createFieldMenuWindow(s32 index, u16 flags, s16 x, s16 y) {
     struct WindowParams params;
 
     if (flags & 1) {
@@ -275,11 +275,11 @@ u8 func_02049de8(s32 index, u16 flags, s16 x, s16 y) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    return func_020a91c4(&params);
+    return createWindow(&params);
 }
 
 /* Opens a party panel from params, making its sprites and numbers. */
-void func_020499b4(s32 index, struct Params020499b4 *params) {
+void openPartyPanel(s32 index, struct Params020499b4 *params) {
     struct PartyPanelFields *panel = (struct PartyPanelFields *) &PARTY_PANELS[index];
     struct NumberSprite *number;
     struct Window *window;
@@ -311,11 +311,12 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
                                         (s16) ((window->y + (panel->y - 1)) * TILE_SIZE), panel->palette, 0);
         setSubSpriteBgPriority(panel->sprite, panel->priority);
         addSubSpriteFlags(panel->sprite, 0x10);
-        panel->sprite1 = func_020a0c00(0, (s16) ((window->x + (panel->x + 0xD)) * TILE_SIZE),
+        panel->sprite1 =
+            createSubDigimonIconSprite(0, (s16) ((window->x + (panel->x + 0xD)) * TILE_SIZE),
                                        (s16) ((window->y + (panel->y + 2)) * TILE_SIZE), panel->sprite1Palette, 0xFFFF);
         setSubSpriteBgPriority(panel->sprite1, panel->priority);
         addSubSpriteFlags(panel->sprite1, 0x10);
-        panel->sprite2 = createSubSprite(func_020a31c4(panel->digimon->species), (s16) ((window->x + panel->x) * TILE_SIZE),
+        panel->sprite2 = createSubSprite(getSpeciesUnkC(panel->digimon->species), (s16) ((window->x + panel->x) * TILE_SIZE),
                                          (s16) ((window->y + panel->y) * TILE_SIZE), panel->iconPalette, 0);
         /* match depends on setting sprite1's priority and flags again here:
          * the original does, not sprite2's. */
@@ -326,11 +327,12 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
                                          (s16) ((window->y + (panel->y - 1)) * TILE_SIZE), panel->palette, 0);
         setMainSpriteBgPriority(panel->sprite, panel->priority);
         addMainSpriteFlags(panel->sprite, 0x10);
-        panel->sprite1 = func_020a0c88(0, (s16) ((window->x + (panel->x + 0xD)) * TILE_SIZE),
-                                       (s16) ((window->y + (panel->y + 2)) * TILE_SIZE), panel->sprite1Palette, 0xFFFF);
+        panel->sprite1 =
+            createMainDigimonIconSprite(0, (s16) ((window->x + (panel->x + 0xD)) * TILE_SIZE),
+                                        (s16) ((window->y + (panel->y + 2)) * TILE_SIZE), panel->sprite1Palette, 0xFFFF);
         setMainSpriteBgPriority(panel->sprite1, panel->priority);
         addMainSpriteFlags(panel->sprite1, 0x10);
-        panel->sprite2 = createSubSprite(func_020a31c4(panel->digimon->species), (s16) ((window->x + panel->x) * TILE_SIZE),
+        panel->sprite2 = createSubSprite(getSpeciesUnkC(panel->digimon->species), (s16) ((window->x + panel->x) * TILE_SIZE),
                                          (s16) ((window->y + panel->y) * TILE_SIZE), panel->iconPalette, 0);
         /* match depends on the original setting sprite1's priority and flags
          * through the Sub helpers in this branch too. */
@@ -348,9 +350,9 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
     number->unk0C   = 0;
     number->unk10   = panel->digimon != NULL ? panel->digimon->maxHp : 0;
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
     number          = &panel->numbers[1];
     number->unk00   = 1;
@@ -363,9 +365,9 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
     number->unk0C   = 0;
     number->unk10   = panel->digimon != NULL ? panel->digimon->maxMp : 0;
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
 }
 
@@ -377,7 +379,7 @@ void closePartyPanel(s16 index) {
     if (!(panel->flags & PANEL_IN_USE)) {
         return;
     }
-    func_020a8a98(panel->window, panel->x, panel->y, PARTY_PANEL_WIDTH, PARTY_PANEL_HEIGHT, 0);
+    fillWindowMap24(panel->window, panel->x, panel->y, PARTY_PANEL_WIDTH, PARTY_PANEL_HEIGHT, 0);
     redrawWindow(panel->window);
     if (panel->images[0].width != 0 && panel->images[0].height != 0) {
         freeWindowImage(&panel->images[0]);

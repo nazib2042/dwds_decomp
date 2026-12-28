@@ -18,7 +18,7 @@
  * party Digimon actors from the party, restores the actors' fields, state and
  * work, and points the work at the actor and, for the walking states, at
  * FOLLOW_TRAIL. */
-void func_020c26f8(void) {
+void restoreSubActors(void) {
     struct SavedActor *saved = (struct SavedActor *) data_021e0ccc;
     s32 i;
 
@@ -37,15 +37,15 @@ void func_020c26f8(void) {
             continue;
         }
         if (record->index >= 1 && record->index <= 3) {
-            id = func_020a11e0((s16) (record->index - 1));
+            id = getActivePartyDigimonId((s16) (record->index - 1));
             if (id == 0) {
                 continue;
             }
-            kind         = (u16) func_020a3224(((struct Digimon *) getDigimon(id))->species);
+            kind         = (u16) getSpeciesKey(((struct Digimon *) getDigimon(id))->species);
             record->kind = kind;
-            func_020c7520(kind, record->x, record->y, record->palette, record->index);
+            createSubActor(kind, record->x, record->y, record->palette, record->index);
         } else {
-            func_020c7520(record->kind, record->x, record->y, record->palette, record->index);
+            createSubActor(record->kind, record->x, record->y, record->palette, record->index);
         }
         actor            = getSubActor(record->index);
         actor->flags     = record->flags;
@@ -53,7 +53,7 @@ void func_020c26f8(void) {
         actor->unk80     = record->unk80;
         actor->unk82     = record->unk82;
         if ((record->flags & ACTOR_MODE) == 0x50) {
-            func_ov000_021fff38(record->index);
+            setSubActorCollision(record->index);
         }
         *(struct ActorStateBlock *) &actor->state = *(struct ActorStateBlock *) &record->state;
         if (record->state == ACTOR_STATE_STAND) {
@@ -83,7 +83,7 @@ void func_020c26f8(void) {
 }
 
 /* Copies FOLLOW_TRAIL and ACTOR_ROUTES back from the snapshot data_021e0ccc. */
-void func_020c26b8(void) {
+void restoreActorTrails(void) {
     memcpy(&FOLLOW_TRAIL, (void *) ((s32) data_021e0ccc + 0x1200), 0x32c);
     memcpy(ACTOR_ROUTES, (void *) ((s32) data_021e0ccc + 0x152c), 0x1000);
 }
@@ -91,7 +91,7 @@ void func_020c26b8(void) {
 /* Scrolls the main screen's map so the actor sits at screen centre (0x80,
  * 0x60) over value frames; -1 stops it, and in either case the actor gets
  * flag 2. */
-void func_020c257c(s32 index, s32 value) {
+void scrollMainMapToActor(s32 index, s32 value) {
     struct Actor *actor;
     union Fixed16 dx;
     union Fixed16 dy;
@@ -137,7 +137,7 @@ void func_020c257c(s32 index, s32 value) {
 }
 
 /* The same for the sub screen's map and actor. */
-void func_020c2440(s32 index, s32 value) {
+void scrollSubMapToActor(s32 index, s32 value) {
     struct Actor *actor;
     union Fixed16 dx;
     union Fixed16 dy;
@@ -184,7 +184,7 @@ void func_020c2440(s32 index, s32 value) {
 
 /* Clears the 0x2 flag of the main screen's actor and zeroes fields 0x3C-0x4E
  * of the main screen's map scroll, MAIN_MAP_STATE. */
-void func_020c2404(s32 index) {
+void clearMainActorScroll(s32 index) {
     clearMainActorFlags(index, 2);
     MAIN_MAP_STATE.distanceX  = 0;
     MAIN_MAP_STATE.distanceY  = 0;
@@ -195,7 +195,7 @@ void func_020c2404(s32 index) {
 }
 
 /* The same for the sub screen's actor and SUB_MAP_STATE. */
-void func_020c23c8(s32 index) {
+void clearSubActorScroll(s32 index) {
     clearSubActorFlags(index, 2);
     SUB_MAP_STATE.distanceX  = 0;
     SUB_MAP_STATE.distanceY  = 0;
@@ -286,17 +286,17 @@ void hideSubActor(s32 index) {
 }
 
 /* Clears the 0x20000 flag of the main screen's actor. */
-void func_020c22b8(s32 index) {
+void clearMainActorFlag20000(s32 index) {
     clearMainActorFlags(index, 0x20000);
 }
 
 /* Clears the 0x20000 flag of the sub screen's actor. */
-void func_020c22a8(s32 index) {
+void clearSubActorFlag20000(s32 index) {
     clearSubActorFlags(index, 0x20000);
 }
 
 /* Sets the 0x20000 flag of the main screen's actor, with its unk28. */
-void func_020c227c(s32 index) {
+void enableMainActorFlag20000(s32 index) {
     struct Actor *actor;
 
     actor = getMainActor(index);
@@ -308,7 +308,7 @@ void func_020c227c(s32 index) {
 }
 
 /* Sets the 0x20000 flag of the sub screen's actor, with its unk28. */
-void func_020c2250(s32 index) {
+void enableSubActorFlag20000(s32 index) {
     struct Actor *actor;
 
     actor = getSubActor(index);
@@ -342,7 +342,7 @@ void hideSubActorExtra(s32 index) {
 /* Sets the OAM priority of the main screen's actor and of its second sprite:
  * with a map shown, 2, 3 and 4 put it behind, at or before the map's priority.
  * It is never more than 3. */
-void func_020c2158(s32 index, u16 priority) {
+void setMainActorPriority(s32 index, u16 priority) {
     struct Actor *actor;
 
     actor = getMainActor(index);
@@ -411,7 +411,7 @@ void setSubActorPriority(s32 index, u16 priority) {
 
 /* Sets unk82 of the main screen's actor, the second argument of its sprite's
  * addMainOamEntry. */
-void func_020c2088(s32 index, u16 value) {
+void setMainActorUnk82(s32 index, u16 value) {
     struct Actor *actor;
 
     actor = getMainActor(index);
@@ -422,7 +422,7 @@ void func_020c2088(s32 index, u16 value) {
 
 /* Sets unk82 of the sub screen's actor, the second argument of its sprite's
  * addSubOamEntry. */
-void func_020c2070(s32 index, u16 value) {
+void setSubActorUnk82(s32 index, u16 value) {
     struct Actor *actor;
 
     actor = getSubActor(index);

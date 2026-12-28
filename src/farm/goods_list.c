@@ -19,7 +19,7 @@
 /* The item list's buttons' callback: moves its cursor and scroll bar by the
  * pad, the arrow sprites and the touch screen, and redraws the list and the
  * item's description when either changes. */
-void func_ov005_0227b8a8(s32 touched, s32 cursor, struct ButtonGroup *group) {
+void onItemListButton(s32 touched, s32 cursor, struct ButtonGroup *group) {
     u16 keys;
     struct ItemList *list;
     struct Window *window;
@@ -92,12 +92,12 @@ void func_ov005_0227b8a8(s32 touched, s32 cursor, struct ButtonGroup *group) {
     }
     if (oldScroll != list->scroll || oldCursor != list->cursor) {
         if (oldCursor != list->cursor) {
-            func_ov005_0227b5f0(list);
+            setItemListCursorEffect(list);
         }
-        func_ov005_0227b69c(list);
+        drawItemList(list);
         entry = getDigimonItem(list->entries[list->scroll + list->cursor]);
         if (entry != NULL) {
-            func_ov005_0227c184(entry->item);
+            updateItemDescription(entry->item);
             playSound(0);
         }
     }
@@ -122,7 +122,7 @@ void func_ov005_0227b8a8(s32 touched, s32 cursor, struct ButtonGroup *group) {
 
 /* Draws the item list's window: each row's item icon, its number and the
  * name of the digimon it is given to, and moves its row sprites. */
-void func_ov005_0227b69c(struct ItemList *list) {
+void drawItemList(struct ItemList *list) {
     struct Window *window;
     struct DigimonItem *entry;
     s32 i;
@@ -131,11 +131,11 @@ void func_ov005_0227b69c(struct ItemList *list) {
     for (i = 0; i < 6; i++) {
         setSubSpritePos(window->sprites[i + 3], window->x * 8 + 0x58, (window->y + i * 2) * 8 + 0x108);
     }
-    func_020a8a98(list->window, -1, -1, -1, -1, 0xFFFF);
+    fillWindowMap24(list->window, -1, -1, -1, -1, 0xFFFF);
     for (i = 0; i < 6 && list->scroll + i < list->count; i++) {
         entry = getDigimonItem(list->entries[list->scroll + i]);
-        func_020a6990(list->window, 2, i * 2 + 1, 8, 2, func_0209d378(entry->item), i * 16, 2, 0);
-        func_020a6990(list->window, 0x12, i * 2 + 1, 8, 2, getDigimonName(entry->digimon), 0x60 + i * 16, 1, 0);
+        drawWindowText(list->window, 2, i * 2 + 1, 8, 2, getFarmGoodsName(entry->item), i * 16, 2, 0);
+        drawWindowText(list->window, 0x12, i * 2 + 1, 8, 2, getDigimonName(entry->digimon), 0x60 + i * 16, 1, 0);
         setSubSpritePos(window->sprites[i + 3], window->x * 8 + 0x58, (window->y + i * 2) * 8 + 8);
         setSubSpriteAnim(window->sprites[i + 3], data_ov005_022a1ba0[entry->kind], -1);
     }
@@ -144,7 +144,7 @@ void func_ov005_0227b69c(struct ItemList *list) {
 
 /* Moves the color cycling to the cursor's row: each row is drawn in a color of
  * its own, the 10th of the palette after the list's. */
-void func_ov005_0227b5f0(struct ItemList *list) {
+void setItemListCursorEffect(struct ItemList *list) {
     if (list->cursorEffect != -1) {
         restoreSubPalette((s16) ((list->palette + 1) * 16), 16);
         stopSubPaletteEffects(list->cursorEffect);
@@ -153,11 +153,12 @@ void func_ov005_0227b5f0(struct ItemList *list) {
     if (list->count == 0) {
         return;
     }
-    list->cursorEffect = func_020839c8((s16) (list->cursor + ((list->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
+    list->cursorEffect =
+        startSubPaletteBlink((s16) (list->cursor + ((list->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
 }
 
 /* Shows the items of another farm, from the given entry and row on. */
-void func_ov005_0227b4e4(s32 owner, s16 scroll, s16 cursor) {
+void showItemList(s32 owner, s16 scroll, s16 cursor) {
     struct ItemList *list;
     s32 i;
     struct Window *window;
@@ -168,12 +169,12 @@ void func_ov005_0227b4e4(s32 owner, s16 scroll, s16 cursor) {
     list->owner  = owner;
     list->scroll = scroll;
     list->cursor = cursor;
-    list->count  = func_ov005_0227c1bc(owner, list->entries);
+    list->count  = collectFarmItemEntries(owner, list->entries);
     entry        = getDigimonItem(list->entries[scroll + cursor]);
-    func_ov005_0227c184(entry == NULL ? -1 : entry->item);
-    func_ov005_0227b69c(list);
-    func_ov005_0227b5f0(list);
-    func_020b1168(-1, list->inputTask);
+    updateItemDescription(entry == NULL ? -1 : entry->item);
+    drawItemList(list);
+    setItemListCursorEffect(list);
+    removeGroupButton(-1, list->inputTask);
     for (i = 0; i < 6 && i < list->count; i++) {
         list->rowButtons[i] =
             addRectButton((s16) (window->x * 8), (s16) ((window->y + i * 2 + 1) * 8), 0xE0, 0x10, 0, list->inputTask);
@@ -181,15 +182,15 @@ void func_ov005_0227b4e4(s32 owner, s16 scroll, s16 cursor) {
 }
 
 /* Closes the item list. */
-void func_ov005_0227b480(void) {
+void closeFarmItemList(void) {
     struct ItemList *list;
 
     list = findTask(data_ov005_022a1d30);
     stopSubPaletteEffects(list->cursorEffect);
     closeButtonGroup(list->inputTask);
     closeWindow(list->window);
-    func_020a9844(2);
-    func_020a9844(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(1);
     releaseGfxSlot(list->gfxSlot);
     endTask(list);
     freeTextBank();

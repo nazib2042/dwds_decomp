@@ -24,9 +24,9 @@
 #include "nitro/gx.h"
 #include "nitro/pad.h"
 
-u8 func_ov002_0224f720(struct Battle *, s32);
-u8 func_ov002_0224adb8(u8 unit);
-void func_ov002_0224a27c(u8 unit);
+u8 tickStatChangeTimer(struct Battle *, s32);
+u8 fillBattleUnitFromSource(u8 unit);
+void initBattleUnitStats(u8 unit);
 
 /* The battle's task: follows the link battle's packets, runs the battle's
  * phases from its start to its end, and shows the screen that chooses the
@@ -52,12 +52,12 @@ void tickBattleTask(void) {
 
     task = (struct BattleTask *) getCurrentTask();
     if (isLinkBattle()) {
-        s32 link = func_02071b5c();
+        s32 link = getLinkSessionResultCode();
 
         if (task->unk2D == 0) {
             if (link == 3) {
                 if (task->phase < 0x12) {
-                    func_02071b4c();
+                    clearLinkSessionResultCode();
                 }
                 task->unk2D = 1;
             }
@@ -90,16 +90,16 @@ void tickBattleTask(void) {
 
     switch (task->phase) {
         case 0:
-            func_ov002_02244e3c(task);
+            initBattle(task);
             break;
         case 1:
-            func_ov002_02242fac(task);
+            updateBattleOpening(task);
             break;
         case 2:
-            func_ov002_02242e0c(task);
+            exchangeBattleRandomTable(task);
             break;
         case 3:
-            actionId = func_ov002_0224f720(BATTLE, BATTLE->turns[task->turn].unit);
+            actionId = tickStatChangeTimer(BATTLE, BATTLE->turns[task->turn].unit);
             if (actionId != 0xFF && (actionId == 6 || actionId == 7)) {
                 BATTLE->unk6BE4 = 1;
                 BATTLE->unk6BE5 = 0;
@@ -110,10 +110,10 @@ void tickBattleTask(void) {
             if (BATTLE->unk6BE4 == 0) {
                 BATTLE->unk6355 = 1;
                 unit            = BATTLE->turns[task->turn].unit;
-                if (func_ov002_0224f6d0(BATTLE, unit) != 0xFF) {
-                    func_ov002_02246520(BATTLE->turns[task->turn].unit, 0);
+                if (tickStatusTimer(BATTLE, unit) != 0xFF) {
+                    updateUnitPanelStatus(BATTLE->turns[task->turn].unit, 0);
                 }
-                result = func_ov002_0224f610(BATTLE, BATTLE->turns[task->turn].unit);
+                result = getStatusSpecialAction(BATTLE, BATTLE->turns[task->turn].unit);
                 if (result == 0) {
                     if (BATTLE->turns[task->turn].unit < 6) {
                         task->phase = 5;
@@ -142,7 +142,7 @@ void tickBattleTask(void) {
             }
             break;
         case 5:
-            func_ov002_0223b64c(task);
+            tickBattleActionSelect(task);
             break;
         case 6:
             if (task->unk2A != 2) {
@@ -173,7 +173,7 @@ void tickBattleTask(void) {
             }
             break;
         case 9:
-            if (func_ov002_022394b8(task) == 1) {
+            if (tickEnemyAction(task) == 1) {
                 task->phase     = 0xB;
                 BATTLE->unk3DF8 = 0;
             }
@@ -187,18 +187,18 @@ void tickBattleTask(void) {
             BATTLE->unk6B10 = 0;
             closeFirstUnitPanel();
             releaseSlotSprite(0x1D);
-            func_ov002_0224d8d4(BATTLE, BATTLE->turns[task->turn].unit);
+            resolveBattleAction(BATTLE, BATTLE->turns[task->turn].unit);
             BATTLE->unk4562 = 3;
             task->phase++;
             /* fall through */
         case 12:
-            func_ov002_0223764c();
+            buildActionResultDisplay();
             task->unk24 = BATTLE->unk4100;
             task->unk28 = 0;
             task->phase++;
             break;
         case 13:
-            if (func_ov002_02234168(task) == 1) {
+            if (runBattleActionScript(task) == 1) {
                 if (checkBattleEnd(0) == 1) {
                     if (isLocalBattle()) {
                         task->phase = 0x10;
@@ -209,7 +209,7 @@ void tickBattleTask(void) {
                         task->step  = 0;
                     }
                 } else {
-                    if (func_ov002_02233530() == 1) {
+                    if (areActivePartyDown() == 1) {
                         task->phase = 0xE;
                         task->step  = 0;
                     } else {
@@ -221,48 +221,48 @@ void tickBattleTask(void) {
             }
             break;
         case 14:
-            func_ov002_02231bc4(task);
+            runBenchUnitChoice(task);
             break;
         case 15:
             if (BATTLE->unk6BE4 == 0) {
-                func_ov002_0223140c(task);
+                advanceNextTurnPanels(task);
             }
             break;
         case 16:
-            func_ov002_0222e578(task);
+            runBattleVictoryFlow(task);
             break;
         case 17:
-            func_ov002_0222c5a4(task);
+            runLinkBattleResultFlow(task);
             break;
         case 18:
             if (task->unk44 == 1) {
                 stopDebugPrint();
                 openDebugPrint(7);
-                func_020878ec();
+                setDisplayFlag2();
                 softReset();
             } else {
                 if (isLocalBattle()) {
-                    func_02081290(1);
+                    setLinkBattleResult(1);
                 } else if (task->unk2D == 0) {
-                    func_02081290(1);
+                    setLinkBattleResult(1);
                 } else {
-                    func_02081290(2);
+                    setLinkBattleResult(2);
                 }
             }
             endTask(getCurrentTask());
-            func_02080f1c(0);
+            setEncounterBattleMode(0);
             break;
         case 19:
-            func_ov002_0222c3fc(task);
+            runBattleEndMessage(task);
             break;
         case 20:
             if (getPadPressed() & PAD_BUTTON_A) {
-                ((void (*)(u16, s32)) func_02080f2c)(task->unk40, 0);
-                ids = func_02080e58();
+                ((void (*)(u16, s32)) startEncounterBattle)(task->unk40, 0);
+                ids = getBattleOpponentIds();
                 for (i = 0; i < 5; i++) {
                     BATTLE->unk0004[i] = *ids++;
                 }
-                func_020a472c();
+                noop();
                 for (i = 0; i < 10; i++) {
                     party[i] = 0;
                 }
@@ -288,12 +288,12 @@ void tickBattleTask(void) {
                     digimon->abilities[1] = digimon->abilities[2];
                     digimon->abilities[0] = digimon->abilities[1];
                 }
-                func_020a1160(party);
+                copyPartyToSave(party);
                 BATTLE->unk3614Id    = 0x31;
                 BATTLE->unk3614Count = 0x63;
                 for (i = 0; i < BATTLE_UNIT_COUNT; i++) {
-                    if (func_ov002_0224adb8(i) == 1) {
-                        func_ov002_0224a27c(i);
+                    if (fillBattleUnitFromSource(i) == 1) {
+                        initBattleUnitStats(i);
                     }
                 }
                 count = 0;
@@ -309,18 +309,18 @@ void tickBattleTask(void) {
                         BATTLE->unitOrder[1][enemyCount++] = enemyIndex;
                     }
                 }
-                func_02080ea4(0x10);
-                playBgm(func_02080e94());
-                func_ov002_0224b83c(0, units);
-                func_ov002_0224ba58(units);
-                func_ov002_0224b8e8(0);
-                func_ov002_0224a0c8(1);
+                setBattleMusicId(0x10);
+                playBgm(getBattleMusicId());
+                fillUnitsByModeBit(0, units);
+                updateAdjacentAbilities(units);
+                applyAdjacentAbilityBonuses(0);
+                updateTurnIntervals(1);
                 for (i = 0; i < TURN_COUNT; i++) {
-                    func_ov002_02249f64(&BATTLE->turns[i]);
+                    selectNextTurn(&BATTLE->turns[i]);
                 }
                 ((void (*)(void *)) initBattleScreens)(task);
                 ((void (*)(void *)) loadBattleBgs)(task);
-                func_ov002_0224b010(task);
+                setupBattleScene(task);
                 task->phase = 1;
                 task->step  = 0;
             } else {
@@ -345,24 +345,24 @@ void tickBattleTask(void) {
             break;
     }
 
-    func_ov002_02249080();
-    func_ov002_02239d04();
+    updateBattleAutoScroll();
+    updateEnemyUnitNumbers();
     if (BATTLE->unk45A4[1] != 0) {
-        func_ov002_022480ac();
+        updateBattlePanelAnimation();
     }
     result = BATTLE->unk6BE4;
     if (result == 1) {
-        func_ov002_02231084(task);
+        advanceTurnEndPanels(task);
     } else if (result == 2) {
-        func_ov002_02230abc(task);
+        rebuildFallenUnitPanels(task);
     }
-    func_ov002_02247b94();
-    func_ov002_02247744();
-    func_ov002_02245d48();
+    updateDelayedSounds();
+    updateDisplayedUnitPanels();
+    refreshBattlePanels();
     updateSpriteSlots();
     if (isLinkBattle()) {
         if (task->unk2D == 0) {
-            func_ov002_02245408(task);
+            sendBattlePacket(task);
         }
     }
 }
@@ -386,7 +386,7 @@ s32 getBattleRandom(s32 range) {
 
 /* Loads the palette, characters and screen of entry index of data_0213537c. */
 void loadBattleBgGraphics(s32 index, struct BgGraphics *gfx) {
-    const char **files = func_0204871c(index);
+    const char **files = getBgGraphicsFiles(index);
 
     gfx->paletteFile = loadPaletteFile(&gfx->palette, files[0]);
     gfx->charFile    = loadCharFile(&gfx->chars, files[1]);

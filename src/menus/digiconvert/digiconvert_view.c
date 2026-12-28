@@ -14,29 +14,29 @@
 #include "menus/widgets/text_list.h"
 
 /* Loads the Digiconvert screen's fonts. */
-void func_0205f630(void) {
-    func_020a9ae0(1, 2, 0xF);
-    func_020a9ae0(2, 4, 0xF);
-    func_020a9ae0(4, 7, 0xF);
-    func_020a9ae0(5, 8, 0xF);
-    func_020a9c40(1, 3, 0xF);
-    func_020a9c40(2, 5, 0xF);
-    func_020a9c40(3, 6, 0xF);
+void loadDigiconvertFonts(void) {
+    loadSubFontEntry(1, 2, 0xF);
+    loadSubFontEntry(2, 4, 0xF);
+    loadSubFontEntry(4, 7, 0xF);
+    loadSubFontEntry(5, 8, 0xF);
+    loadMainFontEntry(1, 3, 0xF);
+    loadMainFontEntry(2, 5, 0xF);
+    loadMainFontEntry(3, 6, 0xF);
 }
 
 /* Frees the Digiconvert screen's fonts. */
-void func_0205f5e8(void) {
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(3);
+void freeDigiconvertFonts(void) {
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(3);
 }
 
 /* Opens an 18 by 18 window at x, y. */
-void func_0205f588(s16 x, s16 y) {
+void openConvertListWindow(s16 x, s16 y) {
     struct WindowParams params;
 
     params.x        = x;
@@ -53,11 +53,11 @@ void func_0205f588(s16 x, s16 y) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    func_020a91c4(&params);
+    createWindow(&params);
 }
 
 /* Opens a 26 by 8 window at x, y. */
-void func_0205f51c(s16 x, s16 y) {
+void openConvertMessageWindow(s16 x, s16 y) {
     struct WindowParams params;
 
     params.x        = x;
@@ -74,11 +74,11 @@ void func_0205f51c(s16 x, s16 y) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    func_020a91c4(&params);
+    createWindow(&params);
 }
 
 /* Opens a 26 by 4 window at x, y. */
-void func_0205f4b0(s16 x, s16 y) {
+void openConvertPromptWindow(s16 x, s16 y) {
     struct WindowParams params;
 
     params.x        = x;
@@ -95,12 +95,12 @@ void func_0205f4b0(s16 x, s16 y) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    func_020a91c4(&params);
+    createWindow(&params);
 }
 
 /* Draws the preview's rectangle in window 3, at y 0x20 or 0x1c, and redraws
  * the window. */
-void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode) {
+void drawConvertPreviewRect(struct Digiconvert *digiconvert, s32 mode) {
     struct Rect rect;
 
     if (mode == 0) {
@@ -108,19 +108,19 @@ void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode) {
         rect.y      = 0x20;
         rect.width  = 0x1a;
         rect.height = 4;
-        func_020a89f4(digiconvert->windows[3], 0, rect, 0, 0);
+        drawWindowFrame20(digiconvert->windows[3], 0, rect, 0, 0);
     } else {
         rect.x      = 0x11;
         rect.y      = 0x1c;
         rect.width  = 0x1a;
         rect.height = 4;
-        func_020a89f4(digiconvert->windows[3], 0, rect, 0, 0);
+        drawWindowFrame20(digiconvert->windows[3], 0, rect, 0, 0);
     }
     redrawWindow(digiconvert->windows[3]);
 }
 
 /* Makes the Digiconvert screen's openDial object on its order. */
-void func_0205f364(struct Digiconvert *digiconvert) {
+void createConvertDial(struct Digiconvert *digiconvert) {
     s16 params[8];
 
     params[0]          = 4;
@@ -134,7 +134,7 @@ void func_0205f364(struct Digiconvert *digiconvert) {
 }
 
 /* Frees the Digiconvert screen's openDial object. */
-void func_0205f348(struct Digiconvert *digiconvert) {
+void freeConvertDial(struct Digiconvert *digiconvert) {
     closeDial(digiconvert->unk40);
     digiconvert->unk40 = -1;
 }
@@ -185,7 +185,7 @@ void createDigiconvertLists(struct Digiconvert *digiconvert) {
     s32 i;
 
     if (digiconvert->work->names == NULL) {
-        digiconvert->work->names = func_0204bef8();
+        digiconvert->work->names = collectSpeciesShortNames();
     }
     switch (digiconvert->order->order + 1) {
         case 1:
@@ -270,12 +270,12 @@ void freeDigiconvertLists(struct Digiconvert *digiconvert) {
 }
 
 /* Shows the selected species' preview in the status window on window 0. */
-void func_0205eeac(struct Digiconvert *digiconvert) {
+void drawConvertStatusPreview(struct Digiconvert *digiconvert) {
     struct StatusParams status;
 
     MI_CpuFill8(&status, 0, sizeof(status));
     if (digiconvert->species >= 0) {
-        func_020a29c4(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
+        buildDigimonRecord(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
         digiconvert->work->unk13FC[0x1B] = 0xFF;
         digiconvert->work->unk13FC[0x1D] = 0xFF;
     }
@@ -300,11 +300,11 @@ void func_0205eeac(struct Digiconvert *digiconvert) {
 
 /* Builds the preview Digimon from the selected species (when there is one),
  * clears its exp curve and unk1D byte, and updates the status display. */
-void func_0205ee44(struct Digiconvert *digiconvert) {
+void updateConvertPreviewStatus(struct Digiconvert *digiconvert) {
     if (digiconvert->species >= 0) {
-        func_020a29c4(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
+        buildDigimonRecord(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
         digiconvert->work->unk13FC[0x1B] = 0xFF;
         digiconvert->work->unk13FC[0x1D] = 0xFF;
     }
-    func_02058590(0, digiconvert->species >= 0 ? (struct Digimon *) &digiconvert->work->unk13FC : NULL);
+    updateStatusWindow(0, digiconvert->species >= 0 ? (struct Digimon *) &digiconvert->work->unk13FC : NULL);
 }

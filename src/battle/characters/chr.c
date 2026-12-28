@@ -29,7 +29,7 @@ void placeMainBattleChr(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place,
         chrPtr->flags |= BATTLE_CHR_IN_USE | BATTLE_CHR_HIDDEN;
         loadBattleChrChars(chr);
         loadBattleChrAnim(chr);
-        func_ov001_021fb640(chr);
+        loadBattleChrCellAnim(chr);
         loadMainBattleChrPalette(chr, palette);
         chrPtr->tileOffset =
             allocMainBattleChrTiles(((struct BtchrAnim *) BTCHR_A_FILES[BATTLE_CHR_FILES[chrPtr->chr].aFile])->size >> 1);
@@ -147,7 +147,7 @@ void placeSubBattleChr(u16 chr, s16 x, s16 y, u16 palette, u32 slot, u16 place, 
         chrPtr->flags |= BATTLE_CHR_IN_USE | BATTLE_CHR_HIDDEN;
         loadBattleChrChars(chr);
         loadBattleChrAnim(chr);
-        func_ov001_021fb640(chr);
+        loadBattleChrCellAnim(chr);
         loadSubBattleChrPalette(chr, palette);
         chrPtr->tileOffset =
             allocSubBattleChrTiles(((struct BtchrAnim *) BTCHR_A_FILES[BATTLE_CHR_FILES[chrPtr->chr].aFile])->size >> 1);
@@ -444,8 +444,8 @@ void reallocSubBattleChrTiles(u32 offset) {
  * the sprites 0x80 to 0x82. */
 void endBattleChrs(void) {
     endTasksOfPriority(BATTLE_CHR_TASK_PRIORITY);
-    func_0208577c(4, 1);
-    func_02085710(4, 1);
+    popMainVramToMark(4, 1);
+    popSubVramToMark(4, 1);
     MAIN_BATTLE_CHR_VRAM = 0;
     SUB_BATTLE_CHR_VRAM  = 0;
     freeSubSprite(0x80);
@@ -509,7 +509,7 @@ void loadBattleChrChars(s32 chr) {
     if (BTCHR_CHAR_DATA[file] == NULL && BTCHR_C_USERS[file] == 0) {
         OS_SPrintf(name, data_ov001_02201364, file);
         joinPath(path, data_ov001_0220136c, name);
-        func_02043fc4(&BTCHR_C_FILES[file], path);
+        loadCompressedGfxAtFront(&BTCHR_C_FILES[file], path);
         NNS_G2dGetUnpackedCharacterData(BTCHR_C_FILES[file], &BTCHR_CHAR_DATA[file]);
     }
     BTCHR_C_USERS[file]++;
@@ -526,14 +526,14 @@ void loadBattleChrAnim(s32 chr) {
     if (BTCHR_A_FILES[file] == NULL && BTCHR_A_USERS[file] == 0) {
         OS_SPrintf(name, data_ov001_02201350, file);
         joinPath(path, data_ov001_02201358, name);
-        func_02043fc4(&BTCHR_A_FILES[file], path);
+        loadCompressedGfxAtFront(&BTCHR_A_FILES[file], path);
     }
     BTCHR_A_USERS[file]++;
 }
 
 /* Loads a character's "%d.l" and "%d.n" files unless they are in, counting one
  * more user of each, and sets the cell animation up for the character. */
-void func_ov001_021fb640(s32 chr) {
+void loadBattleChrCellAnim(s32 chr) {
     char name[8];
     char path[68];
     u16 lFile;
@@ -544,14 +544,14 @@ void func_ov001_021fb640(s32 chr) {
     if (data_ov001_0220b73c[lFile] == NULL && data_ov001_022093d4[lFile] == 0) {
         OS_SPrintf(name, data_ov001_02201328, lFile);
         joinPath(path, data_ov001_02201330, name);
-        func_02043fc4(&data_ov001_022098d4[lFile], path);
+        loadCompressedGfxAtFront(&data_ov001_022098d4[lFile], path);
         NNS_G2dGetUnpackedCellBank(data_ov001_022098d4[lFile], &data_ov001_0220b73c[lFile]);
     }
     data_ov001_022093d4[lFile]++;
     if (data_ov001_0220ae8c[nFile] == NULL && data_ov001_022091a4[nFile] == 0) {
         OS_SPrintf(name, data_ov001_0220133c, nFile);
         joinPath(path, data_ov001_02201344, name);
-        func_02043fc4(&data_ov001_0220b2e4[nFile], path);
+        loadCompressedGfxAtFront(&data_ov001_0220b2e4[nFile], path);
         NNS_G2dGetUnpackedAnimBank(data_ov001_0220b2e4[nFile], &data_ov001_0220ae8c[nFile]);
         NNS_G2dInitCellAnimation(&data_ov001_0220bfec[nFile], data_ov001_0220ae8c[nFile]->entries, data_ov001_0220b73c[lFile]);
     }
@@ -569,7 +569,7 @@ void loadMainBattleChrPalette(s32 chr, s32 palette) {
     if (BTCHR_PALETTES[file] == NULL && BTCHR_P_USERS[file] == 0) {
         OS_SPrintf(name, data_ov001_02201314, file);
         joinPath(path, data_ov001_0220131c, name);
-        func_02043fc4(&BTCHR_P_FILES[file], path);
+        loadCompressedGfxAtFront(&BTCHR_P_FILES[file], path);
         NNS_G2dGetUnpackedPaletteData(BTCHR_P_FILES[file], &BTCHR_PALETTES[file]);
     }
     loadMainPalette((u16) ((palette << 8) + 0xA00), 0x100, (s32) BTCHR_PALETTES[file]->pRawData);
@@ -586,7 +586,7 @@ void loadSubBattleChrPalette(s32 chr, s32 palette) {
     if (BTCHR_PALETTES[file] == NULL && BTCHR_P_USERS[file] == 0) {
         OS_SPrintf(name, data_ov001_02201300, file);
         joinPath(path, data_ov001_02201308, name);
-        func_02043fc4(&BTCHR_P_FILES[file], path);
+        loadCompressedGfxAtFront(&BTCHR_P_FILES[file], path);
         NNS_G2dGetUnpackedPaletteData(BTCHR_P_FILES[file], &BTCHR_PALETTES[file]);
     }
     loadSubPalette((u16) ((palette << 8) + 0xA00), 0x100, (s32) BTCHR_PALETTES[file]->pRawData);

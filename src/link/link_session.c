@@ -17,7 +17,7 @@
 #include "link/wifi.h"
 
 /* The first 12 bytes of data_021e5d00, a friend's data (strongly inferred to
- * be NitroDWC's DWCFriendData): func_02071f18 copies them into the link
+ * be NitroDWC's DWCFriendData): startLinkSessionWithoutSavePrompt copies them into the link
  * session's unk20 block. */
 struct FriendData {
     u8 bytes[12];
@@ -25,13 +25,13 @@ struct FriendData {
 
 /* Starts the link session: makes its task, allocates its blocks and sets up
  * its state. */
-void func_02071f18(s32 mode) {
+void startLinkSessionWithoutSavePrompt(s32 mode) {
     struct LinkSession *session;
     u8 *block;
 
     closeDebugPrint();
     stopDebugPrint();
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     session              = (struct LinkSession *) createTask(runLinkSession, 0x103);
     session->task.onEnd  = onLinkSessionEnd;
     LINK_SESSION_TASK_ID = getTaskId(session);
@@ -53,7 +53,7 @@ void func_02071f18(s32 mode) {
     session->step    = 0;
     session->unk34   = 0x28;
     session->unk36   = 0;
-    func_02071b28(1);
+    setLinkSessionResultCode(1);
     session->unk40 = 0;
     session->unk48 = 0;
     session->unk4A = 0;
@@ -100,8 +100,8 @@ void func_02071f18(s32 mode) {
     session->unk70              = 0;
     /* match depends on copying the 12 bytes as a struct: it gives the
      * original's two-byte copy loop. */
-    *(struct FriendData *) session->unk20->unk20 = *(struct FriendData *) func_020b51c4(data_021db618);
-    session->work->unk168                        = func_020b50f0(data_021db618);
+    *(struct FriendData *) session->unk20->unk20 = *(struct FriendData *) createWifiExchangeToken(data_021db618);
+    session->work->unk168                        = getWifiFriendKey(data_021db618);
 }
 
 /* The link session's onEnd: frees its four blocks. */
@@ -124,7 +124,7 @@ void onLinkSessionEnd(void) {
     session->choice      = NULL;
     LINK_SESSION_TASK_ID = -1;
     LINK_SESSION         = NULL;
-    func_020878ec();
+    setDisplayFlag2();
 }
 
 /* Ends the link session, if there is one. */
@@ -136,13 +136,13 @@ void endLinkSession(void) {
     }
     session = findTask(LINK_SESSION_TASK_ID);
     if (session->unk3C != 0) {
-        func_0207270c(2, 0);
+        dispatchLinkMode(2, 0);
     }
     session->state = LINK_STATE_END;
 }
 
 /* Frees what the link session owns, if there is one. */
-void func_02071d34(void) {
+void freeLinkSessionResources(void) {
     struct LinkSession *session;
 
     if (LINK_SESSION == NULL) {
@@ -172,19 +172,19 @@ void func_02071d34(void) {
 }
 
 /* A code for what the link session has come to, or 0. */
-s32 func_02071c20(void) {
+s32 getLinkSessionOutcome(void) {
     struct LinkSession *session;
 
     session = (struct LinkSession *) findTask(LINK_SESSION_TASK_ID);
     if (LINK_SESSION != NULL) {
         switch (session->kind) {
             case LINK_KIND(LINK_TRADE):
-                if (session->state == 0x1FE && func_020b599c() == 9) {
+                if (session->state == 0x1FE && readLinkState() == 9) {
                     return 1;
                 }
                 break;
             case LINK_KIND(LINK_TRAINING):
-                if (session->state == 0x1FE && func_020b599c() == 9) {
+                if (session->state == 0x1FE && readLinkState() == 9) {
                     if (session->unk4C == 0) {
                         return 2;
                     }
@@ -197,7 +197,7 @@ s32 func_02071c20(void) {
                 }
                 break;
             case LINK_KIND(LINK_BATTLE):
-                if (session->state == 0x1FE && func_020b599c() == 9) {
+                if (session->state == 0x1FE && readLinkState() == 9) {
                     return 5;
                 }
                 break;
@@ -212,7 +212,7 @@ s32 func_02071c20(void) {
 }
 
 /* Whether a matching session is in its state 0x1FE or 0x212. */
-BOOL func_02071ba8(void) {
+BOOL isMatchingLinkSessionReady(void) {
     u16 state;
     struct LinkSession *session;
 
@@ -237,7 +237,7 @@ u8 isLinkSessionEnded(void) {
 }
 
 /* The link session's unk38, or 0 with no session. */
-s32 func_02071b5c(void) {
+s32 getLinkSessionResultCode(void) {
     struct LinkSession *session;
 
     session = findTask(LINK_SESSION_TASK_ID);
@@ -248,12 +248,12 @@ s32 func_02071b5c(void) {
 }
 
 /* Clears the link session's unk38. */
-void func_02071b4c(void) {
-    func_02071b28(0);
+void clearLinkSessionResultCode(void) {
+    setLinkSessionResultCode(0);
 }
 
 /* Sets the link session's unk38. */
-void func_02071b28(s32 value) {
+void setLinkSessionResultCode(s32 value) {
     struct LinkSession *session;
 
     session = findTask(LINK_SESSION_TASK_ID);
@@ -263,7 +263,7 @@ void func_02071b28(s32 value) {
 }
 
 /* Gives the link session three values, if all are set. */
-void func_02071acc(s32 a, s32 b, s32 c) {
+void setLinkSessionExchangeBuffers(s32 a, s32 b, s32 c) {
     struct LinkSession *session;
 
     if (LINK_SESSION == NULL) {
@@ -284,7 +284,7 @@ void func_02071acc(s32 a, s32 b, s32 c) {
     session->unk60[2] = c;
 }
 
-/* Why a Digimon cannot be traded, from func_0209ff8c's flags: 0 it can,
+/* Why a Digimon cannot be traded, from getTradeBlockMask's flags: 0 it can,
  * 2 to 5 a reason, -1 no session. */
 s32 getTradeBlockReason(s32 digimon) {
     s32 flags;
@@ -297,7 +297,7 @@ s32 getTradeBlockReason(s32 digimon) {
     if (session->unk24 == NULL) {
         return -1;
     }
-    flags = func_0209ff8c(digimon);
+    flags = getTradeBlockMask(digimon);
     if (flags != 0) {
         if (flags & 0x10) {
             return 2;
@@ -319,7 +319,7 @@ s32 getTradeBlockReason(s32 digimon) {
 }
 
 /* The unk1C of the link session's unk24 block, or 0. */
-s32 func_020719e0(void) {
+s32 getPartnerSaveId(void) {
     struct LinkSession *session;
 
     if (LINK_SESSION == NULL) {
@@ -333,7 +333,7 @@ s32 func_020719e0(void) {
 }
 
 /* The link session's unk24 block, or NULL. */
-struct LinkBlock *func_0207198c(void) {
+struct LinkBlock *getPartnerRow(void) {
     if (LINK_SESSION == NULL) {
         return NULL;
     }

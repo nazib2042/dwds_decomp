@@ -216,9 +216,9 @@ void onExchangeEnd(void) {
  * fonts, then clears both screens. */
 void freeExchange(struct Exchange *exchange) {
     closeDigimonList();
-    func_ov005_0227fd00();
-    func_020ac6f8();
-    func_02068638(exchange);
+    closeFarmDigimonPanel();
+    closeMessageWindow();
+    closeExchangePanelScreen(exchange);
     freeSubLinkIcon();
     freeMainSprites();
     freeSubSprites();

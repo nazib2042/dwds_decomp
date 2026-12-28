@@ -47,52 +47,52 @@ struct FontGfxSlot {
     /* 0x28 */ struct ScreenData *screen;
 };
 
-/* The same through func_020aa068, on the background func_020aa340 set last
+/* The same through loadMainGfxFile, on the background setMainWindowBackgrounds set last
  * (data_021e33bc). */
-void func_020aa2c0(void *file, s8 slot, s16 tiles, s32 palette) {
-    func_020aa068(file, slot, tiles, palette, data_021e33bc);
+void loadMainGfxFileOnCurrentBg(void *file, s8 slot, s16 tiles, s32 palette) {
+    loadMainGfxFile(file, slot, tiles, palette, data_021e33bc);
 }
 
-/* The same through func_020a9f28, on the background func_020aa308 set last
+/* The same through loadSubGfxFile, on the background setSubWindowBackgrounds set last
  * (data_021e33c0). */
-void func_020aa29c(void *file, s8 slot, s16 tiles, s32 palette) {
-    func_020a9f28(file, slot, tiles, palette, data_021e33c0);
+void loadSubGfxFileOnCurrentBg(void *file, s8 slot, s16 tiles, s32 palette) {
+    loadSubGfxFile(file, slot, tiles, palette, data_021e33c0);
 }
 
 /* Loads a font file into a graphics slot for the main screen, reusing the
  * slot that already has it or taking a free one. */
-s32 func_020aa220(s32 file, s16 tiles, s32 palette) {
+s32 loadMainFontFileSlot(s32 file, s16 tiles, s32 palette) {
     struct FontGfxSlot *slotPtr;
     s8 slot;
 
-    slot = func_020a9978(file, (u8) data_021e33bc);
+    slot = findMainFontFileSlot(file, (u8) data_021e33bc);
     if (slot == -1) {
-        slot = func_020a99dc();
+        slot = findFreeGfxSlot();
     }
     slotPtr = (struct FontGfxSlot *) getGfxSlot(slot);
-    func_020aa068(func_0204871c(file), slot, tiles, palette, data_021e33bc);
+    loadMainGfxFile(getBgGraphicsFiles(file), slot, tiles, palette, data_021e33bc);
     slotPtr->file = file;
     return slot;
 }
 
 /* Loads a font file into a graphics slot for the sub screen, reusing the slot
  * that already has it or taking a free one. */
-s32 func_020aa1a4(s32 file, s16 tiles, s32 palette) {
+s32 loadSubFontFileSlot(s32 file, s16 tiles, s32 palette) {
     struct FontGfxSlot *slotPtr;
     s8 slot;
 
-    slot = func_020a990c(file, (u8) data_021e33c0);
+    slot = findSubFontFileSlot(file, (u8) data_021e33c0);
     if (slot == -1) {
-        slot = func_020a99dc();
+        slot = findFreeGfxSlot();
     }
     slotPtr = (struct FontGfxSlot *) getGfxSlot(slot);
-    func_020a9f28(func_0204871c(file), slot, tiles, palette, data_021e33c0);
+    loadSubGfxFile(getBgGraphicsFiles(file), slot, tiles, palette, data_021e33c0);
     slotPtr->file = file;
     return slot;
 }
 
 /* Loads a graphics file into a graphics slot on the main screen. */
-void func_020aa068(const char **files, s8 slot, s16 tiles, s32 palette, u8 bg) {
+void loadMainGfxFile(const char **files, s8 slot, s16 tiles, s32 palette, u8 bg) {
     struct FontGfxSlot *gfxSlot;
     u32 size;
 
@@ -133,7 +133,7 @@ void func_020aa068(const char **files, s8 slot, s16 tiles, s32 palette, u8 bg) {
 }
 
 /* Loads a graphics file into a graphics slot on the sub screen. */
-void func_020a9f28(const char **files, s8 slot, s16 tiles, s32 palette, u8 bg) {
+void loadSubGfxFile(const char **files, s8 slot, s16 tiles, s32 palette, u8 bg) {
     struct FontGfxSlot *gfxSlot;
     u32 size;
 
@@ -175,61 +175,61 @@ void func_020a9f28(const char **files, s8 slot, s16 tiles, s32 palette, u8 bg) {
 
 /* Loads a graphics file into a graphics slot on the main screen and marks
  * its characters on background A. */
-void func_020a9ecc(void *files, s8 slot, s16 tiles, s32 palette) {
+void loadMainGfxFileBgA(void *files, s8 slot, s16 tiles, s32 palette) {
     struct FontGfxSlot *gfxSlot;
 
     gfxSlot = (struct FontGfxSlot *) getGfxSlot(slot);
-    func_020aa068(files, slot, tiles, palette, data_021e33c4);
+    loadMainGfxFile(files, slot, tiles, palette, data_021e33c4);
     gfxSlot->flags |= 8;
 }
 
 /* Loads a graphics file into a graphics slot on the sub screen and marks its
  * characters on background A. */
-void func_020a9e70(void *files, s8 slot, s16 tiles, s32 palette) {
+void loadSubGfxFileBgA(void *files, s8 slot, s16 tiles, s32 palette) {
     struct FontGfxSlot *gfxSlot;
 
     gfxSlot = (struct FontGfxSlot *) getGfxSlot(slot);
-    func_020a9f28(files, slot, tiles, palette, data_021e33b8);
+    loadSubGfxFile(files, slot, tiles, palette, data_021e33b8);
     gfxSlot->flags |= 8;
 }
 
 /* Loads a font file into a graphics slot for the main screen. */
-s32 func_020a9e08(s32 file, s16 tiles, s32 palette) {
+s32 loadMainFontFileBgA(s32 file, s16 tiles, s32 palette) {
     struct FontGfxSlot *slotPtr;
     void *files;
     s8 slot;
 
-    slot = func_020a9978(file, (u8) data_021e33c4);
+    slot = findMainFontFileSlot(file, (u8) data_021e33c4);
     if (slot == -1) {
-        slot = func_020a99dc();
+        slot = findFreeGfxSlot();
     }
     slotPtr = (struct FontGfxSlot *) getGfxSlot(slot);
-    files   = func_0204871c(file);
-    func_020a9ecc(files, slot, tiles, palette);
+    files   = getBgGraphicsFiles(file);
+    loadMainGfxFileBgA(files, slot, tiles, palette);
     slotPtr->file = file;
     return slot;
 }
 
 /* Loads a font file into a graphics slot for the sub screen. */
-s32 func_020a9da0(s32 file, s16 tiles, s32 palette) {
+s32 loadSubFontFileBgA(s32 file, s16 tiles, s32 palette) {
     struct FontGfxSlot *slotPtr;
     void *files;
     s8 slot;
 
-    slot = func_020a990c(file, (u8) data_021e33c4);
+    slot = findSubFontFileSlot(file, (u8) data_021e33c4);
     if (slot == -1) {
-        slot = func_020a99dc();
+        slot = findFreeGfxSlot();
     }
     slotPtr = (struct FontGfxSlot *) getGfxSlot(slot);
-    files   = func_0204871c(file);
-    func_020a9e70(files, slot, tiles, palette);
+    files   = getBgGraphicsFiles(file);
+    loadSubGfxFileBgA(files, slot, tiles, palette);
     slotPtr->file = file;
     return slot;
 }
 
 /* Loads a font of the font table into a graphics slot for the main screen,
  * reusing the slot that already has it or taking a free one. */
-s32 func_020a9c40(s32 index, s8 slotIndex, s32 palette) {
+s32 loadMainFontEntry(s32 index, s8 slotIndex, s32 palette) {
     struct FontFileEntry *entry;
     struct FontGfxSlot *gfxSlot;
     u32 *paletteFile;
@@ -238,12 +238,12 @@ s32 func_020a9c40(s32 index, s8 slotIndex, s32 palette) {
     entry = &data_02127184[index];
     slot  = slotIndex;
     if (slot == -1) {
-        slot = func_020a9a78(index, palette);
+        slot = findMainFontEntrySlot(index, palette);
         if (slot != -1) {
             ((struct FontGfxSlot *) getGfxSlot(slot))->users++;
             return slot;
         }
-        slot = func_020a99dc();
+        slot = findFreeGfxSlot();
     }
     gfxSlot              = (struct FontGfxSlot *) getGfxSlot(slot);
     gfxSlot->users       = 1;
@@ -277,7 +277,7 @@ s32 func_020a9c40(s32 index, s8 slotIndex, s32 palette) {
 
 /* Loads a font of the font table into a graphics slot for the sub screen,
  * reusing the slot that already has it or taking a free one. */
-s32 func_020a9ae0(s32 index, s8 slotIndex, s32 palette) {
+s32 loadSubFontEntry(s32 index, s8 slotIndex, s32 palette) {
     struct FontFileEntry *entry;
     struct FontGfxSlot *gfxSlot;
     u32 *paletteFile;
@@ -286,12 +286,12 @@ s32 func_020a9ae0(s32 index, s8 slotIndex, s32 palette) {
     entry = &data_02127184[index];
     slot  = slotIndex;
     if (slot == -1) {
-        slot = func_020a9a10(index, palette);
+        slot = findSubFontEntrySlot(index, palette);
         if (slot != -1) {
             ((struct FontGfxSlot *) getGfxSlot(slot))->users++;
             return slot;
         }
-        slot = func_020a99dc();
+        slot = findFreeGfxSlot();
     }
     gfxSlot              = (struct FontGfxSlot *) getGfxSlot(slot);
     gfxSlot->users       = 1;
@@ -325,7 +325,7 @@ s32 func_020a9ae0(s32 index, s8 slotIndex, s32 palette) {
 
 /* Returns the first graphics slot of the sub screen with the file and
  * background, or -1. */
-s8 func_020a9a78(s32 file, s32 palette) {
+s8 findMainFontEntrySlot(s32 file, s32 palette) {
     struct FontGfxSlot *slot;
     s8 i;
 
@@ -342,7 +342,7 @@ s8 func_020a9a78(s32 file, s32 palette) {
 }
 
 /* Returns the first graphics slot of the main screen with the file, or -1. */
-s8 func_020a9a10(s32 file, s32 palette) {
+s8 findSubFontEntrySlot(s32 file, s32 palette) {
     struct FontGfxSlot *slot;
     s8 i;
 
@@ -359,7 +359,7 @@ s8 func_020a9a10(s32 file, s32 palette) {
 }
 
 /* Returns the last of the 24 graphics slots not in use, or -1. */
-s8 func_020a99dc(void) {
+s8 findFreeGfxSlot(void) {
     s8 i;
 
     for (i = 23; i >= 0; i--) {
@@ -372,7 +372,7 @@ s8 func_020a99dc(void) {
 
 /* Returns the first graphics slot of the sub screen with the file and
  * background, or -1. */
-s8 func_020a9978(s32 file, s32 bg) {
+s8 findMainFontFileSlot(s32 file, s32 bg) {
     struct FontGfxSlot *slot;
     s8 i;
 
@@ -387,7 +387,7 @@ s8 func_020a9978(s32 file, s32 bg) {
 
 /* Returns the first graphics slot of the main screen with the file and
  * background, or -1. */
-s8 func_020a990c(s32 file, s32 bg) {
+s8 findSubFontFileSlot(s32 file, s32 bg) {
     struct FontGfxSlot *slot;
     s8 i;
 
@@ -401,7 +401,7 @@ s8 func_020a990c(s32 file, s32 bg) {
 }
 
 /* Releases every sub-screen graphics slot with the file. */
-void func_020a98a8(s32 file) {
+void releaseMainGfxSlotsWithFile(s32 file) {
     struct FontGfxSlot *slot;
     s32 i;
 
@@ -414,7 +414,7 @@ void func_020a98a8(s32 file) {
 }
 
 /* Releases every main-screen graphics slot with the file. */
-void func_020a9844(s32 file) {
+void releaseSubGfxSlotsWithFile(s32 file) {
     struct FontGfxSlot *slot;
     s32 i;
 
@@ -427,18 +427,18 @@ void func_020a9844(s32 file) {
 }
 
 /* Releases a graphics slot, the same as releaseGfxSlot. */
-void func_020a9838(s8 index) {
+void releaseMainGfxSlot(s8 index) {
     releaseGfxSlot(index);
 }
 
 /* Releases a graphics slot, the same as releaseGfxSlot. */
-void func_020a982c(s8 index) {
+void releaseSubGfxSlot(s8 index) {
     releaseGfxSlot(index);
 }
 
 /* Returns the first graphics slot with the file and no characters on the sub
  * screen, or -1. */
-void *func_020a97c8(s32 file) {
+void *getMainCharGfxSlot(s32 file) {
     s32 i;
     struct FontGfxSlot *slot;
 
@@ -456,7 +456,7 @@ void *func_020a97c8(s32 file) {
 
 /* Returns the first graphics slot with the file and characters on the main
  * screen, or -1. */
-void *func_020a9764(s32 file) {
+void *getSubCharGfxSlot(s32 file) {
     s32 i;
     struct FontGfxSlot *slot;
 
@@ -498,15 +498,15 @@ void releaseGfxSlot(s8 index) {
     if (flags & 2) {
         if (flags & 4) {
             if (flags & 8) {
-                func_02085710((u8) data_021e33b8, (u16) slot->unk6);
+                popSubVramToMark((u8) data_021e33b8, (u16) slot->unk6);
             } else {
-                func_02085710((u8) data_021e33c0, (u16) slot->unk6);
+                popSubVramToMark((u8) data_021e33c0, (u16) slot->unk6);
             }
         } else {
             if (flags & 8) {
-                func_0208577c((u8) data_021e33c4, (u16) slot->unk6);
+                popMainVramToMark((u8) data_021e33c4, (u16) slot->unk6);
             } else {
-                func_0208577c((u8) data_021e33bc, (u16) slot->unk6);
+                popMainVramToMark((u8) data_021e33bc, (u16) slot->unk6);
             }
         }
     }
@@ -514,6 +514,6 @@ void releaseGfxSlot(s8 index) {
 }
 
 /* Releases a graphics slot, the same as releaseGfxSlot. */
-void func_020a9610(s8 index) {
+void releaseFontSlot(s8 index) {
     releaseGfxSlot(index);
 }

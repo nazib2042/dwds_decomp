@@ -7,9 +7,9 @@
 #include "nitro/fs.h"
 #include "nitro/g2d.h"
 
-/* Rearranges a background's screen data in place: func_02044220 copies its
+/* Rearranges a background's screen data in place: rearrangeScreenBlocks copies its
  * tiles, in blocks of 32 by 32, into a block of the heap, which is copied back
- * over them. width and height are passed on the stack and func_02044220 may
+ * over them. width and height are passed on the stack and rearrangeScreenBlocks may
  * change the width, which goes back in the screen data; the other arguments
  * are not read. */
 void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, s32 unk4, s32 unk5, s32 unk6, u16 width,
@@ -17,7 +17,7 @@ void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, 
     void *buffer;
 
     buffer = heapAlloc(screen->size, -8);
-    func_02044220(screen->data, buffer, &width, &height);
+    rearrangeScreenBlocks(screen->data, buffer, &width, &height);
     screen->width = width;
     MIi_CpuCopy16(buffer, screen->data, screen->size);
     heapFree(buffer);
@@ -28,7 +28,7 @@ void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, 
  * row at a time, and writes the new width. match depends on the scans and
  * the first copy loop sharing j, the outer loop using i, and the order the
  * locals are cleared, which set the register allocation and store order. */
-void func_02044220(u16 *src, u16 *dst, u16 *width, u16 *height) {
+void rearrangeScreenBlocks(u16 *src, u16 *dst, u16 *width, u16 *height) {
     s32 i;
     u16 *block1;
     u16 *block2;
@@ -107,7 +107,7 @@ void func_02044220(u16 *src, u16 *dst, u16 *width, u16 *height) {
 }
 
 /* Loads a file whole into a block of the main heap, from its end. */
-void *func_0204414c(const char *path) {
+void *loadWholeFileAtHeapEnd(const char *path) {
     struct FSFile file;
     void *block;
     s32 length;
@@ -128,7 +128,7 @@ void *func_0204414c(const char *path) {
 
 /* Reads a file whole into dest; returns its length, or 0 if it cannot be
  * opened. */
-s32 func_020440ec(const char *path, void *dest) {
+s32 readWholeFile(const char *path, void *dest) {
     struct FSFile file;
     s32 length;
 
@@ -145,12 +145,12 @@ s32 func_020440ec(const char *path, void *dest) {
 /* Loads a compressed graphics file: allocates its unpacked size at the front
  * of the main heap, decompresses it into *out by its format, frees the file
  * and returns the size. */
-s32 func_02043fc4(void *file, void *path) {
+s32 loadCompressedGfxAtFront(void *file, void *path) {
     void *loaded;
     void **out = file;
     s32 size;
 
-    loaded = func_0204414c(path);
+    loaded = loadWholeFileAtHeapEnd(path);
     if (loaded == NULL) {
         return 0;
     }
@@ -175,13 +175,13 @@ s32 func_02043fc4(void *file, void *path) {
     return size;
 }
 
-/* The same as func_02043fc4, the unpacked block at the end of the main heap. */
-s32 func_02043e9c(void *file, void *path) {
+/* The same as loadCompressedGfxAtFront, the unpacked block at the end of the main heap. */
+s32 loadCompressedGfxAtEnd(void *file, void *path) {
     void *loaded;
     void **out = file;
     s32 size;
 
-    loaded = func_0204414c(path);
+    loaded = loadWholeFileAtHeapEnd(path);
     if (loaded == NULL) {
         return 0;
     }
@@ -227,7 +227,7 @@ void joinPath(char *dst, const char *a, const char *b) {
 }
 
 /* Adds a color's components to a range of colors, clamping each at 31. */
-void func_02043da0(u16 *colors, s32 first, s32 last, u16 color) {
+void addColorToRange(u16 *colors, s32 first, s32 last, u16 color) {
     u16 tr;
     u16 tg;
     u16 tb;
@@ -262,7 +262,7 @@ void func_02043da0(u16 *colors, s32 first, s32 last, u16 color) {
 }
 
 /* Subtracts a color's components from a range of colors. */
-void func_02043cdc(u16 *colors, s32 first, s32 last, u16 color) {
+void subtractColorFromRange(u16 *colors, s32 first, s32 last, u16 color) {
     s16 tr;
     s16 tg;
     s16 tb;
@@ -320,16 +320,16 @@ void expandPixels(u8 *src, u8 *dst, s32 base, u32 count) {
     }
 }
 
-/* Starts the task func_02043ae4 and runs it once. */
-void func_02043c40(void) {
-    struct Task *task = createTask(func_02043ae4, 0x101);
+/* Starts the task initGfxFiles and runs it once. */
+void startGfxFilesTask(void) {
+    struct Task *task = createTask(initGfxFiles, 0x101);
 
     task->onEnd = NULL;
-    func_02043ae4();
+    initGfxFiles();
 }
 
 /* Initializes the graphics files' state. */
-void func_02043ae4(void) {
+void initGfxFiles(void) {
     memset(data_021ab7e8, 0, sizeof(data_021ab7e8));
     CLEAR(data_021abce8, sizeof(data_021abce8));
     CLEAR(data_021abc68, sizeof(data_021abc68));

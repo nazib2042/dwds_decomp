@@ -8,7 +8,7 @@
 
 /* Searches a text for a 0xFFFE or 0xFFFF terminator in its first 0x20
  * characters, returning its index, or 0 for none. */
-s8 func_0204c77c(u16 *text) {
+s8 findTextTerminator(u16 *text) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
@@ -21,7 +21,7 @@ s8 func_0204c77c(u16 *text) {
 
 /* The same in the first 0x10 characters, counting the non-zero characters
  * and returning that count. */
-s8 func_0204c730(u16 *text) {
+s8 countTextLengthUpTo16(u16 *text) {
     s32 i;
     s32 count;
 
@@ -46,7 +46,7 @@ void setTextListPreset(s32 index, s16 *value, s16 x, s16 y) {
 
 /* Advances preset `index`'s value by its step and clamps it to its target:
  * FALSE while it is short, TRUE once it gets there. */
-s32 func_0204c634(s32 index) {
+s32 advanceTextListPreset(s32 index) {
     data_021b53fc[index][0] += data_021b53ec[index];
     if (data_021b53ec[index] > 0) {
         if (data_021b53fc[index][0] >= data_021b53dc[index]) {
@@ -67,37 +67,37 @@ s32 func_0204c634(s32 index) {
 
 /* Sets the text drawing flag of a kind: 0x80, 0x20 or 0x40 of data_021e33cc
  * (0x80 for an unknown kind). */
-void func_0204c5e0(s32 kind) {
+void setTextKindFlag(s32 kind) {
     switch (kind) {                                 /* irregular */
         case 0:
-            func_020a5848();
+            setTextFlag80();
             return;
         case 1:
-            func_020a58a8();
+            setTextFlag20();
             return;
         case 2:
-            func_020a5878();
+            setTextFlag40();
             return;
         default:
-            func_020a5848();
+            setTextFlag80();
             return;
     }
 }
 
 /* Clears it. */
-void func_0204c58c(s32 kind) {
+void clearTextKindFlag(s32 kind) {
     switch (kind) {                                 /* irregular */
         case 0:
-            func_020a5830();
+            clearTextFlag80();
             return;
         case 1:
-            func_020a5890();
+            clearTextFlag20();
             return;
         case 2:
-            func_020a5860();
+            clearTextFlag40();
             return;
         default:
-            func_020a5830();
+            clearTextFlag80();
             return;
     }
 }
@@ -231,41 +231,41 @@ void drawTextList(struct TextListTask *task) {
         image->pixels = allocVramTransferData(task->unk1F * 0x40);
         image->map    = allocVramTransferData(task->unk1F * 4);
         image->flags  = task->unk38;
-        func_020a6b10(image);
+        initTextCanvas(image);
         if (task->unk4A[i] != 0) {
             if (task->unk4A[i] == 1) {
-                func_020a5878();
+                setTextFlag40();
             }
         } else if (row == -3) {
-            func_020a5878();
+            setTextFlag40();
         } else if (task->unk3A == 1) {
-            func_020a5848();
+            setTextFlag80();
         }
         if (row == -1) {
-            func_020a5338(image, data_021167d4, 0, 0x270F);
+            printTextToCanvas(image, data_021167d4, 0, 0x270F);
         } else if (row == -2) {
             u16 *text = (u16 *) allocVramTransferData((task->unk1F + 1) * 2);
             for (j = 0; j < task->unk1F; j++) {
                 text[j] = 0x18;
             }
             text[task->unk1F] = 0xFFFF;
-            func_020a5338(image, text, 0, 0x270F);
+            printTextToCanvas(image, text, 0, 0x270F);
         } else {
-            func_020a5338(image, ((void **) task->unk24)[row], 0, 0x270F);
+            printTextToCanvas(image, ((void **) task->unk24)[row], 0, 0x270F);
         }
         if (task->unk48 == 0xFF) {
-            func_020a5d1c(((s16 *) task->unk34)[i * 2], ((s16 *) task->unk34)[i * 2 + 1], image);
+            drawWindowImage(((s16 *) task->unk34)[i * 2], ((s16 *) task->unk34)[i * 2 + 1], image);
         } else {
-            func_020a5bbc(image, ((s16 *) task->unk34)[i * 2], ((s16 *) task->unk34)[i * 2 + 1], task->unk48);
+            drawWindowPictureBg2(image, ((s16 *) task->unk34)[i * 2], ((s16 *) task->unk34)[i * 2 + 1], task->unk48);
         }
         if (task->unk4A[i] != 0) {
             if (task->unk4A[i] == 1) {
-                func_020a5860();
+                clearTextFlag40();
             }
         } else if (row == -3) {
-            func_020a5860();
+            clearTextFlag40();
         } else if (task->unk3A == 1) {
-            func_020a5830();
+            clearTextFlag80();
         }
     }
 }
@@ -290,7 +290,7 @@ void redrawTextList(s32 id) {
 }
 
 /* Sets unk4A of a row of a text list. */
-void func_0204bff8(s32 id, s32 row, s8 value) {
+void setTextListRowFlag(s32 id, s32 row, s8 value) {
     struct TextListTask *task;
 
     task = findTextList(id);
@@ -304,7 +304,7 @@ void func_0204bff8(s32 id, s32 row, s8 value) {
 }
 
 /* Sets a text list's unk28 and has it drawn again. */
-void func_0204bfd8(s32 id, s32 value) {
+void setTextListRowData(s32 id, s32 value) {
     struct TextListTask *task = findTextList(id);
 
     if (task != NULL) {

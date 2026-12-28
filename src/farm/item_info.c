@@ -14,10 +14,10 @@
 #include "farm/results.h"
 
 /* Opens the window that describes an item. */
-void func_ov005_0227c4c4(s32 item, s8 palette, s16 unk2A) {
+void openItemInfo(s32 item, s8 palette, s16 unk2A) {
     struct ItemInfo *info;
 
-    info                = createTask(&func_ov005_0227c364, 0x10C);
+    info                = createTask(&tickItemInfoTask, 0x10C);
     data_ov005_022a1d18 = getTaskId(info);
     info->state         = 0;
     info->wait          = 0;
@@ -28,7 +28,7 @@ void func_ov005_0227c4c4(s32 item, s8 palette, s16 unk2A) {
 
 /* The task that describes an item under the item list's cursor: sets up its
  * graphics, window and texts, and closes on state 10000. */
-void func_ov005_0227c364(void) {
+void tickItemInfoTask(void) {
     struct ItemInfo *info;
     struct WindowParams params;
 
@@ -39,8 +39,8 @@ void func_ov005_0227c364(void) {
     }
     switch (info->state) {
         case 0:
-            func_020a9c40(2, -1, 0xF);
-            info->gfxSlot = func_020aa220(0x57, -1, info->palette);
+            loadMainFontEntry(2, -1, 0xF);
+            info->gfxSlot = loadMainFontFileSlot(0x57, -1, info->palette);
             info->state++;
             return;
         case 1:
@@ -58,45 +58,45 @@ void func_ov005_0227c364(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            info->window    = func_020a91c4(&params);
-            func_ov005_0227c23c(info->window, (s16) info->item);
+            info->window    = createWindow(&params);
+            drawItemDescription(info->window, (s16) info->item);
             info->state = 0x12C;
             return;
         case 0x12C:
             return;
         case 10000:
-            func_ov005_0227c140();
+            closeItemInfo();
             return;
     }
 }
 
 /* Draws the window that describes an item: its name, its description and its
  * effect's chance, or "None" when it has none. */
-void func_ov005_0227c23c(u8 window, s16 item) {
+void drawItemDescription(u8 window, s16 item) {
     struct FarmGoodsData *data;
     void *text;
     u16 buffer[16];
 
     if (item == -1) {
-        func_020a8e3c(window, 5, 0x1B);
+        setWindowRedrawRect(window, 5, 0x1B);
         return;
     }
-    func_020a8e3c(window, 5, 3);
+    setWindowRedrawRect(window, 5, 3);
     data = getFarmGoodsData((u16) item);
-    func_020a6990(window, 5, 1, 9, 2, func_0209d378(item), 0, 2, 0x84);
-    func_020a6990(window, 2, 4, 0x11, 8, func_0209d334(item), 0x12, 2, 0);
+    drawWindowText(window, 5, 1, 9, 2, getFarmGoodsName(item), 0, 2, 0x84);
+    drawWindowText(window, 2, 4, 0x11, 8, getFarmGoodsHelp(item), 0x12, 2, 0);
     if (data->effects[0].chance == 0) {
         text = getFarmText(0x24);
     } else {
         formatNumber(data->effects[0].chance, 3, buffer, 2);
         text = buffer;
     }
-    func_020a6990(window, 0xE, 0xD, 4, 2, text, 0x9A, 2, 2);
+    drawWindowText(window, 0xE, 0xD, 4, 2, text, 0x9A, 2, 2);
 }
 
 /* Counts the items given to the digimon of the farm owner, filling entries
  * with their indexes of getDigimonItem. */
-s16 func_ov005_0227c1bc(s32 owner, s8 *entries) {
+s16 collectFarmItemEntries(s32 owner, s8 *entries) {
     struct DigimonItem *item;
     s32 i;
     s32 count;
@@ -117,17 +117,17 @@ s16 func_ov005_0227c1bc(s32 owner, s8 *entries) {
 }
 
 /* Turns the item's window to another item. */
-void func_ov005_0227c184(s32 item) {
+void updateItemDescription(s32 item) {
     struct ItemInfo *info;
 
     info       = findTask(data_ov005_022a1d18);
     info->item = item;
-    func_ov005_0227c23c(info->window, info->item);
+    drawItemDescription(info->window, info->item);
     freeTextBank();
 }
 
 /* Closes the item's window. */
-void func_ov005_0227c140(void) {
+void closeItemInfo(void) {
     struct ItemInfo *info;
 
     info = findTask(data_ov005_022a1d18);
@@ -139,10 +139,10 @@ void func_ov005_0227c140(void) {
 
 /* Opens the list of the items given to the digimon of the farm with the id
  * owner, from the given entry and row on. */
-void func_ov005_0227c0c4(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk2D, u16 unk2E) {
+void openItemList(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk2D, u16 unk2E) {
     struct ItemList *list;
 
-    list                = createTask(&func_ov005_0227bcec, 0x10D);
+    list                = createTask(&tickItemListTask, 0x10D);
     data_ov005_022a1d30 = getTaskId(list);
     list->state         = 0;
     list->wait          = 0;
@@ -152,12 +152,12 @@ void func_ov005_0227c0c4(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk2D
     list->palette       = palette;
     list->unk2D         = unk2D;
     list->unk2E         = unk2E;
-    list->count         = func_ov005_0227c1bc(owner, list->entries);
+    list->count         = collectFarmItemEntries(owner, list->entries);
 }
 
 /* The task of the item list: opens its window and sprites, draws its rows and
  * makes its buttons, and closes on state 10000. */
-void func_ov005_0227bcec(void) {
+void tickItemListTask(void) {
     struct ItemList *list;
     struct Window *window;
     struct WindowParams params;
@@ -170,9 +170,9 @@ void func_ov005_0227bcec(void) {
     }
     switch (list->state) {
         case 0:
-            func_020a9ae0(2, -1, 0xF);
-            func_020a9ae0(1, -1, 0xF);
-            list->gfxSlot = func_020aa1a4(0x53, -1, list->palette);
+            loadSubFontEntry(2, -1, 0xF);
+            loadSubFontEntry(1, -1, 0xF);
+            list->gfxSlot = loadSubFontFileSlot(0x53, -1, list->palette);
             list->state++;
             return;
         case 1:
@@ -190,7 +190,7 @@ void func_ov005_0227bcec(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            list->window       = func_020a91c4(&params);
+            list->window       = createWindow(&params);
             list->cursorEffect = -1;
             list->inputTask    = -1;
             list->state        = 0xC8;
@@ -210,9 +210,9 @@ void func_ov005_0227bcec(void) {
                     createLoopingMainSprite(0x1F3, (s16) (window->x * 8 + 0x58), (s16) ((window->y + i * 2) * 8 + 0x108),
                                             (u16) (list->unk2D + 1), 0, 0x40, 1, 0);
             }
-            func_ov005_0227b69c(list);
-            func_ov005_0227b5f0(list);
-            list->inputTask = createButtonGroup(1, list->cursor, func_ov005_0227b8a8);
+            drawItemList(list);
+            setItemListCursorEffect(list);
+            list->inputTask = createButtonGroup(1, list->cursor, onItemListButton);
             for (i = 0; i < 6 && i < list->count; i++) {
                 list->rowButtons[i] =
                     addRectButton((s16) (window->x * 8), (s16) ((window->y + i * 2 + 1) * 8), 0xE0, 0x10, 0, list->inputTask);
@@ -222,7 +222,7 @@ void func_ov005_0227bcec(void) {
         case 0x12C:
             return;
         case 10000:
-            func_ov005_0227b480();
+            closeFarmItemList();
             return;
     }
 }

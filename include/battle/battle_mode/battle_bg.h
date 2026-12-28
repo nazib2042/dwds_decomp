@@ -9,26 +9,26 @@
 #include "types.h"
 
 void initBattleScreens(void);
-void func_ov002_0224b7b8(s8 unit, s32 id, s16 maxHp, s16 maxMp);
-void func_ov002_0224b7c4(s8 unit, s32 priority);
-void func_ov002_0224b7d0(s8 unit, s16 x, s16 y);
-void func_ov002_0224b7dc(s8 unit);
-void func_ov002_0224b7e8(s8 unit, s16 x, s16 y);
-void func_ov002_0224b7f4(s8 unit);
-void func_ov002_0224b800(void);
-void func_ov002_0224b80c(void);
-void func_ov002_0224b818(void);
-void func_ov002_0224b824(void);
-void func_ov002_0224b830(void);
+void setupUnitPanelStatus(s8 unit, s32 id, s16 maxHp, s16 maxMp);
+void setUnitPanelPriority(s8 unit, s32 priority);
+void moveUnitPanelTo(s8 unit, s16 x, s16 y);
+void takeUnitPanelOff(s8 unit);
+void showUnitPanel(s8 unit, s16 x, s16 y);
+void attachUnitPanel(s8 unit);
+void freeBattleUnitPanelTexts(void);
+void initBattleUnitPanels(void);
+void updateBattleUnitPanels(void);
+void initBattleSpriteSlots(void);
+void updateBattleSpriteSlots(void);
 void applyBattleSubBlendOff(void);
 void applyBattleMainBlendOff(void);
 void applyBattleSubBlendWeights(void);
 void applyBattleSubBlend(void);
 void applyBattleMainBlend(void);
-void func_ov002_0224b83c(s32 side, s8 *units);
-void func_ov002_0224b8e8(s32 side);
-void func_ov002_0224ba58(s8 *units);
-void func_ov002_0224bca8(void);
+void fillUnitsByModeBit(s32 side, s8 *units);
+void applyAdjacentAbilityBonuses(s32 side);
+void updateAdjacentAbilities(s8 *units);
+void applySubBg3Setup(void);
 void loadBattleBgs(void);
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_BG_H */

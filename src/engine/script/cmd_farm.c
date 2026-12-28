@@ -23,7 +23,7 @@
 #include "field/actors/actor_save_flash.h"
 
 /* Command 0xBA: moves the thread's sprites by an offset. */
-s32 func_0208d818(struct ScriptThread *thread) {
+s32 cmdMoveThreadSprites(struct ScriptThread *thread) {
     s16 dx = readOperand(thread);
     s16 dy = readOperand(thread);
     struct Sprite *sprite;
@@ -41,7 +41,7 @@ s32 func_0208d818(struct ScriptThread *thread) {
 
 /* Command 0xBB: frees the thread's sprites. The sub screen's is freed by the
  * main sprite's index, as in the original. */
-s32 func_0208d7c8(struct ScriptThread *thread) {
+s32 cmdFreeThreadSprites(struct ScriptThread *thread) {
     if (thread->mainSprite != 0xFFFF) {
         freeMainSprite(thread->mainSprite);
         thread->mainSprite = 0xFFFF;
@@ -56,7 +56,7 @@ s32 func_0208d7c8(struct ScriptThread *thread) {
 /* Command 0xBC: starts a curve move of the thread's sprite from 4 points and
  * flags read from operands (flags 0x100 and 0x200 add the sprite's position
  * to a point pair), then marks the thread's curve active. */
-s32 func_0208d6c8(struct ScriptThread *thread) {
+s32 cmdStartSpriteCurveMove(struct ScriptThread *thread) {
     s16 points[10];
     struct Sprite *sprite;
     s32 flags;
@@ -88,7 +88,7 @@ s32 func_0208d6c8(struct ScriptThread *thread) {
 }
 
 /* Command 0xBD: sets the animation of the thread's sprites to the operand. */
-s32 func_0208d660(struct ScriptThread *thread) {
+s32 cmdSetThreadSpriteAnim(struct ScriptThread *thread) {
     u16 anim = readOperand(thread);
 
     if (thread->mainSprite != 0xFFFF) {
@@ -102,7 +102,7 @@ s32 func_0208d660(struct ScriptThread *thread) {
 
 /* Command 0xBE: waits while the thread has a main sprite. Both tests read
  * mainSprite in the original; the second was probably meant for subSprite. */
-s32 func_0208d628(struct ScriptThread *thread) {
+s32 cmdWaitForMainSpriteGone(struct ScriptThread *thread) {
     if (thread->mainSprite != 0xFFFF || thread->mainSprite != 0xFFFF) {
         thread->pc -= 1;
         return 0;
@@ -111,21 +111,21 @@ s32 func_0208d628(struct ScriptThread *thread) {
 }
 
 /* Command 0xBF: lets go of the thread's sprites without freeing them. */
-s32 func_0208d610(struct ScriptThread *thread) {
+s32 cmdReleaseThreadSprites(struct ScriptThread *thread) {
     thread->mainSprite = 0xFFFF;
     thread->subSprite  = 0xFFFF;
     return 1;
 }
 
-/* Command 0x106: starts func_0208d3e0's choice task with the bank
+/* Command 0x106: starts runTwoTextChoiceTask's choice task with the bank
  * `unk1D * 6 + 0x23 + operand / 10` of the Digimon of the first operand,
  * reads the text, second text and kind operands, and suspends the thread. */
-s32 func_0208d550(struct ScriptThread *thread) {
+s32 cmdChooseFromDigimonText(struct ScriptThread *thread) {
     struct ChoiceTask *task;
     s16 index;
     s16 value;
 
-    task         = (struct ChoiceTask *) createTask(func_0208d3e0, 0x107);
+    task         = (struct ChoiceTask *) createTask(runTwoTextChoiceTask, 0x107);
     task->state  = 0;
     index        = readOperand(thread);
     value        = readOperand(thread);
@@ -139,9 +139,9 @@ s32 func_0208d550(struct ScriptThread *thread) {
 }
 
 /* Command 0xC1: sets game flag 0x3F3, and while game flag 0x3F6 is set
- * rewinds past the command; otherwise starts func_0208d3e0's choice task
+ * rewinds past the command; otherwise starts runTwoTextChoiceTask's choice task
  * with the four operand fields and suspends the thread. */
-s32 func_0208d4a0(struct ScriptThread *thread) {
+s32 cmdChooseFromTextPair(struct ScriptThread *thread) {
     struct ChoiceTask *task;
 
     setGameFlag(0x3F3);
@@ -149,7 +149,7 @@ s32 func_0208d4a0(struct ScriptThread *thread) {
         thread->pc -= 1;
         return 0;
     }
-    task         = (struct ChoiceTask *) createTask(func_0208d3e0, 0x107);
+    task         = (struct ChoiceTask *) createTask(runTwoTextChoiceTask, 0x107);
     task->state  = 0;
     task->bank   = readOperand(thread);
     task->text   = readOperand(thread);
@@ -160,10 +160,10 @@ s32 func_0208d4a0(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Commands 0xC1's and 0x106's task: opens func_020a85a0's choice with two
+/* Commands 0xC1's and 0x106's task: opens openChoiceDialog's choice with two
  * texts, then puts the choice into global variable 10 and wakes its
  * thread. */
-void func_0208d3e0(void) {
+void runTwoTextChoiceTask(void) {
     s16 choice;
     void *text;
     struct ChoiceTask *task;
@@ -172,8 +172,8 @@ void func_0208d3e0(void) {
     switch (task->state) {
         case 0:
             loadTextBank(task->bank);
-            text = func_0209d6f8(task->text);
-            func_020a85a0(task->kind, text, func_0209d6f8(task->text2));
+            text = getTextBankText(task->text);
+            openChoiceDialog(task->kind, text, getTextBankText(task->text2));
             task->state = task->state + 1;
             return;
         case 1:
@@ -196,7 +196,7 @@ void func_0208d3e0(void) {
  * -1 picks one of the farms: the only one, a random farm holding Digimon
  * (drawn again if it is data_ov005_022a1d2c), or a random one of all farms
  * (likewise); then sleeps the thread for 4 frames. */
-s32 func_0208d2a8(struct ScriptThread *thread) {
+s32 cmdOpenFarmScreen(struct ScriptThread *thread) {
     s32 farmId;
     s32 ids[4];
     s32 count;
@@ -214,7 +214,7 @@ s32 func_0208d2a8(struct ScriptThread *thread) {
             found = 0;
             for (i = 0; i < count; i++) {
                 farmId = getFarmIdAt((s8) i);
-                if (func_020b4c34(farmId) > 0) {
+                if (countFarmDigimon(farmId) > 0) {
                     ids[found] = farmId;
                     found++;
                 }
@@ -241,7 +241,7 @@ s32 func_0208d2a8(struct ScriptThread *thread) {
 
 /* Command 0xD7: while event flag 0x66 is set, sets flag 0x61 and waits; then
  * calls closeFarmScreen and sleeps for 16 frames. */
-s32 func_0208d258(struct ScriptThread *thread) {
+s32 cmdCloseFarmScreen(struct ScriptThread *thread) {
     if (getGameFlag(0x66) != 0) {
         setGameFlag(0x61);
         thread->pc -= 1;
@@ -253,18 +253,18 @@ s32 func_0208d258(struct ScriptThread *thread) {
 }
 
 /* Command 0xD8: does nothing. */
-s32 func_0208d250(struct ScriptThread *thread) {
+s32 cmdNoopD8(struct ScriptThread *thread) {
     return 1;
 }
 
 /* Command 0xD9: does nothing. */
-s32 func_0208d248(struct ScriptThread *thread) {
+s32 cmdNoopD9(struct ScriptThread *thread) {
     return 1;
 }
 
 /* Command 0x135: plays an animation on the first sprite of the farm screen's
  * window. */
-s32 func_0208d20c(struct ScriptThread *thread) {
+s32 cmdSetFarmScreenSpriteAnim(struct ScriptThread *thread) {
     s16 anim                  = readOperand(thread);
     struct FarmScreen *screen = getFarmScreen();
 
@@ -276,75 +276,75 @@ s32 func_0208d20c(struct ScriptThread *thread) {
 }
 
 /* Command 0x141: createFarm with the operand as the kind. */
-s32 func_0208d1e8(struct ScriptThread *thread) {
+s32 cmdCreateFarm(struct ScriptThread *thread) {
     createFarm((s8) readOperand(thread));
     return 1;
 }
 
-/* Command 0xDA: func_020c2d0c with the operand and 0x421. */
-s32 func_0208d1c4(struct ScriptThread *thread) {
-    func_020c2d0c(readOperand(thread), 0x421);
+/* Command 0xDA: startMainActorFlash with the operand and 0x421. */
+s32 cmdStartMainActorPaletteFlashFixed(struct ScriptThread *thread) {
+    startMainActorFlash(readOperand(thread), 0x421);
     return 1;
 }
 
-/* Command 0xDB: func_020c2c74 with the operand and 0x421, unless event flag
+/* Command 0xDB: startSubActorFlash with the operand and 0x421, unless event flag
  * 1001 is set. */
-s32 func_0208d18c(struct ScriptThread *thread) {
+s32 cmdStartSubActorPaletteFlashFixed(struct ScriptThread *thread) {
     s16 value = readOperand(thread);
 
     if (getGameFlag(1001) == 0) {
-        func_020c2c74(value, 0x421);
+        startSubActorFlash(value, 0x421);
     }
     return 1;
 }
 
-/* Command 0xDC: reads an operand, drops it and calls func_020c2bec. */
-s32 func_0208d170(struct ScriptThread *thread) {
+/* Command 0xDC: reads an operand, drops it and calls clearMainActorFlash. */
+s32 cmdStopMainActorPaletteFlash(struct ScriptThread *thread) {
     readOperand(thread);
-    func_020c2bec();
+    clearMainActorFlash();
     return 1;
 }
 
-/* Command 0xDD: func_020c2b64 with the operand, unless event flag 1001 is
+/* Command 0xDD: clearSubActorFlash with the operand, unless event flag 1001 is
  * set. */
-s32 func_0208d140(struct ScriptThread *thread) {
+s32 cmdStopSubActorPaletteFlashChecked(struct ScriptThread *thread) {
     s16 value = readOperand(thread);
 
     if (getGameFlag(1001) == 0) {
-        func_020c2b64(value);
+        clearSubActorFlash(value);
     }
     return 1;
 }
 
-/* Command 0xDE: func_020c2d0c with two operands. */
-s32 func_0208d108(struct ScriptThread *thread) {
+/* Command 0xDE: startMainActorFlash with two operands. */
+s32 cmdStartMainActorPaletteFlash(struct ScriptThread *thread) {
     s16 value;
 
     value = readOperand(thread);
-    func_020c2d0c(value, (u16) readOperand(thread));
+    startMainActorFlash(value, (u16) readOperand(thread));
     return 1;
 }
 
-/* Command 0xDF: calls func_020c2c74 with the two operands, unless event flag
+/* Command 0xDF: calls startSubActorFlash with the two operands, unless event flag
  * 0x3E9 is set. */
-s32 func_0208d0b8(struct ScriptThread *thread) {
+s32 cmdStartSubActorPaletteFlashChecked(struct ScriptThread *thread) {
     s16 value;
     s16 arg;
 
     value = readOperand(thread);
     arg   = readOperand(thread);
     if (getGameFlag(0x3E9) == 0) {
-        func_020c2c74(value, (u16) arg);
+        startSubActorFlash(value, (u16) arg);
     }
     return 1;
 }
 
-/* Command 0xE1: returns to the field (func_0208ce74) and ends the thread's
+/* Command 0xE1: returns to the field (runReturnToFieldTask) and ends the thread's
  * frame. */
-s32 func_0208d084(struct ScriptThread *thread) {
+s32 cmdReturnToField(struct ScriptThread *thread) {
     struct StateTask *task;
 
-    task        = createTask(&func_0208ce74, 0x107);
+    task        = createTask(&runReturnToFieldTask, 0x107);
     task->state = 0;
     task->wait  = 0;
     return 0;

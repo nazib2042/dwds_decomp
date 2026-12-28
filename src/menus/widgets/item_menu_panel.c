@@ -17,7 +17,7 @@
 
 /* Redraws the key item display: places its sprites, then, when it changed,
  * redraws its list or its image. */
-void func_0204ed70(void) {
+void redrawKeyItemDisplay(void) {
     /* match depends on the declaration order: count and window before the
      * display give the original's registers. */
     s32 count;
@@ -80,19 +80,19 @@ void func_0204ed70(void) {
         return;
     }
     display->flags &= ~PANEL_CHANGED;
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
     if (count > 0) {
         setTextListPos(display->textList, display->unk52);
         redrawTextList(display->textList);
         return;
     }
-    func_020a5848();
+    setTextFlag80();
     if (display->image.width != 0 && display->image.height != 0) {
         freeWindowImage(&display->image);
         memset(&display->image, 0, sizeof(struct WindowImage));
     }
-    text          = func_0209cd08(0x16);
-    width         = func_0204c77c(text);
+    text          = getMenuHelpText(0x16);
+    width         = findTextTerminator(text);
     image         = &display->image;
     image->bg     = display->imageBg;
     image->tiles  = display->imageTiles + 1;
@@ -102,14 +102,14 @@ void func_0204ed70(void) {
     image->pixels = allocVramTransferData(width * 0x40);
     image->map    = allocVramTransferData(width * 4);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, text, 0, 0x270F);
-    func_020a5bbc(image, (s16) ((window->width - width) / 2), 5, display->window);
-    func_020a5830();
+    initTextCanvas(image);
+    printTextToCanvas(image, text, 0, 0x270F);
+    drawWindowPictureBg2(image, (s16) ((window->width - width) / 2), 5, display->window);
+    clearTextFlag80();
 }
 
 /* Opens an item panel from params, making its sprites, numbers and images. */
-void func_0204e910(s16 index, struct Params0204e910 *params) {
+void openItemMenuPanel(s16 index, struct Params0204e910 *params) {
     struct ItemMenuPanelView *panel = (struct ItemMenuPanelView *) &ITEM_MENU_PANELS[index];
     struct NumberSprite *number;
     struct Window *window;
@@ -139,29 +139,31 @@ void func_0204e910(s16 index, struct Params0204e910 *params) {
                                             (s16) ((window->y + (panel->y + 1)) * 8), panel->palette, 0);
             setSubSpriteBgPriority(panel->sprite, 2);
             addSubSpriteFlags(panel->sprite, 0x10);
-            panel->sprite2 = func_020a0c00(0, (s16) ((window->x + panel->x) * 8), (s16) ((window->y + (panel->y + 6)) * 8),
-                                           panel->iconPalette, 0xFFFF);
+            panel->sprite2 = createSubDigimonIconSprite(0, (s16) ((window->x + panel->x) * 8),
+                                                        (s16) ((window->y + (panel->y + 6)) * 8), panel->iconPalette, 0xFFFF);
             addSubSpriteFlags(panel->sprite2, 0x10);
         } else {
             panel->sprite = createMainSprite(0x3DD, (s16) ((window->x + panel->x) * 8),
                                              (s16) ((window->y + (panel->y + 1)) * 8), panel->palette, 0);
             setMainSpriteBgPriority(panel->sprite, 2);
             addMainSpriteFlags(panel->sprite, 0x10);
-            panel->sprite2 = func_020a0c88(0, (s16) ((window->x + panel->x) * 8), (s16) ((window->y + (panel->y + 6)) * 8),
-                                           panel->iconPalette, 0xFFFF);
+            panel->sprite2 = createMainDigimonIconSprite(0, (s16) ((window->x + panel->x) * 8),
+                                                         (s16) ((window->y + (panel->y + 6)) * 8), panel->iconPalette, 0xFFFF);
             addMainSpriteFlags(panel->sprite2, 0x10);
         }
     } else if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
         panel->sprite = createSubSprite(0x3DD, (s16) (panel->x * 8), (s16) ((panel->y + 1) * 8), panel->palette, 0);
         setSubSpriteBgPriority(panel->sprite, 2);
         addSubSpriteFlags(panel->sprite, 0x10);
-        panel->sprite2 = func_020a0c00(0, (s16) (panel->x * 8), (s16) ((panel->y + 6) * 8), panel->iconPalette, 0xFFFF);
+        panel->sprite2 =
+            createSubDigimonIconSprite(0, (s16) (panel->x * 8), (s16) ((panel->y + 6) * 8), panel->iconPalette, 0xFFFF);
         addSubSpriteFlags(panel->sprite2, 0x10);
     } else {
         panel->sprite = createMainSprite(0x3DD, (s16) (panel->x * 8), (s16) ((panel->y + 1) * 8), panel->palette, 0);
         setMainSpriteBgPriority(panel->sprite, 2);
         addMainSpriteFlags(panel->sprite, 0x10);
-        panel->sprite2 = func_020a0c88(0, (s16) (panel->x * 8), (s16) ((panel->y + 6) * 8), panel->iconPalette, 0xFFFF);
+        panel->sprite2 =
+            createMainDigimonIconSprite(0, (s16) (panel->x * 8), (s16) ((panel->y + 6) * 8), panel->iconPalette, 0xFFFF);
         addMainSpriteFlags(panel->sprite2, 0x10);
     }
     number          = &panel->numbers[0];
@@ -175,9 +177,9 @@ void func_0204e910(s16 index, struct Params0204e910 *params) {
     number->unk0C   = 0;
     number->unk10   = panel->digimon != NULL ? panel->digimon->maxHp : 0;
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
     number          = &panel->numbers[1];
     number->unk00   = 1;
@@ -190,9 +192,9 @@ void func_0204e910(s16 index, struct Params0204e910 *params) {
     number->unk0C   = 0;
     number->unk10   = panel->digimon != NULL ? panel->digimon->maxMp : 0;
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
 }
 
@@ -235,7 +237,7 @@ void freeItemMenuPanelSprites(s16 index) {
 }
 
 /* Updates an item panel's Digimon and its HP and MP number sprites. */
-void func_0204e710(s16 index, struct Digimon *digimon) {
+void updateItemMenuPanel(s16 index, struct Digimon *digimon) {
     struct ItemMenuPanelView *panel = (struct ItemMenuPanelView *) &ITEM_MENU_PANELS[index];
     struct NumberSprite *number;
 

@@ -69,7 +69,7 @@ struct BattleRewardsOverlay {
 /* Resolves the battle's chosen action: the damage, status and stat changes to
  * each target, the action records the battle plays, and the item or support
  * effects. */
-void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
+void resolveBattleAction(struct Battle *battle, s32 unit) {
     s32 damage;
     struct BattleStats *targetStatsI;
     u16 itemId;
@@ -161,7 +161,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                 actionEntry->unk1 = 8;
                 return;
             }
-            if (func_ov002_0224d044(battle, unit) == 1) {
+            if (canFleeBattle(battle, unit) == 1) {
                 actionEntry->unk1 = 7;
             } else {
                 actionEntry->unk1 = 8;
@@ -179,10 +179,10 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
     upgraded = 0;
     if (action->actionId & 0x8000) {
         if ((action->actionId & ~0x8000) == 0x31) {
-            func_ov002_0224cca0(battle, (u16) (action->actionId & ~0x8000));
-            action->actionId = func_ov002_0224cff8(battle, action->unit);
+            decrementBattleCount(battle, (u16) (action->actionId & ~0x8000));
+            action->actionId = getPairSkillId(battle, action->unit);
             turn->actionId   = action->actionId;
-            skill            = func_020a1268(action->actionId);
+            skill            = getSkillData(action->actionId);
             action->masks[0] = skill->range.bytes[3] & 0x1F;
             if (turn->actionId == 0xEC) {
                 action->masks[0] |= 0x40;
@@ -195,14 +195,14 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
         target  = &battle->units[action->unit];
         stats   = &target->stats;
         if (stats->maxMp > 0) {
-            skill  = func_020a1268(action->actionId);
+            skill  = getSkillData(action->actionId);
             amount = getMpCost(battle, action->unit, skill->mpCost);
             stats->mp -= amount;
             for (i = 0; i < 7; i++) {
                 if (stats->skills[i].id == -1) {
                     continue;
                 }
-                subSkill = func_020a1268((u16) stats->skills[i].id);
+                subSkill = getSkillData((u16) stats->skills[i].id);
                 if (subSkill->mpCost <= stats->mp) {
                     stats->skills[i].unk2 = 0;
                 } else {
@@ -210,7 +210,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                 }
             }
         }
-        skill = func_020a1268(action->actionId);
+        skill = getSkillData(action->actionId);
         if (skill->kind == 0) {
             factor     = (float) (stats->statParts[0][0] + stats->statParts[0][1] + stats->statParts[0][2]);
             baseDamage = (float) (stats->statParts[2][0] + stats->statParts[2][1] + stats->statParts[2][2]);
@@ -272,7 +272,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                                     if (enemy1->unk00 == -1) {
                                         continue;
                                     }
-                                    if (enemy1->stats.id == func_0207f8d0(enemy1->stats.id)) {
+                                    if (enemy1->stats.id == getSpeciesGroupFirstId(enemy1->stats.id)) {
                                         if (enemy1->stats.hp > 0) {
                                             hit = 1;
                                         }
@@ -294,12 +294,11 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                         if (result == 1) {
                             factor = (float) (targetStats->statParts[1][0] + targetStats->statParts[1][1] +
                                               targetStats->statParts[1][2]);
-                            factor = _fadd(
-                                factor, func_0202c628((float) (targetStats->statParts[2][0] + targetStats->statParts[2][1] +
-                                                               targetStats->statParts[2][2]),
-                                                      2.0f));
-                            factor = _fmul(factor,
-                                                   _fadd(func_0202c628((float) skill->effects[0].value, 64.0f), 0.4f));
+                            factor = _fadd(factor,
+                                           func_0202c628((float) (targetStats->statParts[2][0] + targetStats->statParts[2][1] +
+                                                                  targetStats->statParts[2][2]),
+                                                         2.0f));
+                            factor = _fmul(factor, _fadd(func_0202c628((float) skill->effects[0].value, 64.0f), 0.4f));
                             damage = (s32) _fsub(baseDamage, factor);
                             if (elem != 0) {
                                 resistance = *(s16 *) ((u8 *) (statOffset + (s32) targetStats + 0x60));
@@ -309,7 +308,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                             }
                             damage = damage * ((1500 - resistance) * 100 / 1000);
                             damage = damage / 100;
-                            damage -= func_ov002_0224ce70(battle, unitIndex, skill->unk04, damage);
+                            damage -= getSkillAbilityBonus(battle, unitIndex, skill->unk04, damage);
                             if (upgraded == 1) {
                                 damage += getAbilityBonus(0x2D, damage, stats->abilities);
                             }
@@ -353,7 +352,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                                     if (target->unk00 == -1) {
                                         continue;
                                     }
-                                    if (target->stats.id == func_0207f8d0(target->stats.id)) {
+                                    if (target->stats.id == getSpeciesGroupFirstId(target->stats.id)) {
                                         groupHp = target->stats.hp;
                                         break;
                                     }
@@ -525,7 +524,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                             actionEntry->status = 0xFF;
                             actionEntry->cure   = 0xFF;
                         }
-                        func_ov002_0224c92c(targetStats, (struct BattleAction *) actionEntry);
+                        applyBattleActionToStats(targetStats, (struct BattleAction *) actionEntry);
                         actionCount++;
                     } while (++targetIndex < targetCount);
                 }
@@ -717,13 +716,13 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                             actionEntry->unk1 = 6;
                         }
                     } else if (skill->effects[i].effect == 0x10) {
-                        func_ov002_0224cda4(stats, &digimonCopy);
-                        func_ov002_0224cda4(targetStats, &targetCopy);
+                        copyBattleStatsToDigimon(stats, &digimonCopy);
+                        copyBattleStatsToDigimon(targetStats, &targetCopy);
                         if (stats->maxMp > 0) {
                             amount10 = getMpCost(battle, action->unit, skill->mpCost);
                             digimonCopy.mp += amount10;
                         }
-                        amount10 = func_02080c64(action->actionId, &digimonCopy, &targetCopy);
+                        amount10 = applyRecoverySkill(action->actionId, &digimonCopy, &targetCopy);
                         if (upgraded == 1) {
                             amount10 += getAbilityBonus(0x2D, amount10, stats->abilities);
                         }
@@ -734,13 +733,13 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                             actionEntry->unk1 = 4;
                         }
                     } else if (skill->effects[i].effect == 0x11) {
-                        func_ov002_0224cda4(stats, &digimonCopy);
-                        func_ov002_0224cda4(targetStats, &targetCopy);
+                        copyBattleStatsToDigimon(stats, &digimonCopy);
+                        copyBattleStatsToDigimon(targetStats, &targetCopy);
                         if (stats->maxMp > 0) {
                             amount = getMpCost(battle, action->unit, skill->mpCost);
                             digimonCopy.mp += amount;
                         }
-                        amount = func_02080c64(action->actionId, &digimonCopy, &targetCopy);
+                        amount = applyRecoverySkill(action->actionId, &digimonCopy, &targetCopy);
                         if (upgraded == 1) {
                             amount += getAbilityBonus(0x2D, amount, stats->abilities);
                         }
@@ -774,7 +773,7 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                         }
                     }
                 }
-                func_ov002_0224c92c(targetStats, (struct BattleAction *) actionEntry);
+                applyBattleActionToStats(targetStats, (struct BattleAction *) actionEntry);
                 supportActionCount++;
             }
         }
@@ -803,19 +802,19 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                 actionEntry->mp   = 0;
                 actionEntry->cure = 0xFF;
                 targetStatsI      = &target->stats;
-                func_ov002_0224cda4(targetStatsI, &digimonCopy);
-                if (func_020809fc(itemId, &digimonCopy) == 1) {
-                    flags = func_02080964(itemId);
+                copyBattleStatsToDigimon(targetStatsI, &digimonCopy);
+                if (applyItemToDigimon(itemId, &digimonCopy) == 1) {
+                    flags = getItemEffectFlags(itemId);
                     if (flags & 2) {
-                        actionEntry->mp = func_02080908(itemId, targetStatsI->maxMp);
+                        actionEntry->mp = getItemEffectValue(itemId, targetStatsI->maxMp);
                         digimonCopy.mp  = targetStatsI->mp;
                     }
                     if ((flags & 1) || (flags & 8)) {
-                        actionEntry->hp = func_02080908(itemId, targetStatsI->maxHp);
+                        actionEntry->hp = getItemEffectValue(itemId, targetStatsI->maxHp);
                         digimonCopy.hp  = targetStatsI->hp;
                     }
                     kindOrStatus = targetStatsI->unk58;
-                    func_ov002_0224cd48(targetStatsI, &digimonCopy);
+                    copyDigimonToBattleStats(targetStatsI, &digimonCopy);
                     if (kindOrStatus != 0xFF) {
                         if (digimonCopy.unk100 == 0xFFFF) {
                             actionEntry->cure = kindOrStatus;
@@ -825,18 +824,18 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                 } else {
                     actionEntry->unk1 = 4;
                 }
-                func_ov002_0224c92c(targetStatsI, (struct BattleAction *) actionEntry);
+                applyBattleActionToStats(targetStatsI, (struct BattleAction *) actionEntry);
                 supportActionCount++;
             }
         }
-        func_ov002_0224cca0(battle, itemId);
+        decrementBattleCount(battle, itemId);
         return;
     }
 }
 
 /* Adds delta to a unit's HP (or its paired enemy's in a linked battle), clamps it between 0 and its
  * max HP, and marks a unit at 0 HP as defeated; returns the HP. */
-s32 func_ov002_0224d818(struct Battle *battle, s32 index, s32 delta) {
+s32 addBattleUnitHp(struct Battle *battle, s32 index, s32 delta) {
     s32 i;
     struct BattleUnit *unit;
     struct BattleUnit *enemy;
@@ -847,7 +846,7 @@ s32 func_ov002_0224d818(struct Battle *battle, s32 index, s32 delta) {
     if (index >= FIRST_ENEMY_UNIT && battle->unk4F08[0x551] == 1) {
         enemy = &battle->units[FIRST_ENEMY_UNIT];
         for (i = FIRST_ENEMY_UNIT; i <= LAST_ENEMY_UNIT; i++, enemy++) {
-            if (enemy->unk00 != -1 && enemy->stats.id == func_0207f8d0(stats->id)) {
+            if (enemy->unk00 != -1 && enemy->stats.id == getSpeciesGroupFirstId(stats->id)) {
                 break;
             }
         }
@@ -866,7 +865,7 @@ s32 func_ov002_0224d818(struct Battle *battle, s32 index, s32 delta) {
 
 /* Adds delta to a unit's MP (or its paired enemy's in a linked battle), keeping it between 0 and
  * its max MP while it has MP; returns the MP. */
-s32 func_ov002_0224d75c(struct Battle *battle, s32 index, s32 delta) {
+s32 addBattleUnitMp(struct Battle *battle, s32 index, s32 delta) {
     s32 i;
     struct BattleUnit *unit;
     struct BattleUnit *enemy;
@@ -877,7 +876,7 @@ s32 func_ov002_0224d75c(struct Battle *battle, s32 index, s32 delta) {
     if (index >= FIRST_ENEMY_UNIT && battle->unk4F08[0x551] == 1) {
         enemy = &battle->units[FIRST_ENEMY_UNIT];
         for (i = FIRST_ENEMY_UNIT; i <= LAST_ENEMY_UNIT; i++, enemy++) {
-            if (enemy->unk00 != -1 && enemy->stats.id == func_0207f8d0(stats->id)) {
+            if (enemy->unk00 != -1 && enemy->stats.id == getSpeciesGroupFirstId(stats->id)) {
                 break;
             }
         }
@@ -897,7 +896,7 @@ s32 func_ov002_0224d75c(struct Battle *battle, s32 index, s32 delta) {
 
 /* Adds each beaten enemy's experience values, raised by the party's EXP bonus ability, to the
  * battle's experience totals and returns their sum. */
-s32 func_ov002_0224d640(struct Battle *battle) {
+s32 addBeatenEnemyExp(struct Battle *battle) {
     s32 i;
     s32 j;
     s32 max;
@@ -923,7 +922,7 @@ s32 func_ov002_0224d640(struct Battle *battle) {
     unit = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1 && unit->stats.hp <= 0) {
-            enemy = func_020a14e8(unit->stats.id);
+            enemy = getEnemyData(unit->stats.id);
             exp   = (struct BattleExpOverlay *) battle;
             for (j = 0; j < 8; j++) {
                 exp->values[j] += enemy->values[j] * rate / 100;
@@ -963,7 +962,7 @@ void addEnemyBits(struct Battle *battle) {
     unit = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1 && unit->stats.hp <= 0) {
-            enemy = func_020a14e8(unit->stats.id);
+            enemy = getEnemyData(unit->stats.id);
             battle->bits += enemy->bits * rate / 100;
         }
     }
@@ -971,7 +970,7 @@ void addEnemyBits(struct Battle *battle) {
 
 /* Rolls the items dropped by the beaten enemies, raised by the party's item-drop bonus ability, and
  * records up to three in the battle's rewards. */
-void func_ov002_0224d3a0(struct Battle *battle) {
+void rollEnemyItemDrops(struct Battle *battle) {
     s32 i;
     s32 j;
     s32 chance;
@@ -995,7 +994,7 @@ void func_ov002_0224d3a0(struct Battle *battle) {
                 if (digimon->abilities[j] == -1) {
                     continue;
                 }
-                ability = (struct Ability *) func_020a1250((u16) digimon->abilities[j]);
+                ability = (struct Ability *) getAbilityData((u16) digimon->abilities[j]);
                 if (ability->effect != 0x1a) {
                     continue;
                 }
@@ -1022,7 +1021,7 @@ void func_ov002_0224d3a0(struct Battle *battle) {
             continue;
         }
         item    = 0xFFFF;
-        enemy   = func_020a14e8(unit->stats.id);
+        enemy   = getEnemyData(unit->stats.id);
         chance  = enemy->dropChance + max;
         success = chance > getBattleRandom(1000);
         if (success == 1) {
@@ -1047,7 +1046,7 @@ void func_ov002_0224d3a0(struct Battle *battle) {
 
 /* Fills in the battle's reward enemy ids and rates, raising the rates by the party's ability with
  * effect 0x2E and lowering them for enemies staged above the current stage. */
-void func_ov002_0224d1ec(struct Battle *battle) {
+void fillBattleRewardEnemyRates(struct Battle *battle) {
     s32 i;
     s32 j;
     s16 bonus;
@@ -1062,7 +1061,7 @@ void func_ov002_0224d1ec(struct Battle *battle) {
         ((struct BattleRewardsOverlay *) battle)->enemyRates[i] = 0;
         ((struct BattleRewardsOverlay *) battle)->enemyIds[i]   = 0xFFFF;
     }
-    if (func_02080f0c() == 0) {
+    if (getEncounterBattleMode() == 0) {
         return;
     }
     max  = 0;
@@ -1076,7 +1075,7 @@ void func_ov002_0224d1ec(struct Battle *battle) {
                 if (digimon->abilities[j] == -1) {
                     continue;
                 }
-                ability = (struct Ability *) func_020a1250((u16) digimon->abilities[j]);
+                ability = (struct Ability *) getAbilityData((u16) digimon->abilities[j]);
                 if (ability->effect != 0x2e) {
                     continue;
                 }
@@ -1094,7 +1093,7 @@ void func_ov002_0224d1ec(struct Battle *battle) {
         }
     }
     rate += max;
-    stage = func_020a0eb0();
+    stage = getSaveUnk3E34();
     unit  = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1) {
@@ -1116,7 +1115,7 @@ void addEnemyExp(struct Battle *battle) {
     unit = &battle->units[FIRST_ENEMY_UNIT];
     for (i = 0; i < UNITS_PER_SIDE; i++, unit++) {
         if (unit->unk00 != -1 && unit->stats.hp <= 0) {
-            battle->exp += (func_020a14e8(unit->stats.id))->exp * 100 / 100;
+            battle->exp += (getEnemyData(unit->stats.id))->exp * 100 / 100;
         }
     }
 }

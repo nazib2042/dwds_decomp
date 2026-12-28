@@ -32,7 +32,7 @@
  * the screen's windows and each section's displays as the back button moves
  * between them, fades out for the experiences and digivolution screens, and
  * redraws the Digimon's battle model each frame. */
-void func_020cbde8(void) {
+void runStatsScreen(void) {
     struct StatsScreen *screen;
 
     screen = (struct StatsScreen *) getCurrentTask();
@@ -41,10 +41,10 @@ void func_020cbde8(void) {
             screen->windows[1] = createMenuWindow(2, 1, -0x11, 7);
             screen->windows[2] = createMenuWindow(0, 0, -0x11, 2);
             screen->windows[3] = createMenuWindow(0xb, 0, 0x20, 0xe);
-            func_020cb5ec();
-            func_020cb4b4(screen);
-            func_020cb3fc(screen);
-            func_020cadbc(screen);
+            requestStatsModelRedraw();
+            showStatsDigimonDetail(screen);
+            drawStatsStatusWindow2(screen);
+            setupSectionMenu(screen);
             createMainSpriteAt(0x222, 0xa4, 0xb0, 0xf, 0, screen->unk28);
             screen->state++;
             break;
@@ -86,7 +86,7 @@ void func_020cbde8(void) {
             break;
         }
         case 3:
-            func_0205b76c(0xb, (struct TextWindow *) screen->buffer, 2, 0, 2, 1);
+            createWideTextWindow(0xb, (struct TextWindow *) screen->buffer, 2, 0, 2, 1);
             screen->state = 0xa;
             createBackButton((s16 *) &screen->state, 0x2332, 0x10, 0xa8, 0x30, 0x10, 2);
             break;
@@ -106,10 +106,10 @@ void func_020cbde8(void) {
             params.window = screen->windows[3];
             params.flags  = 2;
             startWindowClose(&params);
-            func_0205b5b4(2, 0);
-            func_020cb494();
-            func_020cb3dc();
-            func_020cad9c(screen);
+            copyMenuBackgroundStrip(2, 0);
+            hideStatsDigimonDetail();
+            closeStatsStatusWindow2();
+            startSectionMenuClose(screen);
             closeBackButton();
             screen->state++;
             break;
@@ -123,7 +123,7 @@ void func_020cbde8(void) {
             window1Closed = isWindowCloseDone(screen->windows[1]);
             window2Closed = isWindowCloseDone(screen->windows[2]);
             window3Closed = isWindowCloseDone(screen->windows[3]);
-            buttonsClosed = func_020cad30(screen);
+            buttonsClosed = isSectionMenuClosed(screen);
             if (window1Closed != 0 && window2Closed != 0 && window3Closed != 0 && buttonsClosed != 0) {
                 screen->state++;
             }
@@ -156,10 +156,10 @@ void func_020cbde8(void) {
             params.window = screen->windows[3];
             params.flags  = 2;
             startWindowClose(&params);
-            func_0205b5b4(2, 0);
-            func_020cb494();
-            func_020cb3dc();
-            func_020cad9c(screen);
+            copyMenuBackgroundStrip(2, 0);
+            hideStatsDigimonDetail();
+            closeStatsStatusWindow2();
+            startSectionMenuClose(screen);
             closeBackButton();
             screen->state++;
             break;
@@ -173,7 +173,7 @@ void func_020cbde8(void) {
             window1Closed = isWindowCloseDone(screen->windows[1]);
             window2Closed = isWindowCloseDone(screen->windows[2]);
             window3Closed = isWindowCloseDone(screen->windows[3]);
-            buttonsClosed = func_020cad30(screen);
+            buttonsClosed = isSectionMenuClosed(screen);
             if (window1Closed != 0 && window2Closed != 0 && window3Closed != 0 && buttonsClosed != 0) {
                 screen->state++;
             }
@@ -206,10 +206,10 @@ void func_020cbde8(void) {
             params.window = screen->windows[3];
             params.flags  = 2;
             startWindowClose(&params);
-            func_0205b5b4(2, 0);
-            func_020cb494();
-            func_020cb3dc();
-            func_020cad9c(screen);
+            copyMenuBackgroundStrip(2, 0);
+            hideStatsDigimonDetail();
+            closeStatsStatusWindow2();
+            startSectionMenuClose(screen);
             closeBackButton();
             screen->state++;
             break;
@@ -223,7 +223,7 @@ void func_020cbde8(void) {
             window1Closed = isWindowCloseDone(screen->windows[1]);
             window2Closed = isWindowCloseDone(screen->windows[2]);
             window3Closed = isWindowCloseDone(screen->windows[3]);
-            buttonsClosed = func_020cad30(screen);
+            buttonsClosed = isSectionMenuClosed(screen);
             if (window1Closed != 0 && window2Closed != 0 && window3Closed != 0 && buttonsClosed != 0) {
                 screen->state++;
             }
@@ -256,10 +256,10 @@ void func_020cbde8(void) {
             params.window = screen->windows[3];
             params.flags  = 2;
             startWindowClose(&params);
-            func_0205b5b4(2, 0);
-            func_020cb494();
-            func_020cb3dc();
-            func_020cad9c(screen);
+            copyMenuBackgroundStrip(2, 0);
+            hideStatsDigimonDetail();
+            closeStatsStatusWindow2();
+            startSectionMenuClose(screen);
             closeBackButton();
             screen->state++;
             break;
@@ -273,7 +273,7 @@ void func_020cbde8(void) {
             window1Closed = isWindowCloseDone(screen->windows[1]);
             window2Closed = isWindowCloseDone(screen->windows[2]);
             window3Closed = isWindowCloseDone(screen->windows[3]);
-            buttonsClosed = func_020cad30(screen);
+            buttonsClosed = isSectionMenuClosed(screen);
             if (window1Closed != 0 && window2Closed != 0 && window3Closed != 0 && buttonsClosed != 0) {
                 screen->state++;
             }
@@ -298,8 +298,8 @@ void func_020cbde8(void) {
             screen->windows[7] = createMenuWindow(1, 1, 0x20, 7);
             screen->windows[8] = createMenuWindow(4, 0, -0x20, 3);
             screen->windows[2] = createMenuWindow(0, 1, -0x11, 7);
-            func_0205b76c(0xc, (struct TextWindow *) screen->buffer, 2, 0, 2, 1);
-            func_020cb19c(screen);
+            createWideTextWindow(0xc, (struct TextWindow *) screen->buffer, 2, 0, 2, 1);
+            showStatsAbilitySection(screen);
             createMainSpriteAt(0x224, 0xa4, 0xb0, 0xf, 0, screen->unk28);
             setSubBattleChrFlags(0, 0x10);
             screen->state++;
@@ -339,7 +339,7 @@ void func_020cbde8(void) {
             break;
         }
         case 0x17:
-            func_020ca0a8(screen);
+            openSkillButtons(screen);
             createBackButton((s16 *) &screen->state, 0x406, 0x10, 0xa8, 0x30, 0x10, 2);
             screen->state = 0x1e;
             break;
@@ -348,7 +348,7 @@ void func_020cbde8(void) {
         case 0x406: {
             struct WindowCloseParams params;
 
-            func_020ca070(screen);
+            closeSkillButtons(screen);
             params.window = screen->windows[7];
             params.flags  = 2;
             startWindowClose(&params);
@@ -358,7 +358,7 @@ void func_020cbde8(void) {
             params.window = screen->windows[2];
             params.flags  = 2;
             startWindowClose(&params);
-            func_020cb15c();
+            hideStatsAbilitySection();
             screen->state++;
             break;
         }
@@ -397,9 +397,9 @@ void func_020cbde8(void) {
             screen->windows[5] = createMenuWindow(3, 0, -0x11, 2);
             screen->windows[6] = createMenuWindow(8, 0, 0x20, 4);
             screen->windows[9] = createMenuWindow(0xe, 0, 0x20, 0xf);
-            func_0205b76c(0xd, (struct TextWindow *) screen->buffer, 2, 0, 2, 1);
-            func_020cb0a4(screen);
-            func_020cb350(screen);
+            createWideTextWindow(0xd, (struct TextWindow *) screen->buffer, 2, 0, 2, 1);
+            showStatsMoveSection(screen);
+            drawStatsStatusWindow4(screen);
             createMainSpriteAt(0x223, 0xa4, 0xb0, 0xf, 0, screen->unk28);
             screen->state++;
             break;
@@ -428,7 +428,7 @@ void func_020cbde8(void) {
             params.speed  = 1;
             startWindowSlide(&params);
             species = loadSpeciesData(screen->digimon->species);
-            func_020c9a28(species->unk28, screen->windows[9], 1, 1, screen->unk64, 2, 0);
+            drawAbilityNameInWindow(species->unk28, screen->windows[9], 1, 1, screen->unk64, 2, 0);
             screen->state++;
             break;
         }
@@ -469,8 +469,8 @@ void func_020cbde8(void) {
             params.window = screen->windows[9];
             params.flags  = 2;
             startWindowClose(&params);
-            func_020cb330();
-            func_020cb074();
+            closeStatsStatusWindow4();
+            hideStatsMoveSection();
             screen->state++;
             break;
         }
@@ -522,20 +522,20 @@ void func_020cbde8(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            func_020cd508(screen);
+            freeStatsScreenResources(screen);
             screen->state++;
             return;
         case 0x3e:
-            func_0209f980((s32) screen->digimon);
+            openExperienceScreen((s32) screen->digimon);
             screen->state++;
             return;
         case 0x3f:
-            if (func_0209ed64() == 0) {
+            if (isExperienceScreenOpen() == 0) {
                 screen->state++;
             }
             return;
         case 0x40:
-            func_020cd0ec();
+            reopenStatsScreen();
             return;
         case 0x50:
             fadeOutMainPalette(0, 0x100, 0, 0, 4);
@@ -550,7 +550,7 @@ void func_020cbde8(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            func_020cd508(screen);
+            freeStatsScreenResources(screen);
             screen->state++;
             return;
         case 0x52:
@@ -563,7 +563,7 @@ void func_020cbde8(void) {
             }
             return;
         case 0x54:
-            func_020cd0ec();
+            reopenStatsScreen();
             return;
         case 0x2332:
             playSound(3);
@@ -571,7 +571,7 @@ void func_020cbde8(void) {
             break;
         case 0x384:
             if (isMainFading() == 0) {
-                func_020cd508(screen);
+                freeStatsScreenResources(screen);
                 screen->state++;
             }
             break;
@@ -581,7 +581,7 @@ void func_020cbde8(void) {
         default:
             break;
     }
-    func_020cb538(screen);
+    drawStatsBattleModel(screen);
 }
 
 /* Loads the screen's three backgrounds, entries 0xF, 0xF and 4 of
@@ -589,21 +589,21 @@ void func_020cbde8(void) {
 void loadStatsScreenBgs(void) {
     const char **files;
 
-    files                     = func_0204871c(0xF);
+    files                     = getBgGraphicsFiles(0xF);
     data_021f5c8c.paletteFile = loadPaletteFile(&data_021f5c8c.palette, files[0]);
     data_021f5c8c.charFile    = loadCharFile(&data_021f5c8c.chars, files[1]);
     data_021f5c8c.screenFile  = loadScreenFile(&data_021f5c8c.screen, files[2]);
-    files                     = func_0204871c(0xF);
+    files                     = getBgGraphicsFiles(0xF);
     data_021f5cbc.paletteFile = loadPaletteFile(&data_021f5cbc.palette, files[0]);
     data_021f5cbc.charFile    = loadCharFile(&data_021f5cbc.chars, files[1]);
     data_021f5cbc.screenFile  = loadScreenFile(&data_021f5cbc.screen, files[2]);
-    files                     = func_0204871c(4);
+    files                     = getBgGraphicsFiles(4);
     data_021f5ca4.paletteFile = loadPaletteFile(&data_021f5ca4.palette, files[0]);
     data_021f5ca4.charFile    = loadCharFile(&data_021f5ca4.chars, files[1]);
     data_021f5ca4.screenFile  = loadScreenFile(&data_021f5ca4.screen, files[2]);
 }
 
-/* Frees what the screen holds of func_02083e78/func_02083ea8 and the files of
+/* Frees what the screen holds of startSubPaletteFlash/startMainPaletteFlash and the files of
  * its three backgrounds. */
 void freeStatsScreenBgs(struct StatsScreen *screen) {
     void *file;
@@ -661,7 +661,7 @@ void freeStatsScreenBgs(struct StatsScreen *screen) {
 /* Copies the View Stats screen's three backgrounds' characters and screens to
  * VRAM, loads their palettes, starts the palette effects and resets the BG
  * offsets. */
-void func_020cb7ac(struct StatsScreen *screen) {
+void uploadStatsScreenBackgrounds(struct StatsScreen *screen) {
     struct VramCopy copy         = {0};
     struct ScreenCopy screenCopy = {0};
     struct CharacterData *chars;
@@ -677,7 +677,7 @@ void func_020cb7ac(struct StatsScreen *screen) {
     palette = data_021f5c8c.palette;
     size    = getPaletteSize((s32) data_021f5c8c.paletteFile, palette);
     loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    screen->unk40        = func_02083e78(2, 0xE, 6, 1, 10000);
+    screen->unk40        = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData           = data_021f5c8c.screen;
     screenCopy.bg        = 0;
     screenCopy.unk2      = 0;
@@ -701,7 +701,7 @@ void func_020cb7ac(struct StatsScreen *screen) {
     palette = data_021f5cbc.palette;
     size    = getPaletteSize((s32) data_021f5cbc.paletteFile, palette);
     loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    screen->unk44        = func_02083ea8(2, 0xE, 6, 1, 10000);
+    screen->unk44        = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData           = data_021f5cbc.screen;
     screenCopy.bg        = 0;
     screenCopy.unk2      = 0;
@@ -752,7 +752,7 @@ void func_020cb7ac(struct StatsScreen *screen) {
 
 /* Clears both screens' background and object VRAM and OAM, and turns their
  * blending off. */
-void func_020cb6fc(void) {
+void clearStatsScreens(void) {
     MIi_CpuClearFast(0, HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MIi_CpuClearFast(0, HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MIi_CpuClearFast(0, HW_OAM, HW_OAM_SIZE);
@@ -771,32 +771,32 @@ void func_020cb6fc(void) {
     G2S_BlendNone();
 }
 
-/* Takes entries 1, 2, 4 and 5 of func_020a9c40 and of func_020a9ae0. */
-void func_020cb66c(void) {
-    func_020a9c40(1, 3, 0xF);
-    func_020a9c40(2, 5, 0xF);
-    func_020a9c40(4, 7, 0xF);
-    func_020a9c40(5, 9, 0xF);
-    func_020a9ae0(1, 2, 0xF);
-    func_020a9ae0(2, 4, 0xF);
-    func_020a9ae0(4, 6, 0xF);
-    func_020a9ae0(5, 8, 0xF);
+/* Takes entries 1, 2, 4 and 5 of loadMainFontEntry and of loadSubFontEntry. */
+void loadStatsScreenFonts(void) {
+    loadMainFontEntry(1, 3, 0xF);
+    loadMainFontEntry(2, 5, 0xF);
+    loadMainFontEntry(4, 7, 0xF);
+    loadMainFontEntry(5, 9, 0xF);
+    loadSubFontEntry(1, 2, 0xF);
+    loadSubFontEntry(2, 4, 0xF);
+    loadSubFontEntry(4, 6, 0xF);
+    loadSubFontEntry(5, 8, 0xF);
 }
 
-/* Lets go of what func_020cb66c took (func_020a98a8, func_020a9844). */
-void func_020cb61c(void) {
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
+/* Lets go of what loadStatsScreenFonts took (releaseMainGfxSlotsWithFile, releaseSubGfxSlotsWithFile). */
+void freeStatsScreenFonts(void) {
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
 }
 
 /* Has the open View Stats screen draw its Digimon's battle model again. */
-void func_020cb5ec(void) {
+void requestStatsModelRedraw(void) {
     struct StatsScreen *screen;
 
     screen = findTask(STATS_SCREEN_TASK_ID);
@@ -807,13 +807,13 @@ void func_020cb5ec(void) {
 
 /* Draws the View Stats screen's Digimon's battle model on the sub screen
  * again, and sets its BG priority. */
-void func_020cb538(struct StatsScreen *screen) {
+void drawStatsBattleModel(struct StatsScreen *screen) {
     struct SpriteOffset *offset;
     s32 chr;
 
     if (screen->flags & STATS_SHOW_MODEL) {
         screen->flags &= ~STATS_SHOW_MODEL;
-        chr    = func_020a31d8(screen->digimon->species);
+        chr    = getSpeciesFormNumber(screen->digimon->species);
         offset = getSpriteOffset(chr);
         startSubBattleChrPlaceTask(chr, offset->x + 0xC0, offset->y + offset->y / 2 + 0xA6, 0, 0, 0, 0, 0, 5,
                                    screen->task.priority, 1);

@@ -11,8 +11,8 @@ void clearSubActorFlags(u32 index, s32 flags);
 void clearMainActorFlags(u32 index, s32 flags);
 void setSubActorFlags(u32 index, s32 flags);
 void setMainActorFlags(u32 index, s32 flags);
-void func_020c7520();
-void func_020c79fc();
+void createSubActor();
+void createMainActor();
 void addSubActorFlags(u32 index, s32 flags);
 void addMainActorFlags(u32 index, s32 flags);
 

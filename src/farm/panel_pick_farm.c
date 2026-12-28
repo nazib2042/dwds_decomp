@@ -9,12 +9,12 @@
 #include "engine/ui/gauge.h"
 #include "farm/data.h"
 
-/* match depends on func_020b4c80 returning s32: farm_groups.h declares it s8,
+/* match depends on getFarmDigimonCapacity returning s32: farm_groups.h declares it s8,
  * which drops the s16 conversion its caller does in the binary. */
-#define func_020b4c80 func_020b4c80_header_decl
+#define getFarmDigimonCapacity func_020b4c80_header_decl
 #include "farm/farm_groups.h"
-#undef func_020b4c80
-s32 func_020b4c80(s32 id);
+#undef getFarmDigimonCapacity
+s32 getFarmDigimonCapacity(s32 id);
 #include "eggs/egg_hatch.h"
 #include "engine/digimon/digimon_records.h"
 #include "engine/digimon/game_data.h"
@@ -46,7 +46,7 @@ s32 func_020b4c80(s32 id);
 
 /* The farm-choice panel's task: shows the farms and the Digimon's status, and returns the chosen
  * farm. */
-void func_ov005_022833e4(void) {
+void tickFarmChoiceTask(void) {
     struct FarmChoice *task;
     struct Digimon *digimon;
 
@@ -56,7 +56,7 @@ void func_ov005_022833e4(void) {
         return;
     }
     if (task->flags & 2) {
-        digimon = func_0209a5d8(task->digimon);
+        digimon = getPartnerDigimon(task->digimon);
     } else {
         digimon = getDigimon(task->digimon);
     }
@@ -75,7 +75,7 @@ void func_ov005_022833e4(void) {
             getSubMapView(&viewX.value, &viewY.value, NULL, NULL);
             if (task->flags & 4) {
                 if (task->flags & 2) {
-                    task->cursor = func_0209a31c(data_ov005_022a1d0c);
+                    task->cursor = getOtherDsFarmPlace(data_ov005_022a1d0c);
                 } else {
                     task->cursor = getFarmPlaceById(data_ov005_022a1d0c);
                 }
@@ -83,7 +83,7 @@ void func_ov005_022833e4(void) {
                 task->cursor = 0;
             } else {
                 if (task->flags & 2) {
-                    task->cursor = func_02095728(task->digimon);
+                    task->cursor = findDigimonFarmIndex(task->digimon);
                 } else {
                     task->cursor = getDigimonFarmPlace(task->digimon);
                 }
@@ -92,18 +92,18 @@ void func_ov005_022833e4(void) {
                 }
             }
             if (task->flags & 2) {
-                task->unk3A = func_0209a2d8();
+                task->unk3A = countOtherDsFarms();
             } else {
                 task->unk3A = countFarms();
             }
             task->unk3C       = 9;
-            task->gfxSlots[0] = func_020aa220(0x3A, -1, 0);
-            task->gfxSlots[1] = func_020aa1a4(0x58, -1, task->unk3C);
+            task->gfxSlots[0] = loadMainFontFileSlot(0x3A, -1, 0);
+            task->gfxSlots[1] = loadSubFontFileSlot(0x58, -1, task->unk3C);
             if (task->flags & 2) {
-                func_0209a1b8(func_0209a38c((s8) task->cursor), task->gfxSlots[0]);
-                task->unk2C = func_0209a270(task->digimon);
-                task->farm  = func_0209a38c((s8) task->cursor);
-                layout      = (struct FarmLayout *) func_0209a3dc(task->farm);
+                openOtherDsFarmStatus(getOtherDsFarmIdAtPlace((s8) task->cursor), task->gfxSlots[0]);
+                task->unk2C = findOtherDsFarmWithDigimon(task->digimon);
+                task->farm  = getOtherDsFarmIdAtPlace((s8) task->cursor);
+                layout      = (struct FarmLayout *) getOtherDsFarmLayout(task->farm);
             } else {
                 openFarmStatusById(getFarmIdAt((s8) task->cursor), task->gfxSlots[0]);
                 task->unk2C = getDigimonFarmId(task->digimon);
@@ -128,14 +128,14 @@ void func_ov005_022833e4(void) {
             params.unk16    = 0x32;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            task->window    = func_020a91c4(&params);
+            task->window    = createWindow(&params);
             window          = getWindow(task->window);
             if (!(task->flags & 1)) {
                 window->sprites[0] = createLoopingMainSprite(0x1E7, (s16) ((window->x + 0x15) * 8),
                                                              (s16) ((window->y + 0x11) * 8), 0, 0, 0x40, 1, 0);
-                task->actor =
-                    func_020c7ed8((u16) func_020a3224(digimon->species), (s16) (viewX.part.whole + (window->x + 3) * 8),
-                                  (s16) (viewY.part.whole + (window->y + 0x13) * 8), 0x28);
+                task->actor        = createSubActorInFreeSlot((u16) getSpeciesKey(digimon->species),
+                                                              (s16) (viewX.part.whole + (window->x + 3) * 8),
+                                                              (s16) (viewY.part.whole + (window->y + 0x13) * 8), 0x28);
                 actor              = getSubActor(task->actor);
                 actor->unk80       = 1;
                 actor->unk82       = 0x40;
@@ -145,17 +145,17 @@ void func_ov005_022833e4(void) {
                                                              (s16) ((window->y + 0x13) * 8), 3, 0, 0x40, 1, 0);
             }
             if (task->unk3A > 1) {
-                func_020a8744(0x1EF, (s16) ((window->x + 8) * 8), (s16) ((window->y + 7) * 8), 1, 0, 0x40, 1, 0, task->window,
-                              1);
-                func_020a8744(0x1EF, (s16) ((window->x + 0x16) * 8), (s16) ((window->y + 7) * 8), 1, 0, 0x40, 1, 1,
-                              task->window, 2);
+                createWindowSprite(0x1EF, (s16) ((window->x + 8) * 8), (s16) ((window->y + 7) * 8), 1, 0, 0x40, 1, 0,
+                                   task->window, 1);
+                createWindowSprite(0x1EF, (s16) ((window->x + 0x16) * 8), (s16) ((window->y + 7) * 8), 1, 0, 0x40, 1, 1,
+                                   task->window, 2);
             }
             window->sprites[4] = createLoopingMainSprite(0x1D0, 0, 0xC0, 8, 0, 1, 0, 2);
             priority           = bgPriorities[window->unk3];
             window->sprites[3] =
                 createLoopingMainSprite(layout->unk2, (s16) ((window->x + 0xC) * 8), (s16) ((window->y + 5) * 8 + 4), 3, 0,
                                         (s16) (priority << 6), (u16) priority, 0);
-            func_ov005_02283144(task->digimon, task->farm, task->window, task->unk3C, task->flags);
+            drawFarmChoiceInfo(task->digimon, task->farm, task->window, task->unk3C, task->flags);
             task->state = 0x12C;
             break;
         }
@@ -200,7 +200,7 @@ void func_ov005_022833e4(void) {
                 }
                 playSound(1);
                 if (task->flags & 2) {
-                    farm = func_0209a38c((s8) task->cursor);
+                    farm = getOtherDsFarmIdAtPlace((s8) task->cursor);
                 } else {
                     farm = getFarmIdAt((s8) task->cursor);
                 }
@@ -214,12 +214,12 @@ void func_ov005_022833e4(void) {
         moved:
             if (oldCursor != task->cursor) {
                 if (task->flags & 2) {
-                    farm = func_0209a38c((s8) task->cursor);
-                    func_ov005_02283144(task->digimon, farm, task->window, task->unk3C, task->flags);
-                    func_0209a1f8(farm);
+                    farm = getOtherDsFarmIdAtPlace((s8) task->cursor);
+                    drawFarmChoiceInfo(task->digimon, farm, task->window, task->unk3C, task->flags);
+                    drawOtherDsFarmStatus(farm);
                 } else {
                     farm = getFarmIdAt((s8) task->cursor);
-                    func_ov005_02283144(task->digimon, farm, task->window, task->unk3C, task->flags);
+                    drawFarmChoiceInfo(task->digimon, farm, task->window, task->unk3C, task->flags);
                     drawFarmStatus(farm);
                 }
                 playSound(0xD);
@@ -240,8 +240,8 @@ void func_ov005_022833e4(void) {
                 return;
             }
             farm = getFarmById(task->farm);
-            high = func_020b4c80(task->farm);
-            low  = func_020b4c34(task->farm);
+            high = getFarmDigimonCapacity(task->farm);
+            low  = countFarmDigimon(task->farm);
             if (low < high) {
                 task->state = 0x258;
                 textId      = 0x3E;
@@ -256,12 +256,12 @@ void func_ov005_022833e4(void) {
             break;
         }
         case 0x258:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case -1:
                     break;
                 case 0:
                     if (getDigimonPlace(task->digimon) == 1) {
-                        func_020ac650(0x3B, 0, 0);
+                        showFarmMessageWindowText(0x3B, 0, 0);
                         task->state++;
                     } else {
                         task->state = 0x25A;
@@ -269,18 +269,18 @@ void func_ov005_022833e4(void) {
                     break;
                 case 1:
                 case 0x270F:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     task->state = 0x2710;
                     break;
             }
             break;
         case 0x259:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
                     task->state++;
                     break;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     task->state = 0x2710;
                     break;
             }
@@ -288,42 +288,42 @@ void func_ov005_022833e4(void) {
         case 0x25A:
             setTextArg(0, (u8 *) getDigimon(task->digimon) + 8);
             setTextArg(2, (u8 *) getFarmById(task->farm) + 8);
-            func_020ac650(0x4A, 0, 2);
+            showFarmMessageWindowText(0x4A, 0, 2);
             task->state++;
             break;
         case 0x25B:
-            if (func_020ac6b8() == -1) {
+            if (getMessageWindowResult() == -1) {
                 break;
             }
             addFarmDigimonById(task->farm, task->digimon);
-            func_020ac6f8();
+            closeMessageWindow();
             task->state = 0x2710;
             break;
         case 0x2BC:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case -1:
                     break;
                 case 0:
-                    func_020ac6f8();
-                    func_ov005_02283048();
+                    closeMessageWindow();
+                    freeFarmChoiceView();
                     task->state++;
                     break;
                 case 1:
                 case 0x270F:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     task->wait  = 8;
                     task->state = 0x12C;
                     break;
             }
             break;
         case 0x2BD:
-            func_ov005_022890f0();
+            closeFarmStatusWindow();
             openDigimonList(1, (s16) (getFarmPlaceById(task->farm) + 1), 0, 0, 9, 9, 0x10);
             task->wait = 4;
             task->state++;
             break;
         case 0x2BE:
-            func_ov005_02280d24(func_020adc68(), 9, 0);
+            openFarmDigimonPanelById(getCursorDigimonId(), 9, 0);
             task->state++;
             break;
         case 0x2BF: {
@@ -337,20 +337,20 @@ void func_ov005_022833e4(void) {
             }
             if (task->unk30 == -1) {
                 closeDigimonList();
-                func_ov005_0227fd00();
+                closeFarmDigimonPanel();
                 task->state = 0x2710;
                 return;
             }
             place = getDigimonPlace(task->digimon);
             switch (place) {
                 case 1:
-                    task->unk44 = func_ov005_02291dd4(task->unk30);
+                    task->unk44 = checkDigimonCanJoinPartyNoLimit(task->unk30);
                     break;
                 case 0:
-                    task->unk44 = func_ov005_02291d70(task->unk30);
+                    task->unk44 = checkDigimonCanMoveToFarm(task->unk30);
                     break;
                 case 2:
-                    task->unk44 = func_ov005_02291d18(task->unk30);
+                    task->unk44 = checkDigimonCanMoveElsewhere(task->unk30);
                     break;
                 case 0x63:
                     task->unk44 = 1;
@@ -358,8 +358,8 @@ void func_ov005_022833e4(void) {
             }
             if (task->unk44 == 1) {
                 task->unk40 = startEventScript(0x1AA);
-                func_02094e14(task->unk40, 0, (s16) findDigimonIndex(task->digimon));
-                func_02094e14(task->unk40, 1, (s16) findDigimonIndex(task->unk30));
+                setScriptThreadVar(task->unk40, 0, (s16) findDigimonIndex(task->digimon));
+                setScriptThreadVar(task->unk40, 1, (s16) findDigimonIndex(task->unk30));
                 setTextArg(0, (u8 *) getDigimon(task->digimon) + 8);
                 chosen = getDigimon(task->unk30);
                 setTextArg(1, (u8 *) chosen + 8);
@@ -379,7 +379,7 @@ void func_ov005_022833e4(void) {
                 return;
             }
             closeDigimonList();
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             if (getScriptGlobal(0xFFFF8022) != 0) {
                 task->state = 0x320;
             } else {
@@ -396,7 +396,7 @@ void func_ov005_022833e4(void) {
             place2 = getDigimonPlace(task->unk30);
             switch (place1) {
                 case 1:
-                    farmPos1 = func_020a2da8(task->digimon);
+                    farmPos1 = removeDigimonFromParty(task->digimon);
                     break;
                 case 0:
                     removeFarmDigimon(task->digimon);
@@ -406,7 +406,7 @@ void func_ov005_022833e4(void) {
             }
             switch (place2) {
                 case 1:
-                    farmPos2 = func_020a2da8(task->unk30);
+                    farmPos2 = removeDigimonFromParty(task->unk30);
                     break;
                 case 0:
                     removeFarmDigimon(task->unk30);
@@ -416,7 +416,7 @@ void func_ov005_022833e4(void) {
             }
             switch (place1) {
                 case 1:
-                    func_020a2f04(farmPos1, task->unk30);
+                    setPartySlotDigimon(farmPos1, task->unk30);
                     break;
                 case 0:
                     addFarmDigimonById(task->unk2C, task->unk30);
@@ -426,7 +426,7 @@ void func_ov005_022833e4(void) {
             }
             switch (place2) {
                 case 1:
-                    func_020a2f04(farmPos2, task->digimon);
+                    setPartySlotDigimon(farmPos2, task->digimon);
                     break;
                 case 0:
                     addFarmDigimonById(task->farm, task->digimon);
@@ -443,10 +443,10 @@ void func_ov005_022833e4(void) {
             task->state++;
             break;
         case 0x385:
-            if (func_020ac6b8() == -1) {
+            if (getMessageWindowResult() == -1) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             task->wait  = 8;
             task->state = 0x12C;
             break;
@@ -454,16 +454,16 @@ void func_ov005_022833e4(void) {
             playSound(4);
             setTextArg(0, getDigimonName(task->unk30));
             /* match depends on the cast to a function returning void *:
-             * func_020b4cb4 is declared void, but it leaves getFarmText's
+             * lookupFarmErrorText is declared void, but it leaves getFarmText's
              * pointer in r0. */
-            openMessage(((void *(*) (s32)) func_020b4cb4)(task->unk44), 0, 0xD, 4, 2);
+            openMessage(((void *(*) (s32)) lookupFarmErrorText)(task->unk44), 0, 0xD, 4, 2);
             task->state++;
             break;
         case 0x3E9:
-            if (func_020ac6b8() == -1) {
+            if (getMessageWindowResult() == -1) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             task->wait = 8;
             task->state++;
             break;
@@ -478,7 +478,7 @@ void func_ov005_022833e4(void) {
 }
 
 /* Draws the farm's name, the Digimon's name and level, and its EXP rate in the panel's window. */
-void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 flags) {
+void drawFarmChoiceInfo(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 flags) {
     struct Window *windowPtr;
     struct Digimon *digimon;
     struct Farm *farm;
@@ -497,9 +497,9 @@ void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 f
     windowPtr = (struct Window *) getWindow(window);
     getMainBgPriorities(&bgPriorities[0], &bgPriorities[1], &bgPriorities[2], &bgPriorities[3]);
     if (flags & 2) {
-        farm    = func_0209a628(farmId);
-        layout  = (struct FarmLayout *) func_0209a3dc(farmId);
-        digimon = func_0209a5d8(digimonId);
+        farm    = getPartnerFarm(farmId);
+        layout  = (struct FarmLayout *) getOtherDsFarmLayout(farmId);
+        digimon = getPartnerDigimon(digimonId);
     } else {
         farm    = getFarmById(farmId);
         layout  = getFarmLayoutById(farmId);
@@ -510,14 +510,14 @@ void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 f
     x                     = (s16) ((windowPtr->x + 0xC) * 8);
     y                     = (s16) ((windowPtr->y + 5) * 8 + 4);
     windowPtr->sprites[3] = createLoopingMainSprite(layout->unk2, x, y, 3, 0, (s16) (priority << 6), (u16) priority, 0);
-    func_020a6808(window, 0xB, 2, 9, 2, farm->name, 0, (u8) palette, 3, 2, 4);
+    drawWindowTextBg3(window, 0xB, 2, 9, 2, farm->name, 0, (u8) palette, 3, 2, 4);
     if (flags & 1) {
         return;
     }
-    func_020a6808(window, 5, 0x11, 8, 2, digimon->name, 0x12, (u8) (palette + 1), 0xA, 1, 0);
+    drawWindowTextBg3(window, 5, 0x11, 8, 2, digimon->name, 0x12, (u8) (palette + 1), 0xA, 1, 0);
     formatNumber(digimon->level, 2, text, 0);
-    func_020a6808(window, 0x11, 0x12, 2, 1, text, 0x22, (u8) (palette + 1), 0xA, 5, 0);
-    func_ov005_02287df0(rates, farmId);
+    drawWindowTextBg3(window, 0x11, 0x12, 2, 1, text, 0x22, (u8) (palette + 1), 0xA, 5, 0);
+    computeFarmGrowthRates(rates, farmId);
     rate   = rates[digimon->unk1A];
     flags2 = 8;
     if (rate > 100) {
@@ -526,7 +526,7 @@ void func_ov005_02283144(s32 digimonId, s32 farmId, u8 window, s8 palette, u16 f
         flags2 |= 0x8000;
     }
     formatNumber(rate, 3, text, 2);
-    func_020a6808(window, 0x19, 0x11, 4, 2, text, 0x24, (u8) (palette + 2), 0xA, 2, flags2);
+    drawWindowTextBg3(window, 0x19, 0x11, 4, 2, text, 0x24, (u8) (palette + 2), 0xA, 2, flags2);
 }
 
 /* Whether panel 5 is open. */
@@ -555,14 +555,14 @@ void closeFarmChoice(void) {
     if (getUiFlag(FARM_PANEL_PICK_FARM) == 0) {
         return;
     }
-    func_ov005_02283048();
+    freeFarmChoiceView();
     endTaskById(data_021e5cc4);
     data_021e5cc4 = 0;
     clearUiFlag(FARM_PANEL_PICK_FARM);
 }
 
 /* Frees what panel 5 shows, but leaves its task. */
-void func_ov005_02283048(void) {
+void freeFarmChoiceView(void) {
     struct FarmChoice *choice;
 
     if (getUiFlag(FARM_PANEL_PICK_FARM) == 0) {
@@ -570,12 +570,12 @@ void func_ov005_02283048(void) {
     }
     choice = findTask(data_021e5cc4);
     if (!(choice->flags & 1)) {
-        func_020c6fb8(choice->actor);
+        endSubActor(choice->actor);
     }
     closeWindowAndClear(&choice->window);
     releaseGfxSlot(choice->gfxSlots[1]);
     releaseGfxSlot(choice->gfxSlots[0]);
-    func_ov005_022890f0();
+    closeFarmStatusWindow();
 }
 
 /* Whether panel 8 is open. */
@@ -587,7 +587,7 @@ s32 isFarmTabsOpen(void) {
 void openFarmTabs(s16 farm) {
     struct FarmTabs *tabs;
 
-    tabs          = createTask(&func_ov005_02282c58, 0x10F);
+    tabs          = createTask(&tickFarmTabsTask, 0x10F);
     data_021e5cb4 = getTaskId(tabs);
     tabs->state   = 0;
     tabs->wait    = 0;
@@ -597,7 +597,7 @@ void openFarmTabs(s16 farm) {
 
 /* The farm tabs panel's task: shows the farm's tabs and pages, waits for a chosen page or leave,
  * and cleans its sprites up. */
-void func_ov005_02282c58(void) {
+void tickFarmTabsTask(void) {
     struct FarmTabs *task;
     struct Window *window;
 
@@ -611,26 +611,26 @@ void func_ov005_02282c58(void) {
             task->cursorEffect = -1;
             task->farmId       = getFarmIdAt((s8) task->farm);
             task->page         = 0;
-            task->gfxSlot      = func_020aa1a4(0x3A, -1, 9);
+            task->gfxSlot      = loadSubFontFileSlot(0x3A, -1, 9);
             task->tab          = -1;
             task->state        = 0xC8;
             break;
         case 0xC8:
-            func_ov005_022899cc(findFarmSlot(task->farmId), task->gfxSlot);
+            openFarmStatusBySlotMode1(findFarmSlot(task->farmId), task->gfxSlot);
             window       = (struct Window *) getWindow(data_021e5c84);
             task->sprite = createLoopingMainSprite(0x1F7, 0x10, 0xA8, 8, 0, 0, 0, 0);
             setFarmPage(task->farmId, task->page + 3);
             task->result  = -1;
-            task->buttons = createButtonGroup(6, 0, func_ov005_02282a58);
+            task->buttons = createButtonGroup(6, 0, onFarmTabsPanelButton);
             addRectButton((s16) ((window->x + 0xC) * 8), (s16) ((window->y + 7) * 8), 0x98, 0x10, 0, task->buttons);
             addRectButton((s16) ((window->x + 0xC) * 8), (s16) ((window->y + 9) * 8), 0x98, 0x10, 0, task->buttons);
             addRectButton((s16) ((window->x + 0xC) * 8), (s16) ((window->y + 0xB) * 8), 0x98, 0x10, 0, task->buttons);
             addRectButton((s16) ((window->x + 0xC) * 8), (s16) ((window->y + 0xD) * 8), 0x98, 0x10, 0, task->buttons);
             addRectButton((s16) ((window->x + 0xC) * 8), (s16) ((window->y + 0xF) * 8), 0x98, 0x20, 0, task->buttons);
-            func_020b139c(task->sprite, 8, task->buttons);
+            addSpriteButton(task->sprite, 8, task->buttons);
             addRectButton(0x68, 8, 0x18, 0x10, 8, task->buttons);
             addRectButton(0xC8, 8, 0x18, 0x10, 8, task->buttons);
-            task->cursorEffect = func_020839c8(0xAB, 1, 0x7FFF, 0x50, 1, 2, 0x2710);
+            task->cursorEffect = startSubPaletteBlink(0xAB, 1, 0x7FFF, 0x50, 1, 2, 0x2710);
             task->state        = 0x12C;
             break;
         case 0x12C:
@@ -644,7 +644,7 @@ void func_ov005_02282c58(void) {
                 stopSubPaletteEffects(task->cursorEffect);
             }
             freeSubSprite(task->sprite);
-            func_ov005_022890f0();
+            closeFarmStatusWindow();
             releaseGfxSlot(task->gfxSlot);
             endTaskById(data_021e5cb4);
             data_021e5cb4 = 0;
@@ -656,7 +656,7 @@ void func_ov005_02282c58(void) {
 /* The handler of panel 8's touch buttons, called with the touched and the
  * selected button: B or button 5 cancels, L and R or buttons 6 and 7 change the
  * farm, and buttons 0 to 4 are the tabs. */
-void func_ov005_02282a58(s32 touched, s32 selected, void *buttons) {
+void onFarmTabsPanelButton(s32 touched, s32 selected, void *buttons) {
     u16 keys;
     struct FarmTabs *tabs;
     s32 count;
@@ -703,7 +703,7 @@ void func_ov005_02282a58(s32 touched, s32 selected, void *buttons) {
         stopSubPaletteEffects(tabs->cursorEffect);
         restoreSubPalette(0xAB, 5);
     }
-    tabs->cursorEffect = func_020839c8((s16) (touched + 0xAB), 1, 0x7FFF, 0x50, 1, 2, 10000);
+    tabs->cursorEffect = startSubPaletteBlink((s16) (touched + 0xAB), 1, 0x7FFF, 0x50, 1, 2, 10000);
     setFarmPage(tabs->farmId, selected + 3);
     tabs->tab = touched;
 }
@@ -716,7 +716,7 @@ void openFarmPages(s32 owner, s16 page, s8 palette) {
         setFarmPage(owner, page);
         return;
     }
-    pages          = createTask(&func_ov005_02281080, 0x10F);
+    pages          = createTask(&tickFarmPagesTask, 0x10F);
     data_021e5cb8  = getTaskId(pages);
     pages->state   = 0;
     pages->wait    = 0;

@@ -21,31 +21,31 @@ struct Digimon;
 #define BATTLE_FLAG_LINK 0x40
 
 u8 getAbilityEffect(u8 id);
-s16 func_02080908(u32 item, s32 amount);
-s32 func_02080964(u32 item);
-s32 func_020809fc(u32 item, struct Digimon *digimon);
-s32 func_02080c64(u32 skill, struct Digimon *user, struct Digimon *target);
-u8 func_02080de8(u32 id);
-s32 *func_02080e58(void);
-void func_02080e64(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4);
-s16 func_02080e94(void);
-void func_02080ea4(s16 value);
-u8 func_02080eb4(void);
-void func_02080ec4(u8 value);
+s16 getItemEffectValue(u32 item, s32 amount);
+s32 getItemEffectFlags(u32 item);
+s32 applyItemToDigimon(u32 item, struct Digimon *digimon);
+s32 applyRecoverySkill(u32 skill, struct Digimon *user, struct Digimon *target);
+u8 getSkillKind(u32 id);
+s32 *getBattleOpponentIds(void);
+void setBattleOpponentIds(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4);
+s16 getBattleMusicId(void);
+void setBattleMusicId(s16 value);
+u8 getBattleBgId(void);
+void setBattleBgId(u8 value);
 u8 getBattleFlags(void);
 void addBattleFlags(s32 flags);
 void setBattleFlags(u8 flags);
-u8 func_02080f0c(void);
-void func_02080f1c(s8 value);
-void func_02080f2c(u16 id);
-void func_02080fe4(void);
-void func_02081004(s32 index, u8 value);
-u8 func_02081014(s32 index);
+u8 getEncounterBattleMode(void);
+void setEncounterBattleMode(s8 value);
+void startEncounterBattle(u16 id);
+void resetBattleEncounterState(void);
+void setLinkBattleOption(s32 index, u8 value);
+u8 getLinkBattleOption(s32 index);
 s32 addLinkPartyItem2(s32 id, u16 item);
 u16 getLinkPartyItem2(s32 id);
 s32 addLinkPartyItem1(s32 id, u16 item);
 u16 getLinkPartyItem1(s32 id);
-s32 func_02080e00(void);
+s32 isEveryThirdCall(void);
 
 /* The callers test the flag as a value, which an inline function explains. */
 static inline BOOL isLinkBattle(void) {

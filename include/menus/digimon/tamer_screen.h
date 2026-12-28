@@ -12,16 +12,16 @@ struct ButtonGroup;
 extern s32 TAMER_SCREEN_TASK_ID;
 extern const s16 data_ov006_0229ef60[3 * 4];
 
-void func_ov006_0227bd1c(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227befc(struct TamerScreen *screen);
-void func_ov006_0227c088(void);
-void func_ov006_0227c19c(struct TamerScreen *screen);
+void handleTamerButtonChoice(s16 button, s16 cursor, struct ButtonGroup *group);
+void createTamerButtons(struct TamerScreen *screen);
+void clearTamerScreenBuffers(void);
+void setupTamerScreenGraphics(struct TamerScreen *screen);
 void freeTamerScreenBgs(struct TamerScreen *screen);
 void tickTamerScreen(void);
 void openTamerScreen(void);
 u8 isTamerScreenClosed(void);
-void func_ov006_0227cb7c(struct TamerScreen *screen);
-void func_ov006_0227bebc(struct TamerScreen *screen);
+void closeTamerScreen(struct TamerScreen *screen);
+void removeTamerButtons(struct TamerScreen *screen);
 
 extern struct TamerScreen *TAMER_SCREEN;
 extern struct BgGraphics data_ov006_0229f428;

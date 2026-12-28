@@ -12,9 +12,9 @@ extern u16 data_0211695c[];
 extern u16 data_02116968[];
 extern u16 data_02116984[];
 
-void func_0206b0fc(struct LinkSession *session, s32 index, s32 *state);
-s32 func_0206b020();
-void func_0206afe4(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData, void *dest);
+void drawExchangeFriendRow(struct LinkSession *session, s32 index, s32 *state);
+s32 findPartnerFriendIndex();
+void copyExchangePartnerRow(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData, void *dest);
 void resetExchangeGlobals(void);
 void startTradeExchange(void);
 

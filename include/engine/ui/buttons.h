@@ -52,8 +52,8 @@ struct ButtonGroup;
 struct Rect;
 
 s16 getGroupTappedButton(struct ButtonGroup *group);
-void func_020b17b4(struct Rect *rect, s32 index);
-void func_020b1888(struct Rect *rect, s32 index);
+void getSubActorRect(struct Rect *rect, s32 index);
+void getMainActorRect(struct Rect *rect, s32 index);
 void getSpriteCellRect();
 void getSubSpriteRect(struct Rect *rect, u16 sprite);
 void getMainSpriteRect(struct Rect *rect, u16 sprite);
@@ -75,16 +75,16 @@ s16 getChosenButton(s32 id);
 void enableButton(s32 index, s32 id);
 void disableButton(s32 index, s32 id);
 void setButtonGroupCursor(s32 button, s32 id);
-void func_020b2228();
-void func_020b2328();
+void updateButtonGroupRects();
+void handleButtonGroupTouch();
 void tickButtonGroup(void);
 u64 getFriendCode(void);
 void clearButtons(void);
 s32 addObjectButton(s16 sprite, u16 flags, s32 id);
-s32 func_020b139c(s16 sprite, u16 flags, s32 id);
-void func_020b1168();
-void func_020b12dc(s32 index, u16 sprite, s32 id);
-s16 *func_020b1b18(struct ButtonGroup *group);
-void func_020b1c98(struct ButtonGroup *group);
+s32 addSpriteButton(s16 sprite, u16 flags, s32 id);
+void removeGroupButton();
+void setGroupButtonSprite(s32 index, u16 sprite, s32 id);
+s16 *buildButtonGroupPositions(struct ButtonGroup *group);
+void moveButtonGroupCursor(struct ButtonGroup *group);
 
 #endif /* ENGINE_UI_BUTTONS_H */

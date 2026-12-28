@@ -13,7 +13,7 @@ struct ScriptThread;
 
 #define LIST_MENU_ENTRY_COUNT 17
 
-/* The list menu func_0208a948 runs. */
+/* The list menu runListMenuTask runs. */
 struct ListMenuTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
@@ -28,7 +28,7 @@ struct ListMenuTask {
     /* 0x8E */ s16 thread; /* woken when the menu is done */
 };
 
-/* func_0208ae40's task, set up by command 0x10E (func_0208af6c). */
+/* runTwoAnswerQuestionTask's task, set up by command 0x10E (cmdAskTwoAnswerQuestion). */
 struct QuestionTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
@@ -39,11 +39,11 @@ struct QuestionTask {
     /* 0x6A */ s16 thread;
 };
 
-s32 func_0208ae28(struct ScriptThread *thread);
-void func_0208a75c(s8 window, s32 index);
-void func_0208a948(void);
-s32 func_0208ade0(struct ScriptThread *thread);
-void func_0208ae40(void);
-void func_0208a8b0(struct ListMenuTask *task);
+s32 cmdCloseMessageWindow(struct ScriptThread *thread);
+void showListMenuEntry(s8 window, s32 index);
+void runListMenuTask(void);
+s32 cmdOpenListMenu(struct ScriptThread *thread);
+void runTwoAnswerQuestionTask(void);
+void fillListMenuEntries(struct ListMenuTask *task);
 
 #endif /* ENGINE_SCRIPT_CMD_MENU_H */

@@ -8,16 +8,16 @@
 
 struct ScriptThread;
 
-s32 func_02092914(struct ScriptThread *thread);
-s32 func_02092cdc(struct ScriptThread *thread);
-s32 func_02092d98(struct ScriptThread *thread);
-s32 func_02092e3c(struct ScriptThread *thread);
-s32 func_02092ef8(struct ScriptThread *thread);
-s32 func_02092f9c(struct ScriptThread *thread);
-s32 func_02092fe8(struct ScriptThread *thread);
-s32 func_02092c38(struct ScriptThread *thread);
-s32 func_020927f0(struct ScriptThread *thread);
-s32 func_02092a54(struct ScriptThread *thread);
-s32 func_02092b7c(struct ScriptThread *thread);
+s32 cmdWalkSubActorToRectCenter(struct ScriptThread *thread);
+s32 cmdWalkSubActorBy(struct ScriptThread *thread);
+s32 cmdWalkMainActorBy(struct ScriptThread *thread);
+s32 cmdWalkSubActorToPoint(struct ScriptThread *thread);
+s32 cmdWalkMainActorToPoint(struct ScriptThread *thread);
+s32 cmdStandSubActor(struct ScriptThread *thread);
+s32 cmdStandMainActor(struct ScriptThread *thread);
+s32 cmdWalkMainActorToActor(struct ScriptThread *thread);
+s32 cmdWalkMainActorAcrossToRect(struct ScriptThread *thread);
+s32 cmdWalkMainActorToRectCenter(struct ScriptThread *thread);
+s32 cmdWalkSubActorToActor(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_ACTOR_WALK_H */

@@ -74,7 +74,7 @@ void tickMenuDigivolve(void) {
             break;
         case 0xA:
             clearMainBattleChrFlags(0, 0x10);
-            func_020846bc((s16) ((task->unk22 << 8) + 0xA00), 0x100, 0x1F);
+            shiftMainPalette((s16) ((task->unk22 << 8) + 0xA00), 0x100, 0x1F);
             markMainPalettesDirty();
             task->unk1C++;
             break;
@@ -85,7 +85,7 @@ void tickMenuDigivolve(void) {
         case 0x14:
             task->unk1E++;
             fade = (s16) (0x1F - task->unk1E / 2);
-            func_020846bc((s16) ((task->unk22 << 8) + 0xA00), 0x100, fade);
+            shiftMainPalette((s16) ((task->unk22 << 8) + 0xA00), 0x100, fade);
             markMainPalettesDirty();
             if (fade > 0) {
                 return;
@@ -99,9 +99,9 @@ void tickMenuDigivolve(void) {
         case 0x1E:
             playSound(9);
             if (task->unk50 != 0) {
-                task->caption1 = func_02045808(func_02045a54(0xA, task->species), 0, 0xAC, 0xF8, 0x200, 0);
+                task->caption1 = startCaption(buildConvertCaption(0xA, task->species), 0, 0xAC, 0xF8, 0x200, 0);
             } else {
-                task->caption1 = func_02045808(func_02045a54(0x0, task->species), 0, 0xAC, 0xF8, 0x200, 0);
+                task->caption1 = startCaption(buildConvertCaption(0x0, task->species), 0, 0xAC, 0xF8, 0x200, 0);
             }
             task->unk1C++;
             break;
@@ -120,8 +120,8 @@ void tickMenuDigivolve(void) {
         case 0x29:
             task->unk1E++;
             fade = (s16) (task->unk1E / 3);
-            func_020846bc((s16) ((task->unk22 << 8) + 0xA00), 0x100, fade);
-            func_020846bc(0x100, 0x100, fade);
+            shiftMainPalette((s16) ((task->unk22 << 8) + 0xA00), 0x100, fade);
+            shiftMainPalette(0x100, 0x100, fade);
             markMainPalettesDirty();
             if (fade < 0x1F) {
                 return;
@@ -146,7 +146,7 @@ void tickMenuDigivolve(void) {
             break;
         case 0x33:
             clearMainBattleChrFlags(1, 0x10);
-            func_020846bc((s16) ((task->unk24 << 8) + 0xA00), 0x100, 0x1F);
+            shiftMainPalette((s16) ((task->unk24 << 8) + 0xA00), 0x100, 0x1F);
             markMainPalettesDirty();
             task->unk1C++;
             break;
@@ -157,7 +157,7 @@ void tickMenuDigivolve(void) {
         case 0x3C:
             task->unk1E++;
             fade = (s16) (0x1F - task->unk1E);
-            func_020846bc(0x100, 0x100, fade);
+            shiftMainPalette(0x100, 0x100, fade);
             markMainPalettesDirty();
             if (fade > 0) {
                 return;
@@ -179,7 +179,7 @@ void tickMenuDigivolve(void) {
         case 0x41:
             task->unk1E++;
             fade = (s16) (0x1F - task->unk1E);
-            func_020846bc((s16) ((task->unk24 << 8) + 0xA00), 0x100, fade);
+            shiftMainPalette((s16) ((task->unk24 << 8) + 0xA00), 0x100, fade);
             markMainPalettesDirty();
             if (fade > 0) {
                 return;
@@ -193,11 +193,11 @@ void tickMenuDigivolve(void) {
         case 0x46:
             playSound(9);
             if (task->unk50 != 0) {
-                task->caption0 = func_02045808(func_02045a54(0xB, task->target), 0x100, 0, 8, -0x100, 1);
-                task->caption1 = func_02045808(func_02045a54(0xC, task->target), 0, 0xAC, 0xF8, 0x200, 1);
+                task->caption0 = startCaption(buildConvertCaption(0xB, task->target), 0x100, 0, 8, -0x100, 1);
+                task->caption1 = startCaption(buildConvertCaption(0xC, task->target), 0, 0xAC, 0xF8, 0x200, 1);
             } else {
-                task->caption0 = func_02045808(func_02045a54(0x1, task->target), 0x100, 0, 8, -0x100, 1);
-                task->caption1 = func_02045808(func_02045a54(0x2, task->target), 0, 0xAC, 0xF8, 0x200, 1);
+                task->caption0 = startCaption(buildConvertCaption(0x1, task->target), 0x100, 0, 8, -0x100, 1);
+                task->caption1 = startCaption(buildConvertCaption(0x2, task->target), 0, 0xAC, 0xF8, 0x200, 1);
             }
             task->unk1C++;
             break;
@@ -211,9 +211,9 @@ void tickMenuDigivolve(void) {
         case 0x50:
             playSound(9);
             if (task->unk50 != 0) {
-                task->caption0 = func_02045808(func_02045a54(0xD, -1), 0x100, 0, 8, -0x100, 1);
+                task->caption0 = startCaption(buildConvertCaption(0xD, -1), 0x100, 0, 8, -0x100, 1);
             } else {
-                task->caption0 = func_02045808(func_02045a54(0x3, -1), 0x100, 0, 8, -0x100, 1);
+                task->caption0 = startCaption(buildConvertCaption(0x3, -1), 0x100, 0, 8, -0x100, 1);
             }
             task->unk1C++;
             break;

@@ -8,28 +8,28 @@
 
 struct ScriptThread;
 
-s32 func_0208f6d8(struct ScriptThread *thread);
-s32 func_0208f6fc(struct ScriptThread *thread);
-s32 func_0208ef20(struct ScriptThread *thread);
-s32 func_0208ef8c(struct ScriptThread *thread);
-s32 func_0208f2e0(struct ScriptThread *thread);
-s32 func_0208f338(struct ScriptThread *thread);
-s32 func_0208f390(struct ScriptThread *thread);
-s32 func_0208f3ec(struct ScriptThread *thread);
-void func_0208eff8(void);
-void func_0208f030(void);
-void func_0208f5f8(s16 interval, s16 step);
-void func_0208f668(s16 interval, s16 step);
-s32 func_0208f120(struct ScriptThread *thread);
-s32 func_0208f1ac(struct ScriptThread *thread);
-void func_0208f068(struct ScriptThread *thread, s16 bank, s16 text);
-s32 func_0208f448(struct ScriptThread *thread);
-s32 func_0208f4e4(struct ScriptThread *thread);
-s32 func_0208f580(struct ScriptThread *thread);
-s32 func_0208f5bc(struct ScriptThread *thread);
-void func_0208ee58(void);
-void func_0208eebc(void);
-s32 func_0208f238(struct ScriptThread *thread);
-s32 func_0208f28c(struct ScriptThread *thread);
+s32 cmdFadeSubScreenPalettesOut(struct ScriptThread *thread);
+s32 cmdFadeMainScreenPalettesOut(struct ScriptThread *thread);
+s32 cmdCloseSubMessage(struct ScriptThread *thread);
+s32 cmdCloseMainMessage(struct ScriptThread *thread);
+s32 cmdShiftSubScreenPaletteDown(struct ScriptThread *thread);
+s32 cmdShiftMainScreenPaletteDown(struct ScriptThread *thread);
+s32 cmdShiftSubScreenPaletteUp(struct ScriptThread *thread);
+s32 cmdShiftMainScreenPaletteUp(struct ScriptThread *thread);
+void waitSubTextBoxCloseTask(void);
+void waitMainTextBoxCloseTask(void);
+void fadeSubScreenPalettesOut(s16 interval, s16 step);
+void fadeMainScreenPalettesOut(s16 interval, s16 step);
+s32 cmdShowSubMessage(struct ScriptThread *thread);
+s32 cmdShowMainMessage(struct ScriptThread *thread);
+void openBankedMessageWindow(struct ScriptThread *thread, s16 bank, s16 text);
+s32 cmdFadeSubScreenPaletteToColorOut(struct ScriptThread *thread);
+s32 cmdFadeMainScreenPaletteToColorOut(struct ScriptThread *thread);
+s32 cmdFadeSubPaletteOutPaced(struct ScriptThread *thread);
+s32 cmdFadeMainPaletteOutPaced(struct ScriptThread *thread);
+void waitSubMessageCloseTask(void);
+void waitMainMessageCloseTask(void);
+s32 cmdWaitForSubScreenPaletteFade(struct ScriptThread *thread);
+s32 cmdWaitForMainScreenPaletteFade(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_CMD_FADE_H */

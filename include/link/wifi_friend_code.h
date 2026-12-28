@@ -10,11 +10,11 @@ u8 isFriendCodeMenuEnded(void);
 void freeFriendCodeMenu(void);
 void onFriendCodeMenuEnd(void);
 void startProgram104(void);
-void func_02072f68();
+void setupWifiMenuDisplay();
 void runFriendCodeMenu();
 void startFriendCodeMenu(void);
 
-/* The graphics library's functions that func_02072f68 calls. */
+/* The graphics library's functions that setupWifiMenuDisplay calls. */
 void GX_SetGraphicsMode(s32 mode, s32 flags, s32 value);
 void GX_SetBankForSubOBJExtPltt(s32 value);
 void GX_SetBankForSubBGExtPltt(s32 value);

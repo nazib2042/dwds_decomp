@@ -42,7 +42,7 @@ void closeWindowAndClear(u8 *window) {
 /* A text of the farm's table FARM_TEXTS: "Switch Farms", "Exit DigiFarm?",
  * the Digimon list's tabs and menus. */
 void *getFarmText(s32 index) {
-    return func_0209d470(FARM_TEXTS, index);
+    return getTableString(FARM_TEXTS, index);
 }
 
 /* Empties the save's farms, their order and their player goods. */
@@ -59,13 +59,13 @@ void clearFarms(void) {
 }
 
 /* Loads the event scripts' and the farm's overlays and starts
- * func_ov005_02292f48's task as the farm task of FARM_TASK_ID. */
-void func_020b4f50(void) {
+ * tickFarmMenuScreenTask's task as the farm task of FARM_TASK_ID. */
+void startFarmMenuScreen(void) {
     struct Task02292f48 *task;
 
     loadOverlay(OVERLAY_MODE_SCRIPTS);
     loadOverlay(OVERLAY_MODE_FARM);
-    task         = createTask(func_ov005_02292f48, 0x10F);
+    task         = createTask(tickFarmMenuScreenTask, 0x10F);
     FARM_TASK_ID = getTaskId(task);
     task->state  = 0;
     task->wait   = 0;
@@ -87,8 +87,8 @@ void clearDigimonItems(void) {
 
 /* Gives an item to a Digimon in the first free DigimonItem slot: kind 2 when
  * the item is in data_ov005_022950c0's -1-ended table; does nothing when
- * func_020b4e5c refuses the item. */
-void func_020b4e64(s32 owner, s32 digimon, s16 item, s8 kind) {
+ * isDigimonItemAllowed refuses the item. */
+void addDigimonItem(s32 owner, s32 digimon, s16 item, s8 kind) {
     struct DigimonItem *entry;
     s32 i;
 
@@ -101,7 +101,7 @@ void func_020b4e64(s32 owner, s32 digimon, s16 item, s8 kind) {
     entry = data_021df9d0;
     for (i = 0; i < 8; i++) {
         if (entry[i].owner == 0) {
-            if (func_020b4e5c(item) == 1) {
+            if (isDigimonItemAllowed(item) == 1) {
                 entry[i].owner   = owner;
                 entry[i].digimon = digimon;
                 entry[i].item    = item;
@@ -113,7 +113,7 @@ void func_020b4e64(s32 owner, s32 digimon, s16 item, s8 kind) {
 }
 
 /* Always 1; ignores its item argument. */
-s32 func_020b4e5c(s16 item) {
+s32 isDigimonItemAllowed(s16 item) {
     return 1;
 }
 
@@ -131,8 +131,8 @@ struct DigimonItem *getDigimonItem(s32 index) {
     return entry;
 }
 
-/* Sets game flag 0x62, which func_020b4b80 clears. */
-void func_020b4e10(void) {
+/* Sets game flag 0x62, which resetFarmDayState clears. */
+void setFarmDayOverFlag(void) {
     setGameFlag(0x62);
 }
 
@@ -163,7 +163,7 @@ struct Farm *getFarmById(s32 id) {
 }
 
 /* The farm at a place in FARM_ORDER's order, if that place and its slot are
- * in use. It returns u8 * because func_02089188 adds the name's offset to it
+ * in use. It returns u8 * because cmdEnterFarmGroupName adds the name's offset to it
  * in bytes. */
 u8 *getFarmInOrder(s32 index) {
     s8 slot;
@@ -182,7 +182,7 @@ u8 *getFarmInOrder(s32 index) {
 
 /* Puts a Digimon in the first of the 4 places of the farms' order with room,
  * returning that place, or -1 when all are full. */
-s8 func_020b4cf8(struct Digimon *digimon) {
+s8 addDigimonToFreeFarm(struct Digimon *digimon) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -198,7 +198,7 @@ s8 func_020b4cf8(struct Digimon *digimon) {
 
 /* Looks key up in data_02127644's pairs, which must hold it, and fetches the
  * text of its value without using it. */
-void func_020b4cb4(s32 key) {
+void lookupFarmErrorText(s32 key) {
     s32 i;
     s16 value;
 
@@ -213,7 +213,7 @@ void func_020b4cb4(s32 key) {
 
 /* The value for the farm's capacityLevel in the s8 row at 0x10 of its kind's
  * getFarmKind entry. */
-s8 func_020b4c80(s32 id) {
+s8 getFarmDigimonCapacity(s32 id) {
     struct Farm *group;
     struct FarmKind *kind;
 
@@ -224,7 +224,7 @@ s8 func_020b4c80(s32 id) {
 
 /* Counts the farm's Digimon in use up to its first empty slot; 0 for no
  * farm. */
-s32 func_020b4c34(s32 id) {
+s32 countFarmDigimon(s32 id) {
     struct Farm *group;
     s32 i;
 
@@ -241,7 +241,7 @@ s32 func_020b4c34(s32 id) {
 
 /* Counts the farm's Digimon in use that are neither eggs (0x10 of unk108)
  * nor lent (0x4), up to its first empty slot. */
-s32 func_020b4be4(s32 id) {
+s32 countAvailableFarmDigimon(s32 id) {
     struct Farm *group;
     s32 i;
     s32 count;
@@ -253,7 +253,7 @@ s32 func_020b4be4(s32 id) {
     i     = 0;
     count = 0;
     for (; i < 8 && group->digimon[i] != 0; i++) {
-        if ((func_020a2ca8(group->digimon[i]) & 0x14) == 0) {
+        if ((getDigimonStatusBitsById(group->digimon[i]) & 0x14) == 0) {
             count++;
         }
     }
@@ -262,7 +262,7 @@ s32 func_020b4be4(s32 id) {
 
 /* Clears game flags 0x5E, 0x62 and 0x44C-0x456, frees the items given to
  * Digimon and clears the save's farm day timer. */
-void func_020b4b80(void) {
+void resetFarmDayState(void) {
     s32 i;
 
     clearGameFlag(0x62);
@@ -277,7 +277,7 @@ void func_020b4b80(void) {
 }
 
 /* Whether no farm task (FARM_TASK_ID) runs. */
-BOOL func_020b4b64(void) {
+BOOL isFarmTaskInactive(void) {
     if (FARM_TASK_ID == 0) {
         return TRUE;
     }
@@ -300,7 +300,7 @@ void clearDigimonFlags(s32 id, s32 flags) {
 
 /* Sets the flags on and counts the farm's Digimon in use whose id differs
  * from the given one, up to the farm's first empty slot. */
-s32 func_020b4ab8(s32 id, s32 digimonId, s32 flags) {
+s32 setFlagsOnOtherFarmDigimon(s32 id, s32 digimonId, s32 flags) {
     struct Farm *group;
     struct Digimon *digimon;
     s32 i;
@@ -308,7 +308,7 @@ s32 func_020b4ab8(s32 id, s32 digimonId, s32 flags) {
     s32 found;
 
     group = getFarmById(id);
-    count = func_020b4c34(group->id);
+    count = countFarmDigimon(group->id);
     i     = 0;
     found = 0;
     for (; i < count; i++) {
@@ -323,14 +323,14 @@ s32 func_020b4ab8(s32 id, s32 digimonId, s32 flags) {
 
 /* Clears the flags on the farm's Digimon in use, up to its first empty
  * slot. */
-void func_020b4a58(s32 id, s32 flags) {
+void clearFarmDigimonFlags(s32 id, s32 flags) {
     struct Farm *group;
     struct Digimon *digimon;
     s32 i;
     s32 count;
 
     group = getFarmById(id);
-    count = func_020b4c34(group->id);
+    count = countFarmDigimon(group->id);
     for (i = 0; i < count; i++) {
         digimon = getDigimon(group->digimon[i]);
         digimon->flags &= ~flags;
@@ -366,7 +366,7 @@ void clearAllDigimonFlags(s32 flags) {
 /* Returns a random Digimon id of the farm with the id among the ones in
  * use that are neither eggs (0x10 of unk108) nor lent (0x4), with a flag
  * from the mask and without flag 0x1000; 0 when none. */
-s32 func_020b492c(s32 id, s32 flags) {
+s32 pickRandomActiveFarmDigimonId(s32 id, s32 flags) {
     struct Farm *group;
     struct Digimon *digimon;
     s32 ids[8];
@@ -375,7 +375,7 @@ s32 func_020b492c(s32 id, s32 flags) {
     s32 found;
 
     group = getFarmById(id);
-    count = func_020b4c34(id);
+    count = countFarmDigimon(id);
     i     = 0;
     found = 0;
     for (; i < count; i++) {
@@ -391,12 +391,12 @@ s32 func_020b492c(s32 id, s32 flags) {
     return ids[getRandom((u16) found)];
 }
 
-/* Starts func_020b3614's task on the farm with the id. Its result is left in
+/* Starts tickFarmCommandTask's task on the farm with the id. Its result is left in
  * data_021e5ca4. */
-void func_020b48b4(s32 id, s16 unk50) {
+void startFarmCommandTask(s32 id, s16 unk50) {
     struct Task020b3614 *task;
 
-    task          = createTask(func_020b3614, 0x10F);
+    task          = createTask(tickFarmCommandTask, 0x10F);
     task->state   = 0;
     task->wait    = 0;
     task->unk50   = unk50;
@@ -409,7 +409,7 @@ void func_020b48b4(s32 id, s16 unk50) {
     data_021e5ca4 = -1;
 }
 
-/* The result of func_020b48b4's task, -1 until it has one. */
-s16 func_020b48a4(void) {
+/* The result of startFarmCommandTask's task, -1 until it has one. */
+s16 getFarmCommandResult(void) {
     return data_021e5ca4;
 }

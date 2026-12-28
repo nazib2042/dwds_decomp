@@ -9,21 +9,21 @@
 
 struct BattleTask;
 
-s32 func_ov002_02234168(struct BattleTask *task);
-void func_ov002_02234114(void);
-void func_ov002_02234008(void);
-void func_ov002_02233d2c(void);
-void func_ov002_02233bb8(void);
-void func_ov002_02233b48(void);
-void func_ov002_02233a6c(void);
-void func_ov002_022339e0(void);
-void func_ov002_02233964(void);
-void func_ov002_02233808(void);
+s32 runBattleActionScript(struct BattleTask *task);
+void updateBattleMessageTimer(void);
+void updateBattlePopups(void);
+void updateBattleShakes(void);
+void updateBattlePaletteFlashes(void);
+void updateBattleAnimResets(void);
+void updateScriptedMapScroll(void);
+void updateBattleRemovals(void);
+void updateBattleReveals(void);
+void updateBattleBgScrolls(void);
 BOOL checkBattleEnd(BOOL dryRun);
-BOOL func_ov002_02233530(void);
-void func_ov002_02231bc4(struct BattleTask *task);
-void func_ov002_0223140c(struct BattleTask *task);
-void func_ov002_02231084(struct BattleTask *task);
-void func_ov002_02230abc(struct BattleTask *task);
+BOOL areActivePartyDown(void);
+void runBenchUnitChoice(struct BattleTask *task);
+void advanceNextTurnPanels(struct BattleTask *task);
+void advanceTurnEndPanels(struct BattleTask *task);
+void rebuildFallenUnitPanels(struct BattleTask *task);
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_END_H */

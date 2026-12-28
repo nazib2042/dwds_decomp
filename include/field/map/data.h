@@ -97,7 +97,7 @@ struct MapFileNames {
 };
 
 /* A rectangle of a map's tiles, its edges included, as script commands place
- * actors in them (func_020927f0). Each screen has 32. */
+ * actors in them (cmdWalkMainActorAcrossToRect). Each screen has 32. */
 struct MapRect {
     /* 0x0 */ s16 left;
     /* 0x2 */ s16 top;

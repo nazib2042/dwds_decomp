@@ -9,7 +9,7 @@
 
 /* Returns the frame of the actor's animation that shows frameTime frames into
  * it, update frameTime to 0 at its end. */
-struct MapAnimFrame *func_020c6734(struct MapAnimFile *file, u16 animation, s16 *frameTime) {
+struct MapAnimFrame *getActorAnimationFrame(struct MapAnimFile *file, u16 animation, s16 *frameTime) {
     u16 skipped;
     u16 i;
     u16 total;
@@ -52,7 +52,7 @@ struct MapAnimFrame *func_020c6734(struct MapAnimFile *file, u16 animation, s16 
 /* Moves a main screen actor by its velocity and puts it in the map's
  * collision: removes its old rectangle, finds it a new place and puts that
  * in. */
-void func_020c659c(struct Actor *actor) {
+void moveMainActorToCollision(struct Actor *actor) {
     s32 rect[4];
     s32 pos[4];
     s32 moved;
@@ -79,7 +79,7 @@ void func_020c659c(struct Actor *actor) {
     flags   = actor->flags;
     if (!(flags & 0x20000) || actor->unk28 != 0) {
         if (!(flags & ACTOR_PASS_THROUGH)) {
-            func_ov000_02200528(rect);
+            clearMainCollisionRectBits(rect);
         }
         actor->unk28 = 0;
     }
@@ -92,9 +92,9 @@ void func_020c659c(struct Actor *actor) {
     if (actor->flags & 0x20000) {
         return;
     }
-    func_ov000_0220126c(rect, pos, actor);
+    resolveMainActorCollision(rect, pos, actor);
     if (!(actor->flags & ACTOR_PASS_THROUGH)) {
-        func_ov000_022006d4(rect);
+        setMainCollisionRectBits(rect);
     }
     actor->x     = rect[0];
     actor->y     = rect[1] + actor->halfHeight;
@@ -103,7 +103,7 @@ void func_020c659c(struct Actor *actor) {
 }
 
 /* Takes the main screen's actor out of the map's collision, from where it
- * was the frame before (func_ov000_02200528). */
+ * was the frame before (clearMainCollisionRectBits). */
 void removeMainActorCollision(struct Actor *actor) {
     s32 rect[4];
     s32 flags;
@@ -117,17 +117,17 @@ void removeMainActorCollision(struct Actor *actor) {
         return;
     }
     if ((flags & ACTOR_MODE) == 0x50) {
-        func_ov000_021ffca4(actor->index);
+        clearMainActorCollision(actor->index);
         return;
     }
     if (flags & ACTOR_PASS_THROUGH) {
         return;
     }
-    func_ov000_02200528(rect);
+    clearMainCollisionRectBits(rect);
 }
 
 /* Takes the sub screen's actor out of the map's collision, from where it
- * stands (func_ov000_02200450). */
+ * stands (clearSubCollisionRectBits). */
 void removeSubActorCollision(struct Actor *actor) {
     s32 rect[4];
     s32 flags;
@@ -141,18 +141,18 @@ void removeSubActorCollision(struct Actor *actor) {
         return;
     }
     if ((flags & ACTOR_MODE) == 0x50) {
-        func_ov000_021ffa10(actor->index);
+        clearSubActorCollision(actor->index);
         return;
     }
     if (flags & ACTOR_PASS_THROUGH) {
         return;
     }
-    func_ov000_02200450(rect);
+    clearSubCollisionRectBits(rect);
 }
 
 /* Moves a sub screen actor by its velocity and puts it in the map's collision:
  * removes its old rectangle, finds it a new place and puts that in. */
-void func_020c6314(struct Actor *actor) {
+void moveSubActorToCollision(struct Actor *actor) {
     s32 rect[4];
     s32 pos[4];
     s32 moved;
@@ -179,7 +179,7 @@ void func_020c6314(struct Actor *actor) {
     flags   = actor->flags;
     if (!(flags & 0x20000) || actor->unk28 != 0) {
         if (!(flags & ACTOR_PASS_THROUGH)) {
-            func_ov000_02200450(rect);
+            clearSubCollisionRectBits(rect);
         }
         actor->unk28 = 0;
     }
@@ -192,9 +192,9 @@ void func_020c6314(struct Actor *actor) {
     if (actor->flags & 0x20000) {
         return;
     }
-    func_ov000_022011cc(rect, pos, actor);
+    resolveSubActorCollision(rect, pos, actor);
     if (!(actor->flags & ACTOR_PASS_THROUGH)) {
-        func_ov000_02200600(rect);
+        setSubCollisionRectBits(rect);
     }
     actor->x     = rect[0];
     actor->y     = rect[1] + actor->halfHeight;
@@ -205,7 +205,7 @@ void func_020c6314(struct Actor *actor) {
 /* Moves the actor's velocity by the pad's directions and its speed: twice the
  * speed on an axis, the speed on a diagonal. Returns whether a direction was
  * held. */
-s32 func_020c6228(struct Actor *actor) {
+s32 moveActorVelocityByPad(struct Actor *actor) {
     s32 *velX = &actor->velX;
     s32 *velY = &actor->velY;
     s16 speed = actor->speed;
@@ -246,7 +246,7 @@ void moveLeaderByPad(struct Actor *actor) {
         return;
     }
     actor->speed = 2;
-    func_020c6228(actor);
+    moveActorVelocityByPad(actor);
 }
 
 /* Turns the actor to the given directions (DIR_*): walking that way, or
@@ -332,7 +332,7 @@ void setActorAnimation(struct Actor *actor, s16 animation) {
 
 /* Turns the actor to where it moves and walks it, or stands it when it
  * doesn't move. */
-void func_020c5fe4(struct Actor *actor) {
+void stepActorMovement(struct Actor *actor) {
     u8 dir;
 
     updateActorDirection(actor);

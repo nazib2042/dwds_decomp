@@ -9,7 +9,7 @@
 
 /* Whether the touch is inside one of the rectangles, each four halfwords of x,
  * y, width and height; FALSE while there is no touch. */
-s32 func_0204d8fc(s16 *rects, s32 count) {
+s32 isTouchInRects(s16 *rects, s32 count) {
     s16 x = -1;
     s16 y = -1;
     s32 i;
@@ -29,7 +29,7 @@ s32 func_0204d8fc(s16 *rects, s32 count) {
 
 /* Makes the two-digit text of the stock slot of item: 0x67 followed by the
  * count. NULL when there is no slot. */
-u16 *func_0204d8a4(s32 item) {
+u16 *formatItemStockCount(s32 item) {
     struct ItemSlot *slot;
     u16 *text;
 
@@ -51,45 +51,45 @@ void colorCompareRows(s32 cool, s32 row0, s32 row1, s32 row2, s32 row3, s32 row4
     if (unk7 == 0) {
         if (cool == 0) {
             if (row0 != 0) {
-                func_0208448c(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x906)));
-                func_0208448c(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x907)));
+                blendColorsToward(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x906)));
+                blendColorsToward(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x907)));
             }
             if (row1 != 0) {
-                func_0208448c(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x908)));
-                func_0208448c(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x909)));
+                blendColorsToward(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x908)));
+                blendColorsToward(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x909)));
             }
             if (row2 != 0) {
-                func_0208448c(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90A)));
-                func_0208448c(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90B)));
+                blendColorsToward(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90A)));
+                blendColorsToward(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90B)));
             }
             if (row3 != 0) {
-                func_0208448c(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90C)));
-                func_0208448c(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90D)));
+                blendColorsToward(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90C)));
+                blendColorsToward(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90D)));
             }
             if (row4 != 0) {
-                func_0208448c(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90E)));
-                func_0208448c(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90F)));
+                blendColorsToward(COMPARE_YELLOW, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90E)));
+                blendColorsToward(COMPARE_RED, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90F)));
             }
         } else {
             if (row0 != 0) {
-                func_0208448c(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x906)));
-                func_0208448c(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x907)));
+                blendColorsToward(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x906)));
+                blendColorsToward(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x907)));
             }
             if (row1 != 0) {
-                func_0208448c(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x908)));
-                func_0208448c(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x909)));
+                blendColorsToward(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x908)));
+                blendColorsToward(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x909)));
             }
             if (row2 != 0) {
-                func_0208448c(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90A)));
-                func_0208448c(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90B)));
+                blendColorsToward(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90A)));
+                blendColorsToward(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90B)));
             }
             if (row3 != 0) {
-                func_0208448c(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90C)));
-                func_0208448c(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90D)));
+                blendColorsToward(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90C)));
+                blendColorsToward(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90D)));
             }
             if (row4 != 0) {
-                func_0208448c(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90E)));
-                func_0208448c(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90F)));
+                blendColorsToward(COMPARE_CYAN, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90E)));
+                blendColorsToward(COMPARE_BLUE, 1, 0x10, getMainPaletteColor((s16) ((palette * 0x10) + 0x90F)));
             }
         }
         markMainPalettesDirty();
@@ -97,45 +97,45 @@ void colorCompareRows(s32 cool, s32 row0, s32 row1, s32 row2, s32 row3, s32 row4
     }
     if (cool == 0) {
         if (row0 != 0) {
-            func_0208448c(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x906)));
-            func_0208448c(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x907)));
+            blendColorsToward(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x906)));
+            blendColorsToward(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x907)));
         }
         if (row1 != 0) {
-            func_0208448c(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x908)));
-            func_0208448c(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x909)));
+            blendColorsToward(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x908)));
+            blendColorsToward(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x909)));
         }
         if (row2 != 0) {
-            func_0208448c(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90A)));
-            func_0208448c(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90B)));
+            blendColorsToward(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90A)));
+            blendColorsToward(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90B)));
         }
         if (row3 != 0) {
-            func_0208448c(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90C)));
-            func_0208448c(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90D)));
+            blendColorsToward(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90C)));
+            blendColorsToward(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90D)));
         }
         if (row4 != 0) {
-            func_0208448c(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90E)));
-            func_0208448c(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90F)));
+            blendColorsToward(COMPARE_YELLOW, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90E)));
+            blendColorsToward(COMPARE_RED, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90F)));
         }
     } else {
         if (row0 != 0) {
-            func_0208448c(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x906)));
-            func_0208448c(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x907)));
+            blendColorsToward(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x906)));
+            blendColorsToward(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x907)));
         }
         if (row1 != 0) {
-            func_0208448c(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x908)));
-            func_0208448c(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x909)));
+            blendColorsToward(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x908)));
+            blendColorsToward(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x909)));
         }
         if (row2 != 0) {
-            func_0208448c(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90A)));
-            func_0208448c(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90B)));
+            blendColorsToward(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90A)));
+            blendColorsToward(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90B)));
         }
         if (row3 != 0) {
-            func_0208448c(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90C)));
-            func_0208448c(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90D)));
+            blendColorsToward(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90C)));
+            blendColorsToward(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90D)));
         }
         if (row4 != 0) {
-            func_0208448c(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90E)));
-            func_0208448c(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90F)));
+            blendColorsToward(COMPARE_CYAN, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90E)));
+            blendColorsToward(COMPARE_BLUE, 1, 0x10, getSubPaletteColor((s16) ((palette * 0x10) + 0x90F)));
         }
     }
     markSubPalettesDirty();

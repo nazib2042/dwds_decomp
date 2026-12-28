@@ -11,20 +11,20 @@ extern u8 data_021168c0[];
 
 struct Digiconvert;
 
-void func_0205ee44(struct Digiconvert *digiconvert);
-void func_0205eeac(struct Digiconvert *digiconvert);
-void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode);
+void updateConvertPreviewStatus(struct Digiconvert *digiconvert);
+void drawConvertStatusPreview(struct Digiconvert *digiconvert);
+void drawConvertPreviewRect(struct Digiconvert *digiconvert, s32 mode);
 
 void freeDigiconvertLists(struct Digiconvert *digiconvert);
 void freeDigiconvertScrollBar(struct Digiconvert *digiconvert);
-void func_0205f5e8(void);
-void func_0205f630(void);
-void func_0205f348(struct Digiconvert *digiconvert);
+void freeDigiconvertFonts(void);
+void loadDigiconvertFonts(void);
+void freeConvertDial(struct Digiconvert *digiconvert);
 void createDigiconvertScrollBar(struct Digiconvert *digiconvert);
-void func_0205f364(struct Digiconvert *digiconvert);
-void func_0205f4b0(s16 x, s16 y);
-void func_0205f51c(s16 x, s16 y);
-void func_0205f588(s16 x, s16 y);
+void createConvertDial(struct Digiconvert *digiconvert);
+void openConvertPromptWindow(s16 x, s16 y);
+void openConvertMessageWindow(s16 x, s16 y);
+void openConvertListWindow(s16 x, s16 y);
 void createDigiconvertLists(struct Digiconvert *digiconvert);
 
 #endif /* MENUS_DIGICONVERT_DIGICONVERT_VIEW_H */

@@ -12,7 +12,7 @@
 #include "field/map/map_task_end.h"
 
 /* Clears the actors, their files and their records. */
-void func_020c8b6c(void) {
+void clearActors(void) {
     s32 i;
 
     memset(ACTOR_ROUTES, -1, sizeof(ACTOR_ROUTES));
@@ -49,7 +49,7 @@ void func_020c8b6c(void) {
 void startMainActorTask(void) {
     struct Task *task;
 
-    task          = createTask(func_020c5a8c, 0x11E);
+    task          = createTask(tickMainActors, 0x11E);
     data_021e9cb0 = getTaskId(task);
     task->onEnd   = NULL;
     data_021e9c90 = 0x300;
@@ -61,7 +61,7 @@ void startMainActorTask(void) {
 void startSubActorTask(void) {
     struct Task *task;
 
-    task          = createTask(func_020c5534, 0x11E);
+    task          = createTask(tickSubActors, 0x11E);
     data_021e9cb4 = getTaskId(task);
     task->onEnd   = NULL;
     data_021e9c94 = 0x300;
@@ -73,7 +73,7 @@ void startSubActorTask(void) {
 void startMainActorTaskWithVram(s16 blocks) {
     struct Task *task;
 
-    task          = createTask(func_020c5a8c, 0x11E);
+    task          = createTask(tickMainActors, 0x11E);
     data_021e9cb0 = getTaskId(task);
     task->onEnd   = NULL;
     data_021e9c90 = blocks;
@@ -85,7 +85,7 @@ void startMainActorTaskWithVram(s16 blocks) {
 void startSubActorTaskWithVram(s16 blocks) {
     struct Task *task;
 
-    task          = createTask(func_020c5534, 0x11E);
+    task          = createTask(tickSubActors, 0x11E);
     data_021e9cb4 = getTaskId(task);
     task->onEnd   = NULL;
     data_021e9c94 = blocks;
@@ -99,7 +99,7 @@ s32 endMainActorTask(void) {
     }
     endTaskById(data_021e9cb0);
     data_021e9cb0 = -1;
-    return func_0208577c(4, (u16) data_021e9ca8);
+    return popMainVramToMark(4, (u16) data_021e9ca8);
 }
 
 /* Ends the task of the sub screen's actors and frees their sprite VRAM. */
@@ -109,13 +109,13 @@ s32 endSubActorTask(void) {
     }
     endTaskById(data_021e9cb4);
     data_021e9cb4 = -1;
-    return func_02085710(4, (u16) data_021e9cac);
+    return popSubVramToMark(4, (u16) data_021e9cac);
 }
 
 /* Makes a main screen actor of a map character at a place, with its palette,
  * its animation frame and its second sprite, in the first free slot. Returns
  * its slot, or -1 when none is free. */
-s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
+s32 createMainActorInFreeSlot(s32 kind, s32 x, s32 y, s32 palette) {
     /* match depends on: this declaration order gives the actor pointer r4 and
      * the saved slot r5, and repeating the u16 cast of the extra kind keeps its
      * truncation at each call. */
@@ -141,14 +141,14 @@ s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
     actor->animation = ACTOR_ANIM_DOWN;
     actor->frameTime = 0;
     actor->flags |= ACTOR_ACTIVE;
-    vram             = func_020c6ecc(kind, palette);
+    vram             = loadMainActorGraphics(kind, palette);
     actor->unk86     = 0;
     actor->vramBlock = vram;
     actor->unk8A     = 0;
     actor->state     = 0;
-    func_020c6d50(kind);
-    func_020c6c88(kind, palette);
-    func_020c6b3c(kind);
+    loadActorAnim(kind);
+    loadMainActorPalette(kind, palette);
+    loadMapCharacterMask(kind);
     actor->graphics   = data_021ebe58[data_02107f34[actor->kind].graphics];
     actor->animFile   = data_021eb4bc[data_02107f36[actor->kind][0]];
     actor->animFrame  = actor->animFile->frames;
@@ -198,7 +198,7 @@ s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
             actor->shapeSize = 0;
             break;
     }
-    actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+    actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
     actor->cell      = actor->animFrame->cell;
     actor->drawnCell = -1;
     actor->palette   = palette;
@@ -216,12 +216,12 @@ s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
         actor->extra.kind         = 0x26F + actor->animFile->unk2;
         actor->extra.animation    = 0;
         actor->extra.frameTime    = 0;
-        vram                      = func_020c6ecc(actor->extra.kind, 0x2F);
+        vram                      = loadMainActorGraphics(actor->extra.kind, 0x2F);
         actor->extra.unk2E        = 0;
         actor->extra.vramBlock    = vram;
-        func_020c6d50((u16) (0x26F + actor->animFile->unk2));
-        func_020c6c88((u16) (0x26F + actor->animFile->unk2), 0x2F);
-        func_020c6b3c((u16) (0x26F + actor->animFile->unk2));
+        loadActorAnim((u16) (0x26F + actor->animFile->unk2));
+        loadMainActorPalette((u16) (0x26F + actor->animFile->unk2), 0x2F);
+        loadMapCharacterMask((u16) (0x26F + actor->animFile->unk2));
         actor->extra.graphics  = data_021ebe58[data_02107f34[actor->extra.kind].graphics];
         actor->extra.animFile  = data_021eb4bc[data_02107f36[actor->extra.kind][0]];
         actor->extra.animFrame = actor->extra.animFile->frames;
@@ -267,7 +267,8 @@ s32 func_020c8410(s32 kind, s32 x, s32 y, s32 palette) {
                 actor->extra.shapeSize = 0;
                 break;
         }
-        actor->extra.animFrame = func_020c6734(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
+        actor->extra.animFrame =
+            getActorAnimationFrame(actor->extra.animFile, actor->extra.animation, &actor->extra.frameTime);
         actor->extra.cell      = actor->extra.animFrame->cell;
         actor->extra.drawnCell = -1;
         actor->extra.palette   = 0x2F;

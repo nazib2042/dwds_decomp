@@ -13,10 +13,10 @@ void tickActorRoute(struct Actor *actor);
 void startSubActorRoute(u16 id, s32 loops, u8 index);
 void startMainActorRoute(u16 id, s32 loops, u8 index);
 void stopSubActorWalk(u16 id);
-void func_020c3d28(struct Actor *actor);
+void restoreActorWalkState(struct Actor *actor);
 u8 isSubActorWalkDone(u16 id);
 u8 isMainActorWalkDone(u16 id);
 void tickActorWalk(struct Actor *actor);
-u8 func_020c3e74(struct ActorWalk *walk);
+u8 advanceActorWalk(struct ActorWalk *walk);
 
 #endif /* FIELD_ACTORS_ROUTE_RUN_H */

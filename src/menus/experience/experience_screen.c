@@ -27,7 +27,7 @@
 
 /* Sets up the experience screen's windows and the Digimon's status, then
  * waits for B or a tap to start closing. */
-void func_0209f2b0(void) {
+void runExperienceScreen(void) {
     struct ExpScreen *screen;
     struct BgGraphics gfx;
     struct WindowParams params;
@@ -38,38 +38,38 @@ void func_0209f2b0(void) {
     pressed = getPadPressed();
     switch (screen->state) {
         case 0:
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             lockMainPalettes();
             lockSubPalettes();
-            func_020a3454(0xB);
+            setupDisplayModeScreens(0xB);
             loadOverlay(OVERLAY_MODE_BATTLE_CHARS);
             initMainBattleChrs(0x100);
             startMenuDisplaysTask();
-            func_020aa340(1, 2);
-            func_020aa308(1, 2);
-            func_020a9c40(1, -1, 0xE);
-            func_020a9c40(4, -1, 0xF);
-            func_020a9c40(5, -1, 0xF);
-            func_020a9c40(2, -1, 0xF);
-            func_020a9ae0(1, -1, 0xE);
-            func_020a9ae0(4, -1, 0xF);
-            func_020a9ae0(2, -1, 0xF);
-            func_020a9ae0(5, -1, 0xF);
-            screen->gfxSlots[0] = func_020aa220(0x60, -1, 0);
-            screen->gfxSlots[1] = func_020aa1a4(0x60, -1, 0);
-            screen->gfxSlots[2] = func_020aa1a4(0xC, -1, 3);
+            setMainWindowBackgrounds(1, 2);
+            setSubWindowBackgrounds(1, 2);
+            loadMainFontEntry(1, -1, 0xE);
+            loadMainFontEntry(4, -1, 0xF);
+            loadMainFontEntry(5, -1, 0xF);
+            loadMainFontEntry(2, -1, 0xF);
+            loadSubFontEntry(1, -1, 0xE);
+            loadSubFontEntry(4, -1, 0xF);
+            loadSubFontEntry(2, -1, 0xF);
+            loadSubFontEntry(5, -1, 0xF);
+            screen->gfxSlots[0] = loadMainFontFileSlot(0x60, -1, 0);
+            screen->gfxSlots[1] = loadSubFontFileSlot(0x60, -1, 0);
+            screen->gfxSlots[2] = loadSubFontFileSlot(0xC, -1, 3);
             screen->state++;
             break;
         case 1:
-            func_02086df4(0xF, (s32 *) &gfx);
+            loadBgGraphicsEntry(0xF, (s32 *) &gfx);
             /* match depends on writing unk28 through an s16: it removes the
              * conversion to the u16 field that lets the scheduler hoist the
              * first window's width and height loads above its zero stores. */
-            *(s16 *) &screen->unk28 = func_02085f34(&gfx, 3, 0xFFFF, 3, 0, 0, 0x20, 0x18, 0, 0);
-            screen->unk2A           = func_02085eac(&gfx, 3, 0xFFFF, 4, 0, 0, 0x20, 0x18, 0, 0);
-            screen->unk31           = func_02083ea8(0x32, 0xE, 6, 1, 10000);
-            screen->unk32           = func_02083e78(0x42, 0xE, 6, 1, 10000);
+            *(s16 *) &screen->unk28 = loadMainBgLayer(&gfx, 3, 0xFFFF, 3, 0, 0, 0x20, 0x18, 0, 0);
+            screen->unk2A           = loadSubBgLayer(&gfx, 3, 0xFFFF, 4, 0, 0, 0x20, 0x18, 0, 0);
+            screen->unk31           = startMainPaletteFlash(0x32, 0xE, 6, 1, 10000);
+            screen->unk32           = startSubPaletteFlash(0x42, 0xE, 6, 1, 10000);
 
             params.flags    = 0;
             params.x        = 0;
@@ -87,7 +87,7 @@ void func_0209f2b0(void) {
             params.callback = NULL;
             /* match depends on the (s8) cast: the conversion it adds keeps the
              * later window setups' stores in the original's order. */
-            screen->windows[0] = (s8) func_020a91c4(&params);
+            screen->windows[0] = (s8) createWindow(&params);
 
             params.flags       = 0;
             params.x           = 0;
@@ -103,7 +103,7 @@ void func_0209f2b0(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            screen->windows[1] = func_020a91c4(&params);
+            screen->windows[1] = createWindow(&params);
 
             params.flags       = 1;
             params.x           = 1;
@@ -119,7 +119,7 @@ void func_0209f2b0(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            screen->windows[2] = func_020a91c4(&params);
+            screen->windows[2] = createWindow(&params);
 
             params.flags       = 1;
             params.x           = 0;
@@ -135,7 +135,7 @@ void func_0209f2b0(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            screen->windows[3] = func_020a91c4(&params);
+            screen->windows[3] = createWindow(&params);
 
             params.flags       = 5;
             params.x           = 0x13;
@@ -151,12 +151,12 @@ void func_0209f2b0(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            screen->windows[4] = func_020a91c4(&params);
+            screen->windows[4] = createWindow(&params);
             screen->state++;
             break;
         case 2:
-            func_0209f12c(screen->windows[0], screen->windows[1], screen->digimon);
-            func_0209ed80(screen->windows[2], screen->windows[3], screen->windows[4], screen->digimon);
+            drawExperienceStatus(screen->windows[0], screen->windows[1], screen->digimon);
+            fillExperienceWindows(screen->windows[2], screen->windows[3], screen->windows[4], screen->digimon);
             unlockMainPalettes();
             unlockSubPalettes();
             fadeInMainPalette(0, 0x100, 0, 0, 4);
@@ -200,15 +200,15 @@ void func_0209f2b0(void) {
             if (isSubPaletteEffectRunning(-1) != 0) {
                 return;
             }
-            func_0209ec80();
-            func_020ac1f8();
-            func_020ac1cc();
+            closeExperienceScreen();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             break;
     }
 }
 
 /* Draws the Digimon's status and its sprite on the main screen. */
-void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon) {
+void drawExperienceStatus(u8 windowA, u8 windowB, struct Digimon *digimon) {
     struct StatusParams params;
     struct SpriteOffset *offset;
     struct Window *window;
@@ -219,7 +219,7 @@ void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon) {
     windowBView = getWindow(windowB);
     windowBView->sprites[0] =
         createLoopingSubSprite(0x3A9, (s16) (windowBView->x * 8), (s16) (windowBView->y * 8), 0, 0, 0, 0, 0);
-    func_020a6990(windowB, 9, 2, 0x14, 4, func_0209ec68(6), 0, 2, 0x80);
+    drawWindowText(windowB, 9, 2, 0x14, 4, getSystemText(6), 0, 2, 0x80);
     params.window  = windowA;
     params.x       = 1;
     params.y       = 5;
@@ -237,7 +237,7 @@ void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon) {
     params.unk2A   = 0;
     params.unk2C   = 1;
     drawStatusWindow(0, &params);
-    chr    = (u16) func_020a31d8(digimon->species);
+    chr    = (u16) getSpeciesFormNumber(digimon->species);
     offset = getSpriteOffset(chr);
     placeMainBattleChr(chr, (s16) (offset->x + 0xC0), (s16) (offset->y + offset->y / 2 + 0xA0), 0, 0, 0, 0, 0);
     setMainBattleChrPriority(0, 3);
@@ -247,7 +247,7 @@ void func_0209f12c(u8 windowA, u8 windowB, struct Digimon *digimon) {
 /* Fills the windows with the Digimon's experience, level and the status;
  * match depends on the calls to getWindow of windowC, whose result the
  * original discards. */
-void func_0209ed80(u8 windowA, u8 windowB, u8 windowC, struct Digimon *digimon) {
+void fillExperienceWindows(u8 windowA, u8 windowB, u8 windowC, struct Digimon *digimon) {
     struct Window *windowAView;
     struct Window *windowBView;
     s32 sum;
@@ -257,43 +257,43 @@ void func_0209ed80(u8 windowA, u8 windowB, u8 windowC, struct Digimon *digimon) 
     windowAView = getWindow(windowA);
     windowBView = getWindow(windowB);
     getWindow(windowC);
-    func_0209cfc4(0, digimon->exp[0], 6);
-    func_0209cfc4(1, digimon->exp[1], 6);
-    func_0209cfc4(2, digimon->exp[2], 6);
-    func_0209cfc4(3, digimon->exp[3], 6);
-    func_0209cfc4(4, digimon->exp[4], 6);
-    func_0209cfc4(5, digimon->exp[5], 6);
-    func_0209cfc4(6, digimon->exp[6], 6);
-    func_0209cfc4(7, digimon->exp[7], 6);
-    func_020a6990(windowA, 3, 1, 0xD, 0x10, func_0209ec68(7), 0, 2, 0x88);
+    setNumberTextArg(0, digimon->exp[0], 6);
+    setNumberTextArg(1, digimon->exp[1], 6);
+    setNumberTextArg(2, digimon->exp[2], 6);
+    setNumberTextArg(3, digimon->exp[3], 6);
+    setNumberTextArg(4, digimon->exp[4], 6);
+    setNumberTextArg(5, digimon->exp[5], 6);
+    setNumberTextArg(6, digimon->exp[6], 6);
+    setNumberTextArg(7, digimon->exp[7], 6);
+    drawWindowText(windowA, 3, 1, 0xD, 0x10, getSystemText(7), 0, 2, 0x88);
     windowAView->sprites[0] =
         createLoopingMainSprite(0x3DF, (s16) (windowAView->x * 8 + 0x90), (s16) (windowAView->y * 8 + 0x10), 0, 0, 0x80, 2, 0);
     for (i = 0; i < 8; i++) {
         windowAView->sprites[i + 4] = createLoopingMainSprite(0x44A, (s16) (windowAView->x + 0x10),
                                                               (s16) (windowAView->y * 8 + 0x18 + i * 0x10), 2, 0, 0, 0, i);
     }
-    func_020a6990(windowB, 0x13, 2, 0xC, 2, func_0209ec68(0xA), 0, 2, 0x84);
+    drawWindowText(windowB, 0x13, 2, 0xC, 2, getSystemText(0xA), 0, 2, 0x84);
     windowBView->sprites[0] =
         createLoopingMainSprite(0x1F7, (s16) (windowBView->x + 0x14), (s16) (windowBView->y * 8 + 8), 1, 0, 0, 0, 0);
     sum = 0;
     for (i = 0; i < 9; i++) {
         sum += digimon->exp[i];
     }
-    func_0209cfc4(0, sum, 6);
-    func_020a6990(windowC, 3, 3, 9, 2, func_0209ec68(8), 0, 2, 0x88);
+    setNumberTextArg(0, sum, 6);
+    drawWindowText(windowC, 3, 3, 9, 2, getSystemText(8), 0, 2, 0x88);
     if (digimon->level < digimon->maxLevel) {
-        func_0209cfc4(0, digimon->expToNext, 6);
-        func_020a6990(windowC, 3, 9, 9, 2, func_0209ec68(8), 0x12, 2, 0x88);
+        setNumberTextArg(0, digimon->expToNext, 6);
+        drawWindowText(windowC, 3, 9, 9, 2, getSystemText(8), 0x12, 2, 0x88);
     } else {
         text = getFarmText(0x23);
-        func_020a6990(windowC, 6, 9, 6, 2, text, 0x12, 2, 0x88);
+        drawWindowText(windowC, 6, 9, 6, 2, text, 0x12, 2, 0x88);
     }
-    func_0209cfc4(0, digimon->maxLevel, 2);
-    func_020a6990(windowC, 3, 0xF, 9, 2, func_0209ec68(9), 0x24, 2, 0x88);
+    setNumberTextArg(0, digimon->maxLevel, 2);
+    drawWindowText(windowC, 3, 0xF, 9, 2, getSystemText(9), 0x24, 2, 0x88);
 }
 
 /* Returns whether the experience screen is open. */
-BOOL func_0209ed64(void) {
+BOOL isExperienceScreenOpen(void) {
     if (data_021da770 != 0) {
         return TRUE;
     }
@@ -302,39 +302,39 @@ BOOL func_0209ed64(void) {
 
 /* Closes the experience screen: frees its battle characters, windows and
  * graphics. */
-void func_0209ec80(void) {
+void closeExperienceScreen(void) {
     struct ExpScreen *screen;
 
     screen = findTask(data_021da770);
     removeAllMainBattleChrs();
     endBattleChrs();
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     releaseMenuDisplays();
     stopMainPaletteEffectsButFades(screen->unk31);
     stopSubPaletteEffectsButFades(screen->unk32);
-    func_0208577c(3, screen->unk28);
-    func_02085710(3, screen->unk2A);
+    popMainVramToMark(3, screen->unk28);
+    popSubVramToMark(3, screen->unk2A);
     closeWindow(screen->windows[0]);
     closeWindow(screen->windows[1]);
     closeWindow(screen->windows[2]);
     closeWindow(screen->windows[3]);
     closeWindow(screen->windows[4]);
-    func_020a9610(screen->gfxSlots[0]);
-    func_020a9610(screen->gfxSlots[1]);
-    func_020a9610(screen->gfxSlots[2]);
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(5);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(5);
+    releaseFontSlot(screen->gfxSlots[0]);
+    releaseFontSlot(screen->gfxSlots[1]);
+    releaseFontSlot(screen->gfxSlots[2]);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(5);
     endTask(screen);
     data_021da770 = 0;
 }
 
 /* Returns one of the system texts of data_02119350 ("Save complete.",
  * "Money", "Food", ...). */
-void *func_0209ec68(s16 index) {
-    return func_0209d470(data_02119350, index);
+void *getSystemText(s16 index) {
+    return getTableString(data_02119350, index);
 }

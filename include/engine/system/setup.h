@@ -49,7 +49,7 @@ enum SystemFlag {
 void loadBgPalette(s32 bg, struct NNSG2dPaletteData *palette);
 void clearSystemSetUp(s32 flag);
 void setSystemSetUp(s32 flag);
-void func_02044654(void);
+void loadBattleCharsAndOpenDigiconvert(void);
 s8 allocSubOamRotation(struct CellTransform *transform);
 s8 allocMainOamRotation(struct CellTransform *transform);
 s32 isSystemSetUp(s32 flag);
@@ -66,6 +66,6 @@ void flushSubOam(void);
 void flushMainOam(void);
 void addSubOamEntry(union OamAttr *attr, u16 key);
 void addMainOamEntry(union OamAttr *attr, u16 key);
-void func_0204448c(s32 index, struct BgGraphics *gfx, s32 offset, u16 size);
+void copyBgScreenData(s32 index, struct BgGraphics *gfx, s32 offset, u16 size);
 
 #endif /* ENGINE_SYSTEM_SETUP_H */

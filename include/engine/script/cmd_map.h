@@ -30,27 +30,27 @@ enum ScriptButtonTest {
     SCRIPT_BUTTONS_EXACTLY     = 0x8000, /* jumps unless only these are held */
 };
 
-s32 func_02094114(struct ScriptThread *thread);
-s32 func_02094158(struct ScriptThread *thread);
-s32 func_0209419c(struct ScriptThread *thread);
-s32 func_020941b4(struct ScriptThread *thread);
-s32 func_020941d8(struct ScriptThread *thread);
-s32 func_020942e8(struct ScriptThread *thread);
-s32 func_02094398(struct ScriptThread *thread);
-s32 func_02094484(struct ScriptThread *thread);
-s32 func_0209449c(struct ScriptThread *thread);
+s32 cmdStartMainMapSpriteTask(struct ScriptThread *thread);
+s32 cmdStartMainMap(struct ScriptThread *thread);
+s32 cmdStartMainMapScrolling(struct ScriptThread *thread);
+s32 cmdClearMapEventFlags(struct ScriptThread *thread);
+s32 cmdRunSaveTaskWithResult(struct ScriptThread *thread);
+s32 cmdSaveThenRestoreSubMap(struct ScriptThread *thread);
+s32 cmdCloseMessagesAndFadeIn(struct ScriptThread *thread);
+s32 cmdStopSubMapTask(struct ScriptThread *thread);
+s32 cmdStopMainMapTask(struct ScriptThread *thread);
 s32 cmdEndThread(struct ScriptThread *thread);
 s32 cmdJumpUnlessButtons(struct ScriptThread *thread);
-s32 func_02094534(struct ScriptThread *thread);
-s32 func_0209459c(struct ScriptThread *thread);
-s32 func_020945d0(struct ScriptThread *thread);
+s32 cmdLoadMainMap(struct ScriptThread *thread);
+s32 cmdCallOv003Handler(struct ScriptThread *thread);
+s32 cmdFinishChildThreadAfterCurve(struct ScriptThread *thread);
 s32 cmdSetVar(struct ScriptThread *thread);
-s32 func_020948cc(struct ScriptThread *thread);
-s32 func_020940e8(struct ScriptThread *thread);
-s32 func_0209412c(struct ScriptThread *thread);
-s32 func_02094170(struct ScriptThread *thread);
+s32 cmdDecrementVar(struct ScriptThread *thread);
+s32 cmdStartSubMapSpriteTask(struct ScriptThread *thread);
+s32 cmdStartSubMap(struct ScriptThread *thread);
+s32 cmdStartSubMapScrolling(struct ScriptThread *thread);
 s32 cmdJumpUnlessVarCompares(struct ScriptThread *thread);
-s32 func_020944b4(struct ScriptThread *thread);
+s32 cmdLoadSubMap(struct ScriptThread *thread);
 
 /* Overlay 3's table of commands that take the script thread (data). */
 extern void (*data_ov003_0227b460[])(struct ScriptThread *thread);

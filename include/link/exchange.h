@@ -12,8 +12,8 @@
 struct ExchangePanels {
     /* 0x00 */ s16 x[2];
     /* 0x04 */ s16 y[2];
-    /* 0x08 */ u16 palette[2]; /* passed to func_020a0c00 */
-    /* 0x0C */ u16 actorPalette[2]; /* passed to func_020c7ed8 */
+    /* 0x08 */ u16 palette[2]; /* passed to createSubDigimonIconSprite */
+    /* 0x0C */ u16 actorPalette[2]; /* passed to createSubActorInFreeSlot */
     /* 0x10 */ struct WindowImage names[2];
     /* 0x60 */ struct WindowImage levels[2];
     /* 0xB0 */ s32 nameSprites[2];
@@ -52,7 +52,7 @@ struct Exchange {
     /* 0x5C */ s16 wait;
     /* 0x5E */ u16 unk5E;
     /* 0x60 */ s32 packetType;
-    /* 0x64 */ s8 fonts[4];   /* font slots, freed by func_020a9610 */
+    /* 0x64 */ s8 fonts[4];   /* font slots, freed by releaseFontSlot */
     /* 0x68 */ u8 windows[4]; /* window slots, or NO_WINDOW */
     /* 0x6C */ u8 unk6C[4];
     /* 0x70 */ s32 buttons; /* the Digimon panels' button group's task id, or -1 */

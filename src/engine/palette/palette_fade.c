@@ -5,7 +5,7 @@
 
 /* Moves count of the main screen's colors from start toward color by up to
  * delta in each component, stopping at color. */
-void func_020846bc(s16 start, s16 count, s16 delta) {
+void shiftMainPalette(s16 start, s16 count, s16 delta) {
     s16 i;
     s16 r;
     s16 g;
@@ -47,7 +47,7 @@ void func_020846bc(s16 start, s16 count, s16 delta) {
 }
 
 /* The same for the sub screen. */
-void func_020845e4(s16 start, s32 count, s32 delta) {
+void shiftSubPalette(s16 start, s32 count, s32 delta) {
     s16 i;
     s16 r;
     s16 g;
@@ -90,7 +90,7 @@ void func_020845e4(s16 start, s32 count, s32 delta) {
 
 /* Moves count colors in colors toward color, by up to step in each component,
  * stopping at color. */
-void func_0208448c(s32 color, s32 count, s32 step, u16 *colors) {
+void blendColorsToward(s32 color, s32 count, s32 step, u16 *colors) {
     s16 i;
     s16 targetR;
     s16 targetG;

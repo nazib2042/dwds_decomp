@@ -8,12 +8,12 @@
 
 struct DigimonNameWindow;
 
-void func_ov005_022843e4(struct DigimonNameWindow *task);
-void func_ov005_022844c8(struct DigimonNameWindow *task);
-void func_ov005_02284538(struct DigimonNameWindow *task);
-void func_ov005_0228478c(void);
-void func_ov005_0228463c(struct DigimonNameWindow *task);
-void func_ov005_022846bc(struct DigimonNameWindow *task);
+void drawDigimonNameWindowName(struct DigimonNameWindow *task);
+void drawDigimonNameWindowIcon(struct DigimonNameWindow *task);
+void positionDigimonNameWindowPointer(struct DigimonNameWindow *task);
+void tickDigimonNameWindowTask(void);
+void freeDigimonNameWindow(struct DigimonNameWindow *task);
+void createDigimonNameWindow(struct DigimonNameWindow *task);
 void openFarmChoice(s32 digimon, s16 flags);
 
 extern const struct FarmInteractionData data_ov005_0229513c[];

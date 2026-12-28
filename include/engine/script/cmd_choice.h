@@ -13,13 +13,13 @@ extern u8 data_02116b7c[];
 
 struct ScriptThread;
 
-/* The touch-button choice menu func_0208b7a0 runs, started by command 0x125;
+/* The touch-button choice menu runChoiceMenuTask runs, started by command 0x125;
  * CHOICE_MENU_TASK holds its task id. */
 struct ChoiceMenuTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
     /* 0x20 */ u8 unk20[0x44];
-    /* 0x64 */ s16 kind; /* 5 calls func_020878d4 */
+    /* 0x64 */ s16 kind; /* 5 calls clearDisplayFlag2 */
     /* 0x66 */ s16 unk66;
     /* 0x68 */ s16 unk68;
     /* 0x6A */ s16 unk6A;
@@ -37,12 +37,12 @@ struct ChoiceMenuTask {
     /* 0x7D */ s8 sprite; /* the cursor's */
 };
 
-void func_0208b7a0(void);
-s32 func_0208bd28(struct ScriptThread *thread);
-s32 func_0208be30(struct ScriptThread *thread);
-s32 func_0208be70(struct ScriptThread *thread);
-s32 func_0208bee4(struct ScriptThread *thread);
-s32 func_0208bf2c(struct ScriptThread *thread);
-s32 func_0208bf80(struct ScriptThread *thread);
+void runChoiceMenuTask(void);
+s32 cmdStartChoiceMenu(struct ScriptThread *thread);
+s32 cmdJumpIfOperandsEqual(struct ScriptThread *thread);
+s32 cmdJumpIfGameFlagState(struct ScriptThread *thread);
+s32 cmdJumpUnlessSaveRankAtLeast(struct ScriptThread *thread);
+s32 cmdUnfreezeSubActors(struct ScriptThread *thread);
+s32 cmdUnfreezeMainActors(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_CMD_CHOICE_H */

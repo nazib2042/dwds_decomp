@@ -18,7 +18,7 @@ struct FieldMenuWork {
     /* 0x48 */ s32 unk48;             /* createMainSprite's, kind 0x3E7 */
     /* 0x4C */ s32 unk4C;             /* createMainSprite's, kind 0x1F7 */
     /* 0x50 */ s32 unk50;             /* createMainSprite's, kind 0x21B */
-    /* 0x54 */ struct TextWindow text; /* the entry's name canvas (func_020a6b10) */
+    /* 0x54 */ struct TextWindow text; /* the entry's name canvas (initTextCanvas) */
     /* 0x7C */ struct WindowImage images[3];
 };
 
@@ -40,17 +40,17 @@ struct FieldMenuTask {
     /* 0x34 */ s32 unk34; /* freed by stopMainPaletteEffectsButFades */
 };
 
-void func_0204b5bc(struct FieldMenuTask *task);
-void func_0204b474(struct FieldMenuTask *task);
+void destroyFieldMenu(struct FieldMenuTask *task);
+void hideFieldMenu(struct FieldMenuTask *task);
 void tickFieldMenu();
 void loadFieldMenuBgs(struct FieldMenuTask *task);
 void freeFieldMenuBgs(struct FieldMenuTask *task);
-void func_0204a8e0(struct FieldMenuTask *task);
+void uploadFieldMenuBackgrounds(struct FieldMenuTask *task);
 void clearBgAndSpriteVram(struct FieldMenuTask *task);
 void initFieldMenuText(struct FieldMenuTask *task);
 void freeFieldMenuText(struct FieldMenuTask *task);
-void func_0204a680(struct FieldMenuTask *task);
-void func_0204a5d8(struct FieldMenuTask *task);
-void func_0204a4d4(s16 touched, s16 cursor, struct ButtonGroup *group);
+void createFieldMenuEntrySprites(struct FieldMenuTask *task);
+void createFieldMenuEntryButtons(struct FieldMenuTask *task);
+void handleFieldMenuEntryButtons(s16 touched, s16 cursor, struct ButtonGroup *group);
 
 #endif /* MENUS_FIELD_MENU_FIELD_MENU_H */

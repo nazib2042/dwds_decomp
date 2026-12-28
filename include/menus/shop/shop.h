@@ -2,9 +2,9 @@
 #define MENUS_SHOP_SHOP_H
 
 /* The shop: its task runShop, which openShop starts (script command
- * 0x124), and what its modes share. The mode (func_0207e6ac) picks the shop:
+ * 0x124), and what its modes share. The mode (getShopMode) picks the shop:
  * 0 and 1 equipment, 2 and 3 items, 4 farm upgrades, 5 farm goods; the odd
- * ones sell from a second catalog (func_0207e694). */
+ * ones sell from a second catalog (getShopListKind). */
 
 #include "engine/data.h"
 #include "types.h"
@@ -41,15 +41,15 @@ struct Shop {
     /* 0x2A */ u8 unk2A;
     /* 0x2B */ u8 unk2B;
     /* 0x2C */ u8 unk2C;
-    /* 0x2D */ u8 cursorFlash; /* func_020839c8's, stopped by stopSubPaletteEffects */
-    /* 0x2E */ u8 unk2E;       /* 1 while func_020d2980's display is up */
+    /* 0x2D */ u8 cursorFlash; /* startSubPaletteBlink's, stopped by stopSubPaletteEffects */
+    /* 0x2E */ u8 unk2E;       /* 1 while showShopEquipmentDisplay's display is up */
     /* 0x2F */ u8 unk2F;
     /* 0x30 */ s32 actors[6]; /* main-screen actors, one for each set entry of
                                * data_021f5cf0 */
     /* 0x48 */ s32 timer;
 };
 
-/* A background the shop loads (func_020d5d44) and frees (freeShopBg). */
+/* A background the shop loads (loadShopBackground) and frees (freeShopBg). */
 struct ShopBg {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 bg;
@@ -70,8 +70,8 @@ struct ShopEntry {
     /* 0x0C */ s32 unkC; /* the farm goods' FarmGoods unk8 */
 };
 
-/* The copies between the lists (fillFarmGoodsBuyList, fillItemShopList, func_020d3114,
- * func_020d3188 and func_020d31ec) move entries as blocks of bytes, one byte
+/* The copies between the lists (fillFarmGoodsBuyList, fillItemShopList, fillEquipmentShopList,
+ * fillEquipmentShopListB and fillEquipmentShopListA) move entries as blocks of bytes, one byte
  * at a time. */
 struct ShopEntryBytes {
     u8 bytes[sizeof(struct ShopEntry)];
@@ -80,7 +80,7 @@ struct ShopEntryBytes {
 /* The most entries a shop's list holds. */
 #define SHOP_LIST_SIZE 50
 
-/* An entry of data_0210bc6c (func_020a1410), 0x18 bytes, as the item shop
+/* An entry of data_0210bc6c (getConsumableItemData), 0x18 bytes, as the item shop
  * reads it. */
 struct ShopItem {
     /* 0x00 */ u8 unk0[4];
@@ -99,7 +99,7 @@ struct ShopUpgrade {
 };
 
 /* An entry of the stock of consumable items (ITEM_STOCK), as
- * func_0205c728 returns it. */
+ * adjustItemStock returns it. */
 struct ShopStock {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u16 item;
@@ -109,7 +109,7 @@ struct ShopStock {
 /* The most of a consumable item the stock holds. */
 #define SHOP_STOCK_MAX 99
 
-/* What func_02050ffc needs to show an item in a window, at a place in tiles
+/* What openItemRecordDisplay needs to show an item in a window, at a place in tiles
  * from the window's corner. */
 struct Params02050ffc {
     u8 window;
@@ -117,7 +117,7 @@ struct Params02050ffc {
     s16 y;
     s16 unk6;
     s16 unk8;
-    u16 item; /* an id of data_0210bc6c (func_020a1410) */
+    u16 item; /* an id of data_0210bc6c (getConsumableItemData) */
     s16 unkC;
     s16 unkE;
     s16 unk10;
@@ -128,7 +128,7 @@ struct Params02050ffc {
 };
 
 /* The color of the list's first row; each row has its own, which
- * func_020839c8 flashes under the cursor. */
+ * startSubPaletteBlink flashes under the cursor. */
 #define SHOP_ROW_COLORS 0xBA
 
 /* Text codes: TEXT_END ends a text; 0xFFE9, whose meaning is not known,
@@ -136,12 +136,12 @@ struct Params02050ffc {
 #define TEXT_END 0xFFFF
 #define TEXT_UNKE9 0xFFE9
 
-/* What func_02052c00 needs to show a piece of equipment in a window. */
+/* What openEquipmentDisplay needs to show a piece of equipment in a window. */
 struct Params02052c00 {
     u8 window;
     s16 x;
     s16 y;
-    s16 item; /* an id for func_020a142c */
+    s16 item; /* an id for getEquipmentData */
     s16 unk8;
     s16 unkA;
     s16 unkC;
@@ -150,7 +150,7 @@ struct Params02052c00 {
     s16 unk12;
 };
 
-/* Bytes of a piece of equipment's record (func_020a142c): the level a Digimon
+/* Bytes of a piece of equipment's record (getEquipmentData): the level a Digimon
  * needs to equip it, and the unk1A a Digimon needs, EQUIPMENT_ANY_KIND for
  * any. */
 #define EQUIPMENT_LEVEL 2
@@ -180,8 +180,8 @@ extern struct ShopBg data_021f5d08;
 extern struct ShopUpgrade FARM_UPGRADES[SHOP_UPGRADE_COUNT];
 extern struct ShopEntry FARM_GOODS[SHOP_FARM_GOODS_COUNT]; /* the farm goods for sale */
 extern struct ShopBg SHOP_BGS[SHOP_BG_COUNT];
-extern struct ShopEntry data_021f6018[SHOP_EQUIPMENT_LIST_A]; /* func_020d324c's */
-extern struct ShopEntry data_021f6148[SHOP_EQUIPMENT_LIST_B]; /* func_020d324c's */
+extern struct ShopEntry data_021f6018[SHOP_EQUIPMENT_LIST_A]; /* buildEquipmentShopLists's */
+extern struct ShopEntry data_021f6148[SHOP_EQUIPMENT_LIST_B]; /* buildEquipmentShopLists's */
 extern struct ShopEntry ITEM_CATALOG[SHOP_ITEM_COUNT];   /* the item shop's catalog */
 extern struct ShopEntry ITEM_CATALOG_2[SHOP_ITEM_COUNT_2]; /* the second item shop's */
 extern struct ShopEntry SHOP_LIST[SHOP_LIST_SIZE];    /* the list the shop shows */

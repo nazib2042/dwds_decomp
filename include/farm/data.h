@@ -293,13 +293,13 @@ struct FarmChoice {
     /* 0x3A */ s16 unk3A;
     /* 0x3C */ s8 unk3C;
     /* 0x3D */ u8 window;
-    /* 0x3E */ u16 actor; /* made by func_020c7ed8 unless flags bit 0 */
+    /* 0x3E */ u16 actor; /* made by createSubActorInFreeSlot unless flags bit 0 */
     /* 0x40 */ u8 unk40;
     /* 0x42 */ u16 flags;
     /* 0x44 */ s16 unk44;
 };
 
-/* The task of func_ov005_0228478c, made by func_ov005_02284fd4: a window with
+/* The task of tickDigimonNameWindowTask, made by openDigimonNameWindow: a window with
  * a digimon's name and icon. */
 struct DigimonNameWindow {
     /* 0x00 */ struct Task task;
@@ -314,7 +314,7 @@ struct DigimonNameWindow {
     /* 0x32 */ u16 unk32;
     /* 0x34 */ u16 unk34;
     /* 0x36 */ u16 icon;
-    /* 0x38 */ s32 nameText; /* the text task of func_0209dbc8 */
+    /* 0x38 */ s32 nameText; /* the text task of startSubSpriteTextTask */
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
     /* 0x44 */ const u16 *unk44; /* the texts of the chosen interaction */
@@ -331,7 +331,7 @@ struct FarmKind {
     /* 0x00 */ u16 unk0[8];
     /* 0x10 */ s8 capacity[5];      /* how many digimon it holds, by capacityLevel */
     /* 0x15 */ s8 goodsCapacity[5]; /* how many goods, by goodsLevel */
-    /* 0x1A */ s8 expType; /* 1 to 9: the type its EXP goes to (func_ov005_02288750) */
+    /* 0x1A */ s8 expType; /* 1 to 9: the type its EXP goes to (getFarmDailyExp) */
     /* 0x1B */ u8 unk1B;
     /* 0x1C */ s16 exp[5];  /* the species EXP it gives a day, by expLevel */
     /* 0x26 */ s16 food[5]; /* the food it gathers a day, by foodLevel */
@@ -425,7 +425,7 @@ struct FarmEventTask {
     /* 0x92 */ s8 gfxSlot;
 };
 
-/* The task func_ov005_02290994 runs, as tickFarmEventTask reads it: the
+/* The task tickFarmEventNumberTask runs, as tickFarmEventTask reads it: the
  * farm's digimon as their stress numbers, in the event menu. */
 struct Task02290994 {
     /* 0x00 */ struct Task task;
@@ -439,7 +439,7 @@ struct Task02290994 {
 };
 
 /* The task tickFarmTask starts to close its screen, run by
- * func_ov005_02291a34. */
+ * tickDigiconvertTransitionTask. */
 struct Task02291a34 {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -447,7 +447,7 @@ struct Task02291a34 {
 };
 
 /* The task tickFarmTask starts to pick a digimon and run its interaction,
- * run by func_ov005_022920f0. */
+ * run by tickFarmDigimonInteractionTask. */
 struct Task022920f0 {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -456,13 +456,13 @@ struct Task022920f0 {
     /* 0x22 */ u8 unk22[4];
     /* 0x26 */ s16 unk26;
     /* 0x28 */ u8 unk28[0x28];
-    /* 0x50 */ s16 event; /* from func_ov005_02285644 */
+    /* 0x50 */ s16 event; /* from pickFarmDigimonEvent */
     /* 0x52 */ u8 unk52[2];
     /* 0x54 */ s32 digimon;
     /* 0x58 */ u16 actor; /* its sub actor */
     /* 0x5A */ u8 thread; /* of startEventScript */
     /* 0x5B */ u8 unk5B;
-    /* 0x5C */ s16 quest; /* index of func_020a020c, for func_020a0258 */
+    /* 0x5C */ s16 quest; /* index of getFirstSetQuestIndex, for getQuestRecord */
 };
 
 /* The task tickFarmTask starts to ask a yes or no question, run by
@@ -472,7 +472,7 @@ struct Task02292b48 {
     /* 0x1C */ s16 state;
     /* 0x1E */ s16 wait;
     /* 0x20 */ u8 unk20[0x30];
-    /* 0x50 */ s16 answer; /* func_020ac6b8's: -1 until there is one, 0 for yes */
+    /* 0x50 */ s16 answer; /* getMessageWindowResult's: -1 until there is one, 0 for yes */
 };
 
 /* The screen of a farm (tickFarmScreen, FARM_SCREEN_TASK_ID): the actors
@@ -492,11 +492,11 @@ struct FarmScreen {
     /* 0x33 */ s8 gfxSlot;
     /* 0x34 */ s8 unk34;
     /* 0x35 */ u8 window;
-    /* 0x36 */ s8 unk36; /* the low byte of the event task's id (func_ov005_022871bc) */
+    /* 0x36 */ s8 unk36; /* the low byte of the event task's id (startFarmScreenEventForItem) */
     /* 0x37 */ u8 unk37[0x1D];
     /* 0x54 */ s16 actorIndex; /* the next of actors to look at */
     /* 0x56 */ s16 actorCount;
-    /* 0x58 */ u16 actors[16]; /* shuffled by func_ov005_022862d4 */
+    /* 0x58 */ u16 actors[16]; /* shuffled by shuffleFarmActors */
     /* 0x78 */ u16 actor;      /* the one looked at */
     /* 0x7A */ u8 unk7A[0x22];
     /* 0x9C */ s32 timerTask; /* a struct FarmDayTimer, 0 for none */
@@ -516,9 +516,9 @@ struct FarmDayTimer {
     /* 0x84 */ u16 paletteRow;
 };
 
-/* The task func_ov005_0228e23c runs (tickFarmTask and func_ov005_02292f48
+/* The task tickFarmGoodsListTask runs (tickFarmTask and tickFarmMenuScreenTask
  * start it, data_021e5cb4): a list of items, 6 rows at a time, sorted one of
- * three ways by func_ov005_0228bb40. */
+ * three ways by sortGoodsEntries. */
 struct Task0228e23c {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -571,7 +571,7 @@ struct FarmTaskState {
     /* 0x53 */ s8 unk53;
 };
 
-/* The task func_020b48b4 starts and func_020b3614 runs, as the binary lays
+/* The task startFarmCommandTask starts and tickFarmCommandTask runs, as the binary lays
  * it out: the digimon picked at 0x54, the Digimon list's state saved in it,
  * the check's result and the text choice. (engine/data.h's Task020b3614
  * leaves the digimon inside its unk52.) */
@@ -593,7 +593,7 @@ struct FarmCommandTask {
     /* 0x62 */ s16 choice; /* the text choice, 0 to 2 */
 };
 
-/* The visit of the other DS's farm (func_0209b11c), as func_020b3614 reads
+/* The visit of the other DS's farm (runFarmVisit), as tickFarmCommandTask reads
  * it out of struct FarmVisit's unk20: its position, farm id and graphics
  * slot. */
 struct FarmVisitTask {
@@ -618,7 +618,7 @@ struct FarmInteractionData {
     /* 0xC */ const u16 *unkC;
 };
 
-/* The panel of farm goods (func_ov005_0228d164, data_021e5cb8): its
+/* The panel of farm goods (tickGoodsPanelTask, data_021e5cb8): its
  * actors and numbers in one window, its name and one of two texts in another,
  * its icon and its farm in the third. */
 struct GoodsPanel {
@@ -638,7 +638,7 @@ struct GoodsPanel {
 };
 
 /* Places farm goods on one of the spots of the farm's layout
- * (func_ov005_0228da2c, data_021e5cc4). */
+ * (tickGoodsPlacementTask, data_021e5cc4). */
 struct GoodsPlacement {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;

@@ -120,19 +120,19 @@ void drawDigimonDetail(s16 index, struct Params02059d8c *params) {
     gauge->unkC  = 0;
     gauge->max   = 100;
     if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(gauge);
+        initNumberSpriteAlt(gauge);
     } else {
-        func_020a5134(gauge);
+        initNumberSprite(gauge);
     }
 }
 
-/* Returns 0x58, as func_02058a24 returns 0x7C for the status windows. */
-s32 func_02059d84(void) {
+/* Returns 0x58, as getStatusWindowTileCount returns 0x7C for the status windows. */
+s32 getDigimonDetailTileCount(void) {
     return 0x58;
 }
 
 /* Frees a details display's images and clears it. */
-void func_02059c50(s16 index) {
+void closeDigimonDetailDisplay(s16 index) {
     struct DigimonDetailLayout *display = (struct DigimonDetailLayout *) &DIGIMON_DETAILS[index];
 
     if (!(display->flags & PANEL_IN_USE)) {
@@ -212,7 +212,7 @@ void setDigimonDetailDigimon(s16 index, struct Digimon *digimon) {
 }
 
 /* Sets a details display's unkCC to unkD4. */
-void func_02059acc(s16 index, s16 unkCC, s16 unkCE, s16 unkD0, u16 unkD2, u16 unkD4) {
+void setDigimonDetailTextKinds(s16 index, s16 unkCC, s16 unkCE, s16 unkD0, u16 unkD2, u16 unkD4) {
     struct DigimonDetail *display = &DIGIMON_DETAILS[index];
 
     if (display->flags & PANEL_IN_USE) {

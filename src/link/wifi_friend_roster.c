@@ -34,14 +34,14 @@
  * message, opens the friend roster list, and handles the selected friend. */
 void runFriendRosterMenu(void) {
     /* match depends on the declaration order (menu after message and text) and
-     * on passing &menu->message to the calls but message to func_020a5d1c: they
+     * on passing &menu->message to the calls but message to drawWindowImage: they
      * give the original's registers and argument order. */
     struct TextWindow *message;
     u16 *text;
     struct WifiMenu *menu;
 
     menu = (struct WifiMenu *) getCurrentTask();
-    func_02042e78();
+    emptyBgLinkHook();
     /* The state is a halfword: the cast reads and steps it unsigned. */
     switch ((u16) menu->state) {
         case 0:
@@ -53,35 +53,35 @@ void runFriendRosterMenu(void) {
             setSubBgOffset(1, 0, 0);
             setSubBgOffset(2, 0, 0);
             setSubBgOffset(3, 0, 0);
-            func_020aa308(2, 1);
-            func_020aa340(2, 1);
+            setSubWindowBackgrounds(2, 1);
+            setMainWindowBackgrounds(2, 1);
             loadWifiMenuFonts();
             menu->state = (u16) menu->state + 1;
             return;
         case 1:
-            func_02042a6c(&menu->work->bgs[1], 0x72, 0, 0);
-            func_02042aa8(&menu->work->bgs[0], 0x72, 0, 0);
+            loadSubBgGraphicsDefault(&menu->work->bgs[1], 0x72, 0, 0);
+            loadMainBgGraphicsDefault(&menu->work->bgs[0], 0x72, 0, 0);
             menu->sprite   = createMainSprite(0x40C, 0, 0xC0, 0, 0);
-            menu->unk64[0] = func_02083e78(1, 0xC, 6, 1, 10000);
-            menu->unk64[1] = func_02083e78(0x11, 8, 6, 1, 10000);
-            menu->unk6C[0] = func_02083ea8(1, 0xC, 6, 1, 10000);
-            menu->unk6C[1] = func_02083ea8(0x11, 8, 6, 1, 10000);
+            menu->unk64[0] = startSubPaletteFlash(1, 0xC, 6, 1, 10000);
+            menu->unk64[1] = startSubPaletteFlash(0x11, 8, 6, 1, 10000);
+            menu->unk6C[0] = startMainPaletteFlash(1, 0xC, 6, 1, 10000);
+            menu->unk6C[1] = startMainPaletteFlash(0x11, 8, 6, 1, 10000);
             menu->state    = 10;
             return;
         case 10:
             message         = &menu->message;
-            text            = func_0209cd08(0x44);
+            text            = getMenuHelpText(0x44);
             message->flags  = 4;
             message->unk4   = 2;
             message->unkA   = allocMainVram(2, 0x30);
             message->font   = 0;
-            message->width  = func_0206e434(0, text) + 2;
+            message->width  = measureShortTextWidth(0, text) + 2;
             message->height = 2;
             message->unk1C  = (void *) -1;
             message->unk20  = (void *) -1;
-            func_020a6b10(&menu->message);
-            func_020a52c0(&menu->message, text);
-            func_020a5d1c(5, 0x15, message);
+            initTextCanvas(&menu->message);
+            printExpandedTextClearFlags(&menu->message, text);
+            drawWindowImage(5, 0x15, message);
             if (menu->message.width != 0 && menu->message.height != 0) {
                 freeWindowImage(&menu->message);
                 memset(&menu->message, 0, sizeof(struct TextWindow));
@@ -118,8 +118,8 @@ void runFriendRosterMenu(void) {
         case 21:
             menu->friendKey = getPickedFriendKey();
             menu->friendRow = getPickedFriendRow();
-            if (func_02073c0c() == 0) {
-                func_0207459c();
+            if (getPickedFriendType() == 0) {
+                freeFriendRosterList();
                 menu->state = 100;
                 return;
             }
@@ -127,11 +127,11 @@ void runFriendRosterMenu(void) {
              * the cursor. */
             menu->friendIndex = getFriendRosterListTop();
             menu->friendIndex = (s16) (menu->friendIndex + getFriendRosterListCursor());
-            func_0207459c();
+            freeFriendRosterList();
             menu->state = 90;
             return;
         case 22:
-            func_0207459c();
+            freeFriendRosterList();
             menu->state = 0x270F;
             return;
         case 100:
@@ -142,7 +142,7 @@ void runFriendRosterMenu(void) {
             if (!(getPadPressed() & 1) && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             menu->state = 10;
             return;
         case 90:
@@ -151,20 +151,20 @@ void runFriendRosterMenu(void) {
             menu->state = (u16) menu->state + 1;
             return;
         case 91:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
                     openFarmMessage(0xAE, 1, 4, 0xC, 0xF, 6);
                     menu->state = (u16) menu->state + 1;
                     return;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     menu->state = 10;
                     return;
             }
             return;
         case 92:
             deleteFriend((struct WifiData *) data_021db618, menu->friendIndex);
-            func_02072718(menu->friendIndex);
+            removeFriendRosterRow(menu->friendIndex);
             menu->state = (u16) menu->state + 1;
             return;
         case 93:
@@ -187,7 +187,7 @@ void runFriendRosterMenu(void) {
                 return;
             }
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             menu->state = (u16) menu->state + 1;
             menu->unk28 = 0;
             return;
@@ -195,7 +195,7 @@ void runFriendRosterMenu(void) {
             /* match depends on the unsigned compare: runSaveWriter() <= 0
              * compiles with add and an unsigned compare. */
             if ((u32) (runSaveWriter() + 1) <= 1) {
-                func_020ac6f8();
+                closeMessageWindow();
                 menu->state = 40;
                 return;
             }
@@ -209,7 +209,7 @@ void runFriendRosterMenu(void) {
             if (!(getPadPressed() & 1) && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             menu->state = 10;
             return;
         case 40:
@@ -248,18 +248,18 @@ void clearWifiMenuScreens(void) {
 
 /* Loads the Wi-Fi menus' fonts. */
 void loadWifiMenuFonts(void) {
-    func_020a9c40(1, 0, 0xE);
-    func_020a9c40(2, 1, 0xE);
-    func_020a9c40(5, 2, 0xE);
-    func_020a9c40(0, 3, 0xF);
+    loadMainFontEntry(1, 0, 0xE);
+    loadMainFontEntry(2, 1, 0xE);
+    loadMainFontEntry(5, 2, 0xE);
+    loadMainFontEntry(0, 3, 0xF);
 }
 
 /* Frees the Wi-Fi menus' fonts. */
 void freeWifiMenuFonts(void) {
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(5);
-    func_020a98a8(0);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(5);
+    releaseMainGfxSlotsWithFile(0);
 }
 
 /* Opens the friend roster's list, unless it is open. */
@@ -287,7 +287,7 @@ void openFriendRosterList(s16 top, s16 cursor, s16 c, s16 d, u16 e) {
 
 /* Frees the friend roster list: its palette effect, button group, windows,
  * scroll bar, sprites, graphics slot and task. */
-void func_0207459c(void) {
+void freeFriendRosterList(void) {
     struct FriendRosterList *list;
 
     if (FRIEND_ROSTER_LIST == NULL) {
@@ -323,7 +323,7 @@ void func_0207459c(void) {
     if ((list->unk7C & 4) == 0) {
         freeMainSprite(list->unk38);
     }
-    func_020a9610(list->unk26);
+    releaseFontSlot(list->unk26);
     endTask(list);
 }
 
@@ -348,7 +348,7 @@ void runFriendRosterList(void) {
     /* The state is a halfword: the cast reads and steps it unsigned. */
     switch ((u16) list->state) {
         case 0:
-            list->unk26     = func_020aa220(0x71, -1, (s8) list->unk78);
+            list->unk26     = loadMainFontFileSlot(0x71, -1, (s8) list->unk78);
             params.flags    = 0;
             params.x        = 7;
             params.y        = 0;
@@ -363,7 +363,7 @@ void runFriendRosterList(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            list->unk27     = func_020a91c4(&params);
+            list->unk27     = createWindow(&params);
             params.flags    = 0;
             params.x        = 1;
             params.y        = 4;
@@ -378,7 +378,7 @@ void runFriendRosterList(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            list->unk28     = func_020a91c4(&params);
+            list->unk28     = createWindow(&params);
             list->unk34     = createMainSprite(0x3F0, 0x80, 0x18, (u16) list->unk7A, 0);
             setMainSpriteAnim(list->unk34, 4, -1);
             if ((list->unk7C & 4) == 0) {
@@ -389,7 +389,7 @@ void runFriendRosterList(void) {
         case 1:
             window      = getWindow(list->unk28);
             list->unk24 = list->cursor;
-            list->unk2C = createButtonGroup(1, list->top, func_02073e70);
+            list->unk2C = createButtonGroup(1, list->top, onFriendRosterListButton);
             for (i = 0; i < 6; i++) {
                 addRectButton((s16) (window->x * 8), (s16) ((window->y + i * 2 + 1) * 8), 0xE0, 0x10, 0, list->unk2C);
             }
@@ -417,7 +417,7 @@ void runFriendRosterList(void) {
             list->state          = (u16) list->state + 1;
             return;
         case 2:
-            func_020736e0(list);
+            drawFriendRosterRows(list);
             list->state = 10;
             return;
         case 10:
@@ -442,7 +442,7 @@ void runFriendRosterList(void) {
             /* waits for the menu to end */
             return;
         case 0x270F:
-            func_0207459c();
+            freeFriendRosterList();
             return;
     }
 }

@@ -17,7 +17,7 @@ struct SpriteWord {
 extern struct SpriteWord data_021a8ca4[];
 
 /* Adds two fixed-point offsets to a main screen sprite's position. */
-struct Sprite *func_0203f840(u32 index, union Fixed16 dx, union Fixed16 dy) {
+struct Sprite *addMainSpriteOffset(u32 index, union Fixed16 dx, union Fixed16 dy) {
     if (index >= SPRITE_COUNT) {
         return NULL;
     }
@@ -27,7 +27,7 @@ struct Sprite *func_0203f840(u32 index, union Fixed16 dx, union Fixed16 dy) {
 }
 
 /* Sets a main screen sprite's scale factors. */
-struct Sprite *func_0203f7d8(u32 index, union Fixed16 x, union Fixed16 y) {
+struct Sprite *setMainSpriteScale(u32 index, union Fixed16 x, union Fixed16 y) {
     if (index >= SPRITE_COUNT) {
         return NULL;
     }
@@ -43,7 +43,7 @@ struct Sprite *func_0203f7d8(u32 index, union Fixed16 x, union Fixed16 y) {
 /* match depends on the declaration order, on indexing anim->entries directly
  * rather than through a local, and on the (s16) cast on the returned index:
  * they give the original's registers and sign extension. */
-s32 func_0203f768(struct CellAnimFile *anim, s32 animIndex, u16 time, struct CellAnimFrame **frame) {
+s32 findCellAnimFrame(struct CellAnimFile *anim, s32 animIndex, u16 time, struct CellAnimFrame **frame) {
     s32 i;
     s32 frameCount = anim->entries[animIndex].frameCount;
     s32 total;
@@ -100,7 +100,7 @@ void drawMainSprites(void) {
         if (sprite->unk4C->count <= sprite->anim) {
             sprite->anim = sprite->unk4C->count - 1;
         }
-        sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
+        sprite->unk2E = findCellAnimFrame(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
         if (sprite->unk2E == -1) {
             if (sprite->animLoops != -1) {
                 sprite->animLoopsDone++;
@@ -113,7 +113,7 @@ void drawMainSprites(void) {
             } else {
                 sprite->unk2C = 0;
             }
-            sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
+            sprite->unk2E = findCellAnimFrame(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
         }
         NNS_G2dTickCellAnimation(sprite->cellAnim, sprite->unk2E);
         cell = sprite->cellAnim->cell;
@@ -275,7 +275,7 @@ void drawSubSprites(void) {
         if (sprite->unk4C->count <= sprite->anim) {
             sprite->anim = sprite->unk4C->count - 1;
         }
-        sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
+        sprite->unk2E = findCellAnimFrame(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
         if (sprite->unk2E == -1) {
             if (sprite->animLoops != -1) {
                 sprite->animLoopsDone++;
@@ -288,7 +288,7 @@ void drawSubSprites(void) {
             } else {
                 sprite->unk2C = 0;
             }
-            sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
+            sprite->unk2E = findCellAnimFrame(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
         }
         NNS_G2dTickCellAnimation(sprite->cellAnim, sprite->unk2E);
         cell = sprite->cellAnim->cell;
@@ -412,7 +412,7 @@ void drawSubSprites(void) {
 
 /* Adds palette << 4 to every nonzero byte of a 256-color character set's
  * pixels. */
-void func_0203e968(u8 *data, u32 palette, u32 size) {
+void addPaletteToChars(u8 *data, u32 palette, u32 size) {
     u32 i;
 
     for (i = 0; i < size; i++) {
@@ -461,7 +461,7 @@ void setSubSpritesBgPriority(u8 priority) {
 }
 
 /* Sets a main screen sprite's unk1D if it is in use. */
-void func_0203e878(u32 index, u8 value) {
+void setMainSpriteUnk1D(u32 index, u8 value) {
     if (index >= SPRITE_COUNT) {
         return;
     }
@@ -471,7 +471,7 @@ void func_0203e878(u32 index, u8 value) {
 }
 
 /* Sets a sub screen sprite's unk1D if it is in use. */
-void func_0203e848(u32 index, u8 value) {
+void setSubSpriteUnk1D(u32 index, u8 value) {
     if (index >= SPRITE_COUNT) {
         return;
     }

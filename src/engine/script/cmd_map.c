@@ -17,7 +17,7 @@
 
 /* Command 0x11: decrements the local variable whose index readOperand
  * returns. */
-s32 func_020948cc(struct ScriptThread *thread) {
+s32 cmdDecrementVar(struct ScriptThread *thread) {
     s16 index;
 
     index = readOperand(thread);
@@ -151,7 +151,7 @@ s32 cmdEndThread(struct ScriptThread *thread) {
 /* Command 0xE0: while the thread's curve move is still running, rewinds past
  * the command; otherwise ends the child thread in the slot given by its
  * operand, if the slot is in use, and clears the slot. */
-s32 func_020945d0(struct ScriptThread *thread) {
+s32 cmdFinishChildThreadAfterCurve(struct ScriptThread *thread) {
     s16 index;
 
     if (thread->curve.frame != -1) {
@@ -168,28 +168,28 @@ s32 func_020945d0(struct ScriptThread *thread) {
 
 /* Command 0x19: calls the overlay 3 function at data_ov003_0227b460
  * selected by the next script word, with the thread. */
-s32 func_0209459c(struct ScriptThread *thread) {
+s32 cmdCallOv003Handler(struct ScriptThread *thread) {
     u16 index = *thread->pc++;
 
     data_ov003_0227b460[index](thread);
     return 1;
 }
 
-/* Command 0x1C: func_ov000_021ff4f4 with three operands, then lockMainPalettes. */
-s32 func_02094534(struct ScriptThread *thread) {
+/* Command 0x1C: loadMainMap with three operands, then lockMainPalettes. */
+s32 cmdLoadMainMap(struct ScriptThread *thread) {
     s16 b;
     u16 a;
 
     a = resolveOperand(thread, thread->pc[0]);
     b = resolveOperand(thread, thread->pc[1]);
-    func_ov000_021ff4f4(a, b, resolveOperand(thread, thread->pc[2]));
+    loadMainMap(a, b, resolveOperand(thread, thread->pc[2]));
     lockMainPalettes();
     thread->pc += 3;
     return 1;
 }
 
 /* Command 0x1D: loadSubMap with three operands, then lockSubPalettes, unless event flag 0x3E9 is set. */
-s32 func_020944b4(struct ScriptThread *thread) {
+s32 cmdLoadSubMap(struct ScriptThread *thread) {
     u16 a;
     s16 b;
 
@@ -204,25 +204,26 @@ s32 func_020944b4(struct ScriptThread *thread) {
 }
 
 /* Command 0x128: calls stopMainMapTask. */
-s32 func_0209449c(struct ScriptThread *thread) {
+s32 cmdStopMainMapTask(struct ScriptThread *thread) {
     stopMainMapTask();
     return 1;
 }
 
 /* Command 0x129: calls stopSubMapTask. */
-s32 func_02094484(struct ScriptThread *thread) {
+s32 cmdStopSubMapTask(struct ScriptThread *thread) {
     stopSubMapTask();
     return 1;
 }
 
-/* Command 0x12A: closes the message windows (func_020ac1f8, func_020ac1cc), calls func_020a3454(5), func_020aa340 and
- * func_020aa308, fades both screens in over 8 steps and frees the sprites. */
-s32 func_02094398(struct ScriptThread *thread) {
-    func_020ac1f8();
-    func_020ac1cc();
-    func_020a3454(5);
-    func_020aa340(1, 0);
-    func_020aa308(1, 0);
+/* Command 0x12A: closes the message windows (clearMainScreenPalettesAndGraphics, clearSubScreenPalettesAndGraphics), calls
+ * setupDisplayModeScreens(5), setMainWindowBackgrounds and setSubWindowBackgrounds, fades both screens in over 8 steps and
+ * frees the sprites. */
+s32 cmdCloseMessagesAndFadeIn(struct ScriptThread *thread) {
+    clearMainScreenPalettesAndGraphics();
+    clearSubScreenPalettesAndGraphics();
+    setupDisplayModeScreens(5);
+    setMainWindowBackgrounds(1, 0);
+    setSubWindowBackgrounds(1, 0);
     fadeInMainPalette(0, 0x100, 0, 0, 8);
     fadeInMainPalette(0x900, 0x100, 0, 0, 8);
     fadeInMainPalette(0xA00, 0x300, 0, 0, 8);
@@ -236,15 +237,15 @@ s32 func_02094398(struct ScriptThread *thread) {
 
 /* Command 0xFD: closes the message windows, locks both screens' palettes and
  * starts the save task; when the task ends, restores the sub map through
- * func_ov000_021fbd40, clears the gauges, sets event flags 0x3E9, 0x3EB and
+ * restoreSubMapForThread, clears the gauges, sets event flags 0x3E9, 0x3EB and
  * 0x3F8 and resets the state; until then rewinds past the command. */
-s32 func_020942e8(struct ScriptThread *thread) {
+s32 cmdSaveThenRestoreSubMap(struct ScriptThread *thread) {
     u8 result;
 
     switch (data_021d8ca8) {
         case 0:
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             lockMainPalettes();
             lockSubPalettes();
             startSaveTask(thread);
@@ -253,8 +254,8 @@ s32 func_020942e8(struct ScriptThread *thread) {
         case 1:
             result = getSaveTaskResult();
             if (result != 0) {
-                func_ov000_021fbd40(thread);
-                func_020a45c0();
+                restoreSubMapForThread(thread);
+                resetGameFlags();
                 setGameFlag(0x3e9);
                 setGameFlag(0x3eb);
                 setGameFlag(0x3f8);
@@ -271,7 +272,7 @@ s32 func_020942e8(struct ScriptThread *thread) {
  * task ends, sets game flag 0x3EB and script global 27 from its result, sets
  * or clears game flag 0x407, and resets the state; state 0x270F sets script
  * global 9 to 0x14; otherwise rewinds past the command. */
-s32 func_020941d8(struct ScriptThread *thread) {
+s32 cmdRunSaveTaskWithResult(struct ScriptThread *thread) {
     u8 result;
 
     switch (data_021d8ca8) {
@@ -282,7 +283,7 @@ s32 func_020941d8(struct ScriptThread *thread) {
         case 1:
             result = getSaveTaskResult();
             if (result != 0) {
-                func_020a45c0();
+                resetGameFlags();
                 if (result == 1) {
                     setGameFlag(0x407);
                     setScriptGlobal(SCRIPT_GLOBAL(27), 1);
@@ -306,35 +307,35 @@ s32 func_020941d8(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Command 0xFE: calls func_ov000_021fbd2c and clears event flag 0x3ED. */
-s32 func_020941b4(struct ScriptThread *thread) {
-    func_ov000_021fbd2c();
+/* Command 0xFE: calls clearEventFlag3E9 and clears event flag 0x3ED. */
+s32 cmdClearMapEventFlags(struct ScriptThread *thread) {
+    clearEventFlag3E9();
     clearGameFlag(0x3ED);
     return 1;
 }
 
-/* Command 0xF9: calls func_ov000_021fc028. */
-s32 func_0209419c(struct ScriptThread *thread) {
-    func_ov000_021fc028();
+/* Command 0xF9: calls startMainMapScrollEffects. */
+s32 cmdStartMainMapScrolling(struct ScriptThread *thread) {
+    startMainMapScrollEffects();
     return 1;
 }
 
-/* Command 0xFA: calls func_ov000_021fbef8, unless event flag 0x3E9 is set. */
-s32 func_02094170(struct ScriptThread *thread) {
+/* Command 0xFA: calls startSubMapScrollEffects, unless event flag 0x3E9 is set. */
+s32 cmdStartSubMapScrolling(struct ScriptThread *thread) {
     if (getGameFlag(0x3E9) == 0) {
-        func_ov000_021fbef8();
+        startSubMapScrollEffects();
     }
     return 1;
 }
 
 /* Command 0x1A: calls startMainMap. */
-s32 func_02094158(struct ScriptThread *thread) {
+s32 cmdStartMainMap(struct ScriptThread *thread) {
     startMainMap();
     return 1;
 }
 
 /* Command 0x1B: calls startSubMap, unless event flag 0x3E9 is set. */
-s32 func_0209412c(struct ScriptThread *thread) {
+s32 cmdStartSubMap(struct ScriptThread *thread) {
     if (getGameFlag(0x3E9) == 0) {
         startSubMap();
     }
@@ -342,13 +343,13 @@ s32 func_0209412c(struct ScriptThread *thread) {
 }
 
 /* Command 0x1E: calls startMainMapSpriteTask. */
-s32 func_02094114(struct ScriptThread *thread) {
+s32 cmdStartMainMapSpriteTask(struct ScriptThread *thread) {
     startMainMapSpriteTask();
     return 1;
 }
 
 /* Command 0xA5: calls startSubMapSpriteTask, unless event flag 0x3E9 is set. */
-s32 func_020940e8(struct ScriptThread *thread) {
+s32 cmdStartSubMapSpriteTask(struct ScriptThread *thread) {
     if (getGameFlag(0x3E9) == 0) {
         startSubMapSpriteTask();
     }

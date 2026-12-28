@@ -9,11 +9,11 @@
 struct Digimon;
 struct DigimonPanel;
 
-void func_ov005_02280704(void);
-void func_ov005_022809f4(void);
-void func_ov005_02280098(struct DigimonPanel *panel, struct Digimon *digimon);
-void func_ov005_022802ac(struct DigimonPanel *panel, struct Digimon *digimon);
-void func_ov005_022804c0(struct DigimonPanel *panel, struct Digimon *digimon);
-void func_ov005_022805e0(struct DigimonPanel *panel, struct Digimon *digimon);
+void tickFarmPanelBTask(void);
+void tickFarmPanelTask(void);
+void updateFarmPanelBDigimonDetails(struct DigimonPanel *panel, struct Digimon *digimon);
+void updateFarmPanelDigimonDetails(struct DigimonPanel *panel, struct Digimon *digimon);
+void updateFarmPanelBDigimonStatus(struct DigimonPanel *panel, struct Digimon *digimon);
+void updateFarmPanelDigimonStatus(struct DigimonPanel *panel, struct Digimon *digimon);
 
 #endif /* FARM_PANEL_STATUS_H */

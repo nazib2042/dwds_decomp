@@ -21,21 +21,21 @@ void freeBgGraphics(void *graphics); /* a struct BgGraphics */
 #ifdef ENGINE_BG_BG_SCREEN_TASK_SOURCE
 struct BgGraphics;
 
-void func_02042668(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
-                   s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot);
-void func_0204252c(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
-                   s16 srcWidth, s16 srcHeight);
-void func_020423f0(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
-                   s16 srcWidth, s16 srcHeight);
-void func_020422ac(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
-                   s16 srcWidth, s16 srcHeight, s16 charSlot);
-void func_02041fe4(void);
+void loadMainBgGraphicsEntryWithSlot(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX,
+                                     s16 srcY, s16 width, s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot);
+void putMainBgGraphics(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
+                       s16 srcWidth, s16 srcHeight);
+void putSubBgGraphics(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
+                      s16 srcWidth, s16 srcHeight);
+void putMainBgGraphicsWithSlot(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
+                               s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot);
+void setupBgScreenDisplay(void);
 #else
-s32 func_02042668();
-s32 func_020422ac();
-s32 func_020423f0();
-s32 func_0204252c();
-void func_02041fe4();
+s32 loadMainBgGraphicsEntryWithSlot();
+s32 putMainBgGraphicsWithSlot();
+s32 putSubBgGraphics();
+s32 putMainBgGraphics();
+void setupBgScreenDisplay();
 #endif
 void startBgScreenTask(void *arg);
 

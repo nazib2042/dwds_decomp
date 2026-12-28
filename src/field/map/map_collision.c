@@ -27,7 +27,7 @@ struct MapCharacterMask {
  * screen's map instead of the main screen's. Returns whether it moved. */
 /* match depends on the declaration order and on reading actor->flags before
  * left: they give the original's registers and instruction order. */
-s32 func_ov000_022008c8(s32 *rect, s32 *pos, struct Actor *actor, s32 offset, u8 mode) {
+s32 resolveMapCollision(s32 *rect, s32 *pos, struct Actor *actor, s32 offset, u8 mode) {
     u16 x;
     struct MapCollisionLayer *other;
     u16 y;
@@ -312,7 +312,7 @@ s32 func_ov000_022008c8(s32 *rect, s32 *pos, struct Actor *actor, s32 offset, u8
 
 /* Frees the main screen map's eight buffers of data_ov000_0220d930 and the
  * one of data_ov000_0220d908. */
-void func_ov000_02200838(void) {
+void freeMainMapCollisionBuffers(void) {
     s32 i;
     void *buffer;
 
@@ -332,7 +332,7 @@ void func_ov000_02200838(void) {
 
 /* The same for the sub screen map's, data_ov000_0220d910 and
  * data_ov000_0220d90c. */
-void func_ov000_022007a8(void) {
+void freeSubMapCollisionBuffers(void) {
     s32 i;
     void *buffer;
 
@@ -351,7 +351,7 @@ void func_ov000_022007a8(void) {
 }
 
 /* Sets the bits of the main screen's collision layer under the rectangle. */
-void func_ov000_022006d4(s32 *rect) {
+void setMainCollisionRectBits(s32 *rect) {
     /* match depends on the declaration order: it gives the original's
      * registers for the bounds. */
     struct MapCollisionLayer *layer;
@@ -394,7 +394,7 @@ void func_ov000_022006d4(s32 *rect) {
 }
 
 /* Sets the bits of the sub screen's collision layer under the rectangle. */
-void func_ov000_02200600(s32 *rect) {
+void setSubCollisionRectBits(s32 *rect) {
     /* match depends on the declaration order: it gives the original's
      * registers for the bounds. */
     struct MapCollisionLayer *layer;
@@ -437,7 +437,7 @@ void func_ov000_02200600(s32 *rect) {
 }
 
 /* Clears the bits of the main screen's collision layer under the rectangle. */
-void func_ov000_02200528(s32 *rect) {
+void clearMainCollisionRectBits(s32 *rect) {
     /* match depends on the declaration order: it gives the original's
      * registers for the bounds. */
     struct MapCollisionLayer *layer;
@@ -480,7 +480,7 @@ void func_ov000_02200528(s32 *rect) {
 }
 
 /* Clears the bits of the sub screen's collision layer under the rectangle. */
-void func_ov000_02200450(s32 *rect) {
+void clearSubCollisionRectBits(s32 *rect) {
     /* match depends on the declaration order: it gives the original's
      * registers for the bounds. */
     struct MapCollisionLayer *layer;
@@ -525,7 +525,7 @@ void func_ov000_02200450(s32 *rect) {
 /* Sets the bits of the main screen's collision layer under the mask of the
  * actor's character at its animation frame, or of its half-size rectangle
  * around where it stands when its character has no mask. */
-void func_ov000_022001c4(u32 index) {
+void setMainActorCollision(u32 index) {
     /* match depends on the declaration order: they give the original's
      * registers for the bounds. */
     struct Actor *actor = getMainActor(index);

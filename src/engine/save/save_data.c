@@ -22,9 +22,9 @@
 #include "nitro/mi.h"
 #include "nitro/mmap.h"
 
-/* Clears the Yes/No window's tiles (func_02042ee0). */
-void func_02062ea4(void) {
-    func_02042ee0(3, 0x10, 0x1A, 4);
+/* Clears the Yes/No window's tiles (clearMainBgArea). */
+void clearSaveChoiceWindow(void) {
+    clearMainBgArea(3, 0x10, 0x1A, 4);
 }
 
 /* Makes the Yes/No window's two buttons, the cursor on No. */
@@ -32,7 +32,7 @@ void createSaveChoiceButtons(struct SaveMenu *menu) {
     s32 i;
 
     *menu->choice = 1;
-    menu->buttons = createButtonGroup(0x20, *menu->choice, func_02062c60);
+    menu->buttons = createButtonGroup(0x20, *menu->choice, saveChoiceButtonCallback);
     for (i = 0; i < 2; i++) {
         addRectButton(SAVE_CHOICE_RECTS[i * 4], SAVE_CHOICE_RECTS[i * 4 + 1], SAVE_CHOICE_RECTS[i * 4 + 2],
                       SAVE_CHOICE_RECTS[i * 4 + 3], 0, menu->buttons);
@@ -41,7 +41,7 @@ void createSaveChoiceButtons(struct SaveMenu *menu) {
 
 /* The Yes/No prompt's callback: moves its cursor, draws the choice's frame
  * and, on A or a tapped button, confirms the choice or cancels on B. */
-void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group) {
+void saveChoiceButtonCallback(s32 touched, s32 selected, struct ButtonGroup *group) {
     s32 id;
     struct SaveMenu *menu;
     s32 changed;
@@ -62,10 +62,10 @@ void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group) {
             closeButtonGroup(menu->buttons);
             menu->buttons = -1;
         }
-        func_02062ea4();
+        clearSaveChoiceWindow();
         if (*menu->choice == 0) {
             playSound(1);
-            func_02062908(menu, 1);
+            drawSaveSlotMessage(menu, 1);
             menu->state = 0x3F2;
             return;
         }
@@ -79,10 +79,10 @@ void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group) {
             closeButtonGroup(menu->buttons);
             menu->buttons = -1;
         }
-        func_02062ea4();
+        clearSaveChoiceWindow();
         if (*menu->choice == 0) {
             playSound(1);
-            func_02062908(menu, 1);
+            drawSaveSlotMessage(menu, 1);
             menu->state = 0x3F2;
             return;
         }
@@ -90,7 +90,7 @@ void func_02062c60(s32 touched, s32 selected, struct ButtonGroup *group) {
         menu->state = 0x2332;
         return;
     }
-    if ((getPadPressed() & 2) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    if ((getPadPressed() & 2) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         menu->state = 0x2332;
     }
@@ -125,19 +125,19 @@ void clearSaveMenuScreens(void) {
 }
 
 /* Loads the save menu's fonts. */
-void func_02062b48(void) {
-    func_020a9c40(0, 3, 1);
-    func_020a9c40(2, 2, 0);
+void loadSaveMenuFonts(void) {
+    loadMainFontEntry(0, 3, 1);
+    loadMainFontEntry(2, 2, 0);
 }
 
 /* Frees the save menu's fonts. */
-void func_02062b28(void) {
-    func_020a98a8(0);
-    func_020a98a8(2);
+void freeSaveMenuFonts(void) {
+    releaseMainGfxSlotsWithFile(0);
+    releaseMainGfxSlotsWithFile(2);
 }
 
 /* Clears a 32 by 2 tile strip of background 2. */
-void func_02062ad4(void) {
+void clearSaveBgStrip(void) {
     struct ScreenCopy copy;
 
     copy.bg        = 2;
@@ -157,7 +157,7 @@ void func_02062ad4(void) {
 
 /* Draws the save slot index's text and coordinates in the save menu's
  * message window. */
-void func_02062908(struct SaveMenu *menu, s32 index) {
+void drawSaveSlotMessage(struct SaveMenu *menu, s32 index) {
     u16 texts[6];
     s16 xs[6];
     s16 ys[6];
@@ -183,10 +183,10 @@ void func_02062908(struct SaveMenu *menu, s32 index) {
     ys[3]    = data_02116938[3];
     ys[4]    = data_02116938[4];
     ys[5]    = data_02116938[5];
-    func_02062ad4();
+    clearSaveBgStrip();
     id      = texts[index];
-    message = func_0209cd08(id);
-    func_0204c77c(message);
+    message = getMenuHelpText(id);
+    findTextTerminator(message);
     if (menu->work->message.width != 0 && menu->work->message.height != 0) {
         freeWindowImage(&menu->work->message);
         memset(&menu->work->message, 0, sizeof(struct TextWindow));
@@ -200,16 +200,16 @@ void func_02062908(struct SaveMenu *menu, s32 index) {
     text->unk1C  = allocVramTransferData(text->width * text->height * 32);
     text->unk20  = allocVramTransferData(text->width * text->height * 2);
     text->flags  = 0;
-    func_020a6b10(text);
-    func_020a5338(text, message, 0, 0x270F);
-    func_020a5d1c(xs[index], ys[index], text);
+    initTextCanvas(text);
+    printTextToCanvas(text, message, 0, 0x270F);
+    drawWindowImage(xs[index], ys[index], text);
 }
 
 /* Starts the task that saves the game for a script. */
 void startSaveTask(struct ScriptThread *thread) {
     struct SaveTask *task;
 
-    func_020878d4();
+    clearDisplayFlag2();
     task             = createTask(&runSaveTask, 0x123);
     SAVE_TASK        = &task->task;
     task->task.onEnd = onSaveTaskEnd;
@@ -221,11 +221,11 @@ void startSaveTask(struct ScriptThread *thread) {
 void onSaveTaskEnd(void) {
     getCurrentTask();
     SAVE_TASK = NULL;
-    func_020878ec();
+    setDisplayFlag2();
 }
 
 /* Does nothing. */
-void func_02062888(void) {}
+void emptySaveTaskHook(void) {}
 
 /* The save task's result: 2 saved, 3 failed, else whether it has ended. */
 u8 getSaveTaskResult(void) {
@@ -257,7 +257,7 @@ void runSaveTask(void) {
             break;
         case 10:
             runSaveWriter();
-            func_02062654();
+            requestSaveWriter0();
             task->state++;
             break;
         case 11:
@@ -283,7 +283,7 @@ void runSaveTask(void) {
             }
             break;
         case 0x384:
-            func_02062888();
+            emptySaveTaskHook();
             task->state++;
             break;
         case 0x385:
@@ -303,33 +303,33 @@ void resetSaveWriter(void) {
     words[2] = 0;
     words[3] = 0;
     writeSaveSignature((s32) &data_021db5f8, &data_02135714);
-    func_0207bec8();
+    resetBackupState();
 }
 
-/* Asks the save writer for request 1, and request 3 when func_0207b82c says so. */
-void func_0206267c(void) {
+/* Asks the save writer for request 1, and request 3 when isBackupUnk38MinusOne says so. */
+void requestSaveWriter1And3(void) {
     struct SaveWriter *writer = &SAVE_WRITER;
 
     writer->requests[1] = 1;
-    if (func_0207b82c() != 0) {
+    if (isBackupUnk38MinusOne() != 0) {
         writer->requests[3] = 1;
     }
-    func_0208786c();
-    func_020878d4();
+    clearDisplayFlag4();
+    clearDisplayFlag2();
 }
 
 /* Asks the save writer for request 0. */
-void func_02062654(void) {
+void requestSaveWriter0(void) {
     SAVE_WRITER.requests[0] = 1;
-    func_0208786c();
-    func_020878d4();
+    clearDisplayFlag4();
+    clearDisplayFlag2();
 }
 
 /* Asks the save writer for request 2. */
-void func_0206262c(void) {
+void requestSaveWriter2(void) {
     SAVE_WRITER.requests[2] = 1;
-    func_0208786c();
-    func_020878d4();
+    clearDisplayFlag4();
+    clearDisplayFlag2();
 }
 
 /* Whether the save writer has nothing to do. */

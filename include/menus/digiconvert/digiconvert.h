@@ -11,10 +11,10 @@ void clearDigiconvertScreens(void);
 void freeDigiconvertBgs(struct Digiconvert *digiconvert);
 void loadDigiconvertBgs(struct Digiconvert *digiconvert);
 void tickDigiconvert(void);
-void func_0205f6cc(void);
-void func_0205f6b0(void);
-void func_0205f7b0(struct Digiconvert *digiconvert);
-void func_0205fe00(struct Digiconvert *digiconvert);
-void func_02060364(struct Digiconvert *digiconvert);
+void loadDigiconvertBackground(void);
+void freeDigiconvertBackground(void);
+void uploadDigiconvertBackgrounds(struct Digiconvert *digiconvert);
+void layoutDialPreviewSprites(struct Digiconvert *digiconvert);
+void updateDialListOrder(struct Digiconvert *digiconvert);
 
 #endif /* MENUS_DIGICONVERT_DIGICONVERT_H */

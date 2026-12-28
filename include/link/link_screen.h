@@ -16,19 +16,19 @@ struct ButtonGroup;
 
 void runLinkSession(void);
 #ifdef LINK_SCREEN_SOURCE
-void func_0206f74c(struct LinkSession *session, s32 reset);
-void func_0206f5bc(struct LinkSession *session, s32 reset);
-u8 func_0206f4b4(struct LinkSession *session);
+void updateSessionBeacon(struct LinkSession *session, s32 reset);
+void drawLinkStatusRow(struct LinkSession *session, s32 reset);
+u8 readSessionLinkPacket(struct LinkSession *session);
 #else
-void func_0206f74c(); /* (struct LinkSession *session, s32 reset) */
-void func_0206f5bc(); /* (struct LinkSession *session, s32 reset) */
-u8 func_0206f4b4(); /* (struct LinkSession *session) */
+void updateSessionBeacon(); /* (struct LinkSession *session, s32 reset) */
+void drawLinkStatusRow(); /* (struct LinkSession *session, s32 reset) */
+u8 readSessionLinkPacket(); /* (struct LinkSession *session) */
 #endif
 void showMainLinkIcon(s32 palette, u16 unk12);
 void freeLinkScreenFonts(void);
 void loadLinkScreenFonts(void);
 void clearLinkScreens(void);
-void func_0206f55c(struct LinkSession *session, s32 show);
+void printLinkSystemText(struct LinkSession *session, s32 show);
 s32 freeMainLinkIcon(void);
 s32 freeSubLinkIcon(void);
 void updateLocalLinkIcons(void);

@@ -11,7 +11,7 @@ struct Results;
 void setFarmFoodInfoFarm(s32 owner);
 void drawFarmFoodInfo(u8 window, u8 consumedWindow, s32 owner);
 void closeFarmFoodInfo(void);
-void func_ov005_0227d0c4(void);
+void tickFoodWindowTask(void);
 void openFoodWindow(s8 unk24, s16 unk26, struct Results *results);
 void tickFarmFoodInfo(void);
 void closeFoodWindow(void);

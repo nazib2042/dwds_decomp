@@ -10,7 +10,7 @@
 #include "nitro/gx.h"
 
 /* A free entry of the characters' table, or -1. */
-s16 func_02040bfc(void) {
+s16 findFreeSpriteCharsEntry(void) {
     s32 i;
 
     for (i = 0; i < SPRITE_RESOURCE_COUNT; i++) {
@@ -34,7 +34,7 @@ s16 findSpriteChars(s16 id) {
 }
 
 /* A free entry of the cells' table, or -1. */
-s16 func_02040b88(void) {
+s16 findFreeSpriteCellsEntry(void) {
     s32 i;
 
     for (i = 0; i < SPRITE_RESOURCE_COUNT; i++) {
@@ -82,7 +82,7 @@ s16 findSpritePalette(s16 id) {
 }
 
 /* Sets up a main screen sprite's characters of kind, using the set for arg. */
-s32 func_02040928(struct Sprite *sprite, s32 kind, u16 arg) {
+s32 setupMainSpriteChars(struct Sprite *sprite, s32 kind, u16 arg) {
     s16 id;
     s16 i;
     struct SpriteChars *chars;
@@ -92,7 +92,7 @@ s32 func_02040928(struct Sprite *sprite, s32 kind, u16 arg) {
 
     id = findSpriteChars(kind);
     if (id == -1) {
-        id = func_02040bfc();
+        id = findFreeSpriteCharsEntry();
         if (id == -1) {
             return 0;
         }
@@ -114,11 +114,11 @@ s32 func_02040928(struct Sprite *sprite, s32 kind, u16 arg) {
         chars->unk74[i] = (u8) arg;
         OS_SPrintf(name, data_0212f080, chars->id);
         joinPath(path, data_0212f084, name);
-        func_02043fc4(&chars->files[i], path);
+        loadCompressedGfxAtFront(&chars->files[i], path);
         NNS_G2dGetUnpackedCharacterData(chars->files[i], &chars->data[i]);
         pixels = chars->data[i]->data;
         if (chars->data[i]->format == GX_TEXFMT_PLTT256) {
-            func_0203e968(pixels, arg & 0xFF, chars->data[i]->size);
+            addPaletteToChars(pixels, arg & 0xFF, chars->data[i]->size);
         }
     }
     if (chars->mainSlot[i] == 0xFFFF) {
@@ -134,7 +134,7 @@ s32 func_02040928(struct Sprite *sprite, s32 kind, u16 arg) {
 }
 
 /* Sets up a sub screen sprite's characters of kind, using the set for arg. */
-s32 func_02040774(struct Sprite *sprite, s32 kind, u16 arg) {
+s32 setupSubSpriteChars(struct Sprite *sprite, s32 kind, u16 arg) {
     s32 id;
     s32 i;
     struct SpriteChars *chars;
@@ -145,7 +145,7 @@ s32 func_02040774(struct Sprite *sprite, s32 kind, u16 arg) {
 
     id = findSpriteChars(kind);
     if (id == -1) {
-        id = func_02040bfc();
+        id = findFreeSpriteCharsEntry();
         if (id == -1) {
             return 0;
         }
@@ -167,12 +167,12 @@ s32 func_02040774(struct Sprite *sprite, s32 kind, u16 arg) {
         chars->unk74[i] = (u8) arg;
         OS_SPrintf(name, data_0212f070, chars->id);
         joinPath(path, data_0212f074, name);
-        func_02043fc4(&chars->files[i], path);
+        loadCompressedGfxAtFront(&chars->files[i], path);
         NNS_G2dGetUnpackedCharacterData(chars->files[i], &chars->data[i]);
         data   = chars->data[i];
         pixels = data->data;
         if (data->format == GX_TEXFMT_PLTT256) {
-            func_0203e968(pixels, arg & 0xFF, data->size);
+            addPaletteToChars(pixels, arg & 0xFF, data->size);
         }
     }
     if (chars->subSlot[i] == 0xFFFF) {
@@ -188,7 +188,7 @@ s32 func_02040774(struct Sprite *sprite, s32 kind, u16 arg) {
 }
 
 /* Sets up a sub screen sprite's cells of kind. */
-s32 func_020405d8(struct Sprite *sprite, s32 kind) {
+s32 setupSubSpriteCells(struct Sprite *sprite, s32 kind) {
     struct SpriteCells *cells;
     s32 id;
     char name[8];
@@ -197,7 +197,7 @@ s32 func_020405d8(struct Sprite *sprite, s32 kind) {
 
     id = findSpriteCells(kind);
     if (id == -1) {
-        id = func_02040b88();
+        id = findFreeSpriteCellsEntry();
         if (id == -1) {
             return 0;
         }
@@ -208,7 +208,7 @@ s32 func_020405d8(struct Sprite *sprite, s32 kind) {
     if (cells->unkC == NULL && cells->users == 0) {
         OS_SPrintf(name, data_0212f060, cells->id);
         joinPath(path, data_0212f064, name);
-        func_02043fc4(&cells->unk4, path);
+        loadCompressedGfxAtFront(&cells->unk4, path);
         NNS_G2dGetUnpackedCellBank(cells->unk4, &cells->unkC);
         for (i = 0;; i++) {
             if (path[i] == 'l') {
@@ -216,7 +216,7 @@ s32 func_020405d8(struct Sprite *sprite, s32 kind) {
                 break;
             }
         }
-        func_02043fc4(&cells->unk8, path);
+        loadCompressedGfxAtFront(&cells->unk8, path);
         NNS_G2dGetUnpackedAnimBank(cells->unk8, &cells->unk10);
         cells->unk14 = heapAlloc(0x54, 4);
         NNS_G2dInitCellAnimation(cells->unk14, cells->unk10->entries, cells->unkC);
@@ -230,7 +230,7 @@ s32 func_020405d8(struct Sprite *sprite, s32 kind) {
 }
 
 /* The first row of 16 halfwords of palette that is all zero, or 16. */
-u16 func_02040580(u16 *palette) {
+u16 findFreeSpritePaletteRow(u16 *palette) {
     s32 i;
     s32 j;
 
@@ -249,7 +249,7 @@ u16 func_02040580(u16 *palette) {
 }
 
 /* Sets up a main screen sprite's 256-colour palette of kind. */
-s32 func_02040468(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
+s32 setupMainSpritePalette256(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     struct SpritePalette *palette;
     s16 id;
     s32 paletteIndex;
@@ -267,10 +267,10 @@ s32 func_02040468(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     sprite->unk20 = palette->id;
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f054, data_02130ea0[palette->id]);
-        func_02043fc4(&palette->file, path);
+        loadCompressedGfxAtFront(&palette->file, path);
         NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
-    paletteIndex = func_02040580((u16 *) palette->data->pRawData);
+    paletteIndex = findFreeSpritePaletteRow((u16 *) palette->data->pRawData);
     loadMainPalette((u16) (0xA00 + paletteNo * 0x100 + arg * 0x10), (u16) (paletteIndex * 0x10),
                     (s32) palette->data->pRawData);
     palette->users++;
@@ -282,7 +282,7 @@ s32 func_02040468(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
 }
 
 /* Sets up a sub screen sprite's 256-colour palette of kind. */
-s32 func_02040350(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
+s32 setupSubSpritePalette256(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     struct SpritePalette *palette;
     s16 id;
     s32 paletteIndex;
@@ -300,10 +300,10 @@ s32 func_02040350(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     sprite->unk20 = palette->id;
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f048, data_02130ea0[palette->id]);
-        func_02043fc4(&palette->file, path);
+        loadCompressedGfxAtFront(&palette->file, path);
         NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
-    paletteIndex = func_02040580((u16 *) palette->data->pRawData);
+    paletteIndex = findFreeSpritePaletteRow((u16 *) palette->data->pRawData);
     loadSubPalette((u16) (0xA00 + paletteNo * 0x100 + arg * 0x10), (u16) (paletteIndex * 0x10), (s32) palette->data->pRawData);
     palette->users++;
     sprite->unk2A   = paletteIndex;
@@ -314,7 +314,7 @@ s32 func_02040350(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
 }
 
 /* Sets up a main screen sprite's palette of kind. */
-s32 func_02040224(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
+s32 setupMainSpritePalette(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     struct SpritePalette *palette;
     s16 id;
     char path[0x18];
@@ -331,7 +331,7 @@ s32 func_02040224(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     sprite->unk20 = palette->id;
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f03c, data_02130ea0[palette->id]);
-        func_02043fc4(&palette->file, path);
+        loadCompressedGfxAtFront(&palette->file, path);
         NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
     if (arg != 0xFFFF) {
@@ -349,7 +349,7 @@ s32 func_02040224(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
 }
 
 /* Sets up a sub screen sprite's palette of kind. */
-s32 func_020400f8(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
+s32 setupSubSpritePalette(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     struct SpritePalette *palette;
     s16 id;
     char path[0x18];
@@ -366,7 +366,7 @@ s32 func_020400f8(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     sprite->unk20 = palette->id;
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f030, data_02130ea0[palette->id]);
-        func_02043fc4(&palette->file, path);
+        loadCompressedGfxAtFront(&palette->file, path);
         NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
     if (arg != 0xFFFF) {

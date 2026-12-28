@@ -9,18 +9,18 @@
 struct ScreenData;
 
 u32 getPaletteSize(s32 file, void *palette); /* a struct NNSG2dPaletteData */
-void func_02043ae4(void);
-void func_02043c40(void);
+void initGfxFiles(void);
+void startGfxFilesTask(void);
 void initDials(void);
-void func_02043cdc(u16 *colors, s32 first, s32 last, u16 color);
-void func_02043da0(u16 *colors, s32 first, s32 last, u16 color);
+void subtractColorFromRange(u16 *colors, s32 first, s32 last, u16 color);
+void addColorToRange(u16 *colors, s32 first, s32 last, u16 color);
 void expandPixels(u8 *src, u8 *dst, s32 base, u32 count);
 void joinPath(); /* (char *dst, const char *a, const char *b) */
-s32 func_02043e9c(void *file, void *path);
-s32 func_02043fc4(void *file, void *path);
-s32 func_020440ec(const char *path, void *dest);
-void *func_0204414c(const char *path);
-void func_02044220(); /* (u16 *src, u16 *dst, u16 *width, u16 *height) */
+s32 loadCompressedGfxAtEnd(void *file, void *path);
+s32 loadCompressedGfxAtFront(void *file, void *path);
+s32 readWholeFile(const char *path, void *dest);
+void *loadWholeFileAtHeapEnd(const char *path);
+void rearrangeScreenBlocks(); /* (u16 *src, u16 *dst, u16 *width, u16 *height) */
 void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, s32 unk4, s32 unk5, s32 unk6, u16 width,
                          s32 height);
 

@@ -18,7 +18,7 @@
 
 /* Redraws the party panels: places their sprites, then, for each changed
  * panel, redraws its numbers, icon, name, HP and MP images. */
-void func_020490d0(void) {
+void redrawPartyPanels(void) {
     struct Window *window;
     struct WindowImage *image;
     struct PartyPanelView *panel;
@@ -83,18 +83,18 @@ void func_020490d0(void) {
             continue;
         }
         panel->flags &= ~PANEL_CHANGED;
-        func_020a8a98(panel->window, panel->x, panel->y, PARTY_PANEL_WIDTH, PARTY_PANEL_HEIGHT, 0);
+        fillWindowMap24(panel->window, panel->x, panel->y, PARTY_PANEL_WIDTH, PARTY_PANEL_HEIGHT, 0);
         if (panel->digimon == NULL) {
             redrawWindow(panel->window);
             return;
         }
         if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-            func_020a0b90(panel->digimon->unk1A, (u16) panel->sprite1);
+            setSubDigimonIconAnim(panel->digimon->unk1A, (u16) panel->sprite1);
         } else {
-            func_020a0bc8(panel->digimon->unk1A, (u16) panel->sprite1);
+            setMainDigimonIconAnim(panel->digimon->unk1A, (u16) panel->sprite1);
         }
-        func_020a4bf4(&panel->numbers[0], (s16) (panel->x + 6), (s16) (panel->y + 2), panel->window);
-        func_020a4bf4(&panel->numbers[1], (s16) (panel->x + 0xD), (s16) (panel->y + 2), panel->window);
+        drawNumberInWindow(&panel->numbers[0], (s16) (panel->x + 6), (s16) (panel->y + 2), panel->window);
+        drawNumberInWindow(&panel->numbers[1], (s16) (panel->x + 0xD), (s16) (panel->y + 2), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(&panel->images[1]);
             memset(&panel->images[1], 0, sizeof(struct WindowImage));
@@ -110,9 +110,9 @@ void func_020490d0(void) {
         image->pixels = allocVramTransferData(0x60);
         image->map    = allocVramTransferData(6);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 0x10), (s16) (panel->y + 1), panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 0x10), (s16) (panel->y + 1), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(image);
             memset(image, 0, sizeof(struct WindowImage));
@@ -127,9 +127,9 @@ void func_020490d0(void) {
         image->pixels = allocVramTransferData(0x200);
         image->map    = allocVramTransferData(0x20);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, name, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 4), panel->y, panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, name, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 4), panel->y, panel->window);
         if (panel->images[2].width != 0 && panel->images[2].height != 0) {
             freeWindowImage(&panel->images[2]);
             memset(&panel->images[2], 0, sizeof(struct WindowImage));
@@ -147,9 +147,9 @@ void func_020490d0(void) {
         image->pixels = allocVramTransferData(0xE0);
         image->map    = allocVramTransferData(0xE);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 4), (s16) (panel->y + 3), panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 4), (s16) (panel->y + 3), panel->window);
         if (panel->images[3].width != 0 && panel->images[3].height != 0) {
             freeWindowImage(&panel->images[3]);
             memset(&panel->images[3], 0, sizeof(struct WindowImage));
@@ -167,16 +167,16 @@ void func_020490d0(void) {
         image->pixels = allocVramTransferData(0xE0);
         image->map    = allocVramTransferData(0xE);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 0xB), (s16) (panel->y + 3), panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 0xB), (s16) (panel->y + 3), panel->window);
     }
 }
 
 /* Opens a panel from params, making its sprite and number. */
 /* match depends on index being s32: it gives the original's mla addressing
  * the panel. */
-void func_02048eb4(s32 index, struct Params02048eb4 *params) {
+void openPanel(s32 index, struct Params02048eb4 *params) {
     struct PanelView *panel = (struct PanelView *) &PANELS[index];
     struct NumberSprite *number;
     struct Window *window;
@@ -223,9 +223,9 @@ void func_02048eb4(s32 index, struct Params02048eb4 *params) {
     number->unk0C   = 0;
     number->unk10   = panel->digimon != NULL ? panel->digimon->maxHp : 0;
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-        func_020a503c(number);
+        initNumberSpriteAlt(number);
     } else {
-        func_020a5134(number);
+        initNumberSprite(number);
     }
 }
 
@@ -236,7 +236,7 @@ void closePanel(s16 index) {
     if (!(panel->flags & PANEL_IN_USE)) {
         return;
     }
-    func_020a8a98(panel->window, panel->x, panel->y, PANEL_WIDTH, PANEL_HEIGHT, 0);
+    fillWindowMap24(panel->window, panel->x, panel->y, PANEL_WIDTH, PANEL_HEIGHT, 0);
     redrawWindow(panel->window);
     if (panel->images[0].width != 0 && panel->images[0].height != 0) {
         freeWindowImage(&panel->images[0]);
@@ -269,7 +269,7 @@ void freePanelSprite(s16 index) {
 /* match depends on the declaration order (window, image, panel, sprite,
  * buffer, name, i) and on assigning name before the second image: they give
  * the original's registers. */
-void func_020489b8(void) {
+void redrawPanels(void) {
     struct Window *window;
     struct WindowImage *image;
     struct PanelView *panel;
@@ -320,12 +320,12 @@ void func_020489b8(void) {
             continue;
         }
         panel->flags &= ~PANEL_CHANGED;
-        func_020a8a98(panel->window, panel->x, panel->y, PANEL_WIDTH, PANEL_HEIGHT, 0);
+        fillWindowMap24(panel->window, panel->x, panel->y, PANEL_WIDTH, PANEL_HEIGHT, 0);
         if (panel->digimon == NULL) {
             redrawWindow(panel->window);
             return;
         }
-        func_020a4bf4(&panel->number, (s16) (panel->x + 2), (s16) (panel->y + 2), panel->window);
+        drawNumberInWindow(&panel->number, (s16) (panel->x + 2), (s16) (panel->y + 2), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(&panel->images[1]);
             memset(&panel->images[1], 0, sizeof(struct WindowImage));
@@ -341,9 +341,9 @@ void func_020489b8(void) {
         image->pixels = allocVramTransferData(0x60);
         image->map    = allocVramTransferData(6);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 8), (s16) (panel->y + 2), panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 8), (s16) (panel->y + 2), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(image);
             memset(image, 0, sizeof(struct WindowImage));
@@ -358,8 +358,8 @@ void func_020489b8(void) {
         image->pixels = allocVramTransferData(0x200);
         image->map    = allocVramTransferData(0x20);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, name, 0, 0x270F);
-        func_020a5bbc(image, panel->x, panel->y, panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, name, 0, 0x270F);
+        drawWindowPictureBg2(image, panel->x, panel->y, panel->window);
     }
 }

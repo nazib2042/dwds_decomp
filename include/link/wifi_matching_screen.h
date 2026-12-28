@@ -45,7 +45,7 @@ struct WifiMatching {
     /* 0x2C */ u16 unk2C;
     /* 0x2E */ s16 wait;
     /* 0x30 */ s16 unk30;
-    /* 0x32 */ s16 unk32; /* set to 0x1C20 by func_02079390 */
+    /* 0x32 */ s16 unk32; /* set to 0x1C20 by forceWifiMatchingTimeout */
     /* 0x34 */ s32 unk34;
     /* 0x38 */ u8 unk38;
     /* 0x39 */ u8 unk39[3];
@@ -53,7 +53,7 @@ struct WifiMatching {
     /* 0x44 */ s32 unk44[2]; /* freed by stopMainPaletteEffectsButFades */
     /* 0x4C */ struct WifiPlayer *profile; /* the player's profile, sent with the packets */
     /* 0x50 */ struct WifiPlayer *partner; /* the partner's profile, received */
-    /* 0x54 */ u8 *sendData; /* the data func_020b5208 sends in states 52 */
+    /* 0x54 */ u8 *sendData; /* the data sendWifiReliableData sends in states 52 */
     /* 0x58 */ void *recvData; /* the data setReceiveBuffer receives in states 50 and 60 */
     /* 0x5C */ u32 dataSize; /* the size of sendData and recvData */
     /* 0x60 */ u16 unk60; /* allocMainVram's */
@@ -84,7 +84,7 @@ struct WifiMatching {
     /* 0x20 */ u8 unk20[4];
     /* 0x24 */ s32 buttons; /* a button group's task id, or -1 */
     /* 0x28 */ u8 unk28[0xA];
-    /* 0x32 */ s16 unk32; /* set to 0x1C20 by func_02079390 */
+    /* 0x32 */ s16 unk32; /* set to 0x1C20 by forceWifiMatchingTimeout */
     /* 0x34 */ s32 unk34;
     /* 0x38 */ u8 unk38[4];
     /* 0x3C */ s32 unk3C[2]; /* freed by stopSubPaletteEffectsButFades */
@@ -99,11 +99,11 @@ extern s32 WIFI_MATCHING_TASK_ID; /* the Wi-Fi matching session's task id */
 void runWifiMatching(void);
 
 #ifdef LINK_WIFI_MATCHING_SCREEN_SOURCE
-void func_02076030(struct WifiMatching *matching);
-void func_02075d04(struct WifiMatching *matching);
-void func_02075bf0(struct WifiMatching *matching);
+void stepWifiMatchingMatchFlow(struct WifiMatching *matching);
+void drawMatchedPartnerProfile(struct WifiMatching *matching);
+void createWifiMatchingButtons(struct WifiMatching *matching);
 void freeWifiMatchingButtons(struct WifiMatching *matching);
-void func_020759f4(s32 touched, s32 cursor, struct ButtonGroup *group);
+void onWifiMatchingChoiceButton(s32 touched, s32 cursor, struct ButtonGroup *group);
 void clearWifiMatchingScreen(struct WifiMatching *matching);
 #else
 void freeWifiMatchingButtons(struct WifiMatching *matching);

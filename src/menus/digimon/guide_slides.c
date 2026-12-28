@@ -13,8 +13,8 @@
 #include "menus/digimon/data.h"
 #include "menus/digimon/guide.h"
 
-/* Frees main screen sprites 6 to 9, those of func_ov006_02298598. */
-void func_ov006_02298568(void) {
+/* Frees main screen sprites 6 to 9, those of createGuideSlideSprites. */
+void freeGuideSlideSprites(void) {
     freeMainSprite(6);
     freeMainSprite(7);
     freeMainSprite(8);
@@ -22,7 +22,7 @@ void func_ov006_02298568(void) {
 }
 
 /* Makes sub screen sprites 3 to 11 (0x3B1 to 0x3B7), hidden. */
-void func_ov006_02298390(void) {
+void createGuideSubSprites(void) {
     createSubSpriteAt(0x3B1, 0x80, 0x38, 2, 0, 3);
     createSubSpriteAt(0x3B2, 0x80, 0x58, 2, 0, 4);
     createSubSpriteAt(0x3B3, 0x80, 0x78, 2, 0, 5);
@@ -44,7 +44,7 @@ void func_ov006_02298390(void) {
 }
 
 /* Shows sub screen sprites 3 to 11. */
-void func_ov006_02298314(void) {
+void showGuideSubSprites(void) {
     clearSubSpriteFlags(3, SPRITE_HIDDEN);
     clearSubSpriteFlags(4, SPRITE_HIDDEN);
     clearSubSpriteFlags(5, SPRITE_HIDDEN);
@@ -57,7 +57,7 @@ void func_ov006_02298314(void) {
 }
 
 /* Hides sub screen sprites 3 to 11. */
-void func_ov006_02298298(void) {
+void hideGuideSubSprites(void) {
     addSubSpriteFlags(3, SPRITE_HIDDEN);
     addSubSpriteFlags(4, SPRITE_HIDDEN);
     addSubSpriteFlags(5, SPRITE_HIDDEN);
@@ -71,7 +71,7 @@ void func_ov006_02298298(void) {
 
 /* Sets the sub screen sprites 8, 9 and 10 to the ones, tens and hundreds
  * digits of the cursor species' count2 (SPECIES_RECORDS). */
-void func_ov006_02298180(struct DigimonGuide *guide) {
+void setGuideSpeciesCountDigits(struct DigimonGuide *guide) {
     s32 count;
 
     count = SPECIES_RECORDS[data_ov006_0229f548[guide->scroll + guide->cursor]].count2;
@@ -82,7 +82,7 @@ void func_ov006_02298180(struct DigimonGuide *guide) {
 
 /* Slides main screen sprites 6 to 9 left, 16 pixels a frame, each once the
  * one before has reached x 0x98; whether all four have. */
-u8 func_ov006_02298054(void) {
+u8 stepGuideSlideSprites(void) {
     u8 arrived;
     u8 done;
     struct Sprite *sprite;
@@ -137,9 +137,9 @@ u8 func_ov006_02298054(void) {
     return arrived == 0xF;
 }
 
-/* Sets slide index to move *value by step each time func_ov006_02297f58 runs
+/* Sets slide index to move *value by step each time stepGuideSlide runs
  * it, until it reaches end. */
-void func_ov006_0229801c(s32 index, s16 *value, s16 end, s16 step) {
+void setupGuideSlide(s32 index, s16 *value, s16 end, s16 step) {
     data_ov006_0229f5d0[index] = value;
     data_ov006_0229f550[index] = end;
     data_ov006_0229f560[index] = step;
@@ -147,7 +147,7 @@ void func_ov006_0229801c(s32 index, s16 *value, s16 end, s16 step) {
 
 /* Steps slide index's value toward its end by its step; whether it got
  * there (1 when reached, 0 before). */
-s32 func_ov006_02297f58(s32 index) {
+s32 stepGuideSlide(s32 index) {
     data_ov006_0229f5d0[index][0] += data_ov006_0229f560[index];
     if (data_ov006_0229f560[index] > 0) {
         if (data_ov006_0229f5d0[index][0] >= data_ov006_0229f550[index]) {
@@ -169,7 +169,7 @@ s32 func_ov006_02297f58(s32 index) {
 /* Draws a row's three-digit number (or the placeholder for 0xFFFE and
  * 0xFFFF) as a text window at x, y in the window, using tile as its tile
  * base, and frees the text window. */
-void func_ov006_02297d74(u16 number, s16 x, s16 y, s16 tile, u8 window) {
+void drawGuideRowNumber(u16 number, s16 x, s16 y, s16 tile, u8 window) {
     struct TextWindow text;
     u16 *buffer;
 
@@ -181,7 +181,7 @@ void func_ov006_02297d74(u16 number, s16 x, s16 y, s16 tile, u8 window) {
     } else {
         formatNumber(number, 3, &buffer[1], 1);
     }
-    func_020a5848();
+    setTextFlag80();
     text.unk4   = 2;
     text.unkA   = tile + 1;
     text.font   = 3;
@@ -192,10 +192,10 @@ void func_ov006_02297d74(u16 number, s16 x, s16 y, s16 tile, u8 window) {
     freeLater(text.unk1C);
     freeLater(text.unk20);
     text.flags = 0;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 0x270F);
-    func_020a5bbc(&text, x, y, window);
-    func_020a5830();
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 0x270F);
+    drawWindowPictureBg2(&text, x, y, window);
+    clearTextFlag80();
     if (text.width == 0 || text.height == 0) {
         return;
     }

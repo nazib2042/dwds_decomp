@@ -24,7 +24,7 @@
 
 /* Command 0xF1: copies the position of getMainActor's actor into two local
  * variables. */
-s32 func_0208c7a0(struct ScriptThread *thread) {
+s32 cmdGetMainActorPosition(struct ScriptThread *thread) {
     s16 index;
     s16 varX;
     s16 varY;
@@ -40,7 +40,7 @@ s32 func_0208c7a0(struct ScriptThread *thread) {
 }
 
 /* Command 0xF2: the same with getSubActor's actor. */
-s32 func_0208c748(struct ScriptThread *thread) {
+s32 cmdGetSubActorPosition(struct ScriptThread *thread) {
     s16 index;
     s16 varX;
     s16 varY;
@@ -56,7 +56,7 @@ s32 func_0208c748(struct ScriptThread *thread) {
 }
 
 /* Command 0x100: copies unk1D of a Digimon record into a local variable. */
-s32 func_0208c710(struct ScriptThread *thread) {
+s32 cmdGetDigimonUnk1D(struct ScriptThread *thread) {
     s16 index;
     s16 var;
 
@@ -69,20 +69,20 @@ s32 func_0208c710(struct ScriptThread *thread) {
 /* Command 0x101: shows a message spoken by a Digimon, its name above it, in
  * the window of the message window task data_021e33d8, and sleeps until the
  * message ends. */
-s32 func_0208c658(struct ScriptThread *thread) {
+s32 cmdShowMainDigimonMessage(struct ScriptThread *thread) {
     s16 index;
     s16 text;
     struct Digimon *digimon;
     struct MessageWindowTask *messageWindow;
     struct MessageTask *task;
 
-    task           = createTask(&func_0208ed28, 0x107);
+    task           = createTask(&runMainMessageTask, 0x107);
     messageWindow  = findTask(data_021e33d8);
     index          = readOperand(thread);
     text           = readOperand(thread);
     digimon        = getDigimonAt(index);
     task->nameText = index + MESSAGE_ID_DIGIMON_NAME;
-    task->unk2A    = func_020a31c4(digimon->species);
+    task->unk2A    = getSpeciesUnkC(digimon->species);
     task->state    = 0;
     task->wait     = 0;
     task->flags    = 0;
@@ -96,20 +96,20 @@ s32 func_0208c658(struct ScriptThread *thread) {
 }
 
 /* Command 0x102: the same in the window of data_021e33dc. */
-s32 func_0208c5a0(struct ScriptThread *thread) {
+s32 cmdShowSubDigimonMessage(struct ScriptThread *thread) {
     s16 index;
     s16 text;
     struct Digimon *digimon;
     struct MessageWindowTask *messageWindow;
     struct MessageTask *task;
 
-    task           = createTask(&func_0208ebb4, 0x107);
+    task           = createTask(&runSubMessageTask, 0x107);
     messageWindow  = findTask(data_021e33dc);
     index          = readOperand(thread);
     text           = readOperand(thread);
     digimon        = getDigimonAt(index);
     task->nameText = index + MESSAGE_ID_DIGIMON_NAME;
-    task->unk2A    = func_020a31c4(digimon->species);
+    task->unk2A    = getSpeciesUnkC(digimon->species);
     task->state    = 0;
     task->wait     = 0;
     task->flags    = 0;
@@ -166,11 +166,11 @@ s32 readScriptWord(struct ScriptThread *thread) {
     return value;
 }
 
-/* Command 0xC8: reloads the field (func_0208c170) and ends the thread's frame. */
-s32 func_0208c474(struct ScriptThread *thread) {
+/* Command 0xC8: reloads the field (runFieldReloadTask) and ends the thread's frame. */
+s32 cmdReloadField(struct ScriptThread *thread) {
     struct StateTask *task;
 
-    task        = createTask(&func_0208c170, 0x107);
+    task        = createTask(&runFieldReloadTask, 0x107);
     task->state = 0;
     task->wait  = 0;
     return 0;
@@ -179,7 +179,7 @@ s32 func_0208c474(struct ScriptThread *thread) {
 /* Reloads the field: fades both screens out, ends the map, its actors and
  * the sprites, pauses the scripts, loads the map, script and farm overlays
  * again, starts the map, fades in, resumes the scripts and sets global 9. */
-void func_0208c170(void) {
+void runFieldReloadTask(void) {
     s32 wait;
     struct StateTask *task;
 
@@ -201,8 +201,8 @@ void func_0208c170(void) {
             task->state = task->state + 1;
             return;
         case 1:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state = task->state + 1;
             return;
         case 2:
@@ -242,44 +242,44 @@ void func_0208c170(void) {
             return;
         case 0x2712:
             resumeScripts();
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             setScriptGlobal(SCRIPT_GLOBAL(9), 1);
             endTask(task);
             return;
     }
 }
 
-/* Command 0xCA: sets the battle mode and argument by func_0207e63c, and
+/* Command 0xCA: sets the battle mode and argument by setShopModeAndArg, and
  * script globals 9 (to 0x13) and 27 (to 2). */
-s32 func_0208c118(struct ScriptThread *thread) {
+s32 cmdSetShopMode(struct ScriptThread *thread) {
     s16 mode;
     s16 arg;
 
     mode = readOperand(thread);
     arg  = readOperand(thread);
-    func_0207e63c(mode, arg);
+    setShopModeAndArg(mode, arg);
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 2);
     return 0;
 }
 
-/* Command 0x124: starts func_0207e6cc's task. */
-s32 func_0208c0e4(struct ScriptThread *thread) {
+/* Command 0x124: starts shopOpenTask's task. */
+s32 cmdOpenShop(struct ScriptThread *thread) {
     struct StateTask *task;
 
-    task        = createTask(&func_0207e6cc, 0x117);
+    task        = createTask(&shopOpenTask, 0x117);
     task->state = 0;
     task->wait  = 0;
     return 1;
 }
 
-/* Command 0xCB: the main screen's version of func_0208bfd4: clears its map
+/* Command 0xCB: the main screen's version of cmdBeginSubScreenEvent: clears its map
  * flag, sets event flags 0x3F8, 0x3F9, 0x3ED and 0x3F3, and while event flag
  * 0x3F6 is set rewinds past the command; otherwise marks the main screen's
  * actor 0, freezes actors 1 to 3, initializes the text arguments and ends
  * the command. */
-s32 func_0208c05c(struct ScriptThread *thread) {
-    func_ov000_022016ac();
+s32 cmdBeginMainScreenEvent(struct ScriptThread *thread) {
+    clearMainMapFlag();
     setGameFlag(0x3F8);
     setGameFlag(0x3F9);
     setGameFlag(0x3ED);
@@ -288,21 +288,21 @@ s32 func_0208c05c(struct ScriptThread *thread) {
         thread->pc--;
         return 0;
     }
-    func_020c227c(0);
+    enableMainActorFlag20000(0);
     freezeMainActor(1);
     freezeMainActor(2);
     freezeMainActor(3);
-    func_0209d004();
+    clearTextArgs();
     return 1;
 }
 
-/* Command 0xCC: the sub screen's version of func_0208c05c: clears its map
+/* Command 0xCC: the sub screen's version of cmdBeginMainScreenEvent: clears its map
  * flag and sets event flag 0x5F, sets event flags 0x3F8, 0x3F9, 0x3ED and
  * 0x3F3, and while event flag 0x3F6 is set rewinds past the command;
  * otherwise marks the sub screen's actor 0, freezes actors 1 to 3,
  * initializes the text arguments and ends the command. */
-s32 func_0208bfd4(struct ScriptThread *thread) {
-    func_ov000_0220168c();
+s32 cmdBeginSubScreenEvent(struct ScriptThread *thread) {
+    clearSubMapFlag();
     setGameFlag(0x3F8);
     setGameFlag(0x3F9);
     setGameFlag(0x3ED);
@@ -311,10 +311,10 @@ s32 func_0208bfd4(struct ScriptThread *thread) {
         thread->pc--;
         return 0;
     }
-    func_020c2250(0);
+    enableSubActorFlag20000(0);
     freezeSubActor(1);
     freezeSubActor(2);
     freezeSubActor(3);
-    func_0209d004();
+    clearTextArgs();
     return 1;
 }

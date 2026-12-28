@@ -26,14 +26,14 @@
 #include "menus/experience/experience_screen.h"
 #include "title/title_menu.h"
 
-/* Command 0x169: starts func_020903f4's task with the operand, sleeps until it
+/* Command 0x169: starts runSubScreenSaveTask's task with the operand, sleeps until it
  * wakes the thread and sets event flag 0x409. */
-s32 func_02090760(struct ScriptThread *thread) {
+s32 cmdSaveGame(struct ScriptThread *thread) {
     s16 value;
     struct Task020903f4 *task;
 
     value        = readOperand(thread);
-    task         = createTask(&func_020903f4, 0x123);
+    task         = createTask(&runSubScreenSaveTask, 0x123);
     task->state  = 0;
     task->wait   = 0;
     task->value  = value;
@@ -44,7 +44,7 @@ s32 func_02090760(struct ScriptThread *thread) {
 }
 
 /* The task of command 0x169: fades the sub screen and saves the game. */
-void func_020903f4(void) {
+void runSubScreenSaveTask(void) {
     struct Task020903f4 *task;
     s32 result;
 
@@ -55,8 +55,8 @@ void func_020903f4(void) {
     }
     switch (task->state) {
         case 0:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             freeSubSprites();
             deleteSubActors();
             endSubActorTask();
@@ -64,19 +64,19 @@ void func_020903f4(void) {
             task->state++;
             return;
         case 1:
-            func_020ac1cc();
+            clearSubScreenPalettesAndGraphics();
             clearSubPalettes();
-            func_020a3454(2);
-            func_020aa308(0, 1);
-            func_020a9ae0(2, -1, 0xF);
+            setupDisplayModeScreens(2);
+            setSubWindowBackgrounds(0, 1);
+            loadSubFontEntry(2, -1, 0xF);
             task->sprite = (s16) createLoopingMainSprite(0x3F1, 0x3E7, 0x3E7, 0, 0, 0, 0, 1);
-            openMessage(func_0209ec68(0), 0, 0xD, 1, 0x4000);
+            openMessage(getSystemText(0), 0, 0xD, 1, 0x4000);
             fadeInSubPalette(0, 0x100, 0, 0, 8);
             fadeInSubPalette(0x900, 0x100, 0, 0, 8);
             task->state = 0x1F4;
             return;
         case 0x1F4:
-            result = func_020ac6b8();
+            result = getMessageWindowResult();
             if (result == -1) {
                 return;
             }
@@ -85,8 +85,8 @@ void func_020903f4(void) {
                     task->state = 0x2710;
                 }
             } else {
-                func_020ac2ec(func_0209ec68(1), 0, 0x42);
-                func_0206267c();
+                showMessageWindowText(getSystemText(1), 0, 0x42);
+                requestSaveWriter1And3();
                 task->state = 0x258;
             }
             return;
@@ -95,12 +95,12 @@ void func_020903f4(void) {
             result = runSaveWriter();
             switch (result) {
                 case 0:
-                    func_020ac2ec(func_0209ec68(3), 0, 2);
+                    showMessageWindowText(getSystemText(3), 0, 2);
                     task->state++;
                     break;
                 case 1:
                     if (isSaveWriterIdle() != 0) {
-                        func_020ac2ec(func_0209ec68(2), 0, 0x42);
+                        showMessageWindowText(getSystemText(2), 0, 0x42);
                         task->wait  = 0x100;
                         task->state = 0x2710;
                     } else {
@@ -108,26 +108,26 @@ void func_020903f4(void) {
                     }
                     break;
                 case -1:
-                    func_020878d4();
+                    clearDisplayFlag2();
                     task->state = 0x2BC;
                     break;
             }
             return;
         case 0x259:
-            if (func_020ac6b8() != -1) {
+            if (getMessageWindowResult() != -1) {
                 task->state = 0x2710;
             }
             return;
         case 0x2BC:
-            func_020ac2ec(func_0209ec68(4), 0, 0x42);
+            showMessageWindowText(getSystemText(4), 0, 0x42);
             task->state++;
             return;
         case 0x2BD:
             return;
         case 0x2710:
-            func_020ac6f8();
+            closeMessageWindow();
             freeSubSprite(task->sprite);
-            func_020a9844(2);
+            releaseSubGfxSlotsWithFile(2);
             wakeScriptThread((u8) task->thread);
             if ((u16) task->value & 1) {
                 clearGameFlag(0x5F);
@@ -139,18 +139,18 @@ void func_020903f4(void) {
 
 /* Command 0x109: takes one of an item away (addItem) and puts its name
  * into text argument 0. */
-s32 func_020903b8(struct ScriptThread *thread) {
+s32 cmdRemoveItemAndSetName(struct ScriptThread *thread) {
     u16 item;
 
     item = (u16) readOperand(thread);
     addItem(item, -1);
-    setTextArg(0, func_0209d5f4((s16) item));
+    setTextArg(0, getItemName((s16) item));
     return 1;
 }
 
 /* Command 0xC4: goes on if one more of an item fits (canAddItem), and
  * jumps ahead otherwise. */
-s32 func_0209036c(struct ScriptThread *thread) {
+s32 cmdJumpUnlessCanAddItem(struct ScriptThread *thread) {
     u16 *pc;
 
     if (canAddItem((u16) resolveOperand(thread, thread->pc[1]), 1) == 1) {
@@ -164,7 +164,7 @@ s32 func_0209036c(struct ScriptThread *thread) {
 
 /* Command 0xC5: goes on if having an item (hasItem) is as the second
  * operand says, nonzero for having it, and jumps ahead otherwise. */
-s32 func_020902d0(struct ScriptThread *thread) {
+s32 cmdJumpUnlessItemState(struct ScriptThread *thread) {
     u16 item;
     u16 *pc;
 
@@ -187,7 +187,7 @@ s32 func_020902d0(struct ScriptThread *thread) {
 
 /* Command: copies a local variable into a global one. The operand holds the
  * local's index in its top 4 bits and the global's in the rest. */
-s32 func_02090274(struct ScriptThread *thread) {
+s32 cmdCopyVarToGlobal(struct ScriptThread *thread) {
     u16 operand;
 
     operand                                                           = *thread->pc;
@@ -262,7 +262,7 @@ s32 cmdSubtractFromGlobal(struct ScriptThread *thread) {
 
 /* Command: jumps unless a global variable compares as the operand's command
  * says with the next operand's value. */
-s32 func_0208ff7c(struct ScriptThread *thread) {
+s32 cmdJumpUnlessGlobalCompares(struct ScriptThread *thread) {
     s32 result;
     s32 value;
     s16 var;

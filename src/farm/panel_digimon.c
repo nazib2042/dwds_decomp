@@ -25,7 +25,7 @@
 
 /* The actor view's task: makes the digimon's actor when the shown one
  * changes, and frees it again for none. */
-void func_ov005_0227febc(void) {
+void tickFarmActorViewTask(void) {
     struct ActorView *view;
     struct Digimon *digimon;
     u16 kind;
@@ -65,18 +65,18 @@ void func_ov005_0227febc(void) {
             if (view->mode == 0) {
                 if (digimon == NULL) {
                     if (view->actor != 0xFFFF) {
-                        func_020c7060(view->actor);
+                        endMainActor(view->actor);
                         view->actor     = 0xFFFF;
                         view->actorKind = 0xFFFF;
                     }
                 } else {
-                    kind = (u16) func_020a3224(digimon->species);
+                    kind = (u16) getSpeciesKey(digimon->species);
                     if (view->actorKind != kind) {
                         if (view->actor != 0xFFFF) {
-                            func_020c7060(view->actor);
+                            endMainActor(view->actor);
                         }
-                        view->actor = func_020c8410(kind, view->x, view->y, 0x10);
-                        func_020c2158(view->actor, 0);
+                        view->actor = createMainActorInFreeSlot(kind, view->x, view->y, 0x10);
+                        setMainActorPriority(view->actor, 0);
                         view->actorKind = kind;
                     }
                 }
@@ -85,31 +85,31 @@ void func_ov005_0227febc(void) {
             view->state = 300;
             break;
         case 10000:
-            func_ov005_0227fe84(view);
+            endFarmActorView(view);
             break;
     }
 }
 
 /* Ends the actor view, freeing its actor in mode 0. */
-void func_ov005_0227fe84(struct ActorView *view) {
+void endFarmActorView(struct ActorView *view) {
     if (view->mode == 0 && view->actor != 0xFFFF) {
-        func_020c7060(view->actor);
+        endMainActor(view->actor);
     }
     endTask(view);
 }
 
 /* Shows the digimon with an id in panel 0. */
-void func_ov005_0227fe6c(s32 digimon) {
-    func_ov005_0227fdd8(getDigimon(digimon));
+void showDigimonInFarmPanelById(s32 digimon) {
+    showDigimonInFarmPanel(getDigimon(digimon));
 }
 
 /* Shows the digimon with an id in panel 0xA. */
-void func_ov005_0227fe54(s32 digimon) {
-    func_ov005_0227fda8(getDigimon(digimon));
+void showDigimonInFarmPanelBById(s32 digimon) {
+    showDigimonInFarmPanelB(getDigimon(digimon));
 }
 
 /* Shows the digimon in panel 0, drawn again even if it is the one shown. */
-void func_ov005_0227fe08(s32 digimon) {
+void redrawDigimonInFarmPanel(s32 digimon) {
     struct DigimonPanel *panel;
     struct ActorView *view;
 
@@ -120,11 +120,11 @@ void func_ov005_0227fe08(s32 digimon) {
     panel->shown = NULL;
     view         = findTask(panel->actorTask);
     view->shown  = NULL;
-    func_ov005_0227fe6c(digimon);
+    showDigimonInFarmPanelById(digimon);
 }
 
 /* Shows the digimon with an id in panel 0, redrawing its view if needed. */
-void func_ov005_0227fdd8(struct Digimon *digimon) {
+void showDigimonInFarmPanel(struct Digimon *digimon) {
     struct DigimonPanel *panel;
 
     if (getUiFlag(FARM_PANEL_DIGIMON) == 0) {
@@ -135,7 +135,7 @@ void func_ov005_0227fdd8(struct Digimon *digimon) {
 }
 
 /* Shows the digimon with an id in panel 0xA. */
-void func_ov005_0227fda8(struct Digimon *digimon) {
+void showDigimonInFarmPanelB(struct Digimon *digimon) {
     struct DigimonPanel *panel;
 
     if (getUiFlag(FARM_PANEL_DIGIMON_B) == 0) {
@@ -146,7 +146,7 @@ void func_ov005_0227fda8(struct Digimon *digimon) {
 }
 
 /* Closes panel 0 and its actor view. */
-void func_ov005_0227fd00(void) {
+void closeFarmDigimonPanel(void) {
     struct DigimonPanel *panel;
     struct ActorView *view;
 
@@ -155,14 +155,14 @@ void func_ov005_0227fd00(void) {
     }
     panel = findTask(data_021e5cb8);
     view  = findTask(panel->actorTask);
-    func_ov005_0227fe84(view);
+    endFarmActorView(view);
     if (panel->statusUp != 0) {
         freeStatusWindowSprites(0);
-        func_020587fc(0);
+        closeStatusWindow(0);
     }
     if (panel->unk38 != 0) {
         freeDigimonDetailSprites(0);
-        func_02059c50(0);
+        closeDigimonDetailDisplay(0);
     }
     closeWindowAndClear(&panel->window);
     releaseMenuDisplays();
@@ -174,7 +174,7 @@ void func_ov005_0227fd00(void) {
 }
 
 /* Closes panel 0xA. */
-void func_ov005_0227fc64(void) {
+void closeFarmDigimonPanelB(void) {
     struct DigimonPanel *panel;
 
     if (getUiFlag(FARM_PANEL_DIGIMON_B) == 0) {
@@ -183,11 +183,11 @@ void func_ov005_0227fc64(void) {
     panel = findTask(data_021e5cb0);
     if (panel->statusUp != 0) {
         freeStatusWindowSprites(1);
-        func_020587fc(1);
+        closeStatusWindow(1);
     }
     if (panel->unk38 != 0) {
         freeDigimonDetailSprites(1);
-        func_02059c50(1);
+        closeDigimonDetailDisplay(1);
     }
     closeWindowAndClear(&panel->window);
     releaseMenuDisplays();
@@ -200,10 +200,10 @@ void func_ov005_0227fc64(void) {
 
 /* Opens the list of the goods of the farm with the id owner, from the given
  * entry and row on, sorted the first way. */
-void func_ov005_0227fbb8(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk33, u16 unk2C) {
+void openResultsGoodsList(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk33, u16 unk2C) {
     struct FarmGoodsList *list;
 
-    list                 = createTask(&func_ov005_0227f688, 0x108);
+    list                 = createTask(&tickResultsGoodsListTask, 0x108);
     DIGIMON_LIST_TASK_ID = getTaskId(list);
     list->state          = 0;
     list->wait           = 0;
@@ -218,13 +218,13 @@ void func_ov005_0227fbb8(s32 owner, s16 scroll, s16 cursor, s8 palette, s8 unk33
     list->unkA0          = -1;
     list->count          = countFarmGoods(list->owner);
     list->unk3C          = getFarmGoodsCapacity(owner);
-    func_ov005_0227ee88(list->owner, list->entries);
-    func_ov005_0228bb40(0, list->count, list->entries);
+    collectFarmGoodsEntries(list->owner, list->entries);
+    sortGoodsEntries(0, list->count, list->entries);
 }
 
 /* The goods list's task: makes its window and sprites, lays out the rows,
- * and closes itself for func_ov005_0227eefc. */
-void func_ov005_0227f688(void) {
+ * and closes itself for closeResultsGoodsList. */
+void tickResultsGoodsListTask(void) {
     /* match depends on the separate row counter, the casts of unk38 through
      * (u16) and (s8), and this declaration order: they give the original's
      * conversions and registers. */
@@ -243,9 +243,9 @@ void func_ov005_0227f688(void) {
     }
     switch (task->state) {
         case 0:
-            func_020a9ae0(1, -1, 0xF);
-            func_020a9ae0(2, -1, 0xF);
-            task->gfxSlot   = func_020aa1a4(0x53, -1, task->palette);
+            loadSubFontEntry(1, -1, 0xF);
+            loadSubFontEntry(2, -1, 0xF);
+            task->gfxSlot   = loadSubFontFileSlot(0x53, -1, task->palette);
             params.flags    = 3;
             params.x        = 1;
             params.y        = 4;
@@ -260,7 +260,7 @@ void func_ov005_0227f688(void) {
             params.unk16    = 0x1B2;
             params.unk18    = 6;
             params.callback = NULL;
-            task->window    = func_020a91c4(&params);
+            task->window    = createWindow(&params);
             window          = getWindow(task->window);
             task->unk38     = window->unk3;
             for (i = 0; i < 0x12; i++) {
@@ -290,26 +290,26 @@ void func_ov005_0227f688(void) {
             window->sprites[3] =
                 createLoopingMainSprite(0x1DB, (s16) ((window->x + 0xE) * 8 + 0x100), (s16) ((window->y + 0xD) * 8 + 4),
                                         (u16) task->unk33, 0, unk38Shift, unk38, 1);
-            func_ov005_0227ee88(task->owner, task->entries);
-            func_ov005_0228bb40(0, task->count, task->entries);
-            func_ov005_0228b650(task->window, 0, task->scroll, task->unk3C, task->entries, task->unk64, 1,
-                                (u16) (task->palette + 1), (u16) task->unk33);
+            collectFarmGoodsEntries(task->owner, task->entries);
+            sortGoodsEntries(0, task->count, task->entries);
+            drawGoodsListRows(task->window, 0, task->scroll, task->unk3C, task->entries, task->unk64, 1,
+                              (u16) (task->palette + 1), (u16) task->unk33);
             if (task->count != 0) {
-                task->inputTask = createButtonGroup(1, (s16) (task->cursor + 2), func_ov005_0227f23c);
-                func_020b139c(window->sprites[2], 8, task->inputTask);
-                func_020b139c(window->sprites[3], 8, task->inputTask);
+                task->inputTask = createButtonGroup(1, (s16) (task->cursor + 2), onResultsGoodsListButton);
+                addSpriteButton(window->sprites[2], 8, task->inputTask);
+                addSpriteButton(window->sprites[3], 8, task->inputTask);
                 for (i = 0; i < 6 && i < task->count; i++) {
                     addRectButton((s16) (window->x * 8), (s16) ((window->y + 1 + i * 2) * 8), 0xE0, 0x10, 0, task->inputTask);
                 }
                 task->cursorEffect =
-                    func_020839c8((s16) (task->cursor + ((task->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
+                    startSubPaletteBlink((s16) (task->cursor + ((task->palette + 1) * 16 + 10)), 1, 0x7FFF, 0x50, 1, 2, 10000);
             }
             task->state = 0x12C;
             return;
         case 0x12C:
             return;
         case 10000:
-            func_ov005_0227eefc();
+            closeResultsGoodsList();
             return;
     }
 }

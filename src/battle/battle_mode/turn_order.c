@@ -42,10 +42,10 @@
 s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 
 /* The panels' helpers in panels.c, not declared in panels.h yet. */
-void func_ov002_02245688(void);
-void func_ov002_02245730(void);
-void func_ov002_02246520(s8 unit, s32 unk);
-void func_ov002_022468c4(u8 index, s16 x, s16 y);
+void clearBattlePanelSprites(void);
+void initBattlePanelDisplay(void);
+void updateUnitPanelStatus(s8 unit, s32 unk);
+void setupBattlePanel(u8 index, s16 x, s16 y);
 
 /* The stat bonuses' declarations in ability_bonus.h take a Digimon pointer
  * these callers leave out; the functions look it up by kind. */
@@ -54,11 +54,11 @@ s32 getDefenseBonus();
 s32 getSpiritBonus();
 s32 getSpeedBonus();
 s32 getHitRateBonus();
-s32 func_020802bc();
-s32 func_02080220();
+s32 getDodgeRateBonus();
+s32 getCriticalRateBonus();
 s32 getSkillDamageBonus();
 s32 getStatusResistBonus();
-s32 func_02080008();
+s32 getSkillElementResistBonus();
 
 /* The battle's other data, not declared in data.h yet. */
 extern s32 data_ov002_02258a98[];
@@ -116,7 +116,7 @@ struct BattleStatsSkillsView {
  * enemies' characters and sprites, scrolls to the first enemy's place, fills
  * the panels with the early turn order, and puts the battle's sprites in
  * place. */
-void func_ov002_0224b010(struct BattleTask *task) {
+void setupBattleScene(struct BattleTask *task) {
     s32 chr;
     s32 i;
     s32 j;
@@ -141,21 +141,21 @@ void func_ov002_0224b010(struct BattleTask *task) {
                 break;
             }
         }
-        chr = func_020a31d8(unit->stats.id);
+        chr = getSpeciesFormNumber(unit->stats.id);
         if (chr == 0xFFFF) {
             continue;
         }
         placeMainBattleChr((u16) chr, -1, -1, slot, slot, place, BATTLE->unk4F08[0x551], withSprite);
         playMainBattleChrSeq(slot, 0, -1);
-        hide = (BATTLE->unk4F08[0x551] == 1 && unit->unk04 != func_0207f8d0(unit->unk04));
+        hide = (BATTLE->unk4F08[0x551] == 1 && unit->unk04 != getSpeciesGroupFirstId(unit->unk04));
         if (hide == 0) {
             handle = i + 0x8A;
-            queueSlotSprite(func_020a31b0(unit->stats.id), (s16) (data_ov002_02258b50[place][0] - 8),
+            queueSlotSprite(getSpeciesUnkE(unit->stats.id), (s16) (data_ov002_02258b50[place][0] - 8),
                             data_ov002_02258b50[place][1], (u16) (i - FIRST_ENEMY_UNIT), 0, handle);
             if ((i - FIRST_ENEMY_UNIT) & 1) {
-                func_0207c8b8(handle, 1);
+                setSlotSpriteUnk29(handle, 1);
             }
-            func_020a0684(unit->stats.id, 1);
+            addSpeciesFirstCount(unit->stats.id, 1);
         } else {
             clearMainBattleChrFlags(slot, 0x10);
         }
@@ -169,7 +169,7 @@ void func_ov002_0224b010(struct BattleTask *task) {
             if (BATTLE->unk4F08[0x551] != 1) {
                 continue;
             }
-            if (unit->unk04 != func_0207f8d0(unit->unk04)) {
+            if (unit->unk04 != getSpeciesGroupFirstId(unit->unk04)) {
                 continue;
             }
         }
@@ -220,7 +220,7 @@ void func_ov002_0224b010(struct BattleTask *task) {
 
 /* Fills the battle unit from the party member or enemy it stands for and
  * says whether it has one. */
-u8 func_ov002_0224adb8(u8 unit) {
+u8 fillBattleUnitFromSource(u8 unit) {
     struct BattleUnit *battleUnit;
     s32 *party;
     s32 i;
@@ -245,7 +245,7 @@ u8 func_ov002_0224adb8(u8 unit) {
         }
     }
     if (result == 1) {
-        party = func_020a1238();
+        party = getPartySlots();
         count = 0;
         for (i = 0; i < 10; i++, party++) {
             if (*party == 0) {
@@ -302,7 +302,7 @@ u8 func_ov002_0224adb8(u8 unit) {
  * its levels, HP and MP, the four stats and their bonuses, hit and dodge
  * rates, element and status resistances, skills, abilities and link battle
  * adjustments. */
-void func_ov002_0224a27c(u8 unit) {
+void initBattleUnitStats(u8 unit) {
     /* match depends on the declaration order and on the link branch's own
      * digimon, species and count variables, which give the original's
      * registers; scaled gives its division registers. */
@@ -344,7 +344,7 @@ void func_ov002_0224a27c(u8 unit) {
         stats->statParts[3][0] = digimon->speed;
         stats->statParts[3][0] += getSpeedBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
         if (isLinkBattle()) {
-            value = func_02081014(0);
+            value = getLinkBattleOption(0);
             if (value >= 1) {
                 if (value == 1) {
                     factor = 0x5A;
@@ -372,22 +372,22 @@ void func_ov002_0224a27c(u8 unit) {
         stats->statParts[4][0] = 0;
         stats->statParts[4][0] += getHitRateBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
         stats->statParts[5][0] = digimon->unk50;
-        stats->statParts[5][0] += func_020802bc(DIGIMON_KIND_OWN, battleUnit->unk04);
+        stats->statParts[5][0] += getDodgeRateBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
         stats->unkBA              = digimon->unk70;
-        stats->unk06[1]           = func_02080220(DIGIMON_KIND_OWN, battleUnit->unk04);
+        stats->unk06[1]           = getCriticalRateBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
         *(s16 *) &stats->unk06[2] = getSkillDamageBonus(DIGIMON_KIND_OWN, battleUnit->unk04);
         for (i = 1; i < 8; i++) {
             /* match depends on indexing from the row pointer: it gives the
              * original pointer induction at statParts[5] + i. */
             (&stats->statParts[5])[i][0] = ((s16 *) &digimon->history.unk50)[i];
-            (&stats->statParts[5])[i][0] += func_02080008(DIGIMON_KIND_OWN, battleUnit->unk04, (u8) i);
+            (&stats->statParts[5])[i][0] += getSkillElementResistBonus(DIGIMON_KIND_OWN, battleUnit->unk04, (u8) i);
         }
         for (i = 0; i < 6; i++) {
             ((s16 *) stats->unkAE)[i] = getStatusResistBonus(DIGIMON_KIND_OWN, battleUnit->unk04, (u8) i);
         }
         count = 0;
         for (i = 0; i < 7; i++) {
-            skill = func_020a1268(digimon->skills[i]);
+            skill = getSkillData(digimon->skills[i]);
             if (skill == NULL) {
                 continue;
             }
@@ -432,14 +432,14 @@ void func_ov002_0224a27c(u8 unit) {
         stats->unkBC = digimon->unk72;
     } else {
         if (isLocalBattle()) {
-            enemy     = func_020a14e8(battleUnit->unk04);
+            enemy     = getEnemyData(battleUnit->unk04);
             stats->id = ((struct SpeciesData *) enemy)->id;
             if (BATTLE->unk4F08[0x551] == 1) {
-                if (((struct SpeciesData *) enemy)->id == func_0207f8d0(((struct SpeciesData *) enemy)->id)) {
-                    func_020a0f1c(((struct SpeciesData *) enemy)->id);
+                if (((struct SpeciesData *) enemy)->id == getSpeciesGroupFirstId(((struct SpeciesData *) enemy)->id)) {
+                    setSpeciesFlag7D0(((struct SpeciesData *) enemy)->id);
                 }
             } else {
-                func_020a0f1c(((struct SpeciesData *) enemy)->id);
+                setSpeciesFlag7D0(((struct SpeciesData *) enemy)->id);
             }
             stats->unk05           = enemy->unk03;
             stats->unk06[0]        = ((struct SpeciesData *) enemy)->level;
@@ -469,13 +469,13 @@ void func_ov002_0224a27c(u8 unit) {
             stats->statParts[4][0] = 0;
             stats->statParts[4][0] += getHitRateBonus(DIGIMON_KIND_ENEMY, battleUnit->unk04);
             stats->statParts[5][0] = enemy->unk12;
-            stats->statParts[5][0] += func_020802bc(DIGIMON_KIND_ENEMY, battleUnit->unk04);
+            stats->statParts[5][0] += getDodgeRateBonus(DIGIMON_KIND_ENEMY, battleUnit->unk04);
             stats->unkBA              = 0x5A;
-            stats->unk06[1]           = func_02080220(DIGIMON_KIND_ENEMY, battleUnit->unk04);
+            stats->unk06[1]           = getCriticalRateBonus(DIGIMON_KIND_ENEMY, battleUnit->unk04);
             *(s16 *) &stats->unk06[2] = getSkillDamageBonus(DIGIMON_KIND_ENEMY, battleUnit->unk04);
             for (i = 1; i < 8; i++) {
                 (&stats->statParts[5])[i][0] = enemy->skillResists[i];
-                (&stats->statParts[5])[i][0] += func_02080008(DIGIMON_KIND_ENEMY, battleUnit->unk04, (u8) i);
+                (&stats->statParts[5])[i][0] += getSkillElementResistBonus(DIGIMON_KIND_ENEMY, battleUnit->unk04, (u8) i);
             }
             for (i = 0; i < 6; i++) {
                 ((s16 *) stats->unkAE)[i] = getStatusResistBonus(DIGIMON_KIND_ENEMY, battleUnit->unk04, (u8) i);
@@ -483,7 +483,7 @@ void func_ov002_0224a27c(u8 unit) {
             for (i = 0; i <= 4; i++) {
                 ((struct BattleStatsSkillsView *) stats)->skills[i].unk2 = 1;
                 if (enemy->skills[i] != 0xFFFF && enemy->skills[i] != -1) {
-                    skill                                                    = func_020a1268(enemy->skills[i]);
+                    skill                                                    = getSkillData(enemy->skills[i]);
                     ((struct BattleStatsSkillsView *) stats)->skills[i].id   = enemy->skills[i];
                     ((struct BattleStatsSkillsView *) stats)->skills[i].unk2 = 0;
                     ((struct BattleStatsSkillsView *) stats)->skills[i].unk4 = skill->range.bytes[3];
@@ -520,7 +520,7 @@ void func_ov002_0224a27c(u8 unit) {
             stats->statParts[2][0] += getSpiritBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
             stats->statParts[3][0] = linkDigimon->speed;
             stats->statParts[3][0] += getSpeedBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
-            value = func_02081014(1);
+            value = getLinkBattleOption(1);
             if (value >= 1) {
                 if (value == 1) {
                     factor = 0x5A;
@@ -547,20 +547,20 @@ void func_ov002_0224a27c(u8 unit) {
             stats->statParts[4][0] = 0;
             stats->statParts[4][0] += getHitRateBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
             stats->statParts[5][0] = linkDigimon->unk50;
-            stats->statParts[5][0] += func_020802bc(DIGIMON_KIND_LINK, battleUnit->unk04);
+            stats->statParts[5][0] += getDodgeRateBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
             stats->unkBA              = linkDigimon->unk70;
-            stats->unk06[1]           = func_02080220(DIGIMON_KIND_LINK, battleUnit->unk04);
+            stats->unk06[1]           = getCriticalRateBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
             *(s16 *) &stats->unk06[2] = getSkillDamageBonus(DIGIMON_KIND_LINK, battleUnit->unk04);
             for (i = 1; i < 8; i++) {
                 (&stats->statParts[5])[i][0] = ((s16 *) &linkDigimon->history.unk50)[i];
-                (&stats->statParts[5])[i][0] += func_02080008(DIGIMON_KIND_LINK, battleUnit->unk04, (u8) i);
+                (&stats->statParts[5])[i][0] += getSkillElementResistBonus(DIGIMON_KIND_LINK, battleUnit->unk04, (u8) i);
             }
             for (i = 0; i < 6; i++) {
                 ((s16 *) stats->unkAE)[i] = getStatusResistBonus(DIGIMON_KIND_LINK, battleUnit->unk04, (u8) i);
             }
             linkCount = 0;
             for (i = 0; i < 7; i++) {
-                skill = func_020a1268(linkDigimon->skills[i]);
+                skill = getSkillData(linkDigimon->skills[i]);
                 if (skill == NULL) {
                     continue;
                 }
@@ -603,13 +603,13 @@ void func_ov002_0224a27c(u8 unit) {
             stats->unkBC = linkDigimon->unk72;
         }
     }
-    func_ov002_02246520((s8) unit, 0);
-    func_ov002_02246520((s8) unit, 0);
+    updateUnitPanelStatus((s8) unit, 0);
+    updateUnitPanelStatus((s8) unit, 0);
 }
 
 /* Gives each unit a turn interval from its speed: 200000 over its speed, or
  * stretched between the slowest and fastest units when they are far apart. */
-void func_ov002_0224a0c8(s32 reset) {
+void updateTurnIntervals(s32 reset) {
     s32 i;
     struct BattleUnit *unit;
     struct BattleStats *stats;
@@ -682,7 +682,7 @@ void func_ov002_0224a0c8(s32 reset) {
 /* Picks the unit whose next turn is earliest among the battle's units,
  * skipping empty places and enemies with no HP, and gives it the turn and the
  * next time it plays. A link battle can put the enemies' units first. */
-void func_ov002_02249f64(struct Turn *turn) {
+void selectNextTurn(struct Turn *turn) {
     s8 order[BATTLE_UNIT_COUNT];
     s32 i;
     s32 bestUnit;
@@ -748,13 +748,13 @@ void rebuildTurnOrder(struct BattleTask *task) {
             turn  = BATTLE->turns;
         }
     }
-    func_ov002_0224a0c8(0);
+    updateTurnIntervals(0);
     index = task->turn + 1;
     if (index >= TURN_COUNT) {
         index = 0;
     }
     for (i = 1; i < TURN_COUNT; i++) {
-        func_ov002_02249f64(&BATTLE->turns[index]);
+        selectNextTurn(&BATTLE->turns[index]);
         index++;
         if (index >= TURN_COUNT) {
             index = 0;
@@ -770,10 +770,10 @@ void setBattleDispSelect(enum GXDispSelect sel) {
 
 /* Picks one of the three setups of the sub screen's BG3 (subBg3Setup) and sets
  * unk4533. */
-void func_ov002_02249e10(s8 value, s8 subBg3Setup) {
+void setBattleSubBg3Setup(s8 value, s8 subBg3Setup) {
     BATTLE->unk4533     = value;
     BATTLE->subBg3Setup = subBg3Setup;
-    addVBlankCallback(&func_ov002_0224bca8);
+    addVBlankCallback(&applySubBg3Setup);
 }
 
 /* Sets the main screen's blending. */
@@ -813,7 +813,7 @@ void disableBattleSubBlend(void) {
 
 /* Sets up the battle map's four sub screen backgrounds, the fourth being the
  * sub screen's affine BG3 with its rotation, center and blend. */
-void func_ov002_02249a2c(void) {
+void setupBattleSubBgs(void) {
     struct ScreenCopy copy;
     struct VramCopy transfer;
     s32 i;
@@ -823,7 +823,7 @@ void func_ov002_02249a2c(void) {
 
     color = 0;
     for (i = 0; i < 4; i++) {
-        func_02086758((u8) i, 0, 0, 0x20, 0x20, 0);
+        clearSubBgRect((u8) i, 0, 0, 0x20, 0x20, 0);
         bg = &BATTLE->bg[i];
         if (i < 3) {
             loadBattleBgGraphics(data_ov002_02258a98[i], &bg->gfx);
@@ -831,7 +831,7 @@ void func_ov002_02249a2c(void) {
             paletteSize = getPaletteSize((s32) bg->gfx.paletteFile, bg->gfx.palette) >> 1;
             loadSubPalette((u16) color, (u16) paletteSize, (s32) bg->gfx.palette->pRawData);
         } else {
-            if (func_02080f0c() == 0) {
+            if (getEncounterBattleMode() == 0) {
                 loadBattleBgGraphics(0xB1, &bg->gfx);
             } else {
                 loadBattleBgGraphics(0x31, &bg->gfx);
@@ -866,27 +866,27 @@ void func_ov002_02249a2c(void) {
         color = (u16) (color + paletteSize);
     }
     setSubBgPriorities(1, 2, 3, 0);
-    func_ov002_02249e10(3, 1);
+    setBattleSubBg3Setup(3, 1);
 }
 
 /* Clears the battle's sub screen backgrounds and panels, then marks the
  * enemies whose sprites are shown and releases the battle's sprite blocks and
  * fonts. */
-void func_ov002_022498ec(void) {
+void cleanupBattleSubScreen(void) {
     struct SpriteSlot *slot;
     s32 i;
     s32 handle;
 
     for (i = 0; i < 4; i++) {
         if (i >= 2) {
-            func_02085710((u8) i, BATTLE->bg[i].unk218);
+            popSubVramToMark((u8) i, BATTLE->bg[i].unk218);
         }
-        func_02086758((u8) i, 0, 0, 0x20, 0x20, 0);
+        clearSubBgRect((u8) i, 0, 0, 0x20, 0x20, 0);
     }
     for (i = 4; i >= 0; i--) {
         closeUnitPanel((u8) i);
     }
-    func_ov002_02245688();
+    clearBattlePanelSprites();
     BATTLE->unk676B[1] = 0;
     for (i = 0; i < 5; i++) {
         slot = findSpriteSlot(0x90 + i);
@@ -897,40 +897,40 @@ void func_ov002_022498ec(void) {
     for (handle = 0x80; handle < 0xA8; handle++) {
         releaseSlotSprite(handle);
     }
-    func_020a982c(5);
-    func_020a982c(6);
-    func_020a982c(7);
-    func_020a982c(8);
-    func_020a982c(9);
-    func_020a982c(10);
-    func_020a982c(11);
+    releaseSubGfxSlot(5);
+    releaseSubGfxSlot(6);
+    releaseSubGfxSlot(7);
+    releaseSubGfxSlot(8);
+    releaseSubGfxSlot(9);
+    releaseSubGfxSlot(10);
+    releaseSubGfxSlot(11);
     BATTLE->unk4568[0xB] = 2;
 }
 
 /* Sets up the battle map's four sub screen backgrounds: their fonts, graphics,
  * characters, palettes and screen areas. */
-void func_ov002_022496b8(void) {
+void setupBattleEndSubBgs(void) {
     struct ScreenCopy copy;
     s32 i;
     u32 color;
     u32 colors;
     struct BattleBg *bg;
 
-    func_020a9ae0(2, 5, 0xC);
-    func_020a9ae0(1, 6, 0xE);
-    func_020a9ae0(4, 7, 0xE);
-    func_020a9ae0(5, 8, 0xE);
-    func_020a9ae0(1, 9, 0x10);
-    func_020a9ae0(4, 0xA, 0x10);
-    func_020a9ae0(5, 0xB, 0x10);
+    loadSubFontEntry(2, 5, 0xC);
+    loadSubFontEntry(1, 6, 0xE);
+    loadSubFontEntry(4, 7, 0xE);
+    loadSubFontEntry(5, 8, 0xE);
+    loadSubFontEntry(1, 9, 0x10);
+    loadSubFontEntry(4, 0xA, 0x10);
+    loadSubFontEntry(5, 0xB, 0x10);
     color = 0;
     for (i = 0; i < 4; i++) {
-        func_02086758((u8) i, 0, 0, 0x20, 0x20, 0);
+        clearSubBgRect((u8) i, 0, 0, 0x20, 0x20, 0);
         bg = &BATTLE->bg[i];
         if (i <= 2) {
             loadBattleBgGraphics(data_ov002_02258ab8[i], &bg->gfx);
         } else {
-            loadBattleBgGraphics(data_ov002_02259d34[func_02080eb4()], &bg->gfx);
+            loadBattleBgGraphics(data_ov002_02259d34[getBattleBgId()], &bg->gfx);
         }
         bg->unk218 = loadSubBgChars((u8) i, -1, bg->gfx.chars);
         colors     = getPaletteSize((s32) bg->gfx.paletteFile, bg->gfx.palette) >> 1;
@@ -957,7 +957,7 @@ void func_ov002_022496b8(void) {
 /* Places the five battle units' panels and sprites and the enemies' sprites,
  * marks the enemies shown in the battle's bit mask, and puts the bottom
  * screen's sprites in place. */
-void func_ov002_02249424(void) {
+void setupBattleEndUnitSprites(void) {
     s32 i;
     s32 j;
     u8 bit;
@@ -965,9 +965,9 @@ void func_ov002_02249424(void) {
     struct BattleUnit *unit;
     s32 handle;
 
-    func_ov002_02245730();
+    initBattlePanelDisplay();
     for (i = 0; i < 5; i++) {
-        func_ov002_022468c4((u8) i, data_ov002_02258b3c[i][0], data_ov002_02258b3c[i][1]);
+        setupBattlePanel((u8) i, data_ov002_02258b3c[i][0], data_ov002_02258b3c[i][1]);
     }
     queueSlotSprite(0x11D, 8, 0x80, 0xF, 0, 0x80);
     showSlotSprite(0x80);
@@ -985,11 +985,11 @@ void func_ov002_02249424(void) {
         }
         if (BATTLE->unk676B[1] & (1 << bit)) {
             handle = i + 0x8A;
-            queueSlotSprite(func_020a31b0(unit->stats.id), (s16) (data_ov002_02258b50[slot][0] - 8),
+            queueSlotSprite(getSpeciesUnkE(unit->stats.id), (s16) (data_ov002_02258b50[slot][0] - 8),
                             data_ov002_02258b50[slot][1], (u16) (i - FIRST_ENEMY_UNIT), 0, handle);
             showSlotSprite(handle);
             if ((i - FIRST_ENEMY_UNIT) & 1) {
-                func_0207c8b8(handle, 1);
+                setSlotSpriteUnk29(handle, 1);
             }
         }
         bit++;
@@ -1009,7 +1009,7 @@ void func_ov002_02249424(void) {
  * frame: the scroll speed and ping-pong in states 0, the stylus and pad's
  * speeds in state 1, a countdown back to state 3 in state 2 and a stop in
  * state 3, then the map's scroll and the backgrounds' offsets. */
-void func_ov002_02249080(void) {
+void updateBattleAutoScroll(void) {
     union Fixed16 nextX;
     union Fixed16 nextY;
     union Fixed16 dx;
@@ -1077,7 +1077,7 @@ void func_ov002_02249080(void) {
     } else {
         dy.value = *(s32 *) (BATTLE->unk4568 + 4);
     }
-    func_ov002_0222b240(dx, dy);
+    scrollMapBy(dx, dy);
     if (BATTLE->unk4568[0xA] == 1) {
         setMainBgOffset(0, (s16) (BATTLE_MAP_SCROLL.x[0].part.whole - dx.part.whole),
                         (s16) (BATTLE_MAP_SCROLL.y[0].part.whole - dy.part.whole));
@@ -1097,7 +1097,7 @@ void func_ov002_02249080(void) {
  * the battle opens and closes their panels. match depends on the declaration
  * order of the locals and the Fixed16 offsets, the separate loop counter j and
  * u8 slot, and the order of the enemy copy's fields. */
-void func_ov002_022480ac(void) {
+void updateBattlePanelAnimation(void) {
     s32 allyState;
     s32 spareState;
     s32 enemyState;
@@ -1133,8 +1133,8 @@ void func_ov002_022480ac(void) {
     mainBg  = &BATTLE->unk0CC4;
     spareBg = &BATTLE->unk0EE0;
     if (BATTLE->unk45A4[1] == 2 && BATTLE->unk45A4[3] == 0) {
-        func_0208577c(1, mainBg->unk218);
-        func_020867fc(1, 0, 0, 0x20, 0x20, 0);
+        popMainVramToMark(1, mainBg->unk218);
+        clearMainBgRect(1, 0, 0, 0x20, 0x20, 0);
         BATTLE->unk45A4[1] = 0;
         BATTLE->unk45A4[0] = 0;
         return;
@@ -1269,7 +1269,7 @@ void func_ov002_022480ac(void) {
                         break;
                     }
                 }
-                func_0207debc(unit->unk00);
+                bindUnitPanel(unit->unk00);
                 {
                     s16 y;
 
@@ -1278,13 +1278,13 @@ void func_ov002_022480ac(void) {
                     } else {
                         y = data_ov002_02258c2c[slot][1];
                     }
-                    func_0207d990(unit->unk00, data_ov002_02258c2c[slot][0], y);
+                    showUnitPanelAt(unit->unk00, data_ov002_02258c2c[slot][0], y);
                 }
-                func_0207d5c4(0, unit->unk00, dx0, dy0, 7, 0);
+                startUnitPanelMove(0, unit->unk00, dx0, dy0, 7, 0);
                 if (BATTLE->unk45A4[2] == 0 || BATTLE->unk45A4[2] == 5 || BATTLE->unk45A4[2] == 6 || BATTLE->unk45A4[2] == 2) {
-                    func_0207d524(unitIndex, 1);
+                    applyUnitPanelPriority(unitIndex, 1);
                 } else {
-                    func_0207d524(unitIndex, 0);
+                    applyUnitPanelPriority(unitIndex, 0);
                 }
             }
         }
@@ -1300,8 +1300,8 @@ void func_ov002_022480ac(void) {
                 if (findUnitPanel(unitIndex) == -1) {
                     continue;
                 }
-                func_0207d5c4(0, unitIndex, dx1, dy1, 7, 0);
-                func_0207d524(unitIndex, 1);
+                startUnitPanelMove(0, unitIndex, dx1, dy1, 7, 0);
+                applyUnitPanelPriority(unitIndex, 1);
             }
         }
         if (allyState == 2 && BATTLE->unk45A4[3] == 0xF) {
@@ -1316,7 +1316,7 @@ void func_ov002_022480ac(void) {
                 if (findUnitPanel(unitIndex) == -1) {
                     continue;
                 }
-                func_0207d5c4(0, unitIndex, dx2, dy2, 7, 0);
+                startUnitPanelMove(0, unitIndex, dx2, dy2, 7, 0);
             }
         }
         if (allyState == 2 && BATTLE->unk45A4[3] == 7) {
@@ -1331,10 +1331,10 @@ void func_ov002_022480ac(void) {
                 if (findUnitPanel(unitIndex) == -1) {
                     continue;
                 }
-                func_0207d5c4(1, unitIndex, dx3, dy3, 7, 1);
+                startUnitPanelMove(1, unitIndex, dx3, dy3, 7, 1);
             }
         }
-        func_020867fc(1, 0, 9, 0x20, 0xF, 0);
+        clearMainBgRect(1, 0, 9, 0x20, 0xF, 0);
         rows = (s8) BATTLE->unk45A4[3];
         if (allyState == 1) {
             if (BATTLE->unk45A4[3] > 0xE) {
@@ -1386,10 +1386,10 @@ void func_ov002_022480ac(void) {
                         break;
                     }
                 }
-                func_0207debc(unit->unk00);
-                func_0207d990(unit->unk00, data_ov002_02258c2c[slot][0], data_ov002_02258c2c[slot][1]);
-                func_0207d5c4(0, unit->unk00, dx4, dy4, 7, 0);
-                func_0207d524(unitIndex, 1);
+                bindUnitPanel(unit->unk00);
+                showUnitPanelAt(unit->unk00, data_ov002_02258c2c[slot][0], data_ov002_02258c2c[slot][1]);
+                startUnitPanelMove(0, unit->unk00, dx4, dy4, 7, 0);
+                applyUnitPanelPriority(unitIndex, 1);
             }
         }
         if (spareState == 2 && BATTLE->unk45A4[3] == 0xF) {
@@ -1404,7 +1404,7 @@ void func_ov002_022480ac(void) {
                 if (findUnitPanel(unitIndex) == -1) {
                     continue;
                 }
-                func_0207d5c4(1, unitIndex, dx5, dy5, 7, 0);
+                startUnitPanelMove(1, unitIndex, dx5, dy5, 7, 0);
             }
         }
         if (allyState == 1) {
@@ -1456,13 +1456,13 @@ void func_ov002_022480ac(void) {
                         break;
                     }
                 }
-                func_0207debc(unit->unk00);
-                func_0207d990(unit->unk00, data_ov002_02258c2c[slot + 5][0], data_ov002_02258c2c[slot + 5][1]);
-                func_0207d5c4(0, unit->unk00, dx6, dy6, 6, 1);
+                bindUnitPanel(unit->unk00);
+                showUnitPanelAt(unit->unk00, data_ov002_02258c2c[slot + 5][0], data_ov002_02258c2c[slot + 5][1]);
+                startUnitPanelMove(0, unit->unk00, dx6, dy6, 6, 1);
                 if (BATTLE->unk45A4[2] == 4) {
-                    func_0207d524(unitIndex, 1);
+                    applyUnitPanelPriority(unitIndex, 1);
                 } else {
-                    func_0207d524(unitIndex, 0);
+                    applyUnitPanelPriority(unitIndex, 0);
                 }
             }
         }
@@ -1478,10 +1478,10 @@ void func_ov002_022480ac(void) {
                 if (findUnitPanel(unitIndex) == -1) {
                     continue;
                 }
-                func_0207d5c4(1, unitIndex, dx7, dy7, 6, 0);
+                startUnitPanelMove(1, unitIndex, dx7, dy7, 6, 0);
             }
         }
-        func_020867fc(1, 0, 0, 0x20, 7, 0);
+        clearMainBgRect(1, 0, 0, 0x20, 7, 0);
         rows = (s8) BATTLE->unk45A4[3];
         if (enemyState == 1) {
             if (rows >= 8) {
@@ -1524,7 +1524,7 @@ void func_ov002_022480ac(void) {
         if (BATTLE->unk45A4[2] == 2 && BATTLE->unk45A4[3] <= 8) {
             BATTLE->unk45A4[3] = 7;
             BATTLE->unk45A4[1] = 0;
-            func_0208577c(1, spareBg->unk218);
+            popMainVramToMark(1, spareBg->unk218);
             BATTLE->unk45A4[0] &= ~2;
         }
     }
@@ -1533,7 +1533,7 @@ void func_ov002_022480ac(void) {
 /* Shows a number with sprite digits starting at (x, y), and returns the sprite
  * handle of its block: four or fewer digits on the first sprite, or the big
  * value's sprite from the tables at 10000 and over. */
-u16 func_ov002_02247e1c(s16 value, s16 x, s16 y, s32 flag) {
+u16 showSpriteNumber(s16 value, s16 x, s16 y, s32 flag) {
     u8 digits[4];
     s32 digitCount;
     s32 i;
@@ -1595,7 +1595,7 @@ u16 func_ov002_02247e1c(s16 value, s16 x, s16 y, s32 flag) {
                 showSlotSprite(slot);
                 setSlotSpriteAnimation(slot, digit[-1]);
                 setSlotSpritePriority(slot, 0);
-                func_0207c8b8(slot, 10);
+                setSlotSpriteUnk29(slot, 10);
                 x    = x + 10;
                 slot = (u16) (slot + 1);
                 digit--;
@@ -1605,7 +1605,7 @@ u16 func_ov002_02247e1c(s16 value, s16 x, s16 y, s32 flag) {
         queueSlotSprite(data_ov002_02258e6c[value - 10000], x, y, data_ov002_02258efc[value - 10000], 0, handle);
         showSlotSprite(handle);
         if (data_ov002_02258eb4[value - 10000] >= 0) {
-            func_ov002_02247b34(data_ov002_02258eb4[value - 10000], 0);
+            queueDelayedSound(data_ov002_02258eb4[value - 10000], 0);
         }
     }
     return handle;
@@ -1625,18 +1625,18 @@ void copyWindowLayout(struct WindowLayout *layout, struct TextWindow *window) {
 
 /* Shows a battle message: the skill's name for kind 0x14, else the expanded
  * text of kind, in the first window with sprite 0x122 or 0x123. */
-void func_ov002_02247c5c(u8 kind, u16 id) {
+void showBattleMessage(u8 kind, u16 id) {
     void *text;
     struct TextWindow *window;
     u16 sprite;
 
     setMainBgOffset(1, 0, 0);
-    func_020867fc(1, 0, 2, 0x20, 4, 0);
+    clearMainBgRect(1, 0, 2, 0x20, 4, 0);
     if (kind == 0x14) {
         text = getSkillName((s16) id);
     } else {
         loadTextBank(7);
-        text = func_0209e344(func_0209d6f8(kind));
+        text = expandText(getTextBankText(kind));
     }
     window = &BATTLE->windows[0];
     freeWindowImage(window);
@@ -1648,9 +1648,9 @@ void func_ov002_02247c5c(u8 kind, u16 id) {
     window->unk1C  = (void *) -1;
     window->unk20  = (void *) -1;
     window->flags  = 0x84;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5d1c(9, 2, window);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowImage(9, 2, window);
     if (kind <= 8 || kind == 0x13) {
         sprite = 0x123;
     } else {
@@ -1663,8 +1663,8 @@ void func_ov002_02247c5c(u8 kind, u16 id) {
 }
 
 /* Closes the message window. */
-void func_ov002_02247bf4(void) {
-    func_020867fc(1, 0, 2, 0x20, 4, 0);
+void closeBattleMessage(void) {
+    clearMainBgRect(1, 0, 2, 0x20, 4, 0);
     freeWindowImage(&BATTLE->windows[0]);
     releaseSlotSprite(0x2A);
     BATTLE->unk4B91 = 0;
@@ -1672,7 +1672,7 @@ void func_ov002_02247bf4(void) {
 
 /* Counts down the delayed values and hands each to playSound once its
  * frames have run out. */
-void func_ov002_02247b94(void) {
+void updateDelayedSounds(void) {
     s32 i;
     struct DelayedValue *delayed;
 
@@ -1692,7 +1692,7 @@ void func_ov002_02247b94(void) {
 
 /* Queues a value for playSound in so many frames; FALSE when the queue is
  * full. */
-BOOL func_ov002_02247b34(s16 value, s16 frames) {
+BOOL queueDelayedSound(s16 value, s16 frames) {
     s32 i;
     struct DelayedValue *delayed;
 
@@ -1710,7 +1710,7 @@ BOOL func_ov002_02247b34(s16 value, s16 frames) {
 
 /* Updates the panels: marks their units changed, moves them, redraws their
  * numbers and texts, and closes them when their movement ends. */
-void func_ov002_02247744(void) {
+void updateDisplayedUnitPanels(void) {
     s32 i;
     struct UnitPanel *panel;
     s32 offset;
@@ -1791,19 +1791,20 @@ void func_ov002_02247744(void) {
                     }
                 }
                 if (!(panel->flags & UNIT_PANEL_SKIP_DRAW)) {
-                    func_020a4ad4(&panel->numbers[0], panel->numberPos0.x.part.whole, panel->numberPos0.y.part.whole);
+                    setNumberPosition(&panel->numbers[0], panel->numberPos0.x.part.whole, panel->numberPos0.y.part.whole);
                     if (panel->unit <= 5) {
-                        func_020a4ad4(&panel->numbers[1], panel->numberPos1.x.part.whole, panel->numberPos1.y.part.whole);
+                        setNumberPosition(&panel->numbers[1], panel->numberPos1.x.part.whole, panel->numberPos1.y.part.whole);
                     }
                     if (!(panel->flags & UNIT_PANEL_TEXT_AFTER_MOVE)) {
-                        func_0209d9a8(panel->unk8, panel->unk210.x, panel->unk210.y);
+                        setSpriteTextPosition(panel->unk8, panel->unk210.x, panel->unk210.y);
                     }
                     if (i == 0 && panel->unit <= 5) {
-                        func_020a58c0(&panel->unkC[0], panel->unk1D8.x.part.whole, panel->unk1D8.y.part.whole);
-                        func_020a58c0(&panel->unkC[0x28], panel->unk1E8.x.part.whole, panel->unk1E8.y.part.whole);
+                        repositionTextCanvasSprites(&panel->unkC[0], panel->unk1D8.x.part.whole, panel->unk1D8.y.part.whole);
+                        repositionTextCanvasSprites(&panel->unkC[0x28], panel->unk1E8.x.part.whole,
+                                                    panel->unk1E8.y.part.whole);
                     }
                     if (i == 0 && !(panel->flags & UNIT_PANEL_TEXT_AFTER_MOVE)) {
-                        func_020a58c0(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
+                        repositionTextCanvasSprites(&panel->text, panel->textPos.x.part.whole, panel->textPos.y.part.whole);
                     }
                 } else {
                     panel->flags &= ~UNIT_PANEL_SKIP_DRAW;
@@ -1815,7 +1816,7 @@ void func_ov002_02247744(void) {
 
 /* Sets up the panels: the first panel's three text windows and the five after
  * it their two numbers each. */
-void func_ov002_022474e0(void) {
+void initDisplayedUnitPanels(void) {
     s32 i;
     struct UnitPanel *panel;
     s32 offset;
@@ -1845,11 +1846,11 @@ void func_ov002_022474e0(void) {
             number->unk14   = 0;
             number->unk16   = 0;
             /* match depends on keeping the redundant range test: it picks
-             * func_020a5134 for the first panel and func_020a503c for the rest. */
+             * initNumberSprite for the first panel and initNumberSpriteAlt for the rest. */
             if (i == 0 || i >= 6) {
-                func_020a5134(number);
+                initNumberSprite(number);
             } else {
-                func_020a503c(number);
+                initNumberSpriteAlt(number);
             }
             number          = &panel->numbers[1];
             number->unk00   = 1;
@@ -1864,13 +1865,13 @@ void func_ov002_022474e0(void) {
             number->unk14   = 0;
             number->unk16   = 0;
             if (i == 0 || i >= 6) {
-                func_020a5134(number);
+                initNumberSprite(number);
             } else {
-                func_020a503c(number);
+                initNumberSpriteAlt(number);
             }
         }
         if (i == 0) {
-            font         = func_020a97c8(4);
+            font         = getMainCharGfxSlot(4);
             text         = (struct TextWindow *) panel->unkC;
             text->unk4   = 4;
             text->unk6   = 0;
@@ -1883,7 +1884,7 @@ void func_ov002_022474e0(void) {
             text->unk24  = 0;
             text->unk26  = 0;
             text->flags  = 2;
-            func_020a6b10(text);
+            initTextCanvas(text);
             text         = (struct TextWindow *) &panel->unkC[0x28];
             text->unk4   = 4;
             text->unk6   = 0;
@@ -1896,8 +1897,8 @@ void func_ov002_022474e0(void) {
             text->unk24  = 0;
             text->unk26  = 0;
             text->flags  = 2;
-            func_020a6b10(text);
-            font         = func_020a97c8(5);
+            initTextCanvas(text);
+            font         = getMainCharGfxSlot(5);
             text         = &panel->text;
             text->unk4   = 4;
             text->unk6   = 0;
@@ -1910,14 +1911,14 @@ void func_ov002_022474e0(void) {
             text->unk24  = 0;
             text->unk26  = 0;
             text->flags  = 2;
-            func_020a6b10(text);
+            initTextCanvas(text);
         }
         offset += sizeof(struct UnitPanel);
     }
 }
 
 /* Frees the panels' numbers and text windows. */
-void func_ov002_0224745c(void) {
+void freeDisplayedUnitPanels(void) {
     s32 i;
     struct UnitPanel *panel;
     s32 offset;
@@ -1930,8 +1931,8 @@ void func_ov002_0224745c(void) {
             panel = (struct UnitPanel *) ((u8 *) data_ov002_0225a9e8 + (offset - sizeof(struct UnitPanel)));
         }
         if (i > 0) {
-            func_020a4c9c(&panel->numbers[0]);
-            func_020a4c9c(&panel->numbers[1]);
+            freeNumberTiles(&panel->numbers[0]);
+            freeNumberTiles(&panel->numbers[1]);
         }
         if (i == 0) {
             freeWindowImage(&panel->unkC[0]);
@@ -1973,16 +1974,16 @@ void refreshFirstUnitPanel(void) {
     panel                   = &data_ov002_0225a7c8;
     status                  = getUnitStatus(panel->unit);
     panel->numbers[0].value = status->shown0;
-    func_020a4980(&panel->numbers[0]);
+    redrawNumberSprites(&panel->numbers[0]);
     if (panel->unit <= 5) {
         panel->numbers[1].value = status->shown1;
-        func_020a4980(&panel->numbers[1]);
+        redrawNumberSprites(&panel->numbers[1]);
     }
     panel->flags |= 0x10;
     if (panel->unit <= 5) {
         icon = ((struct Digimon *) getDigimon(status->unk14))->unk1A;
     } else if (isLocalBattle()) {
-        icon = (func_020a14e8(status->unk14))->unk03;
+        icon = (getEnemyData(status->unk14))->unk03;
     } else {
         icon = ((struct Digimon *) findLinkPartyDigimon(status->unk14))->unk1A;
     }
@@ -2002,16 +2003,16 @@ void refreshUnitPanel(s32 index) {
     panel                   = &data_ov002_0225a9e8[index];
     status                  = getUnitStatus(panel->unit);
     panel->numbers[0].value = status->shown0;
-    func_020a4980(&panel->numbers[0]);
+    redrawNumberSprites(&panel->numbers[0]);
     if (panel->unit <= 5) {
         panel->numbers[1].value = status->shown1;
-        func_020a4980(&panel->numbers[1]);
+        redrawNumberSprites(&panel->numbers[1]);
     }
     panel->flags |= 0x10;
     if (panel->unit <= 5) {
         icon = ((struct Digimon *) getDigimon(status->unk14))->unk1A;
     } else if (isLocalBattle()) {
-        icon = (func_020a14e8(status->unk14))->unk03;
+        icon = (getEnemyData(status->unk14))->unk03;
     } else {
         icon = ((struct Digimon *) findLinkPartyDigimon(status->unk14))->unk1A;
     }

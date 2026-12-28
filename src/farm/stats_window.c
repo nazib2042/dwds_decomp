@@ -19,7 +19,7 @@
 /* The task of the stats before and after the day: opens its two windows and
  * draws their statuses, puts the arrows on the stats, and moves to the digimon
  * asked for. */
-void func_ov005_0227c9ac(void) {
+void tickStatsCompareTask(void) {
     struct StatsCompare *compare;
     struct Window *window;
     struct StatusParams status;
@@ -28,7 +28,7 @@ void func_ov005_0227c9ac(void) {
     compare = (struct StatsCompare *) getCurrentTask();
     switch (compare->state) {
         case 0:
-            compare->gfxSlot = func_020aa220(0x3A, -1, compare->palette);
+            compare->gfxSlot = loadMainFontFileSlot(0x3A, -1, compare->palette);
             startMenuDisplaysTask();
             compare->state = 0xC8;
             return;
@@ -39,9 +39,9 @@ void func_ov005_0227c9ac(void) {
             params.unkA   = 0x15;
             params.width  = 0x10;
             params.height = 0x12;
-            /* match depends on the argument 0 to func_02058a24: it lets the
+            /* match depends on the argument 0 to getStatusWindowTileCount: it lets the
              * call share the x constant's r0 with the field stores. */
-            params.unk14          = ((s32(*)(s32)) func_02058a24)(0) + 0x40;
+            params.unk14          = ((s32(*)(s32)) getStatusWindowTileCount)(0) + 0x40;
             params.flags          = 0;
             params.gfxSlot        = compare->gfxSlot;
             params.unk10          = 0;
@@ -49,10 +49,10 @@ void func_ov005_0227c9ac(void) {
             params.unk16          = 0xFFFF;
             params.unk18          = 0xFFFF;
             params.callback       = NULL;
-            compare->beforeWindow = func_020a91c4(&params);
+            compare->beforeWindow = createWindow(&params);
             params.x += 0x10;
             params.unk8          = 0x10;
-            compare->afterWindow = func_020a91c4(&params);
+            compare->afterWindow = createWindow(&params);
 
             window          = getWindow(compare->beforeWindow);
             status.window   = compare->beforeWindow;
@@ -140,9 +140,9 @@ void closeStatsCompare(void) {
 
     compare = findTask(data_021e5cb8);
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     freeStatusWindowSprites(1);
-    func_020587fc(1);
+    closeStatusWindow(1);
     releaseMenuDisplays();
     closeWindowAndClear(&compare->beforeWindow);
     closeWindowAndClear(&compare->afterWindow);
@@ -174,18 +174,18 @@ void showStatsCompare(s32 digimon) {
     compare->digimon = digimon;
     before           = getDigimonBeforeDay(digimon);
     after            = getDigimon(digimon);
-    func_02058590(0, before);
-    func_02058590(1, after);
+    updateStatusWindow(0, before);
+    updateStatusWindow(1, after);
     if (before == NULL || after == NULL) {
-        func_020a8a98(compare->afterWindow, -1, -1, -1, -1, 0xFFFF);
-        func_020a869c(compare->afterWindow, 1, 999, 999);
-        func_020a869c(compare->afterWindow, 2, 999, 999);
-        func_020a869c(compare->afterWindow, 3, 999, 999);
-        func_020a869c(compare->afterWindow, 4, 999, 999);
-        func_020a869c(compare->afterWindow, 5, 999, 999);
-        func_020a869c(compare->afterWindow, 6, 999, 999);
-        func_020a869c(compare->afterWindow, 7, 999, 999);
-        func_020a869c(compare->afterWindow, 8, 999, 999);
+        fillWindowMap24(compare->afterWindow, -1, -1, -1, -1, 0xFFFF);
+        setWindowSpritePosition(compare->afterWindow, 1, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 2, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 3, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 4, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 5, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 6, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 7, 999, 999);
+        setWindowSpritePosition(compare->afterWindow, 8, 999, 999);
         return;
     }
     if (after->attack > before->attack) {

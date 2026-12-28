@@ -26,7 +26,7 @@
 
 /* Whether Digimon meets one of the 47 breeding conditions (0 to 46), with
  * value for the comparisons and other for the family and name ones. */
-BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Digimon *other) {
+BOOL matchesBreedingCondition(s32 condition, s32 value, struct Digimon *digimon, struct Digimon *other) {
     BOOL result;
     s32 i;
 
@@ -253,14 +253,14 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if (func_02099578(-1, digimon) != 0) {
+            if (isParentSpecies(-1, digimon) != 0) {
                 break;
             }
-            if (func_02099578(-1, other) != 0) {
+            if (isParentSpecies(-1, other) != 0) {
                 break;
             }
-            if (func_02099578(digimon->parents[0].species, other) != 0 ||
-                func_02099578(digimon->parents[1].species, other) != 0) {
+            if (isParentSpecies(digimon->parents[0].species, other) != 0 ||
+                isParentSpecies(digimon->parents[1].species, other) != 0) {
                 result = 1;
             }
             break;
@@ -268,16 +268,16 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if (func_02099534(-1, digimon) != 0) {
+            if (isGrandparentSpecies(-1, digimon) != 0) {
                 break;
             }
-            if (func_02099534(-1, other) != 0) {
+            if (isGrandparentSpecies(-1, other) != 0) {
                 break;
             }
-            if (func_02099534(digimon->grandparents[0].species, other) != 0 ||
-                func_02099534(digimon->grandparents[1].species, other) != 0 ||
-                func_02099534(digimon->grandparents[2].species, other) != 0 ||
-                func_02099534(digimon->grandparents[3].species, other) != 0) {
+            if (isGrandparentSpecies(digimon->grandparents[0].species, other) != 0 ||
+                isGrandparentSpecies(digimon->grandparents[1].species, other) != 0 ||
+                isGrandparentSpecies(digimon->grandparents[2].species, other) != 0 ||
+                isGrandparentSpecies(digimon->grandparents[3].species, other) != 0) {
                 result = 1;
             }
             break;
@@ -285,24 +285,24 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
             if (other == NULL) {
                 break;
             }
-            if (func_02099578(-1, digimon) != 0) {
+            if (isParentSpecies(-1, digimon) != 0) {
                 break;
             }
-            if (func_02099534(-1, digimon) != 0) {
+            if (isGrandparentSpecies(-1, digimon) != 0) {
                 break;
             }
-            if (func_02099578(-1, other) != 0) {
+            if (isParentSpecies(-1, other) != 0) {
                 break;
             }
-            if (func_02099534(-1, other) != 0) {
+            if (isGrandparentSpecies(-1, other) != 0) {
                 break;
             }
-            if ((func_02099578(digimon->parents[0].species, other) != 0 ||
-                 func_02099578(digimon->parents[1].species, other) != 0) &&
-                (func_02099534(digimon->grandparents[0].species, other) != 0 ||
-                 func_02099534(digimon->grandparents[1].species, other) != 0 ||
-                 func_02099534(digimon->grandparents[2].species, other) != 0 ||
-                 func_02099534(digimon->grandparents[3].species, other) != 0)) {
+            if ((isParentSpecies(digimon->parents[0].species, other) != 0 ||
+                 isParentSpecies(digimon->parents[1].species, other) != 0) &&
+                (isGrandparentSpecies(digimon->grandparents[0].species, other) != 0 ||
+                 isGrandparentSpecies(digimon->grandparents[1].species, other) != 0 ||
+                 isGrandparentSpecies(digimon->grandparents[2].species, other) != 0 ||
+                 isGrandparentSpecies(digimon->grandparents[3].species, other) != 0)) {
                 result = 1;
             }
             break;
@@ -352,7 +352,7 @@ BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Dig
 }
 
 /* Returns whether a species is one of a Digimon's parents. */
-BOOL func_02099578(s32 species, struct Digimon *digimon) {
+BOOL isParentSpecies(s32 species, struct Digimon *digimon) {
     if (species == digimon->parents[0].species || species == digimon->parents[1].species) {
         return TRUE;
     }
@@ -360,7 +360,7 @@ BOOL func_02099578(s32 species, struct Digimon *digimon) {
 }
 
 /* Returns whether a species is one of a Digimon's grandparents. */
-BOOL func_02099534(s32 species, struct Digimon *digimon) {
+BOOL isGrandparentSpecies(s32 species, struct Digimon *digimon) {
     if (species == digimon->grandparents[0].species || species == digimon->grandparents[1].species ||
         species == digimon->grandparents[2].species || species == digimon->grandparents[3].species) {
         return TRUE;
@@ -370,16 +370,16 @@ BOOL func_02099534(s32 species, struct Digimon *digimon) {
 
 /* The egg's size from its two parents' grades: 90 to 110 percent of their
  * sum and visits, times the fixed 0xB2, over 100. */
-s16 func_020994ac(struct Digimon *parentA, struct Digimon *parentB) {
+s16 getEggSize(struct Digimon *parentA, struct Digimon *parentB) {
     s32 total;
 
-    total = func_020993dc(parentA) + func_020993dc(parentB) + data_021e0af8.visits / 10;
+    total = getParentEggGrade(parentA) + getParentEggGrade(parentB) + data_021e0af8.visits / 10;
     return (s16) (total * 0xB2 * (getRandom(0x15) + 0x5A) / 100);
 }
 
 /* Grades a parent for its egg's size, 7 to 21: 1 to 3 points for each of its
  * max HP, max MP, attack, defense, spirit and speed, and unk70. */
-s32 func_020993dc(struct Digimon *digimon) {
+s32 getParentEggGrade(struct Digimon *digimon) {
     s32 grade = 0;
 
     if (digimon->maxHp >= 1200) {
@@ -436,10 +436,10 @@ s32 func_020993dc(struct Digimon *digimon) {
 
 /* Shows a Digimon of the other DS in the farm's panel pages, as the Digimon
  * of id -2. */
-void func_020993a4(s32 id, s32 unk2D, s32 unk30) {
+void showOtherDsDigimonInFarm(s32 id, s32 unk2D, s32 unk30) {
     /* declared an s32 in farm/data.h */
-    data_ov005_022a1d14 = (s32) func_0209a5d8(id);
-    func_ov005_02280d24(-2, unk2D, unk30); /* kept at 0x2D and 0x30 of its task */
+    data_ov005_022a1d14 = (s32) getPartnerDigimon(id);
+    openFarmDigimonPanelById(-2, unk2D, unk30); /* kept at 0x2D and 0x30 of its task */
 }
 
 /* Makes an egg of a kind and size from two parents, and records it in the
@@ -457,8 +457,8 @@ s32 createEgg(s8 kind, s16 size, struct Digimon *parentA, u16 *tamerA, struct Di
     egg->eggKind = kind;
     egg->stage   = 0;
     egg->eggSize = size;
-    func_020a2d34(egg, 0x10);
-    func_0209fcb8(egg, parentA, tamerA, parentB, tamerB);
+    setDigimonStatusBits(egg, 0x10);
+    recordEggParents(egg, parentA, tamerA, parentB, tamerB);
     record = &EGG_GALLERY[kind];
     record->count++;
     if (record->count > 99) {
@@ -469,15 +469,15 @@ s32 createEgg(s8 kind, s16 size, struct Digimon *parentA, u16 *tamerA, struct Di
         record->parentA  = parentA->species;
         record->parentB  = parentB->species;
     }
-    func_020b4cf8(egg);
+    addDigimonToFreeFarm(egg);
     return egg->id;
 }
 
 /* Opens the DigiEgg gallery (UI flag 0xF). */
-void func_0209928c(void) {
+void openEggGallery(void) {
     struct EggGallery *gallery;
 
-    gallery        = createTask(func_02098ea0, 0x113);
+    gallery        = createTask(runEggGallery, 0x113);
     gallery->state = 0;
     gallery->wait  = 0;
     data_021da408  = getTaskId(gallery);
@@ -486,7 +486,7 @@ void func_0209928c(void) {
 
 /* The DigiEgg gallery's task: sets up its screen, fades the backgrounds in,
  * runs until the menu closes, fades them out and closes the gallery. */
-void func_02098ea0(void) {
+void runEggGallery(void) {
     struct EggGallery *gallery;
     struct BgGraphics gfx;
 
@@ -499,28 +499,28 @@ void func_02098ea0(void) {
         case 0:
             lockMainPalettes();
             lockSubPalettes();
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             REG_POWCNT1 |= REG_POWCNT1_DSEL_MASK;
-            func_020a3454(4);
-            func_020a3454(2);
-            func_02097d8c();
+            setupDisplayModeScreens(4);
+            setupDisplayModeScreens(2);
+            initFamilyTreeGfx();
             startMainActorTask();
             startSubActorTask();
-            func_020aa340(1, 2);
-            func_020aa308(0, 1);
+            setMainWindowBackgrounds(1, 2);
+            setSubWindowBackgrounds(0, 1);
             gallery->state++;
             break;
         case 1:
-            func_02086df4(100, (s32 *) &gfx);
-            gallery->unk22 = func_02085f34(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
-            gallery->unk24 = func_02085eac(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
-            gallery->unk20 = func_02083ea8(0x22, 0xE, 6, 1, 10000);
-            gallery->unk21 = func_02083e78(2, 0xE, 6, 1, 10000);
+            loadBgGraphicsEntry(100, (s32 *) &gfx);
+            gallery->unk22 = loadMainBgLayer(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+            gallery->unk24 = loadSubBgLayer(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
+            gallery->unk20 = startMainPaletteFlash(0x22, 0xE, 6, 1, 10000);
+            gallery->unk21 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
             gallery->state++;
             break;
         case 2:
-            func_020964ec(5, 9, 0, 0, 3);
+            openEggMenu(5, 9, 0, 0, 3);
             fadeInMainPalette(0, 0x100, 0, 0, 4);
             fadeInMainPalette(0x900, 0x100, 0, 0, 4);
             fadeInMainPalette(0xA00, 0x300, 0, 0, 4);
@@ -541,7 +541,7 @@ void func_02098ea0(void) {
             gallery->state = 500;
             break;
         case 500:
-            if (func_0209585c() == 0) {
+            if (isEggPopupOpen() == 0) {
                 gallery->state = 10000;
             }
             break;
@@ -561,7 +561,7 @@ void func_02098ea0(void) {
             if (isSubPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            func_02098e08();
+            closeEggGallery();
             break;
         default:
             break;
@@ -569,7 +569,7 @@ void func_02098ea0(void) {
 }
 
 /* Returns whether the DigiEgg gallery is open. */
-BOOL func_02098e7c(void) {
+BOOL isEggGalleryOpen(void) {
     if (getUiFlag(0xF) != 0) {
         return TRUE;
     }
@@ -577,13 +577,13 @@ BOOL func_02098e7c(void) {
 }
 
 /* Closes the DigiEgg gallery. */
-void func_02098e08(void) {
+void closeEggGallery(void) {
     struct EggGallery *gallery;
 
     gallery = findTask(data_021da408);
-    func_02097d2c();
-    func_0208577c(3, gallery->unk22);
-    func_02085710(3, gallery->unk24);
+    freeFamilyTreeGfx();
+    popMainVramToMark(3, gallery->unk22);
+    popSubVramToMark(3, gallery->unk24);
     stopMainPaletteEffects(gallery->unk20);
     stopSubPaletteEffects(gallery->unk21);
     deleteMainActors();

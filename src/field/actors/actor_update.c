@@ -20,7 +20,7 @@
 
 /* The task of the main screen's actors: runs each actor's state, updates it,
  * draws its sprite and its extra sprite. */
-void func_020c5a8c(void) {
+void tickMainActors(void) {
     u32 effect = GX_OAM_EFFECT_NONE;
     /* match depends on keeping the VRAM base in a u32 initialized from a
      * local destination pointer: it stays in r11 across the sort call. */
@@ -35,7 +35,7 @@ void func_020c5a8c(void) {
     s16 y;
     u16 character;
 
-    func_020c5490();
+    sortMainActors();
     for (i = 0; i < ACTOR_COUNT; i++) {
         actor = data_021e9d78[i];
         if (!(actor->flags & ACTOR_ACTIVE)) {
@@ -53,7 +53,7 @@ void func_020c5a8c(void) {
                 continue;
             }
         }
-        func_02045304((struct Resource *) actor->updates);
+        tickCaptionResources((struct Resource *) actor->updates);
         if (!(actor->flags & ACTOR_FROZEN)) {
             if (actor->state != -1) {
                 ACTOR_STATE_HANDLERS[actor->state](actor);
@@ -62,9 +62,9 @@ void func_020c5a8c(void) {
             tickActorStand(actor);
         }
         if ((actor->flags & ACTOR_CAMERA) || (actor->flags & ACTOR_MODE) == ACTOR_MODE_LEADER) {
-            func_ov000_02201bc4(actor);
+            placeMainActorOnMap(actor);
         }
-        func_020c659c(actor);
+        moveMainActorToCollision(actor);
         if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
             actor->frameTime++;
         }
@@ -151,7 +151,7 @@ void func_020c5a8c(void) {
 
 /* The task of the sub screen's actors: runs each actor's state, updates it,
  * draws its sprite and its extra sprite. */
-void func_020c5534(void) {
+void tickSubActors(void) {
     u32 effect = GX_OAM_EFFECT_NONE;
     /* match depends on keeping the VRAM base in a u32 initialized from a
      * local destination pointer: it stays in r11 across the sort call. */
@@ -166,7 +166,7 @@ void func_020c5534(void) {
     s16 y;
     u16 character;
 
-    func_020c53f0();
+    sortSubActors();
     for (i = 0; i < ACTOR_COUNT; i++) {
         actor = data_021e9cb8[i];
         if (!(actor->flags & ACTOR_ACTIVE)) {
@@ -184,7 +184,7 @@ void func_020c5534(void) {
                 continue;
             }
         }
-        func_02045304((struct Resource *) actor->updates);
+        tickCaptionResources((struct Resource *) actor->updates);
         if (!(actor->flags & ACTOR_FROZEN)) {
             if (actor->state != -1) {
                 ACTOR_STATE_HANDLERS[actor->state](actor);
@@ -193,9 +193,9 @@ void func_020c5534(void) {
             tickActorStand(actor);
         }
         if ((actor->flags & ACTOR_CAMERA) || (actor->flags & ACTOR_MODE) == ACTOR_MODE_LEADER) {
-            func_ov000_022018e4(actor);
+            placeSubActorOnMap(actor);
         }
-        func_020c6314(actor);
+        moveSubActorToCollision(actor);
         if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
             actor->frameTime++;
         }
@@ -281,7 +281,7 @@ void func_020c5534(void) {
 }
 
 /* Sorts the main screen's actors for drawing: those in use first, by y. */
-void func_020c5490(void) {
+void sortMainActors(void) {
     s16 i;
     s16 j;
     BOOL swap;
@@ -307,7 +307,7 @@ void func_020c5490(void) {
 }
 
 /* Sorts the sub screen's actors for drawing: those in use first, by y. */
-void func_020c53f0(void) {
+void sortSubActors(void) {
     s16 i;
     s16 j;
     BOOL swap;
@@ -336,10 +336,10 @@ void tickActorStand(struct Actor *actor) {
     actor->velX = 0;
     actor->velY = 0;
     if (!(actor->flags & ACTOR_FIXED_FACING)) {
-        func_020c5fe4(actor);
+        stepActorMovement(actor);
     }
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;
@@ -401,10 +401,10 @@ void tickActorLead(struct Actor *actor) {
         moveLeaderByPad(actor);
     }
     if (!(actor->flags & ACTOR_FIXED_FACING)) {
-        func_020c5fe4(actor);
+        stepActorMovement(actor);
     }
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;
@@ -563,7 +563,7 @@ void tickActorFollow(struct Actor *actor) {
         }
     }
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;
@@ -572,7 +572,7 @@ void tickActorFollow(struct Actor *actor) {
 
 /* Starts a main screen actor's mode 0x50: loads its character files and
  * switches it to ACTOR_STATE_ANIMATE. */
-void func_020c4c70(u32 index) {
+void startMainActorAnimate(u32 index) {
     struct Actor *actor = getMainActor(index);
 
     actor->flags &= ~ACTOR_MODE;
@@ -580,7 +580,7 @@ void func_020c4c70(u32 index) {
     actor->graphics  = data_021ebe58[data_02107f34[actor->kind].graphics];
     actor->animFile  = data_021eb4bc[data_02107f36[actor->kind][0]];
     actor->animFrame = actor->animFile->frames;
-    func_ov000_022001c4(index);
+    setMainActorCollision(index);
     actor->state             = ACTOR_STATE_ANIMATE;
     actor->work.follow.actor = actor;
 }

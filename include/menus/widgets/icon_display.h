@@ -7,7 +7,7 @@
 extern struct IconDisplay ICON_DISPLAY;
 
 /* The icon display of ov006's item menu (struct IconDisplay), and the drawing
- * of the item icons' display (func_0204e0c8). */
+ * of the item icons' display (redrawItemMenuPanels). */
 
 /* struct IconDisplay's fields beyond the ones named in engine/data.h. */
 struct IconDisplayView {
@@ -27,9 +27,9 @@ struct IconDisplayView {
     /* 0x1C */ struct WindowImage images[2];
 };
 
-void func_0204e0c8(void);
-void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spriteKind, u16 palette, u16 *text, s16 count);
-void func_0204db64(u16 *text, s16 count);
+void redrawItemMenuPanels(void);
+void openIconDisplay(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spriteKind, u16 palette, u16 *text, s16 count);
+void setIconDisplayText(u16 *text, s16 count);
 void placeIconDisplaySprite(void);
 void closeIconDisplay(void);
 

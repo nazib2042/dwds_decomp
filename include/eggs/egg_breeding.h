@@ -10,7 +10,7 @@
 extern struct LinkRecords data_021e0af8;
 #define EGG_GALLERY ((struct EggRecord *) (&data_021e0af8 + 1))
 
-/* The DigiEgg gallery's task (func_02098ea0), as far as the code in C reads
+/* The DigiEgg gallery's task (runEggGallery), as far as the code in C reads
  * it. */
 struct EggGallery {
     /* 0x00 */ struct Task task;
@@ -18,20 +18,20 @@ struct EggGallery {
     /* 0x1E */ s16 wait;
     /* 0x20 */ s8 unk20; /* freed with stopMainPaletteEffects */
     /* 0x21 */ s8 unk21; /* freed with stopSubPaletteEffects */
-    /* 0x22 */ u16 unk22; /* freed with func_0208577c */
-    /* 0x24 */ u16 unk24; /* freed with func_02085710 */
+    /* 0x22 */ u16 unk22; /* freed with popMainVramToMark */
+    /* 0x24 */ u16 unk24; /* freed with popSubVramToMark */
 };
 
-BOOL func_02099534(s32 species, struct Digimon *digimon);
-BOOL func_02099578(s32 species, struct Digimon *digimon);
-void func_02098e08(void);
-void func_02098ea0(void);
-void func_0209928c(void);
-void func_020993a4(s32 id, s32 unk2D, s32 unk30);
-BOOL func_02098e7c(void);
+BOOL isGrandparentSpecies(s32 species, struct Digimon *digimon);
+BOOL isParentSpecies(s32 species, struct Digimon *digimon);
+void closeEggGallery(void);
+void runEggGallery(void);
+void openEggGallery(void);
+void showOtherDsDigimonInFarm(s32 id, s32 unk2D, s32 unk30);
+BOOL isEggGalleryOpen(void);
 s32 createEgg(s8 kind, s16 size, struct Digimon *parentA, u16 *tamerA, struct Digimon *parentB, u16 *tamerB);
-BOOL func_020995a4(s32 condition, s32 value, struct Digimon *digimon, struct Digimon *other);
-s16 func_020994ac(struct Digimon *parentA, struct Digimon *parentB);
-s32 func_020993dc(struct Digimon *digimon);
+BOOL matchesBreedingCondition(s32 condition, s32 value, struct Digimon *digimon, struct Digimon *other);
+s16 getEggSize(struct Digimon *parentA, struct Digimon *parentB);
+s32 getParentEggGrade(struct Digimon *digimon);
 
 #endif /* EGGS_EGG_BREEDING_H */

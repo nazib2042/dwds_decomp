@@ -8,8 +8,8 @@
 
 void clearSubScreenAndBlending(void);
 void clearMainScreenAndBlending(void);
-void func_ov000_021ffa10(s32 index);
-void func_ov000_021ffca4(s32 index);
-void func_ov000_021fff38(s32 index);
+void clearSubActorCollision(s32 index);
+void clearMainActorCollision(s32 index);
+void setSubActorCollision(s32 index);
 
 #endif /* FIELD_MAP_MAP_CLEAR_H */

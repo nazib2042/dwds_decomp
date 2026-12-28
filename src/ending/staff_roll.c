@@ -33,17 +33,17 @@ s32 isStaffRollDone(void) {
     return TRUE;
 }
 
-/* Starts the staff roll's two picture tasks, func_020c94e4 and func_020c9738,
+/* Starts the staff roll's two picture tasks, runStaffRollFirstPictureTask and runStaffRollSecondPictureTask,
  * the first of which ends the second. */
 s32 startStaffRollPictures(void) {
     s32 id;
     struct StaffRollPictures *first;
     struct StaffRollPictures *second;
 
-    first          = createTask(&func_020c94e4, 0x113);
+    first          = createTask(&runStaffRollFirstPictureTask, 0x113);
     first->state   = 0;
     first->wait    = 0;
-    second         = createTask(&func_020c9738, 0x113);
+    second         = createTask(&runStaffRollSecondPictureTask, 0x113);
     second->state  = 0;
     second->wait   = 0;
     first->otherId = getTaskId(second);
@@ -53,7 +53,7 @@ s32 startStaffRollPictures(void) {
 }
 
 /* Asks the staff roll's picture task id to end. */
-void func_020c9954(s32 id) {
+void requestStaffRollPicturesEnd(s32 id) {
     struct StaffRollPictures *pictures;
 
     pictures        = findTask(id);
@@ -62,9 +62,9 @@ void func_020c9954(s32 id) {
 
 /* The staff roll's second picture task: makes its four scrolling sprites,
  * moves them a frame and frees them when the roll ends. match depends on
- * calling func_0203f840 without a prototype: its two union Fixed16 offsets
+ * calling addMainSpriteOffset without a prototype: its two union Fixed16 offsets
  * are passed by value, as its callers do. */
-void func_020c9738(void) {
+void runStaffRollSecondPictureTask(void) {
     struct StaffRollPictures *pictures;
     struct Sprite *sprite;
     union Fixed16 dx;
@@ -83,13 +83,13 @@ void func_020c9738(void) {
         case 500:
             dx.value = -0x2000;
             dy.value = 0;
-            func_0203f840(pictures->sprites[0], dx, dy);
+            addMainSpriteOffset(pictures->sprites[0], dx, dy);
             dx.value = -0x4000;
-            func_0203f840(pictures->sprites[1], dx, dy);
+            addMainSpriteOffset(pictures->sprites[1], dx, dy);
             dx.value = -0x1000;
-            func_0203f840(pictures->sprites[2], dx, dy);
+            addMainSpriteOffset(pictures->sprites[2], dx, dy);
             dx.value = -0xC00;
-            func_0203f840(pictures->sprites[3], dx, dy);
+            addMainSpriteOffset(pictures->sprites[3], dx, dy);
             for (i = 0; i < 4; i++) {
                 sprite = getMainSprite(pictures->sprites[i]);
                 if (sprite->x < -0x40) {
@@ -109,7 +109,7 @@ void func_020c9738(void) {
 
 /* The staff roll's first picture task: loads the backgrounds and their
  * palette effect, fades them in, waits for the text and closes. */
-void func_020c94e4(void) {
+void runStaffRollFirstPictureTask(void) {
     struct StaffRollPictures *pictures;
     struct BgGraphics gfx;
 
@@ -121,19 +121,19 @@ void func_020c94e4(void) {
     switch (pictures->state) {
         case 0:
             lockMainPalettes();
-            func_020ac1f8();
-            func_020a3454(4);
-            func_02086df4(0xA9, (s32 *) &gfx);
-            pictures->unk28 = func_02085f34(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
-            func_02086df4(0xAB, (s32 *) &gfx);
-            pictures->unk24 = func_02085f34(&gfx, 1, 0xFFFF, 1, 0, 0, 0x20, 0x18, 0, 0);
+            clearMainScreenPalettesAndGraphics();
+            setupDisplayModeScreens(4);
+            loadBgGraphicsEntry(0xA9, (s32 *) &gfx);
+            pictures->unk28 = loadMainBgLayer(&gfx, 3, 0xFFFF, 0, 0, 0, 0x20, 0x18, 0, 0);
+            loadBgGraphicsEntry(0xAB, (s32 *) &gfx);
+            pictures->unk24 = loadMainBgLayer(&gfx, 1, 0xFFFF, 1, 0, 0, 0x20, 0x18, 0, 0);
             pictures->state++;
             break;
         case 1:
             unlockMainPalettes();
-            func_02086df4(0xAA, (s32 *) &gfx);
-            pictures->unk26 = func_02085f34(&gfx, 2, 0xFFFF, 1, 0, 0, 0x20, 0x18, 0, 0);
-            pictures->unk2A = func_02083ea8(2, 0xE, 6, 1, 10000);
+            loadBgGraphicsEntry(0xAA, (s32 *) &gfx);
+            pictures->unk26 = loadMainBgLayer(&gfx, 2, 0xFFFF, 1, 0, 0, 0x20, 0x18, 0, 0);
+            pictures->unk2A = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
             fadeInMainPalette(0, 0x100, 0, 0, 1);
             fadeInMainPalette(0x900, 0x100, 0, 0, 1);
             fadeInMainPalette(0xA00, 0x300, 0, 0, 1);
@@ -150,32 +150,32 @@ void func_020c94e4(void) {
             }
             break;
         case 10000:
-            func_020c9494();
+            endStaffRollPictures();
             break;
     }
 }
 
 /* Ends the staff roll's picture task: ends the second task, stops its palette
  * effect, frees its background and its task. */
-void func_020c9494(void) {
+void endStaffRollPictures(void) {
     struct StaffRollPictures *pictures;
 
     pictures = findTask(data_021f5c80);
-    func_020c9954(pictures->otherId);
+    requestStaffRollPicturesEnd(pictures->otherId);
     stopMainPaletteEffectsButFades(pictures->unk2A);
-    func_0208577c(2, pictures->unk26);
-    func_020ac1f8();
+    popMainVramToMark(2, pictures->unk26);
+    clearMainScreenPalettesAndGraphics();
     endTask(pictures);
     data_021f5c80 = 0;
 }
 
-/* Starts the staff roll's text task, func_020c8e7c, which shows
+/* Starts the staff roll's text task, runStaffRollText, which shows
  * /dat/msg/staff.sdb. */
 s32 startStaffRollText(void) {
     s32 id;
     struct StaffRoll *roll;
 
-    roll          = createTask(&func_020c8e7c, 0x113);
+    roll          = createTask(&runStaffRollText, 0x113);
     roll->state   = 0;
     roll->wait    = 0;
     id            = getTaskId(roll);
@@ -185,7 +185,7 @@ s32 startStaffRollText(void) {
 
 /* The staff roll's text task: sets up the window, background and palette
  * effect, then shows each line of the roll and fades the palettes out. */
-void func_020c8e7c(void) {
+void runStaffRollText(void) {
     struct StaffRoll *roll;
     struct StaffRollLine *line;
     struct WindowParams params;
@@ -207,17 +207,17 @@ void func_020c8e7c(void) {
             roll->unk22 = 0;
             roll->unk24 = 0x2E;
             lockSubPalettes();
-            func_020ac1cc();
-            func_020a3454(0xC);
-            func_020aa308(0, 1);
-            func_020a9ae0(1, -1, 0xC);
-            func_020a9ae0(0, -1, 0xE);
-            func_020a9ae0(6, -1, 0xD);
-            func_020a9ae0(2, -1, 0xF);
-            roll->unk28 = func_020aa1a4(0xAC, -1, 0);
-            func_02086df4(0xF, (s32 *) &gfx);
-            roll->unk2A     = func_02085eac(&gfx, 3, 0xFFFF, 7, 0, 0, 0x20, 0x18, 0, 0);
-            roll->unk2C     = func_02083e78(0x72, 0xE, 6, 1, 10000);
+            clearSubScreenPalettesAndGraphics();
+            setupDisplayModeScreens(0xC);
+            setSubWindowBackgrounds(0, 1);
+            loadSubFontEntry(1, -1, 0xC);
+            loadSubFontEntry(0, -1, 0xE);
+            loadSubFontEntry(6, -1, 0xD);
+            loadSubFontEntry(2, -1, 0xF);
+            roll->unk28 = loadSubFontFileSlot(0xAC, -1, 0);
+            loadBgGraphicsEntry(0xF, (s32 *) &gfx);
+            roll->unk2A     = loadSubBgLayer(&gfx, 3, 0xFFFF, 7, 0, 0, 0x20, 0x18, 0, 0);
+            roll->unk2C     = startSubPaletteFlash(0x72, 0xE, 6, 1, 10000);
             params.flags    = 1;
             params.x        = 0;
             params.y        = 0;
@@ -232,7 +232,7 @@ void func_020c8e7c(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            roll->window    = func_020a91c4(&params);
+            roll->window    = createWindow(&params);
             loadTextBank(0x58);
             roll->state++;
             break;
@@ -266,11 +266,11 @@ void func_020c8e7c(void) {
                 font = 6;
             }
             if (line->text != -1) {
-                func_020a6990(roll->window, 3, 8, 0x1C, 0xC, func_0209d6f8(line->text), 0, font, textFlags);
+                drawWindowText(roll->window, 3, 8, 0x1C, 0xC, getTextBankText(line->text), 0, font, textFlags);
             } else {
-                func_020a8a98(roll->window, -1, -1, -1, -1, 0xFFFF);
+                fillWindowMap24(roll->window, -1, -1, -1, -1, 0xFFFF);
             }
-            func_020aa7bc(1, roll->unk26);
+            setSubScreenBlendAlpha(1, roll->unk26);
             roll->state++;
             break;
         case 501:
@@ -285,7 +285,7 @@ void func_020c8e7c(void) {
                     roll->state++;
                 }
             }
-            func_020aa7bc(1, roll->unk26);
+            setSubScreenBlendAlpha(1, roll->unk26);
             break;
         case 502:
             roll->unk26--;
@@ -294,7 +294,7 @@ void func_020c8e7c(void) {
                 roll->wait  = 0x3C;
                 roll->state++;
             }
-            func_020aa7bc(1, roll->unk26);
+            setSubScreenBlendAlpha(1, roll->unk26);
             break;
         case 503:
             roll->unk22++;
@@ -350,14 +350,14 @@ void endStaffRollText(void) {
     roll = findTask(data_021f5c7c);
     closeWindow(roll->window);
     stopSubPaletteEffectsButFades(roll->unk2C);
-    func_02085710(3, roll->unk2A);
-    func_020a9610(roll->unk28);
-    func_020a9844(2);
-    func_020a9844(0);
-    func_020a9844(6);
-    func_020a9844(1);
+    popSubVramToMark(3, roll->unk2A);
+    releaseFontSlot(roll->unk28);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(0);
+    releaseSubGfxSlotsWithFile(6);
+    releaseSubGfxSlotsWithFile(1);
     freeTextBank();
-    func_020ac1cc();
+    clearSubScreenPalettesAndGraphics();
     endTask(roll);
     data_021f5c7c = 0;
 }

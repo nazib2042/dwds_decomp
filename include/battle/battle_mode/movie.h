@@ -8,14 +8,14 @@
 #include "types.h"
 
 u8 isBattleMovieFrameShown(void);
-void func_ov002_02250f30(void);
+void tickBattleMovieTask(void);
 void initBattleMovieTaskPointer(void);
 void stopBattleMovie(void);
 void initBattleMovieBufferPointer(void);
 void playBattleMovie(s32 movie, u16 first, u16 last, s32 loops);
-void func_ov002_02251450(void);
-void func_ov002_02251500(u16 movie);
-void func_ov002_02251794(s32 movie, u16 first, u16 last, s32 loops);
+void freeBattleMovieFrameGraphics(void);
+void loadBattleMovie(u16 movie);
+void startBattleMovieTask(s32 movie, u16 first, u16 last, s32 loops);
 void freeBattleMovieTask(void);
 void startAfterEndBattleMovieRange(u16 first, u16 last, s16 loops);
 void startAfterLoopBattleMovieRange(u16 first, u16 last, s16 loops);

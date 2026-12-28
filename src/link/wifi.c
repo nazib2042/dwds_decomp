@@ -41,7 +41,7 @@ void setLinkWork(void *work) {
     LINK_WORK = work;
 }
 
-/* The state of the link, which func_020b551c steps through. */
+/* The state of the link, which tickLinkStateMachine steps through. */
 s32 getLinkState(void) {
     return LINK_STATE;
 }
@@ -75,7 +75,7 @@ void useLocalLink(void) {
 }
 
 /* The tgid of the local link (strongly inferred: it goes with the GGID to
- * func_020b551c's parent setup). */
+ * tickLinkStateMachine's parent setup). */
 u16 getTgid(void) {
     return getLinkWork()->tgid;
 }
@@ -87,30 +87,30 @@ void updateTgid(void) {
     work->tgid = WM_GetNextTgid();
 }
 
-/* The GGID of the local link (strongly inferred: func_020b551c hands it to the
+/* The GGID of the local link (strongly inferred: tickLinkStateMachine hands it to the
  * parent setup with the beacon info). */
 s32 getGgid(void) {
     return 0x400221;
 }
 
 /* The local link's unk774. */
-s32 func_020b65cc(void) {
+s32 getSelectedParentIndex(void) {
     return getLinkWork()->unk774;
 }
 
 /* Sets the local link's unk774. */
-void func_020b65b8(s32 value) {
+void setSelectedParentIndex(s32 value) {
     getLinkWork()->unk774 = value;
 }
 
 /* The local link's unk770; link/exchange.c reads the packet of aid 1 when it is
  * 1, else that of aid 0. */
-s32 func_020b65a0(void) {
+s32 getPartnerLinkAid(void) {
     return getLinkWork()->unk770;
 }
 
 /* Sets the local link's unk770. */
-void func_020b658c(s32 value) {
+void setPartnerLinkAid(s32 value) {
     getLinkWork()->unk770 = value;
 }
 
@@ -128,31 +128,31 @@ BOOL hasScannedParent(s32 index) {
 }
 
 /* Takes unk768, clearing it. */
-s32 func_020b652c(void) {
+s32 takeParentListChangedFlag(void) {
     s32 value = getLinkWork()->unk768;
 
     getLinkWork()->unk768 = 0;
     return value;
 }
 
-/* Sets the local link's unk768, which func_020b652c takes. */
-void func_020b6518(s32 value) {
+/* Sets the local link's unk768, which takeParentListChangedFlag takes. */
+void setParentListChangedFlag(s32 value) {
     getLinkWork()->unk768 = value;
 }
 
 /* Sets the index-th of the local link's unk700 to 0xF0. */
-void func_020b64f8(s32 index) {
+void setScannedParentTimeout(s32 index) {
     getLinkWork()->unk700[index] = 0xF0;
 }
 
 /* Clears the index-th of the local link's unk700. */
-void func_020b64d8(s32 index) {
+void clearScannedParentTimeout(s32 index) {
     getLinkWork()->unk700[index] = 0;
 }
 
 /* Sets the index-th of the local link's unk700 to 0, returning 1 if it became 0
  * from 1, else 0. */
-s32 func_020b6480(s32 index) {
+s32 decrementScannedParentTimeout(s32 index) {
     u16 count;
 
     count = getLinkWork()->unk700[index];
@@ -182,7 +182,7 @@ void *getReceivedPacket(s32 aid) {
 }
 
 /* The local link's unk708, 0 when there's no work. */
-s32 func_020b640c(void) {
+s32 isLinkTransferReady(void) {
     if (getLinkWork() == NULL) {
         return 0;
     }
@@ -190,12 +190,12 @@ s32 func_020b640c(void) {
 }
 
 /* Sets the local link's unk708. */
-void func_020b63f8(s32 value) {
+void setLinkTransferReady(s32 value) {
     getLinkWork()->unk708 = value;
 }
 
 /* Whether the Wi-Fi link's unk8DC4 is 3. */
-s32 func_020b63d0(void) {
+s32 isWifiSetupStatusError(void) {
     if (getWifiWork()->unk8DC4 == 3) {
         return 1;
     }
@@ -203,13 +203,13 @@ s32 func_020b63d0(void) {
 }
 
 /* Calls getWifiWork; a tail call, so it may return the Wi-Fi work. */
-void func_020b63c4(void) {
+void getWifiWorkPointer(void) {
     getWifiWork();
 }
 
 /* The user data of the Wi-Fi library (strongly inferred to be
  * DWCUserData). It is an s32 because link/wifi_matching.c keeps it in one. */
-s32 func_020b63ac(void) {
+s32 getWifiUserDataAddress(void) {
     return (s32) getWifiWork()->userData;
 }
 
@@ -219,7 +219,7 @@ void *getUserData(void) {
 }
 
 /* The Wi-Fi link's unk740. */
-void *func_020b637c(void) {
+void *getWifiFriendListBuffer(void) {
     return getWifiWork()->unk740;
 }
 
@@ -230,13 +230,13 @@ void createUserData(void) {
 }
 
 /* Hands the user data to DWC_ClearDirtyFlag. */
-void func_020b6344(void) {
+void clearWifiUserDataDirtyFlag(void) {
     DWC_ClearDirtyFlag(getUserData());
 }
 
 /* Checks the user data: 1 when DWC_CheckUserData finds it isn't valid, 0 when
  * DWC_CheckValidConsole returns 1, else 2. */
-s32 func_020b6308(void) {
+s32 checkWifiUserDataValidity(void) {
     if (DWC_CheckUserData(getUserData()) == 0) {
         return 1;
     }
@@ -247,59 +247,59 @@ s32 func_020b6308(void) {
 }
 
 /* The Wi-Fi link's index-th buffer of 0x7800 bytes. */
-void *func_020b62e4(s32 index) {
+void *getWifiReceiveBuffer(s32 index) {
     return getWifiWork()->unk15C4[index];
 }
 
 /* The Wi-Fi link's unk800. */
-void *func_020b62cc(void) {
+void *getWifiInetControl(void) {
     return getWifiWork()->unk800;
 }
 
 /* The Wi-Fi link's unk80C. */
-void *func_020b62ac(void) {
+void *getWifiFriendMatchWork(void) {
     return getWifiWork()->unk80C;
 }
 
-/* The Wi-Fi link's unk8DC8, set by func_020b5ebc. */
-s32 func_020b6290(void) {
+/* The Wi-Fi link's unk8DC8, set by handleWifiServerUpdateResult. */
+s32 isWifiServerUpdateDone(void) {
     return getWifiWork()->unk8DC8;
 }
 
 /* Sets the Wi-Fi link's unk8DC8. */
-void func_020b6278(s32 value) {
+void setWifiServerUpdateDone(s32 value) {
     getWifiWork()->unk8DC8 = value;
 }
 
 /* The Wi-Fi link's unk8DCC. */
-s32 func_020b625c(void) {
+s32 isWifiConnectionEstablished(void) {
     return getWifiWork()->unk8DCC;
 }
 
 /* Sets the Wi-Fi link's unk8DCC. */
-void func_020b6244(s32 value) {
+void setWifiConnectionEstablished(s32 value) {
     getWifiWork()->unk8DCC = value;
 }
 
-/* The Wi-Fi link's unk8DD0, set by func_020b5ebc. */
-s32 func_020b6228(void) {
+/* The Wi-Fi link's unk8DD0, set by handleWifiServerUpdateResult. */
+s32 getWifiServerUpdateResult(void) {
     return getWifiWork()->unk8DD0;
 }
 
 /* Sets the Wi-Fi link's unk8DD0. */
-void func_020b6210(s32 value) {
+void setWifiServerUpdateResult(s32 value) {
     getWifiWork()->unk8DD0 = value;
 }
 
 /* Sets the Wi-Fi link's unk8DD4. */
-void func_020b61f8(s32 value) {
+void setWifiLoginResult(s32 value) {
     getWifiWork()->unk8DD4 = value;
 }
 
 /* 1 when the Wi-Fi link's unk8DD0 is set, else what DWC_CheckDirtyFlag says of the
  * user data. */
-s32 func_020b61cc(void) {
-    if (func_020b6228() != 0) {
+s32 hasPendingWifiUserDataChanges(void) {
+    if (getWifiServerUpdateResult() != 0) {
         return 1;
     }
     return DWC_CheckDirtyFlag(getUserData());
@@ -351,13 +351,13 @@ void freeLinkWork(void) {
 }
 
 /* Empty. */
-void func_020b60d0(void) {}
+void onWmIndication(void) {}
 
-/* Empty: the callback func_020b551c hands the parent setup. */
-void func_020b60cc(void) {}
+/* Empty: the callback tickLinkStateMachine hands the parent setup. */
+void onWmGameInfoSet(void) {}
 
 /* Calls func_020b6c30. */
-void func_020b60c0(void) {
+void shutdownLocalWirelessLink(void) {
     func_020b6c30();
 }
 
@@ -365,7 +365,7 @@ void func_020b60c0(void) {
  * byte 0x65 is clear, or removes the matching parent otherwise. match depends
  * on the declaration order of add, found, i and empty, on building add from 1
  * and `>= 1`, and on BssDesc's u32 field making the struct copy use words. */
-void func_020b5f58(struct BssDesc *desc) {
+void matchScannedParent(struct BssDesc *desc) {
     s32 add;
     s32 found;
     s32 i;
@@ -386,11 +386,11 @@ void func_020b5f58(struct BssDesc *desc) {
             if (parentBytes[0] == descBytes[4] && parentBytes[1] == descBytes[5] && parentBytes[2] == descBytes[6] &&
                 parentBytes[3] == descBytes[7] && parentBytes[4] == descBytes[8] && parentBytes[5] == descBytes[9]) {
                 if (add != 0) {
-                    func_020b64f8(i);
+                    setScannedParentTimeout(i);
                 } else {
-                    func_020b64d8(i);
+                    clearScannedParentTimeout(i);
                     getScannedParent(i)->length = 0;
-                    func_020b6518(1);
+                    setParentListChangedFlag(1);
                 }
                 found = 0;
                 break;
@@ -410,8 +410,8 @@ void func_020b5f58(struct BssDesc *desc) {
     }
     *getScannedParent(empty) = *desc;
     func_020b75e0(desc);
-    func_020b64f8(empty);
-    func_020b6518(1);
+    setScannedParentTimeout(empty);
+    setParentListChangedFlag(1);
 }
 
 /* Forgets the parents the scan found. */
@@ -421,64 +421,64 @@ void clearScannedParents(void) {
     i = 0;
     do {
         getScannedParent(i)->length = 0;
-        func_020b64d8(i);
+        clearScannedParentTimeout(i);
         i += 1;
     } while (i < 4);
-    func_020b6518(1);
+    setParentListChangedFlag(1);
 }
 
-/* The Wi-Fi library's callback that raises func_020b2990's flag (registered by
- * func_020b5e44). */
-void func_020b5f0c(void) {
-    func_020b29f0();
+/* The Wi-Fi library's callback that raises takeSendCompleteFlag's flag (registered by
+ * handleWifiLoginResult). */
+void onWifiUserSend(void) {
+    raiseSendCompleteFlag();
 }
 
 /* The link's receive callback: copies the received data. */
-void func_020b5ef8(s32 error, void *data, u32 size) {
+void onWifiUserReceive(s32 error, void *data, u32 size) {
     copyReceivedData(data, size);
 }
 
-/* Empty: a callback func_020b5e44 registers with DWC_SetConnectionClosedCallback. */
-void func_020b5ef4(void) {}
+/* Empty: a callback handleWifiLoginResult registers with DWC_SetConnectionClosedCallback. */
+void onWifiConnectionClosed(void) {}
 
-/* A callback of DWC_UpdateServersAsync, registered by func_020b5e44: calls
- * func_02072718. */
-void func_020b5ee8(void) {
-    func_02072718();
+/* A callback of DWC_UpdateServersAsync, registered by handleWifiLoginResult: calls
+ * removeFriendRosterRow. */
+void onWifiFriendRosterUpdate(void) {
+    removeFriendRosterRow();
 }
 
 /* A callback of DWC_UpdateServersAsync: on success, keeps the value in unk8DD0 and sets
  * unk8DC8. */
-void func_020b5ebc(s32 error, s32 value) {
+void handleWifiServerUpdateResult(s32 error, s32 value) {
     if (error != 0) {
         return;
     }
-    func_020b6210(value);
-    func_020b6278(1);
+    setWifiServerUpdateResult(value);
+    setWifiServerUpdateDone(1);
 }
 
 /* On success, keeps the value in unk8DD4 and registers the Wi-Fi library's
  * callbacks. */
-void func_020b5e44(s32 error, s32 value) {
+void handleWifiLoginResult(s32 error, s32 value) {
     if (error != 0) {
         return;
     }
-    func_020b61f8(value);
-    DWC_SetConnectionClosedCallback(&func_020b5ef4, 0);
-    DWC_UpdateServersAsync(0, &func_020b5ebc, 0, 0, 0, &func_020b5ee8, 0);
-    DWC_SetUserSendCallback(&func_020b5f0c);
-    DWC_SetUserRecvCallback(&func_020b5ef8);
+    setWifiLoginResult(value);
+    DWC_SetConnectionClosedCallback(&onWifiConnectionClosed, 0);
+    DWC_UpdateServersAsync(0, &handleWifiServerUpdateResult, 0, 0, 0, &onWifiFriendRosterUpdate, 0);
+    DWC_SetUserSendCallback(&onWifiUserSend);
+    DWC_SetUserRecvCallback(&onWifiUserReceive);
 }
 
-/* Calls DWC_CloseConnectionHard and then func_02079390. */
-void func_020b5e2c(void) {
+/* Calls DWC_CloseConnectionHard and then forceWifiMatchingTimeout. */
+void handleWifiRecvTimeout(void) {
     DWC_CloseConnectionHard();
-    func_02079390();
+    forceWifiMatchingTimeout();
 }
 
 /* Starts the Wi-Fi library's transfers and registers each user's data file.
  * match depends on declaring j before i: it gives j r7 and i r6. */
-void func_020b5d8c(s32 error, void *data) {
+void startWifiLibraryTransfers(s32 error, void *data) {
     s32 j;
     s32 i;
 
@@ -488,21 +488,21 @@ void func_020b5d8c(s32 error, void *data) {
     if (data != NULL) {
         return;
     }
-    DWC_SetUserRecvTimeoutCallback(func_020b5e2c);
+    DWC_SetUserRecvTimeoutCallback(handleWifiRecvTimeout);
     j = 0;
     for (i = 0; i < DWC_GetNumConnectionHost(); i++) {
         if (i != DWC_GetMyAID()) {
-            DWC_SetRecvBuffer(i, func_020b62e4(j), 0x7800);
+            DWC_SetRecvBuffer(i, getWifiReceiveBuffer(j), 0x7800);
             DWC_SetRecvTimeoutTime(i, 0xEA60);
             j++;
         }
     }
-    func_020b6244(1);
+    setWifiConnectionEstablished(1);
 }
 
 /* The Wi-Fi link's state machine: starts and stops the local and Wi-Fi links
  * and steps the Wi-Fi library through its connection. */
-void func_020b59a8(s32 mode, s32 value) {
+void runLinkStateMachine(s32 mode, s32 value) {
     struct OwnerInfo info;
     struct WifiWork *work;
     void *buffer;
@@ -520,23 +520,23 @@ void func_020b59a8(s32 mode, s32 value) {
             updateTgid();
             OS_GetOwnerInfo(&info);
             getLinkWork()->gameInfo.unk14 = (u8) info.nameLength;
-            func_020b2a04((char *) getLinkWork()->gameInfo.unk0, info.name, info.nameLength);
+            convertUnicodeStringToSjis((char *) getLinkWork()->gameInfo.unk0, info.name, info.nameLength);
             func_020b7180();
-            WM_SetIndCallback(func_020b60d0);
+            WM_SetIndCallback(onWmIndication);
             func_020b7614(0x400221);
             setLinkState(2);
             return;
         case 2:
             if (isLocalLink() != 0) {
                 func_020b6c30();
-            } else if (func_020b625c() != 0) {
-                func_020b6244(0);
+            } else if (isWifiConnectionEstablished() != 0) {
+                setWifiConnectionEstablished(0);
                 DWC_ShutdownFriendsMatch();
             }
             setLinkState(16);
             return;
         case 3:
-            func_020b658c(1);
+            setPartnerLinkAid(1);
             setLinkState(3);
             return;
         case 4:
@@ -544,11 +544,11 @@ void func_020b59a8(s32 mode, s32 value) {
             return;
         case 5:
             clearScannedParents();
-            func_020b658c(0);
+            setPartnerLinkAid(0);
             setLinkState(5);
             return;
         case 6:
-            func_020b65b8(value);
+            setSelectedParentIndex(value);
             setLinkState(7);
             return;
         case 11:
@@ -562,7 +562,7 @@ void func_020b59a8(s32 mode, s32 value) {
                         return;
                     case 1:
                     case 4:
-                        func_020b60c0();
+                        shutdownLocalWirelessLink();
                         setLinkState(2);
                         return;
                 }
@@ -585,10 +585,10 @@ void func_020b59a8(s32 mode, s32 value) {
              * ignores it. */
             useWifiLink(1);
             allocLinkWork();
-            func_020b6278(0);
-            func_020b6244(0);
+            setWifiServerUpdateDone(0);
+            setWifiConnectionEstablished(0);
             work = getWifiWork();
-            func_020b63c4();
+            getWifiWorkPointer();
             work->unk8DC4 = func_020ff70c();
             setLinkState(10);
             return;
@@ -619,41 +619,41 @@ void func_020b59a8(s32 mode, s32 value) {
             heapFreeBlock(buffer);
             return;
         case 8:
-            DWC_InitInet(func_020b62cc());
+            DWC_InitInet(getWifiInetControl());
             DWC_SetAuthServer(2);
             DWC_ConnectInetAsync();
             setLinkState(11);
             return;
         case 9:
             func_020f8924(0, data_0213787c, data_02137880);
-            DWC_ConnectToAnybodyAsync(2, data_021378d4, func_020b5d8c, 0, 0, 0);
+            DWC_ConnectToAnybodyAsync(2, data_021378d4, startWifiLibraryTransfers, 0, 0, 0);
             setLinkState(14);
             return;
         case 10:
-            DWC_ConnectToFriendsAsync(0, 0, 2, 0, func_020b5d8c, 0, 0, 0);
+            DWC_ConnectToFriendsAsync(0, 0, 2, 0, startWifiLibraryTransfers, 0, 0, 0);
             setLinkState(14);
             return;
     }
 }
 
 /* The state of the link. */
-s32 func_020b599c(void) {
+s32 readLinkState(void) {
     return getLinkState();
 }
 
 /* Frees the link's work and puts the link in state 0. */
-void func_020b5980(void) {
+void freeLinkAndResetState(void) {
     freeLinkWork();
     setLinkState(0);
 }
 
 /* Puts the link in state 0. */
-void func_020b5970(void) {
+void resetLinkState(void) {
     setLinkState(0);
 }
 
 /* Calls func_020b6d70 and puts the link in state 0x10. */
-void func_020b5954(void) {
+void enterLinkShutdownState(void) {
     func_020b6d70();
     setLinkState(0x10);
 }
@@ -661,7 +661,7 @@ void func_020b5954(void) {
 /* Finishes the local transfer when the link's state is 5: copies the received
  * packets of the two DS onto the send packet's block, then sets the send
  * packet's state byte. */
-void func_020b58a4(void) {
+void finishLocalPacketTransfer(void) {
     u16 i;
     void *packet;
     u8 *dest;
@@ -681,18 +681,18 @@ void func_020b58a4(void) {
                     MI_CpuCopy8(dest, packet, 0x48);
                 }
             }
-            func_020b63f8(1);
+            setLinkTransferReady(1);
             ((u8 *) getSendPacket())[0] = getLinkState();
             return;
         }
-        func_020b63f8(0);
+        setLinkTransferReady(0);
         return;
     }
-    func_020b63f8(1);
+    setLinkTransferReady(1);
 }
 
 /* Steps the link's state through the local and Wi-Fi link libraries. */
-void func_020b551c(void) {
+void tickLinkStateMachine(void) {
     s32 i;
     s32 value;
 
@@ -705,7 +705,7 @@ void func_020b551c(void) {
         switch (func_020b75f4()) {
             case 9:
             case 10:
-                func_020b60c0();
+                shutdownLocalWirelessLink();
                 setLinkState(1);
                 break;
             case 7:
@@ -726,19 +726,19 @@ void func_020b551c(void) {
             break;
         case 4:
             getLinkGameInfo()->unk15 = (u8) (MATH_CountPopulation(func_020b7604()) - 1);
-            WM_SetGameInfo(func_020b60cc, getLinkGameInfo(), sizeof(struct LinkGameInfo), getGgid(), getTgid(), 1);
+            WM_SetGameInfo(onWmGameInfoSet, getLinkGameInfo(), sizeof(struct LinkGameInfo), getGgid(), getTgid(), 1);
             break;
         case 5:
             if (func_020b75f4() == 1) {
-                func_020b81c8(func_020b5f58, data_02127df8, 0);
+                func_020b81c8(matchScannedParent, data_02127df8, 0);
                 setLinkState(6);
             }
             break;
         case 6:
             for (i = 0; i < 4; i++) {
-                if (func_020b6480(i) == 1) {
+                if (decrementScannedParentTimeout(i) == 1) {
                     getScannedParent(i)->length = 0;
-                    func_020b6518(1);
+                    setParentListChangedFlag(1);
                 }
             }
             break;
@@ -746,7 +746,7 @@ void func_020b551c(void) {
             if (func_020b75f4() == 2) {
                 func_020b7e68();
             } else if (func_020b75f4() == 1) {
-                func_020b6e34(5, getScannedParent(func_020b65cc()));
+                func_020b6e34(5, getScannedParent(getSelectedParentIndex()));
                 setLinkState(8);
             }
             break;
@@ -778,14 +778,14 @@ void func_020b551c(void) {
             if (DWC_GetLastError(0) != 0) {
                 break;
             }
-            DWC_InitFriendsMatch(func_020b62ac(), getUserData(), 0x2A63, data_021378a8, data_021378b4, 0x7800, 0x7800,
-                          func_020b637c(), 0x10);
-            DWC_LoginAsync(data_021378bc, 0, func_020b5e44, 0);
+            DWC_InitFriendsMatch(getWifiFriendMatchWork(), getUserData(), 0x2A63, data_021378a8, data_021378b4, 0x7800, 0x7800,
+                                 getWifiFriendListBuffer(), 0x10);
+            DWC_LoginAsync(data_021378bc, 0, handleWifiLoginResult, 0);
             setLinkState(12);
             break;
         case 12:
             DWC_ProcessFriendsMatch();
-            if (func_020b6290() != 0) {
+            if (isWifiServerUpdateDone() != 0) {
                 setLinkState(13);
             }
             break;
@@ -794,7 +794,7 @@ void func_020b551c(void) {
             break;
         case 14:
             DWC_ProcessFriendsMatch();
-            if (func_020b625c() != 0) {
+            if (isWifiConnectionEstablished() != 0) {
                 setLinkState(15);
             }
             break;
@@ -857,7 +857,7 @@ s32 getWifiErrorKind(void) {
 
 /* 0 while the link is in state 0, else what WM_GetLinkLevel (local) or
  * DWC_GetLinkLevel (Wi-Fi) returns. */
-s32 func_020b5288(void) {
+s32 getLinkSignalLevel(void) {
     if (getLinkState() == 0) {
         return 0;
     }
@@ -868,7 +868,7 @@ s32 func_020b5288(void) {
 }
 
 /* func_020b7604's bitmap of the DS linked. */
-void func_020b527c(void) {
+void getLinkedConsoleBitmap(void) {
     func_020b7604();
 }
 
@@ -879,23 +879,23 @@ s32 countLinkedConsoles(void) {
 }
 
 /* The unk18 of the beacon info of the index-th parent found. */
-void *func_020b5248(s32 index) {
+void *getScannedParentBeacon(s32 index) {
     return ((struct LinkGameInfo *) getScannedParent(index)->userGameInfo)->unk18;
 }
 
 /* The unk18 of the game's own beacon info. */
-void *func_020b5230(void) {
+void *getLocalBeacon(void) {
     return getLinkGameInfo()->unk18;
 }
 
 /* Hands the two values to DWC_SendReliableBitmap with DWC_GetAIDBitmap's result. */
-void func_020b5208(s32 unk1, s32 unk2) {
+void sendWifiReliableData(s32 unk1, s32 unk2) {
     DWC_SendReliableBitmap(DWC_GetAIDBitmap(), unk1, unk2);
 }
 
 /* Fills data_021e5d00 from the user data (DWC_CreateExchangeToken), making the user data
  * first if it isn't valid. */
-s32 *func_020b51c4(void *userData) {
+s32 *createWifiExchangeToken(void *userData) {
     if (DWC_CheckUserData(userData) == 0) {
         DWC_CreateUserData(userData, GAME_CODE);
         DWC_ClearDirtyFlag(userData);
@@ -906,7 +906,7 @@ s32 *func_020b51c4(void *userData) {
 
 /* Copies the empty slot found for friendData, or returns 1 if a slot matches
  * friendData and 2 if none is free. */
-s32 func_020b5128(struct WifiData *wifi, void *friendData) {
+s32 addWifiFriendData(struct WifiData *wifi, void *friendData) {
     s32 freeIndex;
     s32 i;
     u8 *friend;
@@ -934,7 +934,7 @@ s32 func_020b5128(struct WifiData *wifi, void *friendData) {
 
 /* Hands the user data to DWC_CreateFriendKey, making it first if it isn't valid,
  * and returns its result. */
-s64 func_020b50f0(void *userData) {
+s64 getWifiFriendKey(void *userData) {
     if (DWC_CheckUserData(userData) == 0) {
         DWC_CreateUserData(userData, GAME_CODE);
         DWC_ClearDirtyFlag(userData);
@@ -943,11 +943,11 @@ s64 func_020b50f0(void *userData) {
 }
 
 /* 3 when DWC_CheckFriendKey fails; else fills data_021e5d00 with DWC_CreateFriendKeyToken and
- * hands it to func_020b5128. */
-s32 func_020b50ac(s32 unk0, s32 unk1, s32 unk2) {
+ * hands it to addWifiFriendData. */
+s32 addWifiFriendByKey(s32 unk0, s32 unk1, s32 unk2) {
     if (DWC_CheckFriendKey() == 0) {
         return 3;
     }
     DWC_CreateFriendKeyToken(&data_021e5d00, unk1, unk2);
-    return func_020b5128((struct WifiData *) unk0, &data_021e5d00);
+    return addWifiFriendData((struct WifiData *) unk0, &data_021e5d00);
 }

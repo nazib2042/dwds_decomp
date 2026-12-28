@@ -8,12 +8,12 @@
 
 struct BattleTask;
 
-void func_ov002_0222e578(struct BattleTask *task);
-void func_ov002_0222dcc0(s8 unitIndex);
-void func_ov002_0222d8f8(void);
-void func_ov002_0222d710(void);
-void func_ov002_0222c5a4(struct BattleTask *task);
-void func_ov002_0222c3fc(struct BattleTask *task);
+void runBattleVictoryFlow(struct BattleTask *task);
+void showBattleResultStatus(s8 unitIndex);
+void applyBattleResultsToSave(void);
+void freeBattleResources(void);
+void runLinkBattleResultFlow(struct BattleTask *task);
+void runBattleEndMessage(struct BattleTask *task);
 void resetMapScroll(void);
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_END_FLOW_H */

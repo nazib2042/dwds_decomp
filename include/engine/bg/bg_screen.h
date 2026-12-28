@@ -16,7 +16,7 @@ void createMainSpriteAt(s32 kind, s32 x, s32 y, s32 palette, u16 arg, u32 index)
 void clearScreens(void);
 u8 isBgScreenDone(void);
 void closeBgScreen(struct BgScreenTask *task);
-s32 func_020419c0(s32 x, s32 y, s32 width, s32 height);
+s32 isTapInRect(s32 x, s32 y, s32 width, s32 height);
 s16 countWifiFriends(void);
 void *getSpriteOffset(u16 id);
 void tickBgScreen(void);

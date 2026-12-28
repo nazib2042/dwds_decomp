@@ -7,6 +7,6 @@
 
 void closeStatsCompare(void);
 void showStatsCompare(s32 digimon);
-void func_ov005_0227c9ac(void);
+void tickStatsCompareTask(void);
 
 #endif /* FARM_STATS_WINDOW_H */

@@ -20,20 +20,20 @@
 #include "nitro/pad.h"
 
 /* Starts script 0x1B5 with its first two variables set to x and y. */
-void func_ov005_0228f82c(s16 x, s16 y) {
+void startEventScript1B5(s16 x, s16 y) {
     s32 thread = startEventScript(0x1B5);
 
-    func_02094e14(thread, 0, x);
-    func_02094e14(thread, 1, y);
-    func_02094e14(thread, 2, 10);
-    func_02094e14(thread, 3, 0);
-    func_02094e14(thread, 4, 60);
-    func_02094e14(thread, 5, 540);
+    setScriptThreadVar(thread, 0, x);
+    setScriptThreadVar(thread, 1, y);
+    setScriptThreadVar(thread, 2, 10);
+    setScriptThreadVar(thread, 3, 0);
+    setScriptThreadVar(thread, 4, 60);
+    setScriptThreadVar(thread, 5, 540);
 }
 
 /* Shows value as script 0x1B3's number at x and y: a script for each digit
  * and one for its sign at the left. */
-void func_ov005_0228f5d4(s16 value, s16 x, s16 y) {
+void drawScriptNumber(s16 value, s16 x, s16 y) {
     /* match depends on the declaration order: it gives the original's
      * register allocation. */
     s16 shown;
@@ -69,13 +69,13 @@ void func_ov005_0228f5d4(s16 value, s16 x, s16 y) {
     delay   = 0;
     while (1) {
         thread = startEventScript(0x1b3);
-        func_02094e14(thread, 0, x - xOffset + width);
-        func_02094e14(thread, 1, y);
+        setScriptThreadVar(thread, 0, x - xOffset + width);
+        setScriptThreadVar(thread, 1, y);
         digit = shown % 10;
-        func_02094e14(thread, 2, digit);
-        func_02094e14(thread, 3, delay);
-        func_02094e14(thread, 4, 60 - delay);
-        func_02094e14(thread, 5, 0x11c);
+        setScriptThreadVar(thread, 2, digit);
+        setScriptThreadVar(thread, 3, delay);
+        setScriptThreadVar(thread, 4, 60 - delay);
+        setScriptThreadVar(thread, 5, 0x11c);
         shown /= 10;
         if (shown == 0) {
             break;
@@ -85,23 +85,23 @@ void func_ov005_0228f5d4(s16 value, s16 x, s16 y) {
         count++;
     }
     thread = startEventScript(0x1b3);
-    func_02094e14(thread, 0, x - (count + 1) * 11 + width);
-    func_02094e14(thread, 1, y);
+    setScriptThreadVar(thread, 0, x - (count + 1) * 11 + width);
+    setScriptThreadVar(thread, 1, y);
     if (value < 0) {
-        func_02094e14(thread, 2, 11);
+        setScriptThreadVar(thread, 2, 11);
     } else {
-        func_02094e14(thread, 2, 10);
+        setScriptThreadVar(thread, 2, 10);
     }
     lastDelay = (count + 1) * 10;
-    func_02094e14(thread, 3, lastDelay);
-    func_02094e14(thread, 4, 60 - lastDelay);
-    func_02094e14(thread, 5, 0x11c);
+    setScriptThreadVar(thread, 3, lastDelay);
+    setScriptThreadVar(thread, 4, 60 - lastDelay);
+    setScriptThreadVar(thread, 5, 0x11c);
 }
 
 /* The event menu's button callback: picks the farm's digimon for the event
  * into data_021e5ca8, the one picked on the farm map with A or the one
  * touched, if the event's unk0 keeps its unk72 within 100; 9999 cancels. */
-void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group) {
+void onFarmEventDigimonButton(s16 touched, s16 selected, struct ButtonGroup *group) {
     struct FarmTask *task;
     struct Task02290df8 *menu;
     struct FarmEventData *event;
@@ -138,7 +138,7 @@ void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group) {
         }
     }
     if (touched == -1) {
-        func_ov005_0228586c(task, 0x100);
+        handleFarmScreenInput(task, 0x100);
     }
     if (data_021e5ca8 == -1) {
         return;
@@ -153,7 +153,7 @@ void func_ov005_0228f428(s16 touched, s16 selected, struct ButtonGroup *group) {
 /* The event list's button callback: scrolls it and picks its event into
  * data_021e5ca8 (9999 cancels), recreating the rows' sprites and the arrows
  * and drawing the cursor's row and event's info when either changes. */
-void func_ov005_0228f0d0(s16 touched, s16 selected, struct ButtonGroup *group) {
+void onFarmEventListButton(s16 touched, s16 selected, struct ButtonGroup *group) {
     /* match depends on the declaration order and the order of the sum in the
      * down check: they give the original's registers and add. */
     s16 oldCursor;
@@ -223,7 +223,7 @@ void func_ov005_0228f0d0(s16 touched, s16 selected, struct ButtonGroup *group) {
             freeSubSprite(task->sprites[i]);
             task->sprites[i] =
                 createSubSprite((u16) (task->entries[task->scroll + i] + 0x18F), 0xE8, (s16) (0x34 + i * 0x20), (u16) i, 0);
-            func_020b12dc(task->buttons[i + 3], task->sprites[i], data_021e5cac);
+            setGroupButtonSprite(task->buttons[i + 3], task->sprites[i], data_021e5cac);
         }
     }
     if (task->scroll > 0) {
@@ -242,16 +242,16 @@ void func_ov005_0228f0d0(s16 touched, s16 selected, struct ButtonGroup *group) {
     if (oldScroll == task->scroll && oldCursor == task->cursor) {
         return;
     }
-    func_ov005_0228f048(task->window, task->entries[task->scroll + task->cursor], task->cursor, task->cursorSprite);
-    func_ov005_02288e40(task->entries[task->scroll + task->cursor]);
+    drawEventListCursorRow(task->window, task->entries[task->scroll + task->cursor], task->cursor, task->cursorSprite);
+    drawFarmEventInfo(task->entries[task->scroll + task->cursor]);
 }
 
 /* Puts a menu's cursor on row: the window beside the row, showing the entry's
  * text of data_0211809c, and the cursor's sprite. */
-void func_ov005_0228f048(u8 window, s16 text, s16 row, s16 sprite) {
+void drawEventListCursorRow(u8 window, s16 text, s16 row, s16 sprite) {
     s32 y = row * 32 + 0x30;
 
-    func_020a8e3c(window, 0x13, y / 8);
-    func_020a6990(window, 0, 0, 8, 2, func_0209d320(text), 0, 2, 0x80);
+    setWindowRedrawRect(window, 0x13, y / 8);
+    drawWindowText(window, 0, 0, 8, 2, getFarmEventName(text), 0, 2, 0x80);
     setSubSpritePos(sprite, 0xE8, y);
 }

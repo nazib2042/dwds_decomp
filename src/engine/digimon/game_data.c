@@ -10,14 +10,14 @@
 #include "items/inventory.h"
 
 /* What a Digimon needs to digivolve to one form: its type and value, one of
- * func_020a170c's conditions. */
+ * meetsDigivolutionCondition's conditions. */
 struct DigimonCondition {
     /* 0x0 */ s32 type;
     /* 0x4 */ s16 value;
     /* 0x6 */ s16 unk6;
 };
 
-/* A species' digivolution record (func_020a137c), as far as game_data.c reads
+/* A species' digivolution record (loadDigivolutionData), as far as game_data.c reads
  * it: three next forms and three conditions for each. The previous species is
  * at 0x54. */
 struct DigivolutionRecord {
@@ -25,18 +25,18 @@ struct DigivolutionRecord {
     /* 0xC */ struct DigimonCondition conditions[3][3];
 };
 
-u8 func_020a170c(struct Digimon *digimon, struct DigimonCondition *condition);
+u8 meetsDigivolutionCondition(struct Digimon *digimon, struct DigimonCondition *condition);
 
 /* Whether a Digimon meets the conditions of a species it can digivolve into,
  * and the form is one of its three next forms. */
-s32 func_020a1bac(struct Digimon *digimon, s32 species, s32 index) {
+s32 canDigivolveToSpecies(struct Digimon *digimon, s32 species, s32 index) {
     s32 i;
     struct DigivolutionRecord *record;
 
-    record = (struct DigivolutionRecord *) func_020a137c(digimon->species);
+    record = (struct DigivolutionRecord *) loadDigivolutionData(digimon->species);
     for (i = 0; i < 3; i++) {
         if (record->nextSpecies[i] == species) {
-            if (func_020a170c(digimon, &record->conditions[i][index])) {
+            if (meetsDigivolutionCondition(digimon, &record->conditions[i][index])) {
                 return 1;
             }
         }
@@ -46,20 +46,20 @@ s32 func_020a1bac(struct Digimon *digimon, s32 species, s32 index) {
 
 /* Whether a Digimon meets the three conditions of any of the three forms it
  * can digivolve into. */
-s32 func_020a1aec(struct Digimon *digimon) {
+s32 canDigivolve(struct Digimon *digimon) {
     struct DigivolutionRecord *record;
     u8 ok[3];
     s32 i;
     s32 j;
 
-    record = (struct DigivolutionRecord *) func_020a137c(digimon->species);
+    record = (struct DigivolutionRecord *) loadDigivolutionData(digimon->species);
     for (i = 0; i < 3; i++) {
         if (record->nextSpecies[i] == -1) {
             continue;
         }
         for (j = 0; j < 3; j++) {
             ok[j] = 0;
-            if (func_020a170c(digimon, &record->conditions[i][j])) {
+            if (meetsDigivolutionCondition(digimon, &record->conditions[i][j])) {
                 ok[j] = 1;
             }
         }
@@ -70,8 +70,8 @@ s32 func_020a1aec(struct Digimon *digimon) {
     return 0;
 }
 
-/* Whether one of the digivolution conditions of func_020a170c is met. */
-u8 func_020a170c(struct Digimon *digimon, struct DigimonCondition *condition) {
+/* Whether one of the digivolution conditions of meetsDigivolutionCondition is met. */
+u8 meetsDigivolutionCondition(struct Digimon *digimon, struct DigimonCondition *condition) {
     s32 i;
     u32 sum;
     s32 hours;
@@ -125,13 +125,13 @@ u8 func_020a170c(struct Digimon *digimon, struct DigimonCondition *condition) {
         case 19:
             return hasItem((u16) condition->value) != 0;
         case 20:
-            return func_020a331c(condition->value) > 0;
+            return countDigimonOfSpecies(condition->value) > 0;
         case 21:
-            return func_020a0f98(condition->value) != 0;
+            return getSpeciesFlag640(condition->value) != 0;
         case 22:
             return 1;
         case 23:
-            func_020a001c(&hours, NULL, NULL);
+            getPlayTimeParts(&hours, NULL, NULL);
             return condition->value <= hours;
     }
     return 0;
@@ -205,7 +205,7 @@ struct SpeciesData *loadSpeciesData(s32 id) {
     if (file != data_021da784) {
         OS_SPrintf(name, data_02137698, file);
         joinPath(path, data_0213769c, name);
-        if (func_020440ec(path, data_021da798) == 0) {
+        if (readWholeFile(path, data_021da798) == 0) {
             OS_Terminate();
         }
         data_021da784 = file;
@@ -215,7 +215,7 @@ struct SpeciesData *loadSpeciesData(s32 id) {
 
 /* Loads the record of an id from "/dat/en/<id / 8>", whose 8 records follow
  * a table of their offsets; the last file loaded stays in data_021db278. */
-struct EnemyData *func_020a14e8(s32 id) {
+struct EnemyData *getEnemyData(s32 id) {
     char name[9];
     char path[0x1B];
     s32 file  = id / 8;
@@ -224,7 +224,7 @@ struct EnemyData *func_020a14e8(s32 id) {
     if (file != data_021da77c) {
         OS_SPrintf(name, data_02137688, file);
         joinPath(path, data_0213768c, name);
-        if (func_020440ec(path, data_021db278) == 0) {
+        if (readWholeFile(path, data_021db278) == 0) {
             OS_Terminate();
         }
         data_021da77c = file;
@@ -234,7 +234,7 @@ struct EnemyData *func_020a14e8(s32 id) {
 
 /* Loads the record of an equipment item (0x32 to 0x1AC) from
  * "/dat/eq/<(id - 0x32) / 8>", or returns NULL for another item. */
-u8 *func_020a142c(u32 id) {
+u8 *getEquipmentData(u32 id) {
     char name[9];
     char path[0x1B];
     s32 offset;
@@ -250,7 +250,7 @@ u8 *func_020a142c(u32 id) {
     if (file != data_021da778) {
         OS_SPrintf(name, data_02137678, file);
         joinPath(path, data_0213767c, name);
-        if (func_020440ec(path, data_021da998) == 0) {
+        if (readWholeFile(path, data_021da998) == 0) {
             OS_Terminate();
         }
         data_021da778 = file;
@@ -259,7 +259,7 @@ u8 *func_020a142c(u32 id) {
 }
 
 /* Returns the record of one of the 50 items that are not equipment, or NULL. */
-void *func_020a1410(u32 item) {
+void *getConsumableItemData(u32 item) {
     if (item < 50) {
         return data_0210bc6c[item];
     }
@@ -268,7 +268,7 @@ void *func_020a1410(u32 item) {
 
 /* Loads the digivolution record of a species from "/dat/sk/<id / 8>" (sk:
  * shinka, evolution); the last file loaded stays in data_021dac48. */
-u8 *func_020a137c(s32 id) {
+u8 *loadDigivolutionData(s32 id) {
     char name[9];
     char path[0x1B];
     s32 file  = id / 8;
@@ -277,7 +277,7 @@ u8 *func_020a137c(s32 id) {
     if (file != data_021da788) {
         OS_SPrintf(name, data_02137668, file);
         joinPath(path, data_0213766c, name);
-        if (func_020440ec(path, data_021dac48) == 0) {
+        if (readWholeFile(path, data_021dac48) == 0) {
             OS_Terminate();
         }
         data_021da788 = file;
@@ -287,7 +287,7 @@ u8 *func_020a137c(s32 id) {
 
 /* Returns the category of an item: 0 for the first 50 and 1 to 3 for the
  * three ranges of equipment, as the item_* help files split them. */
-s32 func_020a1318(u32 item) {
+s32 getItemCategory(u32 item) {
     if (item < 50) {
         return 0;
     }
@@ -305,7 +305,7 @@ s32 func_020a1318(u32 item) {
 
 /* Loads the record of an id from "/dat/ec/<id / 8>"; it hangs when the file
  * can't be read. */
-struct EncounterRecord *func_020a128c(u32 id) {
+struct EncounterRecord *getEncounterData(u32 id) {
     char name[9];
     char path[0x43];
     u32 file  = id / 8;
@@ -314,7 +314,7 @@ struct EncounterRecord *func_020a128c(u32 id) {
     if (file != data_021da780) {
         OS_SPrintf(name, data_02137658, file);
         joinPath(path, data_0213765c, name);
-        if (func_020440ec(path, data_021daf28) == 0) {
+        if (readWholeFile(path, data_021daf28) == 0) {
             while (1) {
             }
         }
@@ -324,7 +324,7 @@ struct EncounterRecord *func_020a128c(u32 id) {
 }
 
 /* Returns one of the 0x1B3 records of data_02113698, or NULL. */
-struct SkillData *func_020a1268(u32 index) {
+struct SkillData *getSkillData(u32 index) {
     if (index >= 0x1B3) {
         return NULL;
     }
@@ -332,7 +332,7 @@ struct SkillData *func_020a1268(u32 index) {
 }
 
 /* Returns one of the 0xB1 records of data_0210c11c, or NULL. */
-void *func_020a1250(u32 index) {
+void *getAbilityData(u32 index) {
     if (index >= 0xB1) {
         return NULL;
     }
@@ -340,18 +340,18 @@ void *func_020a1250(u32 index) {
 }
 
 /* Returns the table of data_0210c6a4. */
-s32 *func_020a1244(void) {
+s32 *getSpeciesOrderTable(void) {
     return &data_0210c6a4;
 }
 
 /* Returns the 10 party slots. */
-s32 *func_020a1238(void) {
+s32 *getPartySlots(void) {
     return data_021db804;
 }
 
 /* Returns the id of the index-th (0 to 2) Digimon of the first 5 party
  * slots, or 0. */
-s32 func_020a11e0(s16 index) {
+s32 getActivePartyDigimonId(s16 index) {
     s32 i;
     s16 count;
     s32 id;

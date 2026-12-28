@@ -18,7 +18,7 @@ extern struct BgmEntry BGM_SEQS[];
 extern struct ScreenSize data_021365c8[];
 #define BG_SCREEN_RIGHT_OFFSETS (&data_021365c8[4].height)
 
-/* What the screen writer func_020868a0 returns, and the BG layer loaders
+/* What the screen writer copyBgScreenRect returns, and the BG layer loaders
  * with it: unk0 * unk2 bytes of data, which the callers flush to memory. */
 /* The sound task (runSoundTask) plays the BGM and a sound beside it from the
  * requests it is given, loading what they need into the sound heap
@@ -88,17 +88,17 @@ void loadSoundGroup(s16 group);
 void stopSound();
 void playSound(s16 sound);
 s16 getBgm(void);
-void func_02085130(void);
-void func_02085160(void);
+void resumeSoundPlayers(void);
+void pauseSoundPlayers(void);
 void stopBgm(void);
 void playBgm(s16 bgm);
 #ifdef ENGINE_BG_BG_LAYERS_SOURCE
 void updateSound(struct SoundTask *task);
 void updateBgm(struct SoundTask *task);
-void func_02085520(s32 index, u16 mark);
-void func_0208558c(s32 index, u16 mark);
-void func_02085710(s32 index, u16 mark);
-void func_0208577c(s32 index, u16 mark);
+void popSubVramTopToMark(s32 index, u16 mark);
+void popMainVramTopToMark(s32 index, u16 mark);
+void popSubVramToMark(s32 index, u16 mark);
+void popMainVramToMark(s32 index, u16 mark);
 void initSubVramTopStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4);
 void initMainVramTopStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4);
 void initSubVramStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4);
@@ -108,20 +108,20 @@ void setMainBgOffset(s32 index, s16 x, s16 y);
 void applyBgOffsets(void);
 struct BgData *loadSubBg(void *params);
 struct BgData *loadMainBg(void *params);
-u16 func_02085f34(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
-                  s16 srcY);
+u16 loadMainBgLayer(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
+                    s16 srcY);
 struct BgData *loadSubBgAndFlush(void *params);
 struct BgData *loadMainBgAndFlush(void *params);
-void func_0208644c(s16 x, s16 y, s16 width, s16 height, u16 *src, s32 screen, s32 size);
-void func_020865b4(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src);
-void func_02086608(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src);
-void func_02086318(s16, s16, s16, s16, s16, void *, void *, s16, u16);
-void func_020860c0(struct Rect rect, s16 tileWidth, void *data, s16 x, s16 y, s16 width, void *map, s32 size, u16 attr);
-struct BgData *func_020863a0(s16 x, s16 y, s16 width, s16 height, u8 *params);
-void func_0208665c(struct Rect *rect, s32 size);
-void func_02086758(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
-void func_020867fc(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
-struct BgData *func_020868a0(u8 *params, s32 screen, s32 size);
+void queueBgTiles(s16 x, s16 y, s16 width, s16 height, u16 *src, s32 screen, s32 size);
+void queueSubBgTiles(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src);
+void queueMainBgTiles(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src);
+void copyBgTilesRectFromParams(s16, s16, s16, s16, s16, void *, void *, s16, u16);
+void copyBgTilesRect(struct Rect rect, s16 tileWidth, void *data, s16 x, s16 y, s16 width, void *map, s32 size, u16 attr);
+struct BgData *buildBgTileBuffer(s16 x, s16 y, s16 width, s16 height, u8 *params);
+void clipBgRect(struct Rect *rect, s32 size);
+void clearSubBgRect(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
+void clearMainBgRect(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
+struct BgData *copyBgScreenRect(u8 *params, s32 screen, s32 size);
 s32 getSubBgScreenSize(s32 index);
 s32 getMainBgScreenSize(s32 index);
 s32 getSubBgScreen(s32 index);
@@ -131,24 +131,24 @@ struct BgData *copyMainBgScreen(u8 *params);
 void runSoundTask(void);
 void startSoundTask(void);
 s16 allocMainVram(s32 index, s32 size);
-void func_02085c84(void);
+void clearBgOffsets(void);
 s16 allocSubVram(s32 index, s32 size);
 void getSubBgOffset(s32 index, s16 *x, s16 *y);
 void getMainBgOffset(s32 index, s16 *x, s16 *y);
 s32 getBgMapOffset(s32 size, s16 x, s16 y, s16 width);
 s32 getBgScreenOffset(s32 size, s16 x, s16 y);
-s16 func_020855f8(s32 index, s16 size);
-s16 func_02085670(s32 index, s16 size);
-void func_020856e8(s32 index);
-u8 func_02085838(s32 index, s32 size);
-u8 func_02085884(s32 index, s32 size);
-u16 func_02085eac(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
-                  s16 srcY);
+s16 allocSubVramTop(s32 index, s16 size);
+s16 allocMainVramTop(s32 index, s16 size);
+void popMainVram(s32 index);
+u8 pushSubVram(s32 index, s32 size);
+u8 pushMainVram(s32 index, s32 size);
+u16 loadSubBgLayer(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
+                   s16 srcY);
 #else
-s32 func_02085520();
-s32 func_0208558c();
-s32 func_02085710();
-s32 func_0208577c();
+s32 popSubVramTopToMark();
+s32 popMainVramTopToMark();
+s32 popSubVramToMark();
+s32 popMainVramToMark();
 void initSubVramTopStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4);
 void initMainVramTopStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4);
 void initSubVramStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4);
@@ -158,16 +158,16 @@ s32 setMainBgOffset();
 void applyBgOffsets(void);
 struct BgData *loadSubBg(void *params);
 struct BgData *loadMainBg(void *params);
-s16 func_02085f34();
+s16 loadMainBgLayer();
 struct BgData *loadSubBgAndFlush(void *params);
 struct BgData *loadMainBgAndFlush(void *params);
-s32 func_0208644c();
-void func_020865b4(s32 layer, s32 x, s32 y, s32 width, s16 height, s32 src);
-void func_02086608(s32 layer, s32 x, s32 y, s32 width, s16 height, s32 src);
-void func_02086318(s16, s16, s16, s16, s16, void *, void *, s16, u16);
-struct BgData *func_020868a0(u8 *params, s32 screen, s32 size);
-s32 func_02086758();
-s32 func_020867fc();
+s32 queueBgTiles();
+void queueSubBgTiles(s32 layer, s32 x, s32 y, s32 width, s16 height, s32 src);
+void queueMainBgTiles(s32 layer, s32 x, s32 y, s32 width, s16 height, s32 src);
+void copyBgTilesRectFromParams(s16, s16, s16, s16, s16, void *, void *, s16, u16);
+struct BgData *copyBgScreenRect(u8 *params, s32 screen, s32 size);
+s32 clearSubBgRect();
+s32 clearMainBgRect();
 s32 getSubBgScreenSize();
 s32 getMainBgScreenSize();
 s32 getSubBgScreen();
@@ -177,15 +177,15 @@ struct BgData *copyMainBgScreen(u8 *params);
 s32 runSoundTask();
 void startSoundTask(void);
 s16 allocMainVram();
-s32 func_02085c84();
+s32 clearBgOffsets();
 s16 allocSubVram();
 void getSubBgOffset();
 void getMainBgOffset();
 s32 getBgMapOffset(s32 size, s32 x, s32 y, s32 width);
 s32 getBgScreenOffset(s32 size, s32 x, s32 y);
-s16 func_020855f8();
-s16 func_02085670();
-s16 func_02085eac();
+s16 allocSubVramTop();
+s16 allocMainVramTop();
+s16 loadSubBgLayer();
 #endif
 
 #endif /* ENGINE_BG_BG_LAYERS_H */

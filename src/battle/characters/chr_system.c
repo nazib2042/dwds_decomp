@@ -42,8 +42,8 @@ void freeBgEffectFiles(s32 effect) {
         }
         if (data_ov001_02216a74[effect][0] == NULL) {
             for (i = 0; i < 8; i++) {
-                func_0208577c(0, (u16) MAIN_BG_EFFECT_VRAM[effect][i]);
-                func_02085710(0, (u16) SUB_BG_EFFECT_VRAM[effect][i]);
+                popMainVramToMark(0, (u16) MAIN_BG_EFFECT_VRAM[effect][i]);
+                popSubVramToMark(0, (u16) SUB_BG_EFFECT_VRAM[effect][i]);
                 MAIN_BG_EFFECT_VRAM[effect][i] = -1;
                 SUB_BG_EFFECT_VRAM[effect][i]  = -1;
             }
@@ -316,7 +316,7 @@ void freeSubBgEffects(void) {
  * once the list ends. */
 /* match depends on the order of the locals: it sets the registers of the
  * frame pointer, index and time. */
-struct BgEffectFrame *func_ov001_021fd2f8(struct BgEffect *effect) {
+struct BgEffectFrame *findBgEffectFrame(struct BgEffect *effect) {
     s16 target;
     u16 index;
     u16 time;
@@ -358,11 +358,11 @@ void tickMainBgEffects(void) {
         }
         base = (u8 *) data_ov001_02200554[effect->unk1E]();
         effect->unk18++;
-        frame = func_ov001_021fd2f8(effect);
+        frame = findBgEffectFrame(effect);
         if (frame == NULL) {
             effect->unk1C++;
             effect->unk18 = 0;
-            frame         = func_ov001_021fd2f8(effect);
+            frame         = findBgEffectFrame(effect);
             if (effect->unk1A != 0xFFFF && effect->unk1A == effect->unk1C) {
                 requestEndMainBgEffect(effect->slot);
                 continue;
@@ -419,11 +419,11 @@ void tickSubBgEffects(void) {
         }
         base = (u8 *) data_ov001_02200534[effect->unk1E]();
         effect->unk18++;
-        frame = func_ov001_021fd2f8(effect);
+        frame = findBgEffectFrame(effect);
         if (frame == NULL) {
             effect->unk1C++;
             effect->unk18 = 0;
-            frame         = func_ov001_021fd2f8(effect);
+            frame         = findBgEffectFrame(effect);
             if (effect->unk1A != 0xFFFF && effect->unk1A == effect->unk1C) {
                 requestEndSubBgEffect(effect->slot);
                 continue;

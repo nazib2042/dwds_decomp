@@ -37,7 +37,7 @@
 
 /* The results screen's task: sets up its background, windows and sprites, and
  * steps through the Digimon, goods, food and item pages of the farms. */
-void func_ov005_0227dd28(void) {
+void tickResultsScreenTask(void) {
     struct ResultsScreen *screen;
     struct BgGraphics gfx;
     struct WindowParams params;
@@ -55,31 +55,31 @@ void func_ov005_0227dd28(void) {
     }
     switch (screen->state) {
         case 0:
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             lockMainPalettes();
             lockSubPalettes();
-            func_020a3454(5);
-            func_020aa340(1, 2);
-            func_020aa308(1, 2);
+            setupDisplayModeScreens(5);
+            setMainWindowBackgrounds(1, 2);
+            setSubWindowBackgrounds(1, 2);
             startMainActorTask();
-            func_020a9c40(1, -1, 0xF);
-            func_020a9c40(2, -1, 0xF);
-            func_020a9c40(5, -1, 0xF);
-            func_020a9c40(4, -1, 0xF);
-            func_020a9ae0(1, -1, 0xF);
-            func_020a9ae0(2, -1, 0xF);
-            func_020a9ae0(4, -1, 0xF);
-            func_020a9ae0(5, -1, 0xF);
-            screen->gfxSlots[0] = func_020aa1a4(0x55, -1, 0xB);
-            screen->gfxSlots[1] = func_020aa1a4(0x5C, -1, 9);
-            func_02086df4(0x5B, (s32 *) &gfx);
-            screen->unk2C   = func_02085f34(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
-            screen->unk2E   = func_02085eac(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+            loadMainFontEntry(1, -1, 0xF);
+            loadMainFontEntry(2, -1, 0xF);
+            loadMainFontEntry(5, -1, 0xF);
+            loadMainFontEntry(4, -1, 0xF);
+            loadSubFontEntry(1, -1, 0xF);
+            loadSubFontEntry(2, -1, 0xF);
+            loadSubFontEntry(4, -1, 0xF);
+            loadSubFontEntry(5, -1, 0xF);
+            screen->gfxSlots[0] = loadSubFontFileSlot(0x55, -1, 0xB);
+            screen->gfxSlots[1] = loadSubFontFileSlot(0x5C, -1, 9);
+            loadBgGraphicsEntry(0x5B, (s32 *) &gfx);
+            screen->unk2C   = loadMainBgLayer(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+            screen->unk2E   = loadSubBgLayer(&gfx, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
             screen->results = heapAlloc(sizeof(struct Results), 4);
-            func_ov005_0227dad4();
+            doNothingOnResults();
             settleFarmFood(screen->results);
-            func_ov005_0227dad8(screen->results);
+            processFarmDigimonDay(screen->results);
             ageFarmGoods(screen->results);
             screen->state++;
             break;
@@ -100,7 +100,7 @@ void func_ov005_0227dd28(void) {
             params.unk16       = 0x12;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            screen->windows[0] = func_020a91c4(&params);
+            screen->windows[0] = createWindow(&params);
             window             = getWindow(screen->windows[0]);
             window->sprites[0] =
                 createLoopingMainSprite(0x1E9, (s16) (window->x + 0x78), (s16) (window->y + 8), 2, 0, 0, 0, 0);
@@ -126,8 +126,8 @@ void func_ov005_0227dd28(void) {
             params.unk16       = 6;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            screen->windows[1] = func_020a91c4(&params);
-            func_ov005_0227d9e8(screen->windows[0], screen->windows[1], getFarmIdAt((s8) screen->farm));
+            screen->windows[1] = createWindow(&params);
+            drawResultsHeader(screen->windows[0], screen->windows[1], getFarmIdAt((s8) screen->farm));
             screen->state++;
             break;
         case 2:
@@ -158,7 +158,7 @@ void func_ov005_0227dd28(void) {
             break;
         case 0x1F5:
             getWindow(screen->windows[0]);
-            openStatsCompare(func_020adc68(), 5, 3, 0);
+            openStatsCompare(getCursorDigimonId(), 5, 3, 0);
             screen->wait = 0x10;
             screen->state++;
             break;
@@ -167,7 +167,7 @@ void func_ov005_0227dd28(void) {
             setSubSpritePos(window->sprites[3], 0xB8, 0x90);
             setSubSpritePos(window->sprites[4], 0x88, 0x190);
             farm = screen->farm;
-            func_020adc68();
+            getCursorDigimonId();
             if ((pressed & PAD_BUTTON_A) || isSpriteTapped(window->sprites[3])) {
                 playSound(1);
                 closeDigimonList();
@@ -192,14 +192,14 @@ void func_ov005_0227dd28(void) {
             if (farm != screen->farm && screen->state == 0x1F6) {
                 farmId = getFarmIdAt((s8) screen->farm);
                 setDigimonListPage((s16) (screen->farm + 1));
-                func_ov005_0227d9e8(screen->windows[0], screen->windows[1], farmId);
+                drawResultsHeader(screen->windows[0], screen->windows[1], farmId);
             }
             break;
         case 0x258:
             window        = getWindow(screen->windows[0]);
-            screen->unk28 = func_020aa220(0x3A, -1, 0);
-            func_ov005_0227fbb8(getFarmIdAt((s8) screen->farm), 0, 0, 0xB, 9, 0);
-            openGoodsPanel(func_ov005_0227ee2c(), 0, 0);
+            screen->unk28 = loadMainFontFileSlot(0x3A, -1, 0);
+            openResultsGoodsList(getFarmIdAt((s8) screen->farm), 0, 0, 0xB, 9, 0);
+            openGoodsPanel(getResultsGoodsSelection(), 0, 0);
             setSubSpriteAnim(window->sprites[2], 1, -1);
             screen->wait = 0x10;
             screen->state++;
@@ -211,8 +211,8 @@ void func_ov005_0227dd28(void) {
             farm = screen->farm;
             if ((pressed & PAD_BUTTON_A) || isSpriteTapped(window->sprites[3])) {
                 playSound(1);
-                func_ov005_0227eefc();
-                func_ov005_0228c7f0();
+                closeResultsGoodsList();
+                closeGoodsPanel();
                 releaseGfxSlot(screen->unk28);
                 setSubSpritePos(window->sprites[3], 0xB8, 0x190);
                 setSubSpritePos(window->sprites[4], 0x88, 0x190);
@@ -220,8 +220,8 @@ void func_ov005_0227dd28(void) {
                 screen->state = 0x2BC;
             } else if ((pressed & PAD_BUTTON_B) || isSpriteTapped(window->sprites[4])) {
                 playSound(3);
-                func_ov005_0227eefc();
-                func_ov005_0228c7f0();
+                closeResultsGoodsList();
+                closeGoodsPanel();
                 releaseGfxSlot(screen->unk28);
                 setSubSpritePos(window->sprites[3], 0xB8, 0x190);
                 setSubSpritePos(window->sprites[4], 0x88, 0x190);
@@ -242,9 +242,9 @@ void func_ov005_0227dd28(void) {
             }
             if (farm != screen->farm && screen->state == 0x259) {
                 farmId = getFarmIdAt((s8) screen->farm);
-                func_ov005_0227ef98(farmId, 0, 0);
-                setGoodsPanelGoods(func_ov005_0227ee2c());
-                func_ov005_0227d9e8(screen->windows[0], screen->windows[1], farmId);
+                showResultsGoodsList(farmId, 0, 0);
+                setGoodsPanelGoods(getResultsGoodsSelection());
+                drawResultsHeader(screen->windows[0], screen->windows[1], farmId);
                 screen->wait = 4;
             }
             break;
@@ -294,19 +294,19 @@ void func_ov005_0227dd28(void) {
             if (farm != screen->farm && screen->state == 0x2BD) {
                 farmId = getFarmIdAt((s8) screen->farm);
                 setFarmFoodInfoFarm(farmId);
-                func_ov005_0227d9e8(screen->windows[0], screen->windows[1], farmId);
+                drawResultsHeader(screen->windows[0], screen->windows[1], farmId);
             }
             break;
         case 0x320:
             window = getWindow(screen->windows[0]);
             setSubSpriteAnim(window->sprites[2], 4, -1);
             farmId = getFarmIdAt((s8) screen->farm);
-            func_ov005_0227c1bc(farmId, entries);
+            collectFarmItemEntries(farmId, entries);
             {
                 struct DigimonItem *entry = getDigimonItem(entries[0]);
-                func_ov005_0227c4c4(entry == NULL ? -1 : entry->item, 3, 0);
+                openItemInfo(entry == NULL ? -1 : entry->item, 3, 0);
             }
-            func_ov005_0227c0c4(farmId, 0, 0, 0xB, 9, 0);
+            openItemList(farmId, 0, 0, 0xB, 9, 0);
             screen->wait = 0x10;
             screen->state++;
             break;
@@ -330,16 +330,16 @@ void func_ov005_0227dd28(void) {
             }
             if ((pressed & PAD_BUTTON_A) || isSpriteTapped(window->sprites[3])) {
                 playSound(1);
-                func_ov005_0227c140();
-                func_ov005_0227b480();
+                closeItemInfo();
+                closeFarmItemList();
                 setSubSpritePos(window->sprites[3], 0xB8, 0x190);
                 setSubSpritePos(window->sprites[4], 0x88, 0x190);
                 screen->wait  = 8;
                 screen->state = 0x258;
             } else if ((pressed & PAD_BUTTON_B) || isSpriteTapped(window->sprites[4])) {
                 playSound(3);
-                func_ov005_0227c140();
-                func_ov005_0227b480();
+                closeItemInfo();
+                closeFarmItemList();
                 setSubSpritePos(window->sprites[3], 0xB8, 0x190);
                 setSubSpritePos(window->sprites[4], 0x88, 0x190);
                 screen->wait  = 8;
@@ -347,13 +347,13 @@ void func_ov005_0227dd28(void) {
             }
             if (farm != screen->farm && screen->state == 0x321) {
                 farmId = getFarmIdAt((s8) screen->farm);
-                func_ov005_0227c1bc(farmId, entries);
+                collectFarmItemEntries(farmId, entries);
                 {
                     struct DigimonItem *entry = getDigimonItem(entries[0]);
-                    func_ov005_0227c184(entry == NULL ? -1 : entry->item);
+                    updateItemDescription(entry == NULL ? -1 : entry->item);
                 }
-                func_ov005_0227b4e4(farmId, 0, 0);
-                func_ov005_0227d9e8(screen->windows[0], screen->windows[1], farmId);
+                showItemList(farmId, 0, 0);
+                drawResultsHeader(screen->windows[0], screen->windows[1], farmId);
             }
             break;
         case 10000:
@@ -374,8 +374,8 @@ void func_ov005_0227dd28(void) {
             }
             freeTextBank();
             closeResults();
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             break;
     }
 }
@@ -383,9 +383,9 @@ void func_ov005_0227dd28(void) {
 /* Settles the day's food: keeps the food before, what the farms gathered and
  * what their digimon ate in the results, and adds the difference to the food.
  * Flag 0x3EE is set when the food and what was gathered don't cover what was
- * eaten (func_020a0894). */
+ * eaten (isFoodSufficient). */
 void settleFarmFood(struct Results *results) {
-    if (func_020a0894() == 0) {
+    if (isFoodSufficient() == 0) {
         setGameFlag(0x3EE);
     } else {
         clearGameFlag(0x3EE);
@@ -422,7 +422,7 @@ void ageFarmGoods(struct Results *results) {
 
 /* Records the farms' digimon as they were before the day, gives them their
  * goods' effects and daily EXP, and changes their stress and friendship. */
-void func_ov005_0227dad8(struct Results *results) {
+void processFarmDigimonDay(struct Results *results) {
     s32 i;
     s32 j;
     s32 count;
@@ -440,18 +440,18 @@ void func_ov005_0227dad8(struct Results *results) {
         if (farm == NULL) {
             break;
         }
-        func_ov005_02287df0(rates, farm->id);
+        computeFarmGrowthRates(rates, farm->id);
         for (j = 0; j < FARM_SLOT_COUNT && farm->digimon[j] != 0; j++) {
             stress                    = 0;
             friendship                = 0;
             digimon                   = getDigimon(farm->digimon[j]);
             results->digimon[count++] = *digimon;
             giveFarmGoodsEffects(farm->id, farm->digimon[j]);
-            func_ov005_02288b30(exp, farm->id, farm->digimon[j], rates);
+            applyFarmGrowthRatesToExp(exp, farm->id, farm->digimon[j], rates);
             before = digimon->level;
             digimon->level += gainExp(digimon, exp);
             recordHighestLevel();
-            func_0207f9b8(before, digimon->level);
+            addLevelUpScore(before, digimon->level);
             stress -= 30;
             if (getGameFlag(0x3EE) != 0) {
                 stress += 30;
@@ -463,8 +463,8 @@ void func_ov005_0227dad8(struct Results *results) {
                     friendship -= 2;
                 }
             }
-            func_020a09c0(farm->digimon[j], (s16) stress);
-            func_020a0908(farm->digimon[j], (s16) friendship);
+            addDigimonUnk72(farm->digimon[j], (s16) stress);
+            addDigimonUnk70(farm->digimon[j], (s16) friendship);
         }
     }
     clearGameFlag(0x3EE);
@@ -472,20 +472,20 @@ void func_ov005_0227dad8(struct Results *results) {
 }
 
 /* Does nothing; the results screen calls it twice. */
-void func_ov005_0227dad4(void) {}
+void doNothingOnResults(void) {}
 
 /* Writes the farm's name and the day in the windows of the results screen. */
-void func_ov005_0227d9e8(u8 window, u8 window2, s32 owner) {
+void drawResultsHeader(u8 window, u8 window2, s32 owner) {
     struct Farm *farm;
     struct GfxSlot *gfxSlot;
     u16 text[16];
 
     farm    = getFarmById(owner);
     gfxSlot = getGfxSlot(((struct Window *) getWindow(window))->gfxSlot);
-    func_020a6808(window, 0x12, 1, 9, 2, farm->name, 0, (u8) gfxSlot->palette, 3, 2, 5);
+    drawWindowTextBg3(window, 0x12, 1, 9, 2, farm->name, 0, (u8) gfxSlot->palette, 3, 2, 5);
     gfxSlot = getGfxSlot(((struct Window *) getWindow(window2))->gfxSlot);
-    formatNumber(func_020a0754(), 3, text, 0);
-    func_020a6808(window2, 9, 1, 3, 2, text, 0, (u8) gfxSlot->palette, 3, 2, 9);
+    formatNumber(getDay(), 3, text, 0);
+    drawWindowTextBg3(window2, 9, 1, 3, 2, text, 0, (u8) gfxSlot->palette, 3, 2, 9);
 }
 
 /* Whether the results are on screen. */
@@ -522,12 +522,12 @@ struct Digimon *getDigimonBeforeDay(s32 digimon) {
 
 /* Runs the farm day's results: settles the food, records the digimon and ages
  * the goods. */
-void func_ov005_0227d914(void) {
+void runFarmDayResults(void) {
     struct Results results;
 
-    func_ov005_0227dad4();
+    doNothingOnResults();
     settleFarmFood(&results);
-    func_ov005_0227dad8(&results);
+    processFarmDigimonDay(&results);
     ageFarmGoods(&results);
 }
 
@@ -538,20 +538,20 @@ void closeResults(void) {
     struct ResultsScreen *screen;
 
     screen = findTask(RESULTS_TASK_ID);
-    func_0208577c(3, screen->unk2C);
-    func_02085710(3, screen->unk2E);
+    popMainVramToMark(3, screen->unk2C);
+    popSubVramToMark(3, screen->unk2E);
     closeWindowAndClear(&screen->windows[0]);
     closeWindowAndClear(&screen->windows[1]);
     releaseGfxSlot(screen->gfxSlots[0]);
     releaseGfxSlot(screen->gfxSlots[1]);
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
     endMainActorTask();
     results = screen->results;
     heapFree(results);

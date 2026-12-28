@@ -24,10 +24,10 @@
 
 /* match depends on the old-style declaration: it promotes the s16 limit to
  * int, giving the original's ldrsh load of it. */
-s32 func_020a5338();
-void func_0209dad0(void);
-void func_0209e5e0(s16 touched, s16 cursor, struct ButtonGroup *group);
-void func_0209e66c(void);
+s32 printTextToCanvas();
+void drawMainSpriteText(void);
+void textPrinterButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group);
+void runTextPrinterTask(void);
 
 /* The fields of a graphics slot that the sprite text labels read: the font
  * loaded into it (its header and frames), its palette file and the index of
@@ -51,9 +51,9 @@ struct LabelGfxSlot {
     /* 0x28 */ void *screen;
 };
 
-/* The task of func_0209e66c: a text printed one character at a time into a
+/* The task of runTextPrinterTask: a text printed one character at a time into a
  * canvas, with an optional confirmation sprite and touch buttons. Its tail
- * has the same layout as struct TextPictureTask, which func_0209d7cc frees. */
+ * has the same layout as struct TextPictureTask, which closeTextPictureTask frees. */
 struct TextPrinterTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
@@ -77,7 +77,7 @@ struct TextPrinterTask {
 
 /* Starts a text printer task for text in window at (x, y), width by height
  * tiles, with font and flags, and returns its task id. */
-s32 func_0209e9cc(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 height, u16 font, u16 flags) {
+s32 startTextPrinter(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 height, u16 font, u16 flags) {
     struct TextPrinterTask *task;
     struct ButtonGroup *group;
     struct Window *window;
@@ -90,7 +90,7 @@ s32 func_0209e9cc(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 heigh
      * use. */
     (void) GX_GetDispSelect();
     window         = getWindow(windowIndex);
-    task           = createTask(func_0209e66c, 0x11D);
+    task           = createTask(runTextPrinterTask, 0x11D);
     task->state    = 0;
     task->wait     = 0;
     task->counter  = 0;
@@ -133,15 +133,15 @@ s32 func_0209e9cc(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 heigh
     } else {
         task->image.flags = 0;
     }
-    func_020a6b10(&task->image);
-    func_020a6118(&task->image, 3);
-    func_020a6110(&task->image, 0xF);
-    func_020a6a40(&task->image);
-    func_0209d2d0(func_0209e344(text), (u16 *) &data_021da570);
-    func_0209e238((u16 *) &data_021da570, &task->image, (s16) (task->image.width * 8));
+    initTextCanvas(&task->image);
+    setWindowImageUnk8(&task->image, 3);
+    setWindowImageUnk6(&task->image, 0xF);
+    clearTextCanvas(&task->image);
+    copyText(expandText(text), (u16 *) &data_021da570);
+    wrapText((u16 *) &data_021da570, &task->image, (s16) (task->image.width * 8));
     task->text = (u16 *) &data_021da570;
     if ((task->flags & 4) == 0) {
-        task->buttons = createButtonGroup(0, 0, func_0209e5e0);
+        task->buttons = createButtonGroup(0, 0, textPrinterButtonCallback);
         addRectButton(0, 0, 0x100, 0xC0, 0, task->buttons);
         group          = findTask(task->buttons);
         group->work[0] = (s16) getTaskId(task);
@@ -151,7 +151,7 @@ s32 func_0209e9cc(void *text, u8 windowIndex, s32 x, s32 y, s16 width, s16 heigh
 
 /* Runs a text printer task: prints one character every interval frames, waits
  * for its confirmation button, then clears the canvas and ends the task. */
-void func_0209e66c(void) {
+void runTextPrinterTask(void) {
     struct TextPrinterTask *task = (struct TextPrinterTask *) getCurrentTask();
     struct Window *window;
     struct WindowImage *image;
@@ -175,11 +175,11 @@ void func_0209e66c(void) {
                 return;
             }
             task->counter = task->interval;
-            task->index   = (u16) func_020a5338(&task->image, task->text, (u16) (task->index & 0xFFF), (s16) task->limit);
+            task->index   = (u16) printTextToCanvas(&task->image, task->text, (u16) (task->index & 0xFFF), (s16) task->limit);
             if (task->flags & 2) {
-                func_020a5c6c(&task->image, task->x, task->y, task->window);
+                drawWindowPictureBg3(&task->image, task->x, task->y, task->window);
             } else {
-                func_020a5bbc(&task->image, task->x, task->y, task->window);
+                drawWindowPictureBg2(&task->image, task->x, task->y, task->window);
             }
             if (task->index & 0xC000) {
                 task->state = 500;
@@ -223,7 +223,7 @@ void func_0209e66c(void) {
             task->sprite = 0xFFFF;
             /* fall through */
         case 600:
-            func_020a6ae8(image->pixels, image->unk8, (s16) (image->width * image->height));
+            fillTiles(image->pixels, image->unk8, (s16) (image->width * image->height));
             image->unk16 = 0;
             image->unk18 = 0;
             if (task->index & 0x4000) {
@@ -233,14 +233,14 @@ void func_0209e66c(void) {
             }
             return;
         case 10000:
-            func_0209d7cc(getTaskId(task));
+            closeTextPictureTask(getTaskId(task));
             return;
     }
 }
 
-/* The button callback of func_0209e9cc's printer: follows the pad and touch
+/* The button callback of startTextPrinter's printer: follows the pad and touch
  * in the printer's flags. */
-void func_0209e5e0(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void textPrinterButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct TextPrinterTask *task;
     u16 held;
 
@@ -262,7 +262,7 @@ void func_0209e5e0(s16 touched, s16 cursor, struct ButtonGroup *group) {
 /* Expands a text: replaces the text arguments, the friend code, the player
  * name and the Digimon name with their characters. Returns the expanded text
  * in a new VRAM transfer buffer. */
-void *func_0209e344(void *text) {
+void *expandText(void *text) {
     /* match depends on the declaration order: count and i before out give the
      * original's register colors. */
     s32 count;
@@ -331,7 +331,7 @@ void *func_0209e344(void *text) {
                 i++;
                 break;
             case 0xFFE7:
-                out = func_0209d168(getFriendCode(), 0xC, out, 1);
+                out = formatNumber64(getFriendCode(), 0xC, out, 1);
                 i++;
                 break;
             case 0xFFFE:
@@ -349,7 +349,7 @@ void *func_0209e344(void *text) {
 
 /* Wraps a text to the width lineWidth: replaces the next space of a word that
  * makes the line too long with a line break (0xFFFD). */
-void func_0209e238(u16 *text, struct WindowImage *picture, s16 lineWidth) {
+void wrapText(u16 *text, struct WindowImage *picture, s16 lineWidth) {
     s32 i;
     s16 width;
     s16 startWidth;
@@ -361,7 +361,7 @@ void func_0209e238(u16 *text, struct WindowImage *picture, s16 lineWidth) {
     startWidth = 0;
     nextWidth  = 0;
     while (1) {
-        width += func_0209caf0(text + i, picture, 0);
+        width += measureTextWidth(text + i, picture, 0);
         if (width > lineWidth) {
             while ((c = text[i]) < 0xFFFB && c != 0) {
                 i++;
@@ -395,9 +395,9 @@ void func_0209e238(u16 *text, struct WindowImage *picture, s16 lineWidth) {
     }
 }
 
-/* Creates a main-screen sprite text task for text, the same as func_0209dbc8
+/* Creates a main-screen sprite text task for text, the same as startSubSpriteTextTask
  * on the main screen. */
-s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, s32 font, u16 mode) {
+s32 startMainSpriteTextTask(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, s32 font, u16 mode) {
     s32 count;
     s32 i;
     struct LabelGfxSlot *slot;
@@ -409,11 +409,11 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
     s16 cursorX;
     u32 *paletteFile;
 
-    slot        = (struct LabelGfxSlot *) func_020a97c8(font);
+    slot        = (struct LabelGfxSlot *) getMainCharGfxSlot(font);
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadMainPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
-    task               = createTask(func_0209dad0, 0x401);
+    task               = createTask(drawMainSpriteText, 0x401);
     task->x.part.whole = x;
     task->x.part.frac  = 0;
     task->y.part.whole = y;
@@ -421,13 +421,13 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
     task->unk28        = key;
     task->unk2A        = priority;
     task->unk2C        = (s16) palette;
-    chars              = func_0209e344(text);
+    chars              = expandText(text);
     task->count        = 0;
     while (chars[task->count] != 0xFFFF) {
         task->count++;
     }
     task->sprites = heapAlloc(task->count * 0xC, 4);
-    task->tiles   = func_02085670(4, (s16) (spriteSize * task->count));
+    task->tiles   = allocMainVramTop(4, (s16) (spriteSize * task->count));
     for (i = 0; i < task->count; i++) {
         task->sprites[i].attr.halfwords[3] = 0xFFFF;
     }
@@ -436,7 +436,7 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
     i       = 0;
     if (chars[0] != 0xFFFF) {
         do {
-            frame = func_020a5ecc(font, chars[i]);
+            frame = getMainGlyphFrame(font, chars[i]);
             if (chars[i] != 0) {
                 entry                    = &task->sprites[count];
                 entry->attr.halfwords[0] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[0];
@@ -463,7 +463,7 @@ s32 func_0209df00(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
 
 /* Creates a sub-screen sprite text task for text, after loading the palette
  * of its font slot, and returns its task id. */
-s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, s32 font, u16 mode) {
+s32 startSubSpriteTextTask(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, s32 font, u16 mode) {
     s32 count;
     s32 i;
     struct LabelGfxSlot *slot;
@@ -475,11 +475,11 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
     s16 cursorX;
     u32 *paletteFile;
 
-    slot        = (struct LabelGfxSlot *) func_020a9764(font);
+    slot        = (struct LabelGfxSlot *) getSubCharGfxSlot(font);
     paletteFile = slot->paletteFile;
     spriteSize  = (s16) (((u32) slot->charFile[2] >> 3) * ((u32) slot->charFile[3] >> 3));
     loadSubPalette((u16) ((palette << 4) + 0x900), (u32) (paletteFile[0] << 0xF) >> 0x10, (s32) (paletteFile + 1));
-    task               = createTask(func_0209d9d8, 0x401);
+    task               = createTask(drawSubSpriteText, 0x401);
     task->x.part.whole = x;
     task->x.part.frac  = 0;
     task->y.part.whole = y;
@@ -487,13 +487,13 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
     task->unk28        = key;
     task->unk2A        = priority;
     task->unk2C        = (s16) palette;
-    chars              = func_0209e344(text);
+    chars              = expandText(text);
     task->count        = 0;
     while (chars[task->count] != 0xFFFF) {
         task->count++;
     }
     task->sprites = heapAlloc(task->count * 0xC, 4);
-    task->tiles   = func_020855f8(4, (s16) (spriteSize * task->count));
+    task->tiles   = allocSubVramTop(4, (s16) (spriteSize * task->count));
     for (i = 0; i < task->count; i++) {
         task->sprites[i].attr.halfwords[3] = 0xFFFF;
     }
@@ -502,7 +502,7 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
     i       = 0;
     if (chars[0] != 0xFFFF) {
         do {
-            frame = func_020a5e88(font, chars[i]);
+            frame = getSubGlyphFrame(font, chars[i]);
             if (chars[i] != 0) {
                 entry                    = &task->sprites[count];
                 entry->attr.halfwords[0] = ((union OamAttr *) data_02117bb0)[slot->oam].halfwords[0];
@@ -530,7 +530,7 @@ s32 func_0209dbc8(void *text, s16 x, s16 y, s32 palette, u16 key, u16 priority, 
 /* Draws the sprites of the current main-screen sprite text, positioning each
  * one from its text's fixed position and the screen bounds and adding its OAM
  * entry. */
-void func_0209dad0(void) {
+void drawMainSpriteText(void) {
     s32 i;
     struct SpriteText *text = (struct SpriteText *) getCurrentTask();
     struct SpriteTextSprite *entry;

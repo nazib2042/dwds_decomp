@@ -8,9 +8,9 @@
 
 extern s16 data_02116944[];
 
-void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group);
-void func_02068638(struct Exchange *exchange);
-void func_0206872c(struct Exchange *exchange);
+void onExchangePanelSwitchButton(s16 touched, s16 cursor, struct ButtonGroup *group);
+void closeExchangePanelScreen(struct Exchange *exchange);
+void openExchangePanelScreen(struct Exchange *exchange);
 void clearExchangeScreens(void);
 
 #endif /* LINK_EXCHANGE_PANELS_TASK_H */

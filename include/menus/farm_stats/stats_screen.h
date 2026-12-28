@@ -1,7 +1,7 @@
 #ifndef MENUS_FARM_STATS_STATS_SCREEN_H
 #define MENUS_FARM_STATS_STATS_SCREEN_H
 
-/* The farm's "View Stats" screen: its task func_020cbde8, opened by
+/* The farm's "View Stats" screen: its task runStatsScreen, opened by
  * openStatsScreen with a Digimon of the save, and its helpers. */
 
 #include "engine/data.h"
@@ -26,8 +26,8 @@ struct StatsScreen {
     /* 0x40 */ s32 unk40;    /* freed by stopSubPaletteEffectsButFades */
     /* 0x44 */ s32 unk44;    /* freed by stopMainPaletteEffectsButFades */
     /* 0x48 */ s32 buttons;  /* the task id of the page's button group, -1 for none */
-    /* 0x4C */ s16 unk4C;    /* the choice of func_020ca1a8's group, 0 to 3 */
-    /* 0x4E */ s16 page;     /* of the ability pages (func_020c9b88) */
+    /* 0x4C */ s16 unk4C;    /* the choice of handleSectionMenuButtons's group, 0 to 3 */
+    /* 0x4E */ s16 page;     /* of the ability pages (handleAbilityPageButtons) */
     /* 0x50 */ s32 flags;    /* enum StatsScreenFlag */
     /* 0x54 */ void *buffer; /* 0x50 bytes of the heap, freed by endStatsScreen */
     /* 0x58 */ s16 unk58;    /* allocSubVram's */
@@ -40,21 +40,21 @@ struct StatsScreen {
 };
 
 enum StatsScreenFlag {
-    STATS_SHOW_MODEL = 0x1, /* func_020cb538 draws the Digimon's battle model and clears it */
+    STATS_SHOW_MODEL = 0x1, /* drawStatsBattleModel draws the Digimon's battle model and clears it */
 };
 
 /* The state the ability pages leave the screen in when they close; no case of
- * func_020cbde8 handles it. */
+ * runStatsScreen handles it. */
 #define STATS_STATE_ABILITIES_CLOSED 0x23FA
 
-void func_020cb538(struct StatsScreen *screen);
-void func_020cb5ec(void);
-void func_020cb61c(void);
-void func_020cb66c(void);
-void func_020cb6fc(void);
-void func_020cb7ac(struct StatsScreen *screen);
+void drawStatsBattleModel(struct StatsScreen *screen);
+void requestStatsModelRedraw(void);
+void freeStatsScreenFonts(void);
+void loadStatsScreenFonts(void);
+void clearStatsScreens(void);
+void uploadStatsScreenBackgrounds(struct StatsScreen *screen);
 void freeStatsScreenBgs(struct StatsScreen *screen);
 void loadStatsScreenBgs(void);
-void func_020cbde8(void);
+void runStatsScreen(void);
 
 #endif /* MENUS_FARM_STATS_STATS_SCREEN_H */

@@ -14,7 +14,7 @@
 #include "engine/window/window_draw.h"
 
 /* Replaces, in the tiles of a row, every pixel of one color with another. */
-void func_020a6724(u16 *pixels, s32 tileCount, s32 from, s32 to) {
+void replaceTileColor(u16 *pixels, s32 tileCount, s32 from, s32 to) {
     s32 i;
 
     if (from == to) {
@@ -46,9 +46,9 @@ void freeWindowImage(void *picture) {
     flags = image->flags;
     if (flags & WINDOW_IMAGE_TILES) {
         if (flags & 1) {
-            func_02085710((u8) image->bg, image->tiles);
+            popSubVramToMark((u8) image->bg, image->tiles);
         } else {
-            func_0208577c((u8) image->bg, image->tiles);
+            popMainVramToMark((u8) image->bg, image->tiles);
         }
     }
     if (image->flags & WINDOW_IMAGE_MAP) {
@@ -65,7 +65,7 @@ void freeWindowImage(void *picture) {
 /* Draws a character of a text canvas's font at its cursor, with the colors
  * of the text flags, and advances the cursor. Returns FALSE when the
  * character does not fit. */
-BOOL func_020a6128(void *canvas, u16 c) {
+BOOL drawGlyph(void *canvas, u16 c) {
     struct WindowImage *image = canvas;
     struct GfxSlot *slot;
     u16 *header;
@@ -90,11 +90,11 @@ BOOL func_020a6128(void *canvas, u16 c) {
         font = image->file;
     }
     if (image->flags & 1) {
-        slot  = func_020a9764(font);
-        frame = func_020a5e88(font, c);
+        slot  = getSubCharGfxSlot(font);
+        frame = getSubGlyphFrame(font, c);
     } else {
-        slot  = func_020a97c8(font);
-        frame = func_020a5ecc(font, c);
+        slot  = getMainCharGfxSlot(font);
+        frame = getMainGlyphFrame(font, c);
     }
     header      = slot->unk18;
     glyphWidth  = header[2] >> 3;
@@ -113,41 +113,41 @@ BOOL func_020a6128(void *canvas, u16 c) {
     col         = image->unk16 / 8;
     rowTile     = image->unk18 / 8;
     for (row = 0; row < glyphHeight; row++) {
-        func_020a6ae8(tiles, (u16) image->unk8, tilesPerRow);
+        fillTiles(tiles, (u16) image->unk8, tilesPerRow);
         MIi_CpuCopy16(&frame[row * glyphWidth * TILE_HALFWORDS + 1], tiles, glyphWidth * 0x20);
         if (font == 2 || font == 3) {
             if (((*flags) & 0x40) != 0 || (image->flags & 0x40) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 10);
-                func_020a6724(tiles, glyphWidth, 2, 2);
+                replaceTileColor(tiles, glyphWidth, 1, 10);
+                replaceTileColor(tiles, glyphWidth, 2, 2);
             } else if (((*flags) & 0x20) != 0 || (image->flags & 0x20) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 9);
-                func_020a6724(tiles, glyphWidth, 2, 12);
+                replaceTileColor(tiles, glyphWidth, 1, 9);
+                replaceTileColor(tiles, glyphWidth, 2, 12);
             } else if (((*flags) & 0x80) != 0 || (image->flags & 0x80) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 8);
-                func_020a6724(tiles, glyphWidth, 2, 4);
+                replaceTileColor(tiles, glyphWidth, 1, 8);
+                replaceTileColor(tiles, glyphWidth, 2, 4);
             } else if (((*flags) & 0x400) != 0 || (image->flags & 0x400) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 5);
-                func_020a6724(tiles, glyphWidth, 2, 4);
+                replaceTileColor(tiles, glyphWidth, 1, 5);
+                replaceTileColor(tiles, glyphWidth, 2, 4);
             } else if (((*flags) & 0x100) != 0 || (image->flags & 0x100) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 14);
-                func_020a6724(tiles, glyphWidth, 2, 15);
+                replaceTileColor(tiles, glyphWidth, 1, 14);
+                replaceTileColor(tiles, glyphWidth, 2, 15);
             } else if (((*flags) & 0x200) != 0 || (image->flags & 0x200) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 11);
-                func_020a6724(tiles, glyphWidth, 2, 12);
+                replaceTileColor(tiles, glyphWidth, 1, 11);
+                replaceTileColor(tiles, glyphWidth, 2, 12);
             } else if (((*flags) & 0x4000) != 0 || (image->flags & 0x4000) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 4);
-                func_020a6724(tiles, glyphWidth, 2, 5);
+                replaceTileColor(tiles, glyphWidth, 1, 4);
+                replaceTileColor(tiles, glyphWidth, 2, 5);
             } else if (((*flags) & 0x8000) != 0 || (image->flags & 0x8000) != 0) {
-                func_020a6724(tiles, glyphWidth, 1, 6);
-                func_020a6724(tiles, glyphWidth, 2, 7);
+                replaceTileColor(tiles, glyphWidth, 1, 6);
+                replaceTileColor(tiles, glyphWidth, 2, 7);
             }
         }
         if ((u16) image->unk8 != 0) {
-            func_020a6724(tiles, glyphWidth, 0, (u16) image->unk8);
+            replaceTileColor(tiles, glyphWidth, 0, (u16) image->unk8);
         }
-        func_020a5f10(tiles, tilesPerRow, image->unk16 % 8, (u16) image->unk8);
-        func_020a5fe0((u16 *) image->pixels + (image->width * (rowTile + row) + col) * TILE_HALFWORDS, tiles,
-                      (u16) image->unk8, tilesPerRow);
+        shiftTileRowRight(tiles, tilesPerRow, image->unk16 % 8, (u16) image->unk8);
+        mergeGlyphTiles((u16 *) image->pixels + (image->width * (rowTile + row) + col) * TILE_HALFWORDS, tiles,
+                        (u16) image->unk8, tilesPerRow);
         MIi_CpuCopy16(tiles, (u16 *) image->pixels + (image->width * (rowTile + row) + col) * TILE_HALFWORDS,
                       tilesPerRow * 0x20);
     }
@@ -161,21 +161,21 @@ BOOL func_020a6128(void *canvas, u16 c) {
 }
 
 /* Sets a window picture's unk10. */
-void func_020a6120(void *picture, s16 value) {
+void setWindowImageUnk10(void *picture, s16 value) {
     struct WindowImage *image = picture;
 
     image->unk10 = value;
 }
 
 /* Sets a window picture's unk8. */
-void func_020a6118(void *picture, s16 value) {
+void setWindowImageUnk8(void *picture, s16 value) {
     struct WindowImage *image = picture;
 
     image->unk8 = value;
 }
 
 /* Sets a window picture's unk6. */
-void func_020a6110(void *picture, s16 value) {
+void setWindowImageUnk6(void *picture, s16 value) {
     struct WindowImage *image = picture;
 
     image->unk6 = value;
@@ -183,14 +183,14 @@ void func_020a6110(void *picture, s16 value) {
 
 /* Sets the graphics file of a window picture, and takes unk6, unkE and
  * unk10 from the slot that holds it. */
-void func_020a60bc(void *picture, s16 file) {
+void setWindowImageFile(void *picture, s16 file) {
     struct WindowImage *image = picture;
     struct GfxSlot *slot;
 
     if (image->flags & 1) {
-        slot = func_020a9764(file);
+        slot = getSubCharGfxSlot(file);
     } else {
-        slot = func_020a97c8(file);
+        slot = getMainCharGfxSlot(file);
     }
     image->file  = file;
     image->unk6  = slot->palette;
@@ -200,7 +200,7 @@ void func_020a60bc(void *picture, s16 file) {
 
 /* Keeps the new glyph's pixels out of the way of the canvas's own in the
  * glyph's tiles. */
-void func_020a5fe0(u16 *pixels, u16 *tiles, s32 color, s32 tileCount) {
+void mergeGlyphTiles(u16 *pixels, u16 *tiles, s32 color, s32 tileCount) {
     s32 i;
 
     for (i = 0; i < tileCount * TILE_HALFWORDS; i++) {
@@ -223,7 +223,7 @@ void func_020a5fe0(u16 *pixels, u16 *tiles, s32 color, s32 tileCount) {
 
 /* Shifts one row of tiles to the right by a few pixels, filling from the
  * left with color. */
-void func_020a5f10(u16 *tiles, s32 tileCount, s32 shift, u16 color) {
+void shiftTileRowRight(u16 *tiles, s32 tileCount, s32 shift, u16 color) {
     s32 i;
     s32 tile;
     s32 row;
@@ -247,16 +247,16 @@ void func_020a5f10(u16 *tiles, s32 tileCount, s32 shift, u16 color) {
 }
 
 /* Returns a frame of a graphics file held in a slot with flag 4 clear. */
-u16 *func_020a5ecc(s32 file, s32 index) {
-    struct GfxSlot *slot = func_020a97c8(file);
+u16 *getMainGlyphFrame(s32 file, s32 index) {
+    struct GfxSlot *slot = getMainCharGfxSlot(file);
     u16 *data            = slot->unk18;
 
     return &data[index * ((u16) (data[2] >> 3) * (u16) (data[3] >> 3) * TILE_HALFWORDS + 1) + FILE_HEADER];
 }
 
 /* The same, in a slot with flag 4 set. */
-u16 *func_020a5e88(s32 file, s32 index) {
-    struct GfxSlot *slot = func_020a9764(file);
+u16 *getSubGlyphFrame(s32 file, s32 index) {
+    struct GfxSlot *slot = getSubCharGfxSlot(file);
     u16 *data            = slot->unk18;
 
     return &data[index * ((u16) (data[2] >> 3) * (u16) (data[3] >> 3) * TILE_HALFWORDS + 1) + FILE_HEADER];
@@ -264,8 +264,8 @@ u16 *func_020a5e88(s32 file, s32 index) {
 
 /* Returns a frame's width of a graphics file held in a slot with flag 4
  * clear. */
-s32 func_020a5e34(s32 font, s32 c) {
-    struct GfxSlot *slot = func_020a97c8(font);
+s32 getMainGlyphWidth(s32 font, s32 c) {
+    struct GfxSlot *slot = getMainCharGfxSlot(font);
     u16 *data;
 
     if (slot == NULL) {
@@ -276,8 +276,8 @@ s32 func_020a5e34(s32 font, s32 c) {
 }
 
 /* The same, in a slot with flag 4 set. */
-s32 func_020a5de0(s32 file, s32 c) {
-    struct GfxSlot *slot = func_020a9764(file);
+s32 getSubGlyphWidth(s32 file, s32 c) {
+    struct GfxSlot *slot = getSubCharGfxSlot(file);
     u16 *data;
 
     if (slot == NULL) {
@@ -289,26 +289,26 @@ s32 func_020a5de0(s32 file, s32 c) {
 
 /* Puts a window picture's map at (x, y) of its background and loads its
  * tiles. */
-void func_020a5d1c(s32 x, s32 y, void *picture) {
+void drawWindowImage(s32 x, s32 y, void *picture) {
     struct WindowImage *image = picture;
 
     if (image->flags & 1) {
-        func_020865b4((u8) image->bg, x, y, image->width, (s32) image->height, (s32) image->map);
+        queueSubBgTiles((u8) image->bg, x, y, image->width, (s32) image->height, (s32) image->map);
         putSubBgChars((u8) image->bg, image->tiles, (s16) (image->width * image->height), (s32) image->pixels);
         return;
     }
-    func_02086608((u8) image->bg, x, y, image->width, (s32) image->height, (s32) image->map);
+    queueMainBgTiles((u8) image->bg, x, y, image->width, (s32) image->height, (s32) image->map);
     putMainBgChars((u8) image->bg, image->tiles, (s16) (image->width * image->height), (s32) image->pixels);
 }
 
 /* Puts a window picture into a window at (x, y), on the window's unk3
  * background, and redraws the window. */
-void func_020a5c6c(void *picture, s16 x, s16 y, u32 index) {
+void drawWindowPictureBg3(void *picture, s16 x, s16 y, u32 index) {
     struct WindowImage *image = picture;
     struct Window *window;
 
     window = getWindow(index);
-    func_020a8ce0(index, x, y, image->width, image->height, image->map);
+    copyTilesToWindowMap20(index, x, y, image->width, image->height, image->map);
     if (window->flags & 1) {
         putSubBgChars(window->unk3, image->tiles, (s16) (image->width * image->height), (s32) image->pixels);
     } else {
@@ -317,13 +317,13 @@ void func_020a5c6c(void *picture, s16 x, s16 y, u32 index) {
     redrawWindow(index);
 }
 
-/* The same, on the window's unk2 background (func_020a8c40). */
-void func_020a5bbc(void *picture, s16 x, s16 y, u32 index) {
+/* The same, on the window's unk2 background (copyTilesToWindowMap24). */
+void drawWindowPictureBg2(void *picture, s16 x, s16 y, u32 index) {
     struct WindowImage *image = picture;
     struct Window *window;
 
     window = getWindow(index);
-    func_020a8c40(index, x, y, image->width, image->height, image->map);
+    copyTilesToWindowMap24(index, x, y, image->width, image->height, image->map);
     if (window->flags & 1) {
         putSubBgChars(window->unk2, image->tiles, (s16) (image->width * image->height), (s32) image->pixels);
     } else {
@@ -334,7 +334,7 @@ void func_020a5bbc(void *picture, s16 x, s16 y, u32 index) {
 
 /* Puts a text canvas's characters in the sprite VRAM, adds its sprites at
  * (x, y) to the OAM, and marks it. */
-void func_020a5a2c(void *picture, s32 x, s32 y) {
+void drawTextCanvasSprites(void *picture, s32 x, s32 y) {
     struct TextWindow *window = picture;
     s32 i;
     union OamAttr *attrs;
@@ -381,16 +381,16 @@ void func_020a5a2c(void *picture, s32 x, s32 y) {
         window->unk20 = NULL;
     }
     if (window->flags & 1) {
-        func_020a4818(window->unkA, (u16) window->width, (u16 *) window->unk1C);
+        uploadSubNumberChars(window->unkA, (u16) window->width, (u16 *) window->unk1C);
     } else {
-        func_020a48cc(window->unkA, (u16) window->width, (u16 *) window->unk1C);
+        uploadMainNumberChars(window->unkA, (u16) window->width, (u16 *) window->unk1C);
     }
     window->flags |= 0x800;
 }
 
 /* Repositions a text canvas's sprites at (x, y). A canvas just drawn is left
  * for its first reposition. */
-void func_020a58c0(void *picture, s32 x, s32 y) {
+void repositionTextCanvasSprites(void *picture, s32 x, s32 y) {
     struct TextWindow *window = picture;
     s32 i;
     union OamAttr *attrs;
@@ -443,26 +443,26 @@ void func_020a58c0(void *picture, s32 x, s32 y) {
 }
 
 /* Sets flag 0x20 of the text flags (data_021e33cc). */
-void func_020a58a8(void) {
+void setTextFlag20(void) {
     data_021e33cc |= 0x20;
 }
 
 /* Clears flag 0x20 of the text flags. */
-void func_020a5890(void) {
+void clearTextFlag20(void) {
     data_021e33cc &= ~0x20;
 }
 
 /* Sets flag 0x40 of the text flags. */
-void func_020a5878(void) {
+void setTextFlag40(void) {
     data_021e33cc |= 0x40;
 }
 
 /* Clears flag 0x40 of the text flags. */
-void func_020a5860(void) {
+void clearTextFlag40(void) {
     data_021e33cc &= ~0x40;
 }
 
 /* Sets flag 0x80 of the text flags. */
-void func_020a5848(void) {
+void setTextFlag80(void) {
     data_021e33cc |= 0x80;
 }

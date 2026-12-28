@@ -11,7 +11,7 @@
 
 /* Returns the id of the index-th (0 to 2) Digimon of party slots 5 to 7, or
  * 0. */
-s32 func_020a1188(s16 index) {
+s32 getReservePartyDigimonId(s16 index) {
     s32 i;
     s16 count;
     s32 id;
@@ -32,7 +32,7 @@ s32 func_020a1188(s16 index) {
 }
 
 /* Copies ten party slots into the save's party (data_021db804). */
-void func_020a1160(s32 *party) {
+void copyPartyToSave(s32 *party) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -42,7 +42,7 @@ void func_020a1160(s32 *party) {
 
 /* Returns a free party slot, or -1: one of 0 to 4 while fewer than 3 of them
  * are in use, else one of 5 to 7. */
-s32 func_020a10d4(void) {
+s32 findFreePartySlot(void) {
     s32 used;
     s32 i;
 
@@ -67,12 +67,12 @@ s32 func_020a10d4(void) {
     return -1;
 }
 
-/* Puts a Digimon in a free party slot (func_020a10d4) and returns the slot,
+/* Puts a Digimon in a free party slot (findFreePartySlot) and returns the slot,
  * or -1. */
-s32 func_020a10ac(s32 id) {
+s32 addDigimonToParty(s32 id) {
     s32 slot;
 
-    slot = func_020a10d4();
+    slot = findFreePartySlot();
     if (slot == -1) {
         return -1;
     }
@@ -81,7 +81,7 @@ s32 func_020a10ac(s32 id) {
 }
 
 /* Swaps the Digimon of two of party slots 0 to 7. */
-void func_020a1070(s32 a, s32 b) {
+void swapPartyDigimon(s32 a, s32 b) {
     s32 id;
 
     if (a < 0 || a > 7 || b < 0 || b > 7) {
@@ -93,7 +93,7 @@ void func_020a1070(s32 a, s32 b) {
 }
 
 /* Counts the listed species whose flag of the 0x640 range is set. */
-s16 func_020a101c(void) {
+s16 countListedSpeciesFlags640(void) {
     s32 flag;
     s16 count;
 
@@ -106,24 +106,24 @@ s16 func_020a101c(void) {
 }
 
 /* Sets the flags of the 0x640 and 0x7D0 ranges of the first species with a
- * species' func_020a3224 key; never for the DigiEggs (378 to 425). */
-void func_020a0fd8(s32 species) {
+ * species' getSpeciesKey key; never for the DigiEggs (378 to 425). */
+void setSpeciesFlags640And7D0(s32 species) {
     s32 kind;
 
-    kind = func_020a31e8(func_020a3224(species));
+    kind = findSpeciesByKey(getSpeciesKey(species));
     if (species >= 378 && species <= 425) {
         return;
     }
     setGameFlag(kind + 0x640);
-    func_020a0f1c(species);
+    setSpeciesFlag7D0(species);
 }
 
-/* Whether the 0x640 flag of a species is set, by func_020a31e8's species of
- * its func_020a3224 key; 0 for the DigiEggs (378 to 425). */
-s32 func_020a0f98(s32 species) {
+/* Whether the 0x640 flag of a species is set, by findSpeciesByKey's species of
+ * its getSpeciesKey key; 0 for the DigiEggs (378 to 425). */
+s32 getSpeciesFlag640(s32 species) {
     s32 kind;
 
-    kind = func_020a31e8(func_020a3224(species));
+    kind = findSpeciesByKey(getSpeciesKey(species));
     if (species >= 378 && species <= 425) {
         return 0;
     }
@@ -131,7 +131,7 @@ s32 func_020a0f98(s32 species) {
 }
 
 /* Counts the set flags of the 0x7D0 range of the 426 species. */
-s16 func_020a0f58(void) {
+s16 countSpeciesFlags7D0(void) {
     s32 flag;
     s16 count;
 
@@ -144,11 +144,11 @@ s16 func_020a0f58(void) {
 }
 
 /* Sets the flag of the 0x7D0 range of the first species with a species'
- * func_020a3224 key; never for the DigiEggs. */
-void func_020a0f1c(s32 species) {
+ * getSpeciesKey key; never for the DigiEggs. */
+void setSpeciesFlag7D0(s32 species) {
     s32 kind;
 
-    kind = func_020a31e8(func_020a3224(species));
+    kind = findSpeciesByKey(getSpeciesKey(species));
     if (species >= 378 && species <= 425) {
         return;
     }
@@ -156,32 +156,32 @@ void func_020a0f1c(s32 species) {
 }
 
 /* Returns the flag of the 0x7D0 range of a species. */
-s32 func_020a0f0c(s32 species) {
+s32 getSpeciesFlag7D0(s32 species) {
     return getGameFlag(species + 0x7D0);
 }
 
-/* Sets the flag of the 0x4B0 range of a species unless func_020a0f98 says
+/* Sets the flag of the 0x4B0 range of a species unless getSpeciesFlag640 says
  * it is set. */
-void func_020a0ee0(s32 species) {
-    if (func_020a0f98(species) != 0) {
+void setSpeciesFlag4B0UnlessFlag640(s32 species) {
+    if (getSpeciesFlag640(species) != 0) {
         return;
     }
-    setGameFlag(func_020a31e8(func_020a3224(species)) + 0x4B0);
+    setGameFlag(findSpeciesByKey(getSpeciesKey(species)) + 0x4B0);
 }
 
 /* Returns the flag of the 0x4B0 range of a species, by the first species
- * with the same func_020a3224 key. */
-s32 func_020a0ec0(s32 species) {
-    return getGameFlag(func_020a31e8(func_020a3224(species)) + 0x4B0);
+ * with the same getSpeciesKey key. */
+s32 getSpeciesFlag4B0(s32 species) {
+    return getGameFlag(findSpeciesByKey(getSpeciesKey(species)) + 0x4B0);
 }
 
 /* Returns the save's unk3E34. */
-u8 func_020a0eb0(void) {
+u8 getSaveUnk3E34(void) {
     return SAVE->unk3E34;
 }
 
 /* Advances the save's unk3E34 (0 to 5) by one up to 5. */
-void func_020a0e44(void) {
+void advanceSaveUnk3E34(void) {
     switch (SAVE->unk3E34) {
         case 0:
             SAVE->unk3E34 = 1;
@@ -205,7 +205,7 @@ void func_020a0e44(void) {
 
 /* Returns a farm event's unk0 in steps of 3, adding a step for any
  * remainder. */
-s32 func_020a0e00(s16 event) {
+s32 getFarmEventUnk0Step(s16 event) {
     s8 value = FARM_EVENTS[event].unk0;
     s32 q;
 
@@ -218,7 +218,7 @@ s32 func_020a0e00(s16 event) {
 
 /* Shows icon index (0 to 7) of data_02126ff8 as a sub-screen sprite through
  * createMainSprite, or moves sprite id to it. */
-s32 func_020a0d88(u32 index, s32 x, s32 y, s32 palette, u16 id) {
+s32 createMainSkillIconSprite(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     s32 handle;
 
     if (index >= 8) {
@@ -233,8 +233,8 @@ s32 func_020a0d88(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     return handle;
 }
 
-/* The same as func_020a0d88 through createSubSprite. */
-s32 func_020a0d10(u32 index, s32 x, s32 y, s32 palette, u16 id) {
+/* The same as createMainSkillIconSprite through createSubSprite. */
+s32 createSubSkillIconSprite(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     s32 handle;
 
     if (index >= 8) {
@@ -251,7 +251,7 @@ s32 func_020a0d10(u32 index, s32 x, s32 y, s32 palette, u16 id) {
 
 /* Shows sprite kind 0x157 at animation index (0 to 8) of data_02127008,
  * through createMainSprite. */
-s32 func_020a0c88(u32 index, s32 x, s32 y, s32 palette, u16 id) {
+s32 createMainDigimonIconSprite(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     s32 handle;
 
     if (index >= 9) {
@@ -267,8 +267,8 @@ s32 func_020a0c88(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     return handle;
 }
 
-/* The same as func_020a0c88 through createSubSprite. */
-s32 func_020a0c00(u32 index, s32 x, s32 y, s32 palette, u16 id) {
+/* The same as createMainDigimonIconSprite through createSubSprite. */
+s32 createSubDigimonIconSprite(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     s32 handle;
 
     if (index >= 9) {
@@ -286,7 +286,7 @@ s32 func_020a0c00(u32 index, s32 x, s32 y, s32 palette, u16 id) {
 
 /* Sets the animation of sprite id to the animation index of
  * data_02127008, on the main screen. */
-void func_020a0bc8(u32 index, s32 id) {
+void setMainDigimonIconAnim(u32 index, s32 id) {
     if (index >= 9) {
         return;
     }
@@ -295,7 +295,7 @@ void func_020a0bc8(u32 index, s32 id) {
 
 /* Sets the animation of sprite id to the animation index of
  * data_02127008, on the sub screen. */
-void func_020a0b90(u32 index, s32 id) {
+void setSubDigimonIconAnim(u32 index, s32 id) {
     if (index >= 9) {
         return;
     }
@@ -303,7 +303,7 @@ void func_020a0b90(u32 index, s32 id) {
 }
 
 /* Shows icon index (0 to 9) of data_0212701c through createMainSprite. */
-s32 func_020a0b20(u32 index, s32 x, s32 y, s32 palette, u16 id) {
+s32 createMainEquipIconSprite(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     s32 handle = id;
 
     if (index >= 9) {
@@ -317,8 +317,8 @@ s32 func_020a0b20(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     return handle;
 }
 
-/* The same as func_020a0b20 through createSubSprite. */
-s32 func_020a0ab0(u32 index, s32 x, s32 y, s32 palette, u16 id) {
+/* The same as createMainEquipIconSprite through createSubSprite. */
+s32 createSubEquipIconSprite(u32 index, s32 x, s32 y, s32 palette, u16 id) {
     s32 handle = id;
 
     if (index >= 9) {
@@ -333,7 +333,7 @@ s32 func_020a0ab0(u32 index, s32 x, s32 y, s32 palette, u16 id) {
 }
 
 /* Changes sprite id to icon index of data_0212701c, in its place. */
-void func_020a0a58(u32 index, s32 id) {
+void changeMainSpriteToEquipIcon(u32 index, s32 id) {
     struct Sprite *sprite = getMainSprite(id);
 
     if (index >= 9) {
@@ -342,8 +342,8 @@ void func_020a0a58(u32 index, s32 id) {
     createMainSpriteAt(data_0212701c[index], sprite->x, sprite->y, sprite->palette, 0, id);
 }
 
-/* The same as func_020a0a58 on the other screen. */
-void func_020a0a00(u32 index, s32 id) {
+/* The same as changeMainSpriteToEquipIcon on the other screen. */
+void changeSubSpriteToEquipIcon(u32 index, s32 id) {
     struct Sprite *sprite = getSubSprite(id);
 
     if (index >= 9) {
@@ -353,7 +353,7 @@ void func_020a0a00(u32 index, s32 id) {
 }
 
 /* Adds to a Digimon's unk72, kept within 0 to 100. */
-s16 func_020a09c0(s32 id, s32 amount) {
+s16 addDigimonUnk72(s32 id, s32 amount) {
     struct Digimon *digimon;
 
     digimon = getDigimon(id);

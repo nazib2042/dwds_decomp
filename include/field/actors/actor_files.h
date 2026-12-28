@@ -96,19 +96,19 @@ s32 func_020c2034(s32 blocks);
 void func_020c1fc8(s32 used);
 void func_020c201c(s32 used);
 
-void func_020c6958(s32 character);
-void func_020c6fb8(u32 index);
-void func_020c7060(u32 index);
+void freeMapCharacterFiles(s32 character);
+void endSubActor(u32 index);
+void endMainActor(u32 index);
 struct Actor *findSubActor(s32 flags);
 struct Actor *findMainActor(s32 flags);
 /* These two return a struct Actor *; engine/script/actor/move.c still takes it as a u8 *. */
 void *getSubActor(u32 index);
 void *getMainActor(u32 index);
-void func_020c6b3c(s32 character);
-void func_020c6bc0(s32 character, s32 palette);
-void func_020c6c88(s32 character, s32 palette);
-void func_020c6d50(s32 character);
-s16 func_020c6de0(s32 character, s32 palette);
-s16 func_020c6ecc(s32 character, s32 palette);
+void loadMapCharacterMask(s32 character);
+void loadSubActorPalette(s32 character, s32 palette);
+void loadMainActorPalette(s32 character, s32 palette);
+void loadActorAnim(s32 character);
+s16 loadSubActorGraphics(s32 character, s32 palette);
+s16 loadMainActorGraphics(s32 character, s32 palette);
 
 #endif /* FIELD_ACTORS_ACTOR_FILES_H */

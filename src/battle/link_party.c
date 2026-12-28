@@ -34,7 +34,7 @@ static inline BOOL isBattleFlag0x20Clear(void) {
 
 /* Leaves the field for a scripted battle: plays the battle's sound, fades the
  * screens out, releases the field, runs the battle and returns to the field. */
-void func_020816e8(void) {
+void runScriptedBattleTask(void) {
     s32 wait;
     BOOL won;
     struct StateTask *task;
@@ -63,8 +63,8 @@ void func_020816e8(void) {
         case 1:
             lockMainPalettes();
             lockSubPalettes();
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state = task->state + 1;
             return;
         case 2:
@@ -89,8 +89,8 @@ void func_020816e8(void) {
             if ((u8) data_021bc1b0 == 0) {
                 return;
             }
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             battle = getBattle();
             setScriptGlobal(SCRIPT_GLOBAL(22), (u8) battle->result);
             won = FALSE;
@@ -122,7 +122,7 @@ void func_020816e8(void) {
             setScriptGlobal(SCRIPT_GLOBAL(9), 1);
             endTask(task);
             resumeScripts();
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             return;
     }
 }
@@ -130,7 +130,7 @@ void func_020816e8(void) {
 /* Leaves the field for a link battle: fades the screens out, releases the
  * field, waits for the link and the preparation, runs the battle and returns
  * to the field, or goes back to the preparation for another battle. */
-void func_020812a0(void) {
+void runLinkBattleTask(void) {
     s32 wait;
     u8 result;
     struct StateTask *task;
@@ -156,8 +156,8 @@ void func_020812a0(void) {
             task->state = task->state + 1;
             return;
         case 1:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state = task->state + 1;
             return;
         case 2:
@@ -179,8 +179,8 @@ void func_020812a0(void) {
         case 5:
             result = getLinkWaitResult();
             if (result == LINK_OK) {
-                func_020ac11c();
-                func_020ac068();
+                clearMainScreenGraphics();
+                clearSubScreenGraphics();
                 task->state = task->state + 1;
                 return;
             }
@@ -198,8 +198,8 @@ void func_020812a0(void) {
             result = getLinkSetupResult();
             if (result == LINK_OK) {
                 setBattleFlags(0x4E);
-                func_02080ec4(0x43);
-                func_02080ea4(0x14);
+                setBattleBgId(0x43);
+                setBattleMusicId(0x14);
                 lockMainPalettes();
                 lockSubPalettes();
                 startBattleTask(0);
@@ -214,8 +214,8 @@ void func_020812a0(void) {
             /* match depends on reading data_021bc1b0 and battle->result as
              * u8: the original uses ldrb. */
             if ((u8) data_021bc1b0 == 1) {
-                func_020ac1f8();
-                func_020ac1cc();
+                clearMainScreenPalettesAndGraphics();
+                clearSubScreenPalettesAndGraphics();
                 battle = getBattle();
                 /* match depends on reading the byte at 0x6FC9, inside
                  * Battle's unk6C44: 1 starts another link battle. */
@@ -241,8 +241,8 @@ void func_020812a0(void) {
             if (isLinkSessionEnded() == 0) {
                 return;
             }
-            func_020ac1f8();
-            func_020ac1cc();
+            clearMainScreenPalettesAndGraphics();
+            clearSubScreenPalettesAndGraphics();
             loadOverlay(OVERLAY_MODE_FIELD);
             loadOverlay(OVERLAY_MODE_SCRIPTS);
             restoreSubMap();
@@ -261,13 +261,13 @@ void func_020812a0(void) {
             setScriptGlobal(SCRIPT_GLOBAL(9), 1);
             endTask(task);
             resumeScripts();
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             return;
     }
 }
 
 /* Sets the link battle's result (data_021bc1b0): 0 for a win, 1 or 2 for a loss. */
-void func_02081290(s8 value) {
+void setLinkBattleResult(s8 value) {
     data_021bc1b0 = value;
 }
 

@@ -16,12 +16,12 @@ void initBattleMovieBufferPointer(void) {
 
 /* Plays a movie's frames from first to last, loops times (-1 for ever). */
 void playBattleMovie(s32 movie, u16 first, u16 last, s32 loops) {
-    func_ov002_02251794(movie, first, last, loops);
-    func_ov002_02251500(movie);
+    startBattleMovieTask(movie, first, last, loops);
+    loadBattleMovie(movie);
 }
 
 /* Starts the movie's task, or leaves the one already playing. */
-void func_ov002_02251794(s32 movie, u16 first, u16 last, s32 loops) {
+void startBattleMovieTask(s32 movie, u16 first, u16 last, s32 loops) {
     struct MovieTask *task;
 
     if (MOVIE_TASK != NULL) {
@@ -29,7 +29,7 @@ void func_ov002_02251794(s32 movie, u16 first, u16 last, s32 loops) {
     }
     initBattleMovieBufferPointer();
     initBattleMovieTaskPointer();
-    task                  = createTask(func_ov002_02250f30, 0x121);
+    task                  = createTask(tickBattleMovieTask, 0x121);
     MOVIE_TASK            = task;
     task->state           = 0xFF;
     task->movie           = movie;
@@ -73,7 +73,7 @@ void stopBattleMovie(void) {
 }
 
 /* Loads the files of a movie and sets up the screen to show its frames. */
-void func_ov002_02251500(u16 movie) {
+void loadBattleMovie(u16 movie) {
     struct MovieTask *task = MOVIE_TASK;
     struct MovieFrame *frames;
     u16 *screen;
@@ -132,11 +132,11 @@ void func_ov002_02251500(u16 movie) {
 }
 
 /* Frees the movie's last frame graphics. */
-void func_ov002_02251450(void) {
+void freeBattleMovieFrameGraphics(void) {
     struct ScreenCopy copy;
 
     if (BATTLE_MOVIE_GRAPHICS.chars != NULL) {
-        func_0204448c(7, BATTLE_MOVIE_GRAPHICS.chars, 0, ((struct CharacterData *) BATTLE_MOVIE_GRAPHICS.chars)->size);
+        copyBgScreenData(7, BATTLE_MOVIE_GRAPHICS.chars, 0, ((struct CharacterData *) BATTLE_MOVIE_GRAPHICS.chars)->size);
     }
     if (BATTLE_MOVIE_GRAPHICS.palette != NULL) {
         loadBgPalette(7, BATTLE_MOVIE_GRAPHICS.palette);
@@ -277,17 +277,17 @@ void switchBattleMovie(u16 movie, s32 first, s32 last, s16 loops) {
         heapFree(block);
         BATTLE_MOVIE_GRAPHICS.screenFile = NULL;
     }
-    func_ov002_02251500(movie);
+    loadBattleMovie(movie);
 }
 
 /* The movie's task: reads a frame at a time and shows it. */
-void func_ov002_02250f30(void) {
+void tickBattleMovieTask(void) {
     struct MovieTask *task = (struct MovieTask *) getCurrentTask();
     char path[0x40];
 
     switch (task->state) {
         case 0xFF:
-            func_ov002_02251450();
+            freeBattleMovieFrameGraphics();
             task->state = 0;
             return;
         case 0:
@@ -322,7 +322,8 @@ void func_ov002_02250f30(void) {
         case 3:
             NNS_G2dGetUnpackedCharacterData(BATTLE_MOVIE_GRAPHICS.charFile, &BATTLE_MOVIE_GRAPHICS.chars);
             if (BATTLE_MOVIE_GRAPHICS.chars != NULL) {
-                func_0204448c(7, BATTLE_MOVIE_GRAPHICS.chars, 0, ((struct CharacterData *) BATTLE_MOVIE_GRAPHICS.chars)->size);
+                copyBgScreenData(7, BATTLE_MOVIE_GRAPHICS.chars, 0,
+                                 ((struct CharacterData *) BATTLE_MOVIE_GRAPHICS.chars)->size);
             }
             task->frame++;
             if (task->hasNext) {

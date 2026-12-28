@@ -86,11 +86,11 @@ void closeDigimonGuide(struct DigimonGuide *guide) {
     endBattleChrs();
     deleteSubActors();
     endSubActorTask();
-    func_ov006_0229b75c(guide);
-    func_ov006_0229c4d4();
-    func_ov006_0229c04c();
-    func_ov006_0229be68();
-    func_ov006_0229b814(guide);
+    closeGuideScrollBar(guide);
+    freeGuideBackgroundFiles();
+    freeGuideDialGraphics();
+    freeGuideCursorSprite();
+    closeGuideOrderDial(guide);
     if (guide->listWindow != 0xFF) {
         closeWindow(guide->listWindow);
         guide->listWindow = 0xFF;
@@ -135,15 +135,15 @@ void closeDigimonGuide(struct DigimonGuide *guide) {
         closeButtonGroup(guide->chrButton);
         guide->chrButton = -1;
     }
-    func_ov006_0229b29c(guide);
-    func_ov006_02299548();
-    func_ov006_02299364();
+    freeGuideListRows(guide);
+    freeGuideNameText();
+    freeGuideShortNameText();
     freeGuideTexts();
-    func_ov006_0229914c();
-    func_ov006_02298fb8();
-    func_ov006_02298cc4();
-    func_ov006_02298640();
-    func_020a95c0();
+    freeGuideHelpText();
+    freeGuideRecordLabelText();
+    freeGuideRecordTexts();
+    freeGuideProfileTexts();
+    freeAllGfxSlotBuffers();
 }
 
 /* Opens the Digimon guide: loads its overlays, clears its state, starts its task and creates its
@@ -163,7 +163,7 @@ void openDigimonGuide(void) {
     CLEAR(&data_ov006_0229f720, sizeof(struct TextWindow));
     CLEAR(&data_ov006_0229f6d0, sizeof(struct TextWindow));
     CLEAR(data_ov006_0229f810, sizeof(data_ov006_0229f810));
-    func_020a3454(8);
+    setupDisplayModeScreens(8);
     startSubActorTaskWithVram(0x40);
     initMainBattleChrs(0x200);
     initSubBattleChrs(0x200);
@@ -172,13 +172,13 @@ void openDigimonGuide(void) {
     guide->task.onEnd = NULL;
     guide->work       = heapAlloc(sizeof(struct DigimonGuideWork), 4);
     memset(guide->work, 0, sizeof(struct DigimonGuideWork));
-    func_ov006_022997bc(guide);
+    copyGuideSpeciesData(guide);
     data_ov006_0229f548 = (u16 *) guide->work;
-    func_ov006_02299a90(guide->work->lists[0]);
-    func_ov006_022999f8(guide->work->lists[1]);
-    func_ov006_0229992c(guide->work->lists[2]);
-    func_ov006_02299854(guide->work->lists[3]);
-    func_ov006_02299840(guide->work->lists[4]);
+    fillGuideSpeciesListById(guide->work->lists[0]);
+    fillGuideSpeciesListByTableOrder(guide->work->lists[1]);
+    sortGuideSpeciesByUnk3(guide->work->lists[2]);
+    sortGuideSpeciesByMeetCount(guide->work->lists[3]);
+    clearGuideSpeciesList(guide->work->lists[4]);
     guide->orderDial    = -1;
     guide->dialAngle    = 0;
     guide->listWindow   = 0xFF;
@@ -192,8 +192,8 @@ void openDigimonGuide(void) {
     guide->order        = 0;
     guide->dialTurn     = 0;
     guide->slide        = 0;
-    guide->seenCount    = func_020a101c();
-    guide->unk80        = func_020a0f58();
+    guide->seenCount    = countListedSpeciesFlags640();
+    guide->unk80        = countSpeciesFlags7D0();
     guide->scrollBar    = -1;
     guide->list         = -1;
     guide->rowButtons   = -1;
@@ -210,8 +210,8 @@ void openDigimonGuide(void) {
     guide->tabWindow    = 0xFF;
     guide->unk70        = NULL;
     guide->unk74        = NULL;
-    func_ov006_0229c638();
-    func_ov006_0229c214();
+    loadGuideBackgroundFiles();
+    uploadGuideBackgrounds();
     data_ov006_0229f530 = 0;
     data_ov006_0229f534 = 0;
     data_ov006_0229f528 = 0;
@@ -219,8 +219,8 @@ void openDigimonGuide(void) {
     data_ov006_0229f52c = 0;
     data_ov006_0229f524 = 0;
     loadGuideFonts();
-    func_ov006_0229c104();
-    func_ov006_0229bf20();
+    loadGuideDialGraphics();
+    showGuideDialBackground();
     data_ov006_0229f52c = -0xD0;
     scrollMainBg3(-0xD0, data_ov006_0229f524);
     createMainSpriteAt(0x22B, 0xA4, 0xB0, 0xC, 0, 0x10);
@@ -239,27 +239,27 @@ void openDigimonGuide(void) {
     createMainSpriteAt(0x3AB, 0x44, 0x3A, 8, 0, 0xB);
     addMainSpriteFlags(0xB, 0x10);
     setMainSpriteBgPriority(0xB, 1);
-    func_ov006_02298390();
+    createGuideSubSprites();
     createMainSpriteAt(0x1F7, 0x14, 0xA8, 0xA, 0, 0xE);
 }
 
 /* Opens the guide: loads its overlays and clears its state, makes its task
  * and work, loads its fonts and graphics, and places its sprites. */
-/* Rebuilds what func_ov006_0229e2d0 freed, with the guide's sprites and BG3
+/* Rebuilds what freeGuideBeforeStatusScreen freed, with the guide's sprites and BG3
  * scroll. */
 void restoreDigimonGuide(void) {
     struct DigimonGuide *guide;
 
-    func_020a3454(8);
+    setupDisplayModeScreens(8);
     initMainBattleChrs(0x200);
     initSubBattleChrs(0x200);
     startSubActorTaskWithVram(0x40);
     guide = DIGIMON_GUIDE;
-    func_ov006_0229c638();
-    func_ov006_0229c214();
+    loadGuideBackgroundFiles();
+    uploadGuideBackgrounds();
     loadGuideFonts();
-    func_ov006_0229c104();
-    func_ov006_0229bf20();
+    loadGuideDialGraphics();
+    showGuideDialBackground();
     data_ov006_0229f52c = -0xD0;
     scrollMainBg3(-0xD0, data_ov006_0229f524);
     createMainSpriteAt(0x22B, 0xA4, 0xB0, 0xC, 0, 0x10);
@@ -278,21 +278,21 @@ void restoreDigimonGuide(void) {
     createMainSpriteAt(0x3AB, 0x44, 0x3A, 8, 0, 0xB);
     addMainSpriteFlags(0xB, 0x10);
     setMainSpriteBgPriority(0xB, 1);
-    func_ov006_02298390();
-    func_ov006_02298598();
+    createGuideSubSprites();
+    createGuideSlideSprites();
     getMainSprite(6)->x = 0x98;
     getMainSprite(7)->x = 0x98;
     getMainSprite(8)->x = 0x98;
     getMainSprite(9)->x = 0x98;
     createMainSpriteAt(0x1F7, 0x14, 0xA8, 0xA, 0, 0xE);
-    func_ov006_0229ca1c();
+    startGuideActorWalkIn();
     guide->state++;
 }
 
 /* Frees what the guide shows, but not its task or its work, and clears both
  * screens, before openStatusScreen takes them over with the Digimon of the
  * cursor's row; restoreDigimonGuide makes it all again. */
-void func_ov006_0229e2d0(struct DigimonGuide *guide) {
+void freeGuideBeforeStatusScreen(struct DigimonGuide *guide) {
     void *block;
 
     block = guide->unk70;
@@ -314,10 +314,10 @@ void func_ov006_0229e2d0(struct DigimonGuide *guide) {
     endBattleChrs();
     deleteSubActors();
     endSubActorTask();
-    func_ov006_0229c4d4();
-    func_ov006_0229c04c();
-    func_ov006_0229be68();
-    func_ov006_0229b814(guide);
+    freeGuideBackgroundFiles();
+    freeGuideDialGraphics();
+    freeGuideCursorSprite();
+    closeGuideOrderDial(guide);
     if (guide->listWindow != 0xFF) {
         closeWindow(guide->listWindow);
         guide->listWindow = 0xFF;
@@ -362,16 +362,16 @@ void func_ov006_0229e2d0(struct DigimonGuide *guide) {
         closeButtonGroup(guide->chrButton);
         guide->chrButton = -1;
     }
-    func_ov006_0229972c();
-    func_ov006_02299548();
-    func_ov006_02299364();
+    clearGuideFontSlots();
+    freeGuideNameText();
+    freeGuideShortNameText();
     freeGuideTexts();
-    func_ov006_0229914c();
-    func_ov006_02298640();
-    func_ov006_02298fb8();
-    func_ov006_02298cc4();
-    func_020a95c0();
-    func_ov006_0229c164();
+    freeGuideHelpText();
+    freeGuideProfileTexts();
+    freeGuideRecordLabelText();
+    freeGuideRecordTexts();
+    freeAllGfxSlotBuffers();
+    clearGuideScreenBuffers();
 }
 
 /* Runs the Digimon guide's task: its state machine, then redraws its
@@ -384,11 +384,11 @@ void tickDigimonGuide(void) {
     guide = (struct DigimonGuide *) getCurrentTask();
     switch (guide->state) {
         case 0x0:
-            func_ov006_0229bd64(guide);
-            func_ov006_0229bc10(guide);
-            func_ov006_02298d2c(guide);
-            func_ov006_0229b2ec(guide);
-            func_ov006_0229801c(0, &data_ov006_0229f52c, -0x60, 6);
+            createGuideListWindow(guide);
+            createGuideUnk5FWindow(guide);
+            createGuideRecordTexts(guide);
+            createGuideList(guide);
+            setupGuideSlide(0, &data_ov006_0229f52c, -0x60, 6);
             guide->slide = 0;
             guide->dialAngle -= 0xa0;
             guide->state++;
@@ -403,9 +403,9 @@ void tickDigimonGuide(void) {
             s32 moved;
             s16 angle;
 
-            done      = func_ov006_0229bce4(guide);
-            slideDone = func_ov006_02297f58(0);
-            done2     = func_ov006_0229bb90(guide);
+            done      = slideGuideListWindowIn(guide);
+            slideDone = stepGuideSlide(0);
+            done2     = slideGuideUnk5FWindowLeft(guide);
             if (guide->slide > -0x60) {
                 guide->slide -= 4;
                 guide->dialAngle -= 4;
@@ -426,11 +426,11 @@ void tickDigimonGuide(void) {
             break;
         }
         case 0x3:
-            func_ov006_0229b830(guide);
-            func_ov006_0229b780(guide);
-            func_ov006_0229b1f0(guide);
-            func_ov006_0229aec4(guide);
-            func_ov006_0229ac94(guide);
+            createGuideOrderDial(guide);
+            createGuideScrollBar(guide);
+            createGuidePageButtons(guide);
+            createGuideScrollArrows(guide);
+            createGuideRowButtons(guide);
             setMainSpriteAnim(0xA, 1, 1);
             clearMainSpriteFlags(0xB, 0x10);
             guide->state++;
@@ -441,7 +441,7 @@ void tickDigimonGuide(void) {
         case 0xA: {
             struct DialTask *dial;
 
-            dial = func_02043558(guide->orderDial);
+            dial = getDial(guide->orderDial);
             if (getPadPressed() & 0x200) {
                 guide->dialTurn = 1;
             } else if (getPadPressed() & 0x100) {
@@ -452,7 +452,7 @@ void tickDigimonGuide(void) {
                     if (getTouchHeld() != 0) {
                         guide->dialTurn = 0;
                     } else {
-                        func_020433f4(guide->orderDial, 4);
+                        turnDial(guide->orderDial, 4);
                         if (getDialAngle(guide->orderDial) % dial->step == 0) {
                             guide->dialTurn = 0;
                             dial->unk1F     = 1;
@@ -463,7 +463,7 @@ void tickDigimonGuide(void) {
                     if (getTouchHeld() != 0) {
                         guide->dialTurn = 0;
                     } else {
-                        func_020433f4(guide->orderDial, -4);
+                        turnDial(guide->orderDial, -4);
                         if (getDialAngle(guide->orderDial) % dial->step == 0) {
                             guide->dialTurn = 0;
                             dial->unk1F     = 1;
@@ -481,10 +481,10 @@ void tickDigimonGuide(void) {
             setTextListPos(guide->list, guide->scroll);
             if (guide->scroll != guide->prevScroll) {
                 guide->prevScroll = guide->scroll;
-                func_ov006_0229ccc0();
+                markGuideCharacterChanged();
                 for (i = 0; i < 8; i++) {
                     if (data_ov006_0229f548[guide->scroll + i] == 0xFFFE || data_ov006_0229f548[guide->scroll + i] == 0xFFFF ||
-                        func_020a0f98(data_ov006_0229f548[guide->scroll + i]) == 0) {
+                        getSpeciesFlag640(data_ov006_0229f548[guide->scroll + i]) == 0) {
                         addMainSpriteFlags(data_ov006_0229f610[i], 0x10);
                     } else {
                         clearMainSpriteFlags(data_ov006_0229f610[i], 0x10);
@@ -503,19 +503,19 @@ void tickDigimonGuide(void) {
                     } else {
                         number = data_ov006_0229f548[guide->scroll + i];
                     }
-                    func_ov006_02297d74((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
+                    drawGuideRowNumber((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
                 }
             }
-            func_ov006_0229d254(guide);
+            updateGuideOrderDial(guide);
             break;
         }
         case 0xB:
             closeBackButton();
-            func_ov006_0229b814(guide);
-            func_ov006_0229b75c(guide);
-            func_ov006_0229b1c8(guide);
-            func_ov006_0229ae8c(guide);
-            func_ov006_0229ac6c(guide);
+            closeGuideOrderDial(guide);
+            closeGuideScrollBar(guide);
+            closeGuidePageButtons(guide);
+            closeGuideScrollArrows(guide);
+            closeGuideRowButtons(guide);
             setMainSpriteAnim(0xA, 0, 1);
             addMainSpriteFlags(0xB, 0x10);
             guide->state++;
@@ -526,12 +526,12 @@ void tickDigimonGuide(void) {
         case 0x14: {
             struct WindowCloseParams params;
 
-            func_ov006_02298598();
-            func_ov006_0229801c(0, &data_ov006_0229f534, 0x120, 8);
-            func_ov006_0229801c(1, &data_ov006_0229f538, -0x120, -8);
-            func_ov006_0229801c(2, &data_ov006_0229f52c, -0xD0, -6);
-            func_ov006_0229bb14(guide);
-            func_ov006_0229ba18(guide);
+            createGuideSlideSprites();
+            setupGuideSlide(0, &data_ov006_0229f534, 0x120, 8);
+            setupGuideSlide(1, &data_ov006_0229f538, -0x120, -8);
+            setupGuideSlide(2, &data_ov006_0229f52c, -0xD0, -6);
+            createGuideUnk61Window(guide);
+            createGuideNameWindow(guide);
             loadGuideTexts();
             params.window = guide->unk5F;
             params.flags  = 2;
@@ -544,14 +544,14 @@ void tickDigimonGuide(void) {
             s32 b;
             s32 c;
 
-            a = func_ov006_02297f58(2);
-            c = func_ov006_0229bc88(guide);
+            a = stepGuideSlide(2);
+            c = slideGuideListWindowOut(guide);
             b = isWindowCloseDone(guide->unk5F);
             if (a != 0 && b != 0 && c != 0) {
-                func_ov006_0229bd40(guide);
-                func_ov006_0229bbec(guide);
-                func_ov006_0229b29c(guide);
-                func_ov006_02298cc4();
+                closeGuideListWindow(guide);
+                closeGuideUnk5FWindow(guide);
+                freeGuideListRows(guide);
+                freeGuideRecordTexts();
                 guide->state++;
             }
             break;
@@ -562,26 +562,26 @@ void tickDigimonGuide(void) {
             s32 c;
             s32 d;
 
-            a = func_ov006_02297f58(0);
-            b = func_ov006_02297f58(1);
-            c = func_ov006_0229ba94(guide);
-            d = func_ov006_0229b9bc(guide);
+            a = stepGuideSlide(0);
+            b = stepGuideSlide(1);
+            c = slideGuideUnk61WindowDown(guide);
+            d = slideGuideNameWindowDown(guide);
             if (a != 0 && b != 0 && c != 0 && d != 0) {
-                func_ov006_0229b940(guide);
+                createGuideTabWindow(guide);
                 guide->state++;
             }
             break;
         }
         case 0x17:
-            func_ov006_0229ca1c();
+            startGuideActorWalkIn();
             guide->state++;
             break;
         case 0x18: {
             s32 a;
             s32 b;
 
-            a = func_ov006_0229b8c4(guide);
-            b = func_ov006_02298054();
+            a = slideGuideTabWindowIn(guide);
+            b = stepGuideSlideSprites();
             if (a != 0 && b != 0) {
                 guide->state++;
             }
@@ -591,12 +591,12 @@ void tickDigimonGuide(void) {
             guide->state = 0x1E;
             break;
         case 0x1E:
-            func_ov006_0229a600(guide);
-            func_ov006_0229a260(guide);
-            func_ov006_02299cd0(guide);
-            func_ov006_022993c0(guide);
-            func_ov006_022995a4(guide);
-            func_ov006_022991a8(guide);
+            createGuideTabButtons(guide);
+            createGuideCursorStepButtons(guide);
+            createGuideBattleCharacterButton(guide);
+            showGuideShortName(guide);
+            showGuideName(guide);
+            showGuideHelpText(guide);
             createBackButton((s16 *) &guide->state, 0x406, 0x10, 0xa8, 0x30, 0x10, 2);
             guide->state++;
             break;
@@ -605,17 +605,17 @@ void tickDigimonGuide(void) {
         case 0x406: {
             struct WindowCloseParams params;
 
-            func_ov006_02298298();
-            func_ov006_02299548();
-            func_ov006_02299364();
-            func_ov006_0229914c();
+            hideGuideSubSprites();
+            freeGuideNameText();
+            freeGuideShortNameText();
+            freeGuideHelpText();
             freeGuideTexts();
-            func_ov006_0229a5d8(guide);
-            func_ov006_0229a228(guide);
-            func_ov006_02299c98(guide);
-            func_ov006_0229c9fc();
-            func_ov006_02298568();
-            func_ov006_0229be38();
+            closeGuideTabButtons(guide);
+            closeGuideCursorStepButtons(guide);
+            closeGuideBattleCharacterButton(guide);
+            startGuideActorWalkOut();
+            freeGuideSlideSprites();
+            removeGuideCursorSprite();
             params.window = guide->tabWindow;
             params.flags  = 6;
             startWindowClose(&params);
@@ -631,7 +631,7 @@ void tickDigimonGuide(void) {
             done = isWindowCloseDone(guide->tabWindow);
             isWindowCloseDone(guide->nameWindow);
             if (done != 0) {
-                func_ov006_0229baf0(guide);
+                closeGuideUnk61Window(guide);
                 guide->tabWindow  = 0xFF;
                 guide->nameWindow = 0xFF;
                 REG_DB_BLDCNT     = 0;
@@ -640,16 +640,16 @@ void tickDigimonGuide(void) {
             break;
         }
         case 0x408:
-            func_ov006_0229801c(0, &data_ov006_0229f534, 0, -8);
-            func_ov006_0229801c(1, &data_ov006_0229f538, 0, 8);
+            setupGuideSlide(0, &data_ov006_0229f534, 0, -8);
+            setupGuideSlide(1, &data_ov006_0229f538, 0, 8);
             guide->state++;
             break;
         case 0x409: {
             s32 a;
             s32 b;
 
-            a = func_ov006_02297f58(0);
-            b = func_ov006_02297f58(1);
+            a = stepGuideSlide(0);
+            b = stepGuideSlide(1);
             if (a != 0 && b != 0) {
                 guide->state++;
             }
@@ -687,7 +687,7 @@ void tickDigimonGuide(void) {
                 break;
             }
             closeBackButton();
-            func_ov006_0229e2d0(guide);
+            freeGuideBeforeStatusScreen(guide);
             guide->state++;
             return;
         case 0x7EF:
@@ -705,36 +705,36 @@ void tickDigimonGuide(void) {
         case 0x7F1: {
             struct Window *window;
 
-            func_ov006_0229bb14(guide);
+            createGuideUnk61Window(guide);
             window = getWindow(guide->unk61);
-            func_020a8e3c(guide->unk61, window->x, 0x21);
-            func_ov006_0229ba18(guide);
+            setWindowRedrawRect(guide->unk61, window->x, 0x21);
+            createGuideNameWindow(guide);
             window = getWindow(guide->nameWindow);
-            func_020a8e3c(guide->nameWindow, window->x, 3);
+            setWindowRedrawRect(guide->nameWindow, window->x, 3);
             guide->state++;
             break;
         }
         case 0x7F2: {
             struct Window *window;
 
-            func_ov006_0229b940(guide);
+            createGuideTabWindow(guide);
             window = getWindow(guide->tabWindow);
-            func_020a8e3c(guide->tabWindow, 1, window->y);
+            setWindowRedrawRect(guide->tabWindow, 1, window->y);
             G2S_SetBlendAlpha(2, 0x3D, 10, 6);
             loadGuideTexts();
             guide->state++;
             break;
         }
         case 0x7F3:
-            func_ov006_022995a4(guide);
-            func_ov006_022993c0(guide);
-            func_ov006_022991a8(guide);
+            showGuideName(guide);
+            showGuideShortName(guide);
+            showGuideHelpText(guide);
             guide->state++;
             break;
         case 0x7F4:
-            func_ov006_0229a600(guide);
-            func_ov006_0229a260(guide);
-            func_ov006_02299cd0(guide);
+            createGuideTabButtons(guide);
+            createGuideCursorStepButtons(guide);
+            createGuideBattleCharacterButton(guide);
             guide->state++;
             break;
         case 0x7F5:
@@ -754,7 +754,7 @@ void tickDigimonGuide(void) {
                 guide->wait--;
                 break;
             }
-            func_ov006_0229ccc0();
+            markGuideCharacterChanged();
             guide->state++;
             break;
         case 0x7F7:
@@ -769,7 +769,7 @@ void tickDigimonGuide(void) {
             guide->state++;
             return;
         case 0x386:
-            func_ov006_0229c164();
+            clearGuideScreenBuffers();
             endTask(DIGIMON_GUIDE);
             DIGIMON_GUIDE = NULL;
             return;
@@ -777,16 +777,16 @@ void tickDigimonGuide(void) {
     scrollMainBg3(data_ov006_0229f52c, data_ov006_0229f524);
     setMainBg3Center(0x64, 0x64);
     rotateMainBg3((u8) guide->dialAngle);
-    func_ov006_0229cb68(guide);
-    func_ov006_0229ca38();
-    func_ov006_0229c6f4(guide);
-    func_ov006_0229c7bc(guide);
-    func_ov006_0229ccdc(guide);
+    updateGuideBattleCharacters(guide);
+    placeGuideBattleCharacters();
+    placeGuideScrollAndRowSprites(guide);
+    tickGuideCursorActor(guide);
+    layoutGuideOrderSprites(guide);
 }
 
 /* Follows the order dial: when its order changes, points the guide at the new
  * order's list, redraws and flags the rows' numbers, and plays a sound. */
-void func_ov006_0229d254(struct DigimonGuide *guide) {
+void updateGuideOrderDial(struct DigimonGuide *guide) {
     s32 order;
     s32 i;
     s32 number;
@@ -799,33 +799,33 @@ void func_ov006_0229d254(struct DigimonGuide *guide) {
     switch (guide->order + 1) {
         case 1:
             data_ov006_0229f548 = guide->work->lists[0];
-            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
-            func_ov006_0229ccc0();
+            setTextListRowData(guide->list, (s32) data_ov006_0229f548);
+            markGuideCharacterChanged();
             break;
         case 4:
             data_ov006_0229f548 = guide->work->lists[1];
-            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
-            func_ov006_0229ccc0();
+            setTextListRowData(guide->list, (s32) data_ov006_0229f548);
+            markGuideCharacterChanged();
             break;
         case 3:
             data_ov006_0229f548 = guide->work->lists[2];
-            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
-            func_ov006_0229ccc0();
+            setTextListRowData(guide->list, (s32) data_ov006_0229f548);
+            markGuideCharacterChanged();
             break;
         case 2:
             data_ov006_0229f548 = guide->work->lists[3];
-            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
-            func_ov006_0229ccc0();
+            setTextListRowData(guide->list, (s32) data_ov006_0229f548);
+            markGuideCharacterChanged();
             break;
         case 0:
             data_ov006_0229f548 = guide->work->lists[4];
-            func_0204bfd8(guide->list, (s32) data_ov006_0229f548);
-            func_ov006_0229ccc0();
+            setTextListRowData(guide->list, (s32) data_ov006_0229f548);
+            markGuideCharacterChanged();
             break;
     }
     for (i = 0; i < 8; i++) {
         if (data_ov006_0229f548[guide->scroll + i] == 0xFFFE || data_ov006_0229f548[guide->scroll + i] == 0xFFFF ||
-            func_020a0f98(data_ov006_0229f548[guide->scroll + i]) == 0) {
+            getSpeciesFlag640(data_ov006_0229f548[guide->scroll + i]) == 0) {
             addMainSpriteFlags(data_ov006_0229f610[i], 0x10);
         } else {
             clearMainSpriteFlags(data_ov006_0229f610[i], 0x10);
@@ -844,7 +844,7 @@ void func_ov006_0229d254(struct DigimonGuide *guide) {
         } else {
             number = data_ov006_0229f548[guide->scroll + i];
         }
-        func_ov006_02297d74((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
+        drawGuideRowNumber((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
     }
     if (guide->order != -1) {
         playSound(0xE);
@@ -854,7 +854,7 @@ void func_ov006_0229d254(struct DigimonGuide *guide) {
 /* Lays out the four order sprites around the dial: each at its angle's place
  * on the circle, scaled down away from its angle's centre with its BG
  * priority 1. */
-void func_ov006_0229ccdc(struct DigimonGuide *guide) {
+void layoutGuideOrderSprites(struct DigimonGuide *guide) {
     s16 angle;
     s16 scaleAngle;
     s16 x;
@@ -885,7 +885,7 @@ void func_ov006_0229ccdc(struct DigimonGuide *guide) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(guide->orderSprites[0], scaleX, scaleY);
+    setMainSpriteScale(guide->orderSprites[0], scaleX, scaleY);
     setMainSpriteBgPriority(guide->orderSprites[1], 1);
     angle -= 0x40;
     if (angle < 0) {
@@ -909,7 +909,7 @@ void func_ov006_0229ccdc(struct DigimonGuide *guide) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(guide->orderSprites[1], scaleX, scaleY);
+    setMainSpriteScale(guide->orderSprites[1], scaleX, scaleY);
     setMainSpriteBgPriority(guide->orderSprites[2], 1);
     angle -= 0x40;
     if (angle < 0) {
@@ -933,7 +933,7 @@ void func_ov006_0229ccdc(struct DigimonGuide *guide) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(guide->orderSprites[2], scaleX, scaleY);
+    setMainSpriteScale(guide->orderSprites[2], scaleX, scaleY);
     setMainSpriteBgPriority(guide->orderSprites[3], 1);
     angle -= 0x40;
     if (angle < 0) {
@@ -957,11 +957,11 @@ void func_ov006_0229ccdc(struct DigimonGuide *guide) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(guide->orderSprites[3], scaleX, scaleY);
+    setMainSpriteScale(guide->orderSprites[3], scaleX, scaleY);
 }
 
-/* Has func_ov006_0229cb68 show the Digimon of the cursor's row. */
-void func_ov006_0229ccc0(void) {
+/* Has updateGuideBattleCharacters show the Digimon of the cursor's row. */
+void markGuideCharacterChanged(void) {
     if (DIGIMON_GUIDE != NULL) {
         DIGIMON_GUIDE->chrChanged = 1;
     }
@@ -969,8 +969,8 @@ void func_ov006_0229ccc0(void) {
 
 /* Once the cursor's Digimon changed, makes it battle character 0 of each
  * screen, above sub screen sprite 1 and main screen sprite 5 (see
- * func_ov006_0229ca38), or removes the character for an empty entry. */
-void func_ov006_0229cb68(struct DigimonGuide *guide) {
+ * placeGuideBattleCharacters), or removes the character for an empty entry. */
+void updateGuideBattleCharacters(struct DigimonGuide *guide) {
     u16 id;
     s32 chr;
     struct SpriteOffset *offset;
@@ -985,7 +985,7 @@ void func_ov006_0229cb68(struct DigimonGuide *guide) {
         removeSubBattleChr(0);
         return;
     }
-    chr    = func_020a31d8(id);
+    chr    = getSpeciesFormNumber(id);
     offset = getSpriteOffset(chr);
     sprite = getSubSprite(1);
     startSubBattleChrPlaceTask(chr, sprite->x + offset->x, sprite->y + offset->y, 0, 0, 0, 0, 0, 4, guide->task.priority, 1);
@@ -996,7 +996,7 @@ void func_ov006_0229cb68(struct DigimonGuide *guide) {
 /* Places the Digimon's battle character on each screen above its sprite, sub
  * screen sprite 1 and main screen sprite 5, which follow the screens' scroll
  * (data_ov006_0229f530 and data_ov006_0229f534). */
-void func_ov006_0229ca38(void) {
+void placeGuideBattleCharacters(void) {
     struct Sprite *subSprite;
     struct Sprite *mainSprite;
     struct BattleChr *subChr;
@@ -1031,25 +1031,25 @@ void func_ov006_0229ca38(void) {
     setMainBattleChrPriority(0, 3);
 }
 
-/* Has func_ov006_0229c7bc walk the cursor's Digimon in. */
-void func_ov006_0229ca1c(void) {
+/* Has tickGuideCursorActor walk the cursor's Digimon in. */
+void startGuideActorWalkIn(void) {
     if (DIGIMON_GUIDE != NULL) {
         DIGIMON_GUIDE->actorState = 1;
     }
 }
 
-/* Has func_ov006_0229c7bc walk it out. */
-void func_ov006_0229c9fc(void) {
+/* Has tickGuideCursorActor walk it out. */
+void startGuideActorWalkOut(void) {
     if (DIGIMON_GUIDE != NULL) {
         DIGIMON_GUIDE->actorState = 1001;
     }
 }
 
 /* Walks the cursor's Digimon in from the left as sub screen actor 0 (made by
- * func_020c7520), or walks it back out and deletes it, waiting for each walk.
- * The cast is that of func_020c7520's u16 id, which its header doesn't give
+ * createSubActor), or walks it back out and deletes it, waiting for each walk.
+ * The cast is that of createSubActor's u16 id, which its header doesn't give
  * yet. */
-void func_ov006_0229c7bc(struct DigimonGuide *guide) {
+void tickGuideCursorActor(struct DigimonGuide *guide) {
     struct Actor *actor;
 
     switch (guide->actorState) {
@@ -1062,7 +1062,7 @@ void func_ov006_0229c7bc(struct DigimonGuide *guide) {
                 return;
             }
             guide->actorState++;
-            func_020c7520((u16) func_020a3224(data_ov006_0229f548[guide->scroll + guide->cursor]), -0x20, 0x38, 0x10, 0);
+            createSubActor((u16) getSpeciesKey(data_ov006_0229f548[guide->scroll + guide->cursor]), -0x20, 0x38, 0x10, 0);
             setSubActorPriority(0, 0);
             walkSubActorTo(0, 0, 0xE0, 0x38, 2);
             break;
@@ -1101,7 +1101,7 @@ void func_ov006_0229c7bc(struct DigimonGuide *guide) {
             }
             break;
         case 1003:
-            func_020c6fb8(0);
+            endSubActor(0);
             guide->actorState = 0;
             break;
     }
@@ -1109,7 +1109,7 @@ void func_ov006_0229c7bc(struct DigimonGuide *guide) {
 
 /* Places sprite 0 of each screen by the scroll, and the rows' sprites at the
  * left of the rows. */
-void func_ov006_0229c6f4(struct DigimonGuide *guide) {
+void placeGuideScrollAndRowSprites(struct DigimonGuide *guide) {
     s32 i;
     struct Sprite *subSprite;
     struct Sprite *mainSprite;
@@ -1135,25 +1135,25 @@ void func_ov006_0229c6f4(struct DigimonGuide *guide) {
     }
 }
 
-/* Loads the window frames (func_ov006_0229bdd4) and the graphics of two
+/* Loads the window frames (loadGuideListWindowFrame) and the graphics of two
  * backgrounds, entries 0xF and 4 of data_0213537c (/dat/bg/m_bg02 and
  * md_flame00). */
-void func_ov006_0229c638(void) {
+void loadGuideBackgroundFiles(void) {
     const char **files;
 
-    func_ov006_0229bdd4();
-    files                           = func_0204871c(0xF);
+    loadGuideListWindowFrame();
+    files                           = getBgGraphicsFiles(0xF);
     data_ov006_0229f5a0.paletteFile = loadPaletteFile(&data_ov006_0229f5a0.palette, files[0]);
     data_ov006_0229f5a0.charFile    = loadCharFile(&data_ov006_0229f5a0.chars, files[1]);
     data_ov006_0229f5a0.screenFile  = loadScreenFile(&data_ov006_0229f5a0.screen, files[2]);
-    files                           = func_0204871c(4);
+    files                           = getBgGraphicsFiles(4);
     data_ov006_0229f5b8.paletteFile = loadPaletteFile(&data_ov006_0229f5b8.palette, files[0]);
     data_ov006_0229f5b8.charFile    = loadCharFile(&data_ov006_0229f5b8.chars, files[1]);
     data_ov006_0229f5b8.screenFile  = loadScreenFile(&data_ov006_0229f5b8.screen, files[2]);
 }
 
-/* Frees the files func_ov006_0229c638 loaded. */
-void func_ov006_0229c4d4(void) {
+/* Frees the files loadGuideBackgroundFiles loaded. */
+void freeGuideBackgroundFiles(void) {
     void *file;
 
     file = data_ov006_0229f5a0.paletteFile;
@@ -1190,7 +1190,7 @@ void func_ov006_0229c4d4(void) {
 
 /* Loads the guide's two background graphics, their palettes and effects,
  * copies their backgrounds and sets the background offsets. */
-void func_ov006_0229c214(void) {
+void uploadGuideBackgrounds(void) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -1206,7 +1206,7 @@ void func_ov006_0229c214(void) {
     palette = data_ov006_0229f5a0.palette;
     size    = getPaletteSize((s32) data_ov006_0229f5a0.paletteFile, palette);
     loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    GUIDE_MAIN_PALETTE_EFFECT = func_02083ea8(2, 0xE, 6, 1, 10000);
+    GUIDE_MAIN_PALETTE_EFFECT = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData                = data_ov006_0229f5a0.screen;
     *(u8 *) &screen.bg        = 0;
     screen.src                = screenData->data;
@@ -1250,7 +1250,7 @@ void func_ov006_0229c214(void) {
     palette = data_ov006_0229f5a0.palette;
     size    = getPaletteSize((s32) data_ov006_0229f5a0.paletteFile, palette);
     loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    GUIDE_SUB_PALETTE_EFFECT = func_02083e78(2, 0xE, 6, 1, 10000);
+    GUIDE_SUB_PALETTE_EFFECT = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
     screen.bg                = 0;
     screen.unk2              = 0;
     screen.unk4              = 0;
@@ -1271,7 +1271,7 @@ void func_ov006_0229c214(void) {
 
 /* Clears both screens' backgrounds and sprites and switches their blending
  * off, as clearScreens does. */
-void func_ov006_0229c164(void) {
+void clearGuideScreenBuffers(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -1292,17 +1292,17 @@ void func_ov006_0229c164(void) {
 
 /* Loads the graphics of entry 0xE of data_0213537c, /dat/bg/m_kaiten
  * (probably the order dial's: "kaiten" is Japanese for turning). */
-void func_ov006_0229c104(void) {
+void loadGuideDialGraphics(void) {
     const char **files;
 
-    files                           = func_0204871c(0xE);
+    files                           = getBgGraphicsFiles(0xE);
     data_ov006_0229f588.paletteFile = loadPaletteFile(&data_ov006_0229f588.palette, files[0]);
     data_ov006_0229f588.charFile    = loadCharFile(&data_ov006_0229f588.chars, files[1]);
     data_ov006_0229f588.screenFile  = loadScreenFile(&data_ov006_0229f588.screen, files[2]);
 }
 
-/* Frees the graphics func_ov006_0229c104 loaded. */
-void func_ov006_0229c04c(void) {
+/* Frees the graphics loadGuideDialGraphics loaded. */
+void freeGuideDialGraphics(void) {
     void *file;
 
     file = data_ov006_0229f588.paletteFile;
@@ -1324,7 +1324,7 @@ void func_ov006_0229c04c(void) {
 
 /* Loads the main screen background data_ov006_0229f588 into graphics slot 2,
  * sets up its BG3, and scrolls it to (-0x60, 0x2e) with a 100 degree center. */
-void func_ov006_0229bf20(void) {
+void showGuideDialBackground(void) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -1361,29 +1361,29 @@ void func_ov006_0229bf20(void) {
 
 /* Frees the cursor Digimon's sub screen sprite, then makes a new one from
  * the species' entry in data_ov006_0229f36c at offset 0x39 of its record. */
-void func_ov006_0229be94(struct DigimonGuide *guide) {
+void refreshGuideCursorSprite(struct DigimonGuide *guide) {
     struct SpeciesData *species;
 
-    func_ov006_0229be68();
+    freeGuideCursorSprite();
     freeSubSprite(data_ov006_0229f540);
     data_ov006_0229f540 = -1;
-    species             = func_ov006_02299818(data_ov006_0229f548[guide->scroll + guide->cursor]);
+    species             = getGuideSpeciesData(data_ov006_0229f548[guide->scroll + guide->cursor]);
     data_ov006_0229f540 = createSubSprite(data_ov006_0229f36c[species->unk35[4]], 0x18, 0x38, 7, 0);
 }
 
-/* Frees the sub screen sprite func_ov006_0229be94 makes for the cursor's
+/* Frees the sub screen sprite refreshGuideCursorSprite makes for the cursor's
  * Digimon. */
-void func_ov006_0229be68(void) {
+void freeGuideCursorSprite(void) {
     freeSubSprite(data_ov006_0229f540);
     data_ov006_0229f540 = -1;
 }
 
 /* Does nothing; the callbacks of the tab buttons and of sprites 12 and 13
  * call it. */
-void func_ov006_0229be64(void) {}
+void doNothingGuideCallback(void) {}
 
-/* The same as func_ov006_0229be68. */
-void func_ov006_0229be38(void) {
+/* The same as freeGuideCursorSprite. */
+void removeGuideCursorSprite(void) {
     freeSubSprite(data_ov006_0229f540);
     data_ov006_0229f540 = -1;
 }
@@ -1391,15 +1391,15 @@ void func_ov006_0229be38(void) {
 /* Loads the window frame of /dat/bg/m_listbg00 (entry 0xD of data_0213537c)
  * into graphics slot 0 of the main screen and slot 1 of the sub screen,
  * emptying them first. */
-void func_ov006_0229bdd4(void) {
-    void *files = func_0204871c(0xD);
+void loadGuideListWindowFrame(void) {
+    void *files = getBgGraphicsFiles(0xD);
 
-    func_020aa340(2, 1);
-    func_020a9610(0);
-    func_020aa2c0(files, 0, -1, 2);
-    func_020aa308(2, 1);
-    func_020a9610(1);
-    func_020aa29c(files, 1, -1, 2);
+    setMainWindowBackgrounds(2, 1);
+    releaseFontSlot(0);
+    loadMainGfxFileOnCurrentBg(files, 0, -1, 2);
+    setSubWindowBackgrounds(2, 1);
+    releaseFontSlot(1);
+    loadSubGfxFileOnCurrentBg(files, 1, -1, 2);
 }
 
 /* The windows below are made off their screen, then slid in or out a tile a
@@ -1407,7 +1407,7 @@ void func_ov006_0229bdd4(void) {
  * window is gone). */
 
 /* The window of the list's rows. */
-void func_ov006_0229bd64(struct DigimonGuide *guide) {
+void createGuideListWindow(struct DigimonGuide *guide) {
     struct WindowParams params;
 
     params.flags      = 0;
@@ -1424,11 +1424,11 @@ void func_ov006_0229bd64(struct DigimonGuide *guide) {
     params.unk16      = 0xFFFF;
     params.unk18      = 0xFFFF;
     params.callback   = NULL;
-    guide->listWindow = func_020a91c4(&params);
+    guide->listWindow = createWindow(&params);
 }
 
 /* Closes the list's window. */
-void func_ov006_0229bd40(struct DigimonGuide *guide) {
+void closeGuideListWindow(struct DigimonGuide *guide) {
     if (guide->listWindow != 0xFF) {
         closeWindow(guide->listWindow);
         guide->listWindow = 0xFF;
@@ -1436,7 +1436,7 @@ void func_ov006_0229bd40(struct DigimonGuide *guide) {
 }
 
 /* Slides the list's window left, to x 14. */
-s32 func_ov006_0229bce4(struct DigimonGuide *guide) {
+s32 slideGuideListWindowIn(struct DigimonGuide *guide) {
     s32 done = 0;
     struct Window *window;
     s16 x;
@@ -1452,12 +1452,12 @@ s32 func_ov006_0229bce4(struct DigimonGuide *guide) {
         x    = 14;
         done = 1;
     }
-    func_020a8e3c(guide->listWindow, x, y);
+    setWindowRedrawRect(guide->listWindow, x, y);
     return done;
 }
 
 /* Slides the list's window right, out to x 32. */
-s32 func_ov006_0229bc88(struct DigimonGuide *guide) {
+s32 slideGuideListWindowOut(struct DigimonGuide *guide) {
     s32 done = 0;
     struct Window *window;
     s16 x;
@@ -1473,12 +1473,12 @@ s32 func_ov006_0229bc88(struct DigimonGuide *guide) {
         x    = 32;
         done = 1;
     }
-    func_020a8e3c(guide->listWindow, x, y);
+    setWindowRedrawRect(guide->listWindow, x, y);
     return done;
 }
 
 /* Window unk5F, 15 by 18 tiles, at x 32. */
-void func_ov006_0229bc10(struct DigimonGuide *guide) {
+void createGuideUnk5FWindow(struct DigimonGuide *guide) {
     struct WindowParams params;
 
     params.flags    = 1;
@@ -1495,11 +1495,11 @@ void func_ov006_0229bc10(struct DigimonGuide *guide) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    guide->unk5F    = func_020a91c4(&params);
+    guide->unk5F    = createWindow(&params);
 }
 
 /* Closes window unk5F. */
-void func_ov006_0229bbec(struct DigimonGuide *guide) {
+void closeGuideUnk5FWindow(struct DigimonGuide *guide) {
     if (guide->unk5F != 0xFF) {
         closeWindow(guide->unk5F);
         guide->unk5F = 0xFF;
@@ -1507,7 +1507,7 @@ void func_ov006_0229bbec(struct DigimonGuide *guide) {
 }
 
 /* Slides window unk5F left, to x 17. */
-s32 func_ov006_0229bb90(struct DigimonGuide *guide) {
+s32 slideGuideUnk5FWindowLeft(struct DigimonGuide *guide) {
     s32 done = 0;
     struct Window *window;
     s16 x;
@@ -1523,12 +1523,12 @@ s32 func_ov006_0229bb90(struct DigimonGuide *guide) {
         x    = 17;
         done = 1;
     }
-    func_020a8e3c(guide->unk5F, x, y);
+    setWindowRedrawRect(guide->unk5F, x, y);
     return done;
 }
 
 /* Window unk61, 17 by 14 tiles, at y -14. */
-void func_ov006_0229bb14(struct DigimonGuide *guide) {
+void createGuideUnk61Window(struct DigimonGuide *guide) {
     struct WindowParams params;
 
     params.flags    = 1;
@@ -1545,11 +1545,11 @@ void func_ov006_0229bb14(struct DigimonGuide *guide) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    guide->unk61    = func_020a91c4(&params);
+    guide->unk61    = createWindow(&params);
 }
 
 /* Closes window unk61. */
-void func_ov006_0229baf0(struct DigimonGuide *guide) {
+void closeGuideUnk61Window(struct DigimonGuide *guide) {
     if (guide->unk61 != 0xFF) {
         closeWindow(guide->unk61);
         guide->unk61 = 0xFF;
@@ -1557,7 +1557,7 @@ void func_ov006_0229baf0(struct DigimonGuide *guide) {
 }
 
 /* Slides window unk61 down, to y 33. */
-s32 func_ov006_0229ba94(struct DigimonGuide *guide) {
+s32 slideGuideUnk61WindowDown(struct DigimonGuide *guide) {
     s32 done = 0;
     struct Window *window;
     s16 x;
@@ -1573,12 +1573,12 @@ s32 func_ov006_0229ba94(struct DigimonGuide *guide) {
         y    = 33;
         done = 1;
     }
-    func_020a8e3c(guide->unk61, x, y);
+    setWindowRedrawRect(guide->unk61, x, y);
     return done;
 }
 
 /* The name window, 17 by 14 tiles, at y -44. */
-void func_ov006_0229ba18(struct DigimonGuide *guide) {
+void createGuideNameWindow(struct DigimonGuide *guide) {
     struct WindowParams params;
 
     params.flags      = 0;
@@ -1595,11 +1595,11 @@ void func_ov006_0229ba18(struct DigimonGuide *guide) {
     params.unk16      = 0xFFFF;
     params.unk18      = 0xFFFF;
     params.callback   = NULL;
-    guide->nameWindow = func_020a91c4(&params);
+    guide->nameWindow = createWindow(&params);
 }
 
 /* Slides the name window down, to y 3. */
-s32 func_ov006_0229b9bc(struct DigimonGuide *guide) {
+s32 slideGuideNameWindowDown(struct DigimonGuide *guide) {
     s32 done = 0;
     struct Window *window;
     s16 x;
@@ -1615,12 +1615,12 @@ s32 func_ov006_0229b9bc(struct DigimonGuide *guide) {
         y    = 3;
         done = 1;
     }
-    func_020a8e3c(guide->nameWindow, x, y);
+    setWindowRedrawRect(guide->nameWindow, x, y);
     return done;
 }
 
 /* The tab window, 31 by 19 tiles, at x -32. */
-void func_ov006_0229b940(struct DigimonGuide *guide) {
+void createGuideTabWindow(struct DigimonGuide *guide) {
     struct WindowParams params;
 
     params.flags     = 1;
@@ -1637,12 +1637,12 @@ void func_ov006_0229b940(struct DigimonGuide *guide) {
     params.unk16     = 0xFFFF;
     params.unk18     = 0xFFFF;
     params.callback  = NULL;
-    guide->tabWindow = func_020a91c4(&params);
+    guide->tabWindow = createWindow(&params);
 }
 
 /* Slides the tab window right, two tiles a frame, to x 1, blending it over
  * the screen behind it. */
-s32 func_ov006_0229b8c4(struct DigimonGuide *guide) {
+s32 slideGuideTabWindowIn(struct DigimonGuide *guide) {
     s32 done = 0;
     struct Window *window;
     s16 x;
@@ -1658,19 +1658,19 @@ s32 func_ov006_0229b8c4(struct DigimonGuide *guide) {
         x    = 1;
         done = 1;
     }
-    func_020a8e3c(guide->tabWindow, x, y);
+    setWindowRedrawRect(guide->tabWindow, x, y);
     G2S_SetBlendAlpha(2, 0x3D, 10, 6);
     return done;
 }
 
 /* Clears the inside of the tab window, 30 by 20 tiles from tile (2, 3). */
-void func_ov006_0229b884(struct DigimonGuide *guide) {
-    func_020a8a98(guide->tabWindow, 2, 3, 30, 20, 0);
+void clearGuideTabWindow(struct DigimonGuide *guide) {
+    fillWindowMap24(guide->tabWindow, 2, 3, 30, 20, 0);
     redrawWindow(guide->tabWindow);
 }
 
 /* The dial that picks the order of the list, set to the current one. */
-void func_ov006_0229b830(struct DigimonGuide *guide) {
+void createGuideOrderDial(struct DigimonGuide *guide) {
     struct {
         s16 unk0;
         s16 unk2;
@@ -1692,13 +1692,13 @@ void func_ov006_0229b830(struct DigimonGuide *guide) {
 }
 
 /* Closes the order dial. */
-void func_ov006_0229b814(struct DigimonGuide *guide) {
+void closeGuideOrderDial(struct DigimonGuide *guide) {
     closeDial(guide->orderDial);
     guide->orderDial = -1;
 }
 
 /* The scroll bar of the list, and its sprite. */
-void func_ov006_0229b780(struct DigimonGuide *guide) {
+void createGuideScrollBar(struct DigimonGuide *guide) {
     struct {
         s16 value;
         s16 rows;  /* shown */
@@ -1727,7 +1727,7 @@ void func_ov006_0229b780(struct DigimonGuide *guide) {
 }
 
 /* Frees the scroll bar's sprite and closes the scroll bar. */
-void func_ov006_0229b75c(struct DigimonGuide *guide) {
+void closeGuideScrollBar(struct DigimonGuide *guide) {
     freeMainSprite(guide->scrollBarSprite);
     closeScrollBar(guide->scrollBar);
     guide->scrollBar = -1;
@@ -1736,17 +1736,17 @@ void func_ov006_0229b75c(struct DigimonGuide *guide) {
 /* Creates the guide's list for the current order: makes the guide's order
  * names and lists if needed, fills the text list parameters and the eight
  * window images with their sprites, then creates the text list. */
-void func_ov006_0229b2ec(struct DigimonGuide *guide) {
+void createGuideList(struct DigimonGuide *guide) {
     struct TextListParams params;
     struct Window *window;
     s32 i;
     s32 number;
 
-    func_020a9610(2);
-    func_020a9c40(1, 2, 0xE);
+    releaseFontSlot(2);
+    loadMainFontEntry(1, 2, 0xE);
     if (guide->unk70 == NULL) {
-        guide->unk70 = func_0204bef8();
-        guide->unk74 = func_0204be5c(guide->unk70);
+        guide->unk70 = collectSpeciesShortNames();
+        guide->unk74 = buildSpeciesNamePlaces(guide->unk70);
     }
     switch (guide->order + 1) {
         case 1:
@@ -1767,7 +1767,7 @@ void func_ov006_0229b2ec(struct DigimonGuide *guide) {
     }
     params.unk8      = 2;
     guide->rows      = 8;
-    guide->maxScroll = func_ov006_02299b24() - guide->rows;
+    guide->maxScroll = countGuideListedSpecies() - guide->rows;
     params.unk9      = 9;
     params.unkA      = 1;
     params.unkC      = 1;
@@ -1796,7 +1796,7 @@ void func_ov006_0229b2ec(struct DigimonGuide *guide) {
         data_ov006_0229f610[i] =
             createMainSprite(0x3A2, (s16) (window->x * 8 + 8), (s16) ((window->y + (i * 2 + 1)) * 8), 4, 0);
         if (data_ov006_0229f548[guide->scroll + i] == 0xFFFE || data_ov006_0229f548[guide->scroll + i] == 0xFFFF ||
-            func_020a0f98(data_ov006_0229f548[guide->scroll + i]) == 0) {
+            getSpeciesFlag640(data_ov006_0229f548[guide->scroll + i]) == 0) {
             addMainSpriteFlags(data_ov006_0229f610[i], 0x10);
         }
         if (data_ov006_0229f548[guide->scroll + i] != 0xFFFE && data_ov006_0229f548[guide->scroll + i] != 0xFFFF) {
@@ -1813,7 +1813,7 @@ void func_ov006_0229b2ec(struct DigimonGuide *guide) {
         } else {
             number = data_ov006_0229f548[guide->scroll + i];
         }
-        func_ov006_02297d74((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
+        drawGuideRowNumber((u16) number, 0xC, (s16) (i * 2 + 1), (s16) (0x91 + i * 10), guide->listWindow);
     }
     params.unk20 = data_ov006_0229f810;
     for (i = 0; i < 8; i++) {
@@ -1823,10 +1823,10 @@ void func_ov006_0229b2ec(struct DigimonGuide *guide) {
 }
 
 /* Frees the rows of the list and their sprites. */
-void func_ov006_0229b29c(struct DigimonGuide *guide) {
+void freeGuideListRows(struct DigimonGuide *guide) {
     s32 i;
 
-    func_020a9610(2);
+    releaseFontSlot(2);
     closeTextList(guide->list);
     for (i = 0; i < 8; i++) {
         freeMainSprite(data_ov006_0229f610[i]);
@@ -1836,12 +1836,12 @@ void func_ov006_0229b29c(struct DigimonGuide *guide) {
 }
 
 /* Makes the two page buttons (data_ov006_0229f2ec), run by
- * func_ov006_0229afb4. */
-void func_ov006_0229b1f0(struct DigimonGuide *guide) {
+ * handleGuidePageButtons. */
+void createGuidePageButtons(struct DigimonGuide *guide) {
     s32 i;
     struct ButtonGroup *group;
 
-    guide->pageButtons = createButtonGroup(0x32, 0, func_ov006_0229afb4);
+    guide->pageButtons = createButtonGroup(0x32, 0, handleGuidePageButtons);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229f2ec[i * 4], data_ov006_0229f2ec[i * 4 + 1], data_ov006_0229f2ec[i * 4 + 2],
                       data_ov006_0229f2ec[i * 4 + 3], 0, guide->pageButtons);
@@ -1852,7 +1852,7 @@ void func_ov006_0229b1f0(struct DigimonGuide *guide) {
 }
 
 /* Closes the page buttons. */
-void func_ov006_0229b1c8(struct DigimonGuide *guide) {
+void closeGuidePageButtons(struct DigimonGuide *guide) {
     if (guide->pageButtons != -1) {
         closeButtonGroup(guide->pageButtons);
         guide->pageButtons = -1;
@@ -1864,10 +1864,10 @@ void func_ov006_0229b1c8(struct DigimonGuide *guide) {
  * (work[0] counts the frames, work[1] is the wait). While neither is touched,
  * left and right scroll by seven rows at the pad's repeat, unless the screen
  * is touched. */
-void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleGuidePageButtons(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct DigimonGuide *guide = DIGIMON_GUIDE;
 
-    if (func_ov006_02299b64((s16 *) data_ov006_0229f2ec, 2) == 0) {
+    if (isGuideRectTouched((s16 *) data_ov006_0229f2ec, 2) == 0) {
         if (getTouchHeld() != 0) {
             return;
         }
@@ -1881,7 +1881,7 @@ void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
                     guide->scroll = 0;
                 }
                 setScrollBarPos(guide->scrollBar, guide->scroll);
-                func_ov006_0229ccc0();
+                markGuideCharacterChanged();
                 playSound(0);
             }
         } else if (getPadRepeat() & PAD_KEY_RIGHT) {
@@ -1891,7 +1891,7 @@ void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
                     guide->scroll = guide->maxScroll;
                 }
                 setScrollBarPos(guide->scrollBar, guide->scroll);
-                func_ov006_0229ccc0();
+                markGuideCharacterChanged();
                 playSound(0);
             }
         }
@@ -1911,7 +1911,7 @@ void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
                         guide->scroll = 0;
                     }
                     setScrollBarPos(guide->scrollBar, guide->scroll);
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     group->work[0] = 0;
                     group->work[1] -= 8;
                     if (group->work[1] < 4) {
@@ -1929,7 +1929,7 @@ void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
                         guide->scroll = guide->maxScroll;
                     }
                     setScrollBarPos(guide->scrollBar, guide->scroll);
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     group->work[0] = 0;
                     group->work[1] -= 8;
                     if (group->work[1] < 4) {
@@ -1942,11 +1942,11 @@ void func_ov006_0229afb4(s16 button, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Makes the arrows' touch buttons, and the arrows as sprites 3 and 4. */
-void func_ov006_0229aec4(struct DigimonGuide *guide) {
+void createGuideScrollArrows(struct DigimonGuide *guide) {
     s32 i;
     struct ButtonGroup *group;
 
-    guide->arrowButtons = createButtonGroup(0x32, 0, func_ov006_0229ad58);
+    guide->arrowButtons = createButtonGroup(0x32, 0, handleGuideScrollArrows);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229f2fc[i * 4], data_ov006_0229f2fc[i * 4 + 1], data_ov006_0229f2fc[i * 4 + 2],
                       data_ov006_0229f2fc[i * 4 + 3], 0, guide->arrowButtons);
@@ -1959,7 +1959,7 @@ void func_ov006_0229aec4(struct DigimonGuide *guide) {
 }
 
 /* Closes the arrows' buttons and frees their sprites. */
-void func_ov006_0229ae8c(struct DigimonGuide *guide) {
+void closeGuideScrollArrows(struct DigimonGuide *guide) {
     if (guide->arrowButtons != -1) {
         closeButtonGroup(guide->arrowButtons);
         guide->arrowButtons = -1;
@@ -1969,10 +1969,10 @@ void func_ov006_0229ae8c(struct DigimonGuide *guide) {
 }
 
 /* The arrows' callback: as the page buttons', by one row. */
-void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleGuideScrollArrows(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct DigimonGuide *guide = DIGIMON_GUIDE;
 
-    if (func_ov006_02299b64((s16 *) data_ov006_0229f2fc, 2) == 0) {
+    if (isGuideRectTouched((s16 *) data_ov006_0229f2fc, 2) == 0) {
         return;
     }
     if (button == -1) {
@@ -1986,7 +1986,7 @@ void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group) {
                 if (group->work[0] >= group->work[1]) {
                     guide->scroll--;
                     setScrollBarPos(guide->scrollBar, guide->scroll);
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     group->work[0] = 0;
                     group->work[1] -= 8;
                     if (group->work[1] < 4) {
@@ -2001,7 +2001,7 @@ void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group) {
                 if (group->work[0] >= group->work[1]) {
                     guide->scroll++;
                     setScrollBarPos(guide->scrollBar, guide->scroll);
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     group->work[0] = 0;
                     group->work[1] -= 8;
                     if (group->work[1] < 4) {
@@ -2014,11 +2014,11 @@ void func_ov006_0229ad58(s16 button, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Makes the touch buttons of the eight rows, with the cursor on its row. */
-void func_ov006_0229ac94(struct DigimonGuide *guide) {
+void createGuideRowButtons(struct DigimonGuide *guide) {
     s32 i;
     struct ButtonGroup *group;
 
-    guide->rowButtons = createButtonGroup(0x32, guide->cursor, func_ov006_0229a6d4);
+    guide->rowButtons = createButtonGroup(0x32, guide->cursor, handleGuideRowButtons);
     for (i = 0; i < 8; i++) {
         addRectButton(data_ov006_0229f3ac[i * 4], data_ov006_0229f3ac[i * 4 + 1], data_ov006_0229f3ac[i * 4 + 2],
                       data_ov006_0229f3ac[i * 4 + 3], 0, guide->rowButtons);
@@ -2032,7 +2032,7 @@ void func_ov006_0229ac94(struct DigimonGuide *guide) {
 }
 
 /* Closes the rows' buttons. */
-void func_ov006_0229ac6c(struct DigimonGuide *guide) {
+void closeGuideRowButtons(struct DigimonGuide *guide) {
     if (guide->rowButtons != -1) {
         closeButtonGroup(guide->rowButtons);
         guide->rowButtons = -1;
@@ -2042,7 +2042,7 @@ void func_ov006_0229ac6c(struct DigimonGuide *guide) {
 /* The rows' callback: chooses the row with A or a tap, leaves with B or the
  * back button, scrolls with Up and Down from the first and last rows, moves
  * the cursor to a touched row and brightens the row of the cursor. */
-void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleGuideRowButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 i;
     s32 moved;
     s32 selected;
@@ -2058,7 +2058,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             guide->state++;
             selected = 1;
             closeBackButton();
-            func_ov006_0229ac6c(guide);
+            closeGuideRowButtons(guide);
         }
     } else if (isButtonGroupTapped(taskId) != 0) {
         if (data_ov006_0229f548[guide->scroll + guide->cursor] != 0xFFFE &&
@@ -2066,12 +2066,12 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             guide->state++;
             selected = 1;
             closeBackButton();
-            func_ov006_0229ac6c(guide);
+            closeGuideRowButtons(guide);
         }
-    } else if ((getPadPressed() & PAD_BUTTON_B) != 0 || func_020419c0(0x10, 0xA8, 0x30, 0x10) != 0) {
+    } else if ((getPadPressed() & PAD_BUTTON_B) != 0 || isTapInRect(0x10, 0xA8, 0x30, 0x10) != 0) {
         playSound(3);
         guide->state = 0x384;
-        func_ov006_0229ac6c(guide);
+        closeGuideRowButtons(guide);
     }
     if (getTouchHeld() != 0 || getTouchReleased() != 0) {
         getTouchX();
@@ -2080,7 +2080,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_ov006_02299b64((s16 *) data_ov006_0229f3ac, 8) == 0) {
+    if (isGuideRectTouched((s16 *) data_ov006_0229f3ac, 8) == 0) {
         if (getTouchPressed() != 0) {
             group->work[7] = 1;
         }
@@ -2105,20 +2105,20 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
     switch (guide->cursor) {
         case 0:
             if (guide->scroll > 0 && (getPadRepeat() & PAD_KEY_UP) != 0 &&
-                func_ov006_02299b64((s16 *) data_ov006_0229f3ac, 8) != 1) {
+                isGuideRectTouched((s16 *) data_ov006_0229f3ac, 8) != 1) {
                 guide->scroll--;
                 setScrollBarPos(guide->scrollBar, guide->scroll);
-                func_ov006_0229ccc0();
+                markGuideCharacterChanged();
                 playSound(0);
                 moved = 1;
             }
             break;
         case 7:
             if (guide->scroll < guide->maxScroll && (getPadRepeat() & PAD_KEY_DOWN) != 0 &&
-                func_ov006_02299b64((s16 *) data_ov006_0229f3ac, 8) != 1) {
+                isGuideRectTouched((s16 *) data_ov006_0229f3ac, 8) != 1) {
                 guide->scroll++;
                 setScrollBarPos(guide->scrollBar, guide->scroll);
-                func_ov006_0229ccc0();
+                markGuideCharacterChanged();
                 playSound(0);
                 moved = 1;
             }
@@ -2129,7 +2129,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             case 0:
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2138,7 +2138,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 group->work[1] = 0x20;
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2147,7 +2147,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 group->work[1] = 0x20;
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2156,7 +2156,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 group->work[1] = 0x20;
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2165,7 +2165,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 group->work[1] = 0x20;
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2174,7 +2174,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 group->work[1] = 0x20;
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2183,14 +2183,14 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 group->work[1] = 0x20;
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
             case 7:
                 if (guide->cursor != touched) {
                     guide->cursor = touched;
-                    func_ov006_0229ccc0();
+                    markGuideCharacterChanged();
                     moved = 1;
                 }
                 break;
@@ -2198,7 +2198,7 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
     }
     if (selected == 1) {
         for (i = 0; i < 8; i++) {
-            func_020846bc((s16) (i + 0x31), 1, 0);
+            shiftMainPalette((s16) (i + 0x31), 1, 0);
         }
         markMainPalettesDirty();
         playSound(1);
@@ -2209,9 +2209,9 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
         group->work[6] = -4;
         for (i = 0; i < 8; i++) {
             if (guide->cursor == i) {
-                func_020846bc((s16) (i + 0x31), 1, 8);
+                shiftMainPalette((s16) (i + 0x31), 1, 8);
             } else {
-                func_020846bc((s16) (i + 0x31), 1, 0);
+                shiftMainPalette((s16) (i + 0x31), 1, 0);
             }
         }
         markMainPalettesDirty();
@@ -2225,17 +2225,17 @@ void func_ov006_0229a6d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
         group->work[5] = 0x40;
         group->work[6] *= -1;
     }
-    func_020846bc((s16) (guide->cursor + 0x31), 1, group->work[5] / 8);
+    shiftMainPalette((s16) (guide->cursor + 0x31), 1, group->work[5] / 8);
     markMainPalettesDirty();
 }
 
 /* Makes the four tab buttons, over the sprites of data_ov006_0229f31c, with
  * tab 0 picked (its sprite plays animation 1). */
-void func_ov006_0229a600(struct DigimonGuide *guide) {
+void createGuideTabButtons(struct DigimonGuide *guide) {
     s32 i;
     struct ButtonGroup *group;
 
-    guide->tabButtons = createButtonGroup(0x32, 0, func_ov006_0229a3b0);
+    guide->tabButtons = createButtonGroup(0x32, 0, handleGuideTabButtons);
     for (i = 0; i < 4; i++) {
         addRectButton(data_ov006_0229f34c[i * 4], data_ov006_0229f34c[i * 4 + 1], data_ov006_0229f34c[i * 4 + 2],
                       data_ov006_0229f34c[i * 4 + 3], 0, guide->tabButtons);
@@ -2247,7 +2247,7 @@ void func_ov006_0229a600(struct DigimonGuide *guide) {
 }
 
 /* Closes the tab buttons. */
-void func_ov006_0229a5d8(struct DigimonGuide *guide) {
+void closeGuideTabButtons(struct DigimonGuide *guide) {
     if (guide->tabButtons == -1) {
         return;
     }
@@ -2257,7 +2257,7 @@ void func_ov006_0229a5d8(struct DigimonGuide *guide) {
 
 /* The tab buttons' callback: picks the tab touched, plays its sprite's
  * animation 1 and the others' 0, and switches the panels with A or a tap. */
-void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleGuideTabButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 taskId;
     s32 changed;
     s32 i;
@@ -2272,7 +2272,7 @@ void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_ov006_02299b64((s16 *) data_ov006_0229f34c, 4) == 0) {
+    if (isGuideRectTouched((s16 *) data_ov006_0229f34c, 4) == 0) {
         if (getTouchPressed() != 0) {
             group->work[7] = 1;
         }
@@ -2316,21 +2316,21 @@ void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group) {
         }
     }
     if (((getPadPressed() & PAD_BUTTON_A) != 0 && getTouchHeld() == 0) || isButtonGroupTapped(taskId) != 0) {
-        func_ov006_02298298();
+        hideGuideSubSprites();
         playSound(1);
         switch (guide->tab) {
             case 0:
-                func_ov006_0229be38();
-                func_ov006_0229b884(guide);
-                func_ov006_022991a8(guide);
+                removeGuideCursorSprite();
+                clearGuideTabWindow(guide);
+                showGuideHelpText(guide);
                 break;
             case 1:
-                func_ov006_0229b884(guide);
-                func_ov006_0229be94(guide);
-                func_ov006_0229be64();
-                func_ov006_02298180(guide);
-                func_ov006_02298314();
-                func_ov006_02298768(guide);
+                clearGuideTabWindow(guide);
+                refreshGuideCursorSprite(guide);
+                doNothingGuideCallback();
+                setGuideSpeciesCountDigits(guide);
+                showGuideSubSprites();
+                createGuideProfileTexts(guide);
                 break;
             case 2:
                 guide->state                   = 0x7EE;
@@ -2348,12 +2348,12 @@ void func_ov006_0229a3b0(s16 touched, s16 cursor, struct ButtonGroup *group) {
 
 /* Makes two buttons, with main screen sprites 12 and 13 (0x3BA and 0x3B9),
  * which work[0] and work[1] time the holding of; both start disabled. */
-void func_ov006_0229a260(struct DigimonGuide *guide) {
+void createGuideCursorStepButtons(struct DigimonGuide *guide) {
     s32 i;
     struct ButtonGroup *group;
     s32 id;
 
-    guide->unk40 = createButtonGroup(0x34, 0, func_ov006_02299d3c);
+    guide->unk40 = createButtonGroup(0x34, 0, handleGuideCursorStepButtons);
     createMainSpriteAt(0x3BA, 0, 0x4E, 9, 0, 12);
     setMainSpriteBgPriority(12, 2);
     createMainSpriteAt(0x3B9, 0x72, 0x5C, 9, 0, 13);
@@ -2374,7 +2374,7 @@ void func_ov006_0229a260(struct DigimonGuide *guide) {
 }
 
 /* Closes the buttons of sprites 12 and 13 and frees the sprites. */
-void func_ov006_0229a228(struct DigimonGuide *guide) {
+void closeGuideCursorStepButtons(struct DigimonGuide *guide) {
     if (guide->unk40 != -1) {
         closeButtonGroup(guide->unk40);
         guide->unk40 = -1;
@@ -2386,7 +2386,7 @@ void func_ov006_0229a228(struct DigimonGuide *guide) {
 /* The callback of the buttons of sprites 12 and 13: moves the cursor up or
  * down a row, scrolling past the top or bottom and skipping entries that are
  * 0xFFFE or 0xFFFF, and enables the buttons for the entries each can reach. */
-void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleGuideCursorStepButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 taskId;
     s32 changed;
     struct DigimonGuide *guide = DIGIMON_GUIDE;
@@ -2406,7 +2406,7 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_ov006_02299b64((s16 *) data_ov006_0229f30c, 2) == 0) {
+    if (isGuideRectTouched((s16 *) data_ov006_0229f30c, 2) == 0) {
         if ((getPadHeld() & PAD_KEY_LEFT) != 0) {
             touched = 0;
         } else if ((getPadHeld() & PAD_KEY_RIGHT) != 0) {
@@ -2456,8 +2456,8 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 }
                 if (success != 0) {
                     clearMainSpriteFlags(12, 0x10);
-                    func_ov006_0229ccc0();
-                    func_ov006_0229ca1c();
+                    markGuideCharacterChanged();
+                    startGuideActorWalkIn();
                 }
                 group->work[0] = 0;
                 group->work[1] -= 8;
@@ -2502,8 +2502,8 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 }
                 if (success != 0) {
                     clearMainSpriteFlags(13, 0x10);
-                    func_ov006_0229ccc0();
-                    func_ov006_0229ca1c();
+                    markGuideCharacterChanged();
+                    startGuideActorWalkIn();
                 }
                 group->work[0] = 0;
                 group->work[1] -= 8;
@@ -2547,36 +2547,36 @@ void func_ov006_02299d3c(s16 touched, s16 cursor, struct ButtonGroup *group) {
     if (changed != 1) {
         return;
     }
-    func_ov006_022995a4(guide);
-    func_ov006_022993c0(guide);
-    func_ov006_02298298();
+    showGuideName(guide);
+    showGuideShortName(guide);
+    hideGuideSubSprites();
     switch (guide->prevTab) {
         case 0:
-            func_ov006_0229be38();
-            func_ov006_0229b884(guide);
-            func_ov006_022991a8(guide);
+            removeGuideCursorSprite();
+            clearGuideTabWindow(guide);
+            showGuideHelpText(guide);
             break;
         case 1:
-            func_ov006_0229b884(guide);
-            func_ov006_0229be94(guide);
-            func_ov006_0229be64();
-            func_ov006_02298180(guide);
-            func_ov006_02298314();
-            func_ov006_02298768(guide);
+            clearGuideTabWindow(guide);
+            refreshGuideCursorSprite(guide);
+            doNothingGuideCallback();
+            setGuideSpeciesCountDigits(guide);
+            showGuideSubSprites();
+            createGuideProfileTexts(guide);
             break;
         case 2:
-            func_ov006_0229be38();
-            func_ov006_0229b884(guide);
+            removeGuideCursorSprite();
+            clearGuideTabWindow(guide);
             break;
     }
 }
 
 /* Makes the battle character's touch button, data_ov006_0229f2c8's
- * rectangle, run by func_ov006_02299c34. */
-void func_ov006_02299cd0(struct DigimonGuide *guide) {
+ * rectangle, run by handleGuideBattleCharacterButton. */
+void createGuideBattleCharacterButton(struct DigimonGuide *guide) {
     struct ButtonGroup *group;
 
-    guide->chrButton = createButtonGroup(0x34, 0, func_ov006_02299c34);
+    guide->chrButton = createButtonGroup(0x34, 0, handleGuideBattleCharacterButton);
     addRectButton(data_ov006_0229f2c8.x, data_ov006_0229f2c8.y, data_ov006_0229f2c8.width, data_ov006_0229f2c8.height, 0,
                   guide->chrButton);
     group          = findTask(guide->chrButton);
@@ -2585,7 +2585,7 @@ void func_ov006_02299cd0(struct DigimonGuide *guide) {
 }
 
 /* Closes the battle character's button and loops its sequence 0 again. */
-void func_ov006_02299c98(struct DigimonGuide *guide) {
+void closeGuideBattleCharacterButton(struct DigimonGuide *guide) {
     if (guide->chrButton != -1) {
         closeButtonGroup(guide->chrButton);
         guide->chrButton = -1;
@@ -2595,7 +2595,7 @@ void func_ov006_02299c98(struct DigimonGuide *guide) {
 
 /* Plays sequence 1 of the guide's battle character once when its button is
  * tapped or Y pressed, and sequence 0 again once it has played. */
-void func_ov006_02299c34(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleGuideBattleCharacterButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     if (isButtonGroupTapped(getTaskId(group)) != 0 || (getPadPressed() & PAD_BUTTON_Y) != 0) {
         playMainBattleChrSeq(0, 1, 1);
     }
@@ -2607,7 +2607,7 @@ void func_ov006_02299c34(s16 touched, s16 cursor, struct ButtonGroup *group) {
 
 /* Whether the touch is inside one of the rectangles, each four halfwords of x,
  * y, width and height; FALSE while there is no touch. */
-s32 func_ov006_02299b64(s16 *rects, s32 count) {
+s32 isGuideRectTouched(s16 *rects, s32 count) {
     s16 x = -1;
     s16 y = -1;
     s32 i;
@@ -2626,13 +2626,13 @@ s32 func_ov006_02299b64(s16 *rects, s32 count) {
 }
 
 /* How many species the guide lists. */
-s16 func_ov006_02299b24(void) {
+s16 countGuideListedSpecies(void) {
     s32 i;
     s32 count;
 
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
-        if (func_ov006_02299818(i)->listed != 0) {
+        if (getGuideSpeciesData(i)->listed != 0) {
             count++;
         }
     }
@@ -2640,8 +2640,8 @@ s16 func_ov006_02299b24(void) {
 }
 
 /* The guide's species in id order, 0xFFFE for one whose game flags 0x640 (by
- * its kind, func_020a0f98) and 0x7D0 (func_020a0f0c) are both clear. */
-void func_ov006_02299a90(u16 *list) {
+ * its kind, getSpeciesFlag640) and 0x7D0 (getSpeciesFlag7D0) are both clear. */
+void fillGuideSpeciesListById(u16 *list) {
     s32 i;
     s32 count;
     s32 flag640;
@@ -2650,9 +2650,9 @@ void func_ov006_02299a90(u16 *list) {
     memset(list, -1, SPECIES_COUNT * sizeof(u16));
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
-        if (func_ov006_02299818(i)->listed != 0) {
-            flag640 = func_020a0f98(i);
-            flag7D0 = func_020a0f0c(i);
+        if (getGuideSpeciesData(i)->listed != 0) {
+            flag640 = getSpeciesFlag640(i);
+            flag7D0 = getSpeciesFlag7D0(i);
             if (flag640 != 0 || flag7D0 != 0) {
                 list[count] = i;
             } else {
@@ -2663,8 +2663,8 @@ void func_ov006_02299a90(u16 *list) {
     }
 }
 
-/* func_ov006_02299a90 in the order of func_020a1244's table. */
-void func_ov006_022999f8(u16 *list) {
+/* fillGuideSpeciesListById in the order of getSpeciesOrderTable's table. */
+void fillGuideSpeciesListByTableOrder(u16 *list) {
     s32 i;
     s32 count;
     s32 *order;
@@ -2672,12 +2672,12 @@ void func_ov006_022999f8(u16 *list) {
     s32 flag7D0;
 
     memset(list, -1, SPECIES_COUNT * sizeof(u16));
-    order = func_020a1244();
+    order = getSpeciesOrderTable();
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
-        if (func_ov006_02299818(order[i])->listed != 0) {
-            flag640 = func_020a0f98(order[i]);
-            flag7D0 = func_020a0f0c(order[i]);
+        if (getGuideSpeciesData(order[i])->listed != 0) {
+            flag640 = getSpeciesFlag640(order[i]);
+            flag7D0 = getSpeciesFlag7D0(order[i]);
             if (flag640 != 0 || flag7D0 != 0) {
                 list[count] = order[i];
             } else {
@@ -2688,16 +2688,16 @@ void func_ov006_022999f8(u16 *list) {
     }
 }
 
-/* Sorts the guide's list of species by their unk3 (func_ov006_02299818), the
+/* Sorts the guide's list of species by their unk3 (getGuideSpeciesData), the
  * smallest first, keeping the missing ones at the end. */
-void func_ov006_0229992c(u16 *list) {
+void sortGuideSpeciesByUnk3(u16 *list) {
     s16 i;
     s16 j;
     u16 tmp;
     u16 cur;
     u16 prev;
 
-    func_ov006_02299a90(list);
+    fillGuideSpeciesListById(list);
     for (i = 0; i < SPECIES_COUNT; i++) {
         for (j = SPECIES_COUNT - 1; j > i; j--) {
             cur  = list[j];
@@ -2707,7 +2707,7 @@ void func_ov006_0229992c(u16 *list) {
                     tmp         = list[j];
                     list[j]     = list[j - 1];
                     list[j - 1] = tmp;
-                } else if (func_ov006_02299818(cur)->unk3 < func_ov006_02299818(prev)->unk3) {
+                } else if (getGuideSpeciesData(cur)->unk3 < getGuideSpeciesData(prev)->unk3) {
                     tmp         = list[j];
                     list[j]     = list[j - 1];
                     list[j - 1] = tmp;
@@ -2718,16 +2718,16 @@ void func_ov006_0229992c(u16 *list) {
 }
 
 /* Sorts the guide's list of species by how often they have been met
- * (func_020a0470's count2), the most first, keeping the missing ones at the
+ * (getSpeciesRecord's count2), the most first, keeping the missing ones at the
  * end. */
-void func_ov006_02299854(u16 *list) {
+void sortGuideSpeciesByMeetCount(u16 *list) {
     s16 i;
     s16 j;
     u16 tmp;
     u16 cur;
     u16 prev;
 
-    func_ov006_02299a90(list);
+    fillGuideSpeciesListById(list);
     for (i = 0; i < SPECIES_COUNT; i++) {
         for (j = SPECIES_COUNT - 1; j > i; j--) {
             cur  = list[j];
@@ -2737,8 +2737,8 @@ void func_ov006_02299854(u16 *list) {
                     tmp         = list[j];
                     list[j]     = list[j - 1];
                     list[j - 1] = tmp;
-                } else if (((struct SpeciesRecord *) func_020a0470(cur))->count2 >
-                           ((struct SpeciesRecord *) func_020a0470(prev))->count2) {
+                } else if (((struct SpeciesRecord *) getSpeciesRecord(cur))->count2 >
+                           ((struct SpeciesRecord *) getSpeciesRecord(prev))->count2) {
                     tmp         = list[j];
                     list[j]     = list[j - 1];
                     list[j - 1] = tmp;
@@ -2749,17 +2749,17 @@ void func_ov006_02299854(u16 *list) {
 }
 
 /* Empties one of the guide's lists (0xFFFF in every entry). */
-void func_ov006_02299840(u16 *list) {
+void clearGuideSpeciesList(u16 *list) {
     memset(list, -1, SPECIES_COUNT * sizeof(u16));
 }
 
 /* The guide's copy of the species' data. */
-struct SpeciesData *func_ov006_02299818(s32 species) {
+struct SpeciesData *getGuideSpeciesData(s32 species) {
     return &DIGIMON_GUIDE->work->species[species];
 }
 
 /* Copies every species' data (loadSpeciesData's) into the guide's work. */
-void func_ov006_022997bc(struct DigimonGuide *guide) {
+void copyGuideSpeciesData(struct DigimonGuide *guide) {
     s32 i;
 
     for (i = 0; i < SPECIES_COUNT; i++) {
@@ -2771,32 +2771,32 @@ void func_ov006_022997bc(struct DigimonGuide *guide) {
  * it empties first: font_dg and font00 on the sub screen, font_dg and font_n
  * on the main screen. */
 void loadGuideFonts(void) {
-    func_020a9610(4);
-    func_020a9ae0(1, 4, 14);
-    func_020a9610(3);
-    func_020a9ae0(2, 3, 14);
-    func_020a9610(5);
-    func_020a9c40(1, 5, 14);
-    func_020a9610(6);
-    func_020a9c40(3, 6, 14);
+    releaseFontSlot(4);
+    loadSubFontEntry(1, 4, 14);
+    releaseFontSlot(3);
+    loadSubFontEntry(2, 3, 14);
+    releaseFontSlot(5);
+    loadMainFontEntry(1, 5, 14);
+    releaseFontSlot(6);
+    loadMainFontEntry(3, 6, 14);
 }
 
 /* Empties slots 3 and 6, two of loadGuideFonts's fonts. */
-void func_ov006_0229972c(void) {
-    func_020a9610(3);
-    func_020a9610(6);
+void clearGuideFontSlots(void) {
+    releaseFontSlot(3);
+    releaseFontSlot(6);
 }
 
 /* Shows the name of the cursor's Digimon in the text window of
  * data_ov006_0229f680, when it has one. */
-void func_ov006_022995a4(struct DigimonGuide *guide) {
+void showGuideName(struct DigimonGuide *guide) {
     struct TextWindow *window;
     void *text;
 
     if ((u16) (data_ov006_0229f548[guide->scroll + guide->cursor] + 2) <= 1) {
         return;
     }
-    func_ov006_02299548();
+    freeGuideNameText();
     text           = getSpeciesName((s16) data_ov006_0229f548[guide->scroll + guide->cursor]);
     window         = &data_ov006_0229f680;
     window->unk4   = 2;
@@ -2809,13 +2809,13 @@ void func_ov006_022995a4(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 1;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 2, 1, guide->tabWindow);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 2, 1, guide->tabWindow);
 }
 
 /* Frees the text window of data_ov006_0229f680, if it has one. */
-void func_ov006_02299548(void) {
+void freeGuideNameText(void) {
     if (data_ov006_0229f680.width == 0 || data_ov006_0229f680.height == 0) {
         return;
     }
@@ -2825,14 +2825,14 @@ void func_ov006_02299548(void) {
 
 /* Shows the short name of the cursor's Digimon in the text window of
  * data_ov006_0229f658, when it has one. */
-void func_ov006_022993c0(struct DigimonGuide *guide) {
+void showGuideShortName(struct DigimonGuide *guide) {
     struct TextWindow *window;
     void *text;
 
     if ((u16) (data_ov006_0229f548[guide->scroll + guide->cursor] + 2) <= 1) {
         return;
     }
-    func_ov006_02299364();
+    freeGuideShortNameText();
     text           = getSpeciesShortName(data_ov006_0229f548[guide->scroll + guide->cursor]);
     window         = &data_ov006_0229f658;
     window->unk4   = 2;
@@ -2845,13 +2845,13 @@ void func_ov006_022993c0(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 1;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 3, 1, guide->nameWindow);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 3, 1, guide->nameWindow);
 }
 
 /* Frees the text window of data_ov006_0229f658, if it has one. */
-void func_ov006_02299364(void) {
+void freeGuideShortNameText(void) {
     if (data_ov006_0229f658.width == 0 || data_ov006_0229f658.height == 0) {
         return;
     }
@@ -2871,15 +2871,15 @@ void freeGuideTexts(void) {
 
 /* Shows the help text of the cursor's Digimon in the text window of
  * data_ov006_0229f630, when it has one. */
-void func_ov006_022991a8(struct DigimonGuide *guide) {
+void showGuideHelpText(struct DigimonGuide *guide) {
     struct TextWindow *window;
     void *text;
 
     if ((u16) (data_ov006_0229f548[guide->scroll + guide->cursor] + 2) <= 1) {
         return;
     }
-    func_ov006_0229914c();
-    text           = func_0209d6f8(data_ov006_0229f548[guide->scroll + guide->cursor]);
+    freeGuideHelpText();
+    text           = getTextBankText(data_ov006_0229f548[guide->scroll + guide->cursor]);
     window         = &data_ov006_0229f630;
     window->unk4   = 2;
     window->unkA   = data_ov006_0229f680.width * data_ov006_0229f680.height + 1;
@@ -2891,13 +2891,13 @@ void func_ov006_022991a8(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 1;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 2, 3, guide->tabWindow);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 2, 3, guide->tabWindow);
 }
 
 /* Frees the text window of data_ov006_0229f630, if it has one. */
-void func_ov006_0229914c(void) {
+void freeGuideHelpText(void) {
     if (data_ov006_0229f630.width == 0 || data_ov006_0229f630.height == 0) {
         return;
     }
@@ -2907,11 +2907,11 @@ void func_ov006_0229914c(void) {
 
 /* Creates the text window of data_ov006_0229f6a8, with the text
  * data_0210afa4. */
-void func_ov006_02299014(struct DigimonGuide *guide) {
+void createGuideRecordLabelText(struct DigimonGuide *guide) {
     struct TextWindow *window;
     void *text;
 
-    func_ov006_02298fb8();
+    freeGuideRecordLabelText();
     text           = data_0210afa4;
     window         = &data_ov006_0229f6a8;
     window->unk4   = 2;
@@ -2924,13 +2924,13 @@ void func_ov006_02299014(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 1;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 2, 1, guide->unk5F);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 2, 1, guide->unk5F);
 }
 
 /* Frees the text window of data_ov006_0229f6a8, if it has one. */
-void func_ov006_02298fb8(void) {
+void freeGuideRecordLabelText(void) {
     if (data_ov006_0229f6a8.width == 0 || data_ov006_0229f6a8.height == 0) {
         return;
     }
@@ -2941,7 +2941,7 @@ void func_ov006_02298fb8(void) {
 /* Creates the guide's four text windows of data_ov006_0229f770, the two
  * three-digit numbers and two dashes in data_ov006_0229f5f0 to
  * data_ov006_0229f608, and the text window of data_ov006_0229f6a8. */
-void func_ov006_02298d2c(struct DigimonGuide *guide) {
+void createGuideRecordTexts(struct DigimonGuide *guide) {
     s16 xs[4];
     s16 ys[4];
     u16 textOffsets[5];
@@ -2962,9 +2962,9 @@ void func_ov006_02298d2c(struct DigimonGuide *guide) {
     ys[1]          = data_ov006_0229f2d8[1];
     ys[2]          = data_ov006_0229f2d8[2];
     ys[3]          = data_ov006_0229f2d8[3];
-    func_ov006_02298cc4();
-    func_020a5848();
-    func_ov006_02299014(guide);
+    freeGuideRecordTexts();
+    setTextFlag80();
+    createGuideRecordLabelText(guide);
     tiles = data_ov006_0229f6a8.width * data_ov006_0229f6a8.height;
     formatNumber(guide->unk80, 3, data_ov006_0229f5f0, 0);
     formatNumber(0xEF, 3, data_ov006_0229f5f8, 0);
@@ -2983,20 +2983,20 @@ void func_ov006_02298d2c(struct DigimonGuide *guide) {
         freeLater(window->unk1C);
         freeLater(window->unk20);
         window->flags = 3;
-        func_020a6b10(window);
-        func_020a5338(window, text, 0, 0x270F);
-        func_020a5bbc(window, xs[i], ys[i], guide->unk5F);
+        initTextCanvas(window);
+        printTextToCanvas(window, text, 0, 0x270F);
+        drawWindowPictureBg2(window, xs[i], ys[i], guide->unk5F);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Frees the guide's four text windows of data_ov006_0229f770, after the one
- * func_ov006_02298fb8 frees. */
-void func_ov006_02298cc4(void) {
+ * freeGuideRecordLabelText frees. */
+void freeGuideRecordTexts(void) {
     s32 i;
     struct TextWindow *window;
 
-    func_ov006_02298fb8();
+    freeGuideRecordLabelText();
     for (i = 0, window = data_ov006_0229f770; i < 4; i++, window++) {
         if (window->width != 0 && window->height != 0) {
             freeWindowImage(window);
@@ -3007,7 +3007,7 @@ void func_ov006_02298cc4(void) {
 
 /* Creates the guide's text windows of data_ov006_0229f748, data_ov006_0229f720,
  * data_ov006_0229f6f8 and data_ov006_0229f6d0 for the cursor's Digimon. */
-void func_ov006_02298768(struct DigimonGuide *guide) {
+void createGuideProfileTexts(struct DigimonGuide *guide) {
     struct SpeciesData *speciesData;
     struct TextWindow *window;
     void *text;
@@ -3015,9 +3015,9 @@ void func_ov006_02298768(struct DigimonGuide *guide) {
     s32 species;
 
     species     = data_ov006_0229f548[guide->scroll + guide->cursor];
-    speciesData = func_ov006_02299818(species);
-    func_ov006_02298640();
-    func_020a5848();
+    speciesData = getGuideSpeciesData(species);
+    freeGuideProfileTexts();
+    setTextFlag80();
     text           = (u8 *) data_0210b014 + data_0210b014[speciesData->unk35[4]];
     window         = &data_ov006_0229f748;
     window->unk4   = 2;
@@ -3030,13 +3030,13 @@ void func_ov006_02298768(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 1;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 0x13, 5, guide->tabWindow);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 0x13, 5, guide->tabWindow);
     table = data_0210af2c;
-    if (func_020a0f98(speciesData->id) == 0) {
+    if (getSpeciesFlag640(speciesData->id) == 0) {
         text = (u8 *) table + table[6];
-    } else if (func_020a0ec0(speciesData->id) == 0) {
+    } else if (getSpeciesFlag4B0(speciesData->id) == 0) {
         text = &PLAYER_NAME;
     } else {
         text = (u8 *) table + table[5];
@@ -3052,9 +3052,9 @@ void func_ov006_02298768(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 1;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 0x13, 9, guide->tabWindow);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 0x13, 9, guide->tabWindow);
     formatNumber(SPECIES_RECORDS[species].count0, 3, data_ov006_0229f5f0, 0);
     formatNumber(SPECIES_RECORDS[species].count1, 3, data_ov006_0229f600, 0);
     window         = &data_ov006_0229f6f8;
@@ -3069,9 +3069,9 @@ void func_ov006_02298768(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 3;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 0x1A, 0xB, guide->tabWindow);
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 0x1A, 0xB, guide->tabWindow);
     window         = &data_ov006_0229f6d0;
     text           = data_ov006_0229f600;
     window->unk4   = 2;
@@ -3084,15 +3084,15 @@ void func_ov006_02298768(struct DigimonGuide *guide) {
     freeLater(window->unk1C);
     freeLater(window->unk20);
     window->flags = 3;
-    func_020a6b10(window);
-    func_020a5338(window, text, 0, 0x270F);
-    func_020a5bbc(window, 0x1A, 0xD, guide->tabWindow);
-    func_020a5830();
+    initTextCanvas(window);
+    printTextToCanvas(window, text, 0, 0x270F);
+    drawWindowPictureBg2(window, 0x1A, 0xD, guide->tabWindow);
+    clearTextFlag80();
 }
 
 /* Frees the four text windows of data_ov006_0229f748, data_ov006_0229f720,
  * data_ov006_0229f6f8 and data_ov006_0229f6d0. */
-void func_ov006_02298640(void) {
+void freeGuideProfileTexts(void) {
     if (data_ov006_0229f748.width != 0 && data_ov006_0229f748.height != 0) {
         freeWindowImage(&data_ov006_0229f748);
         CLEAR(&data_ov006_0229f748, sizeof(struct TextWindow));
@@ -3112,8 +3112,8 @@ void func_ov006_02298640(void) {
 }
 
 /* Makes main screen sprites 6 to 9 (0x3AC to 0x3AF), one above the other
- * past the right edge, for func_ov006_02298054 to slide in. */
-void func_ov006_02298598(void) {
+ * past the right edge, for stepGuideSlideSprites to slide in. */
+void createGuideSlideSprites(void) {
     createMainSpriteAt(0x3AC, 0x118, 0x40, 6, 0, 6);
     createMainSpriteAt(0x3AD, 0x118, 0x50, 6, 0, 7);
     createMainSpriteAt(0x3AE, 0x118, 0x60, 6, 0, 8);

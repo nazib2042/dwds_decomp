@@ -38,13 +38,13 @@ u32 createMainSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg) {
     sprite->unk36         = 0;
     sprite->unk38         = 0x10000;
     sprite->unk3C         = 0x10000;
-    func_02040928(sprite, kind, arg);
-    func_020405d8(sprite, kind);
+    setupMainSpriteChars(sprite, kind, arg);
+    setupSubSpriteCells(sprite, kind);
     sprite->unk2A = 1;
     if (((struct CharacterData *) sprite->unk40)->format == GX_TEXFMT_PLTT256) {
-        func_02040468(sprite, kind, palette, arg);
+        setupMainSpritePalette256(sprite, kind, palette, arg);
     } else {
-        func_02040224(sprite, kind, palette, arg);
+        setupMainSpritePalette(sprite, kind, palette, arg);
     }
     switch (*(s32 *) ((struct CharacterData *) sprite->unk40)->unk8) {
         case 0x10:
@@ -92,13 +92,13 @@ s32 createSubSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg) {
     sprite->unk36         = 0;
     sprite->unk38         = 0x10000;
     sprite->unk3C         = 0x10000;
-    func_02040774(sprite, kind, arg);
-    func_020405d8(sprite, kind);
+    setupSubSpriteChars(sprite, kind, arg);
+    setupSubSpriteCells(sprite, kind);
     sprite->unk2A = 1;
     if (((struct CharacterData *) sprite->unk40)->format == GX_TEXFMT_PLTT256) {
-        func_02040350(sprite, kind, palette, arg);
+        setupSubSpritePalette256(sprite, kind, palette, arg);
     } else {
-        func_020400f8(sprite, kind, palette, arg);
+        setupSubSpritePalette(sprite, kind, palette, arg);
     }
     switch (*(s32 *) ((struct CharacterData *) sprite->unk40)->unk8) {
         case 0x10:
@@ -166,7 +166,7 @@ void freeMainSprite(u32 index) {
     }
     releaseMainSpriteKind(sprite->kind, set);
     if (chars->mainUsers[set] == 0) {
-        func_0208577c(4, chars->mainSlot[set]);
+        popMainVramToMark(4, chars->mainSlot[set]);
         slot                  = chars->mainSlot[set];
         chars->mainSlot[set]  = 0xFFFF;
         chars->mainDirty[set] = FALSE;
@@ -198,7 +198,7 @@ void freeSubSprite(u32 index) {
     }
     releaseSubSpriteKind(sprite->kind, set);
     if (chars->subUsers[set] == 0) {
-        func_02085710(4, chars->subSlot[set]);
+        popSubVramToMark(4, chars->subSlot[set]);
         slot                 = chars->subSlot[set];
         chars->subSlot[set]  = 0xFFFF;
         chars->subDirty[set] = FALSE;

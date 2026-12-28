@@ -19,13 +19,13 @@
 #define SPECIES_COUNT 426
 #define PLAYER_GOODS_COUNT 50
 #define FLAG_UNK68 0x68
-#define FLAGS_UNK12D 301   /* 60 flags, func_020a020c */
-#define FLAGS_UNK1C9 0x1C9 /* 60 flags, func_020a02b0 */
+#define FLAGS_UNK12D 301   /* 60 flags, getFirstSetQuestIndex */
+#define FLAGS_UNK1C9 0x1C9 /* 60 flags, countSetFlags1C9 */
 #define FLAGS_UNK2BC 0x2BC
-#define DIGIMON_FLAGS_CLEARED 0x1780 /* by func_020a0764 */
+#define DIGIMON_FLAGS_CLEARED 0x1780 /* by addDay */
 
 /* Takes amount from a Digimon's unk72, kept within 0 to 100. */
-s16 func_020a0980(s32 id, s32 amount) {
+s16 subtractDigimonUnk72(s32 id, s32 amount) {
     struct Digimon *digimon = getDigimon(id);
 
     digimon->unk72 -= amount;
@@ -40,7 +40,7 @@ s16 func_020a0980(s32 id, s32 amount) {
 
 /* Adds amount to a Digimon's unk70, kept within 0 to 100, and updates flags
  * 2 and 3 from its new value. */
-s32 func_020a0908(s32 id, s32 amount) {
+s32 addDigimonUnk70(s32 id, s32 amount) {
     struct Digimon *digimon = getDigimon(id);
 
     digimon->unk70 += amount;
@@ -77,7 +77,7 @@ s32 addFood(s32 amount) {
 
 /* Returns whether the food, with what the groups bring in
  * (getFoodProduced), covers what they cost (getFoodConsumed). */
-BOOL func_020a0894(void) {
+BOOL isFoodSufficient(void) {
     s32 food;
     s32 income;
 
@@ -90,7 +90,7 @@ BOOL func_020a0894(void) {
 }
 
 /* Adds to the save's unk3E38, up to 999999, and returns it. */
-s32 func_020a0864(s32 amount) {
+s32 addSaveUnk3E38(s32 amount) {
     s32 value;
 
     value         = SAVE->unk3E38 + amount;
@@ -102,7 +102,7 @@ s32 func_020a0864(s32 amount) {
 }
 
 /* Returns the save's unk3E34. */
-u8 func_020a0854(void) {
+u8 getSaveRankUnk3E34(void) {
     return SAVE->unk3E34;
 }
 
@@ -119,7 +119,7 @@ u32 addMoney(s32 amount) {
 }
 
 /* Sets the save's day, kept within 0 to 999. */
-s16 func_020a07e8(s16 value) {
+s16 setDay(s16 value) {
     SAVE->day = value;
     if (SAVE->day < 0) {
         SAVE->day = 0;
@@ -132,7 +132,7 @@ s16 func_020a07e8(s16 value) {
 /* Adds to the save's day, kept within 0 to 999, then clears the "grew"
  * flag of every group item and flags 0x1780 of every Digimon. A script
  * command adds 1 with it. */
-s32 func_020a0764(s32 delta) {
+s32 addDay(s32 delta) {
     s32 i;
     struct FarmGoods *item;
 
@@ -154,12 +154,12 @@ s32 func_020a0764(s32 delta) {
 }
 
 /* Returns the save's day. */
-s16 func_020a0754(void) {
+s16 getDay(void) {
     return SAVE->day;
 }
 
 /* Sets or clears flag 0x68. */
-void func_020a0724(BOOL set) {
+void setFlag68(BOOL set) {
     if (set) {
         setGameFlag(FLAG_UNK68);
         return;
@@ -168,17 +168,17 @@ void func_020a0724(BOOL set) {
 }
 
 /* Adds to the first count of a species, kept within 0 to 999. A form with
- * listed 0 counts as the first species with its func_020a3224 key. */
-u32 func_020a0684(s32 id, s32 delta) {
+ * listed 0 counts as the first species with its getSpeciesKey key. */
+u32 addSpeciesFirstCount(s32 id, s32 delta) {
     s16 count;
     struct SpeciesRecord *record;
     struct SpeciesData *species;
 
     species = loadSpeciesData(id);
     if (species->listed == 0) {
-        id = func_020a31e8(func_020a3224(id));
+        id = findSpeciesByKey(getSpeciesKey(id));
     }
-    record = func_020a0470(id);
+    record = getSpeciesRecord(id);
     count  = delta + record->count0;
     if (count > MAX_COUNT) {
         count = MAX_COUNT;
@@ -189,17 +189,17 @@ u32 func_020a0684(s32 id, s32 delta) {
     return record->count0;
 }
 
-/* The same as func_020a0684, for the second count. */
-u32 func_020a05e4(s32 id, s32 delta) {
+/* The same as addSpeciesFirstCount, for the second count. */
+u32 addSpeciesSecondCount(s32 id, s32 delta) {
     s16 count;
     struct SpeciesRecord *record;
     struct SpeciesData *species;
 
     species = loadSpeciesData(id);
     if (species->listed == 0) {
-        id = func_020a31e8(func_020a3224(id));
+        id = findSpeciesByKey(getSpeciesKey(id));
     }
-    record = func_020a0470(id);
+    record = getSpeciesRecord(id);
     count  = delta + record->count1;
     if (count > MAX_COUNT) {
         count = MAX_COUNT;
@@ -211,7 +211,7 @@ u32 func_020a05e4(s32 id, s32 delta) {
 }
 
 /* Sums the second counts of the species listed, up to 99999. */
-s32 func_020a0570(void) {
+s32 sumSpeciesSecondCounts(void) {
     s32 i;
     s32 total;
     struct SpeciesData *species;
@@ -220,7 +220,7 @@ s32 func_020a0570(void) {
     for (i = 0; i < SPECIES_COUNT; i++) {
         species = loadSpeciesData(i);
         if (species->listed != 0) {
-            total += func_020a05e4(i, 0);
+            total += addSpeciesSecondCount(i, 0);
         }
     }
     if (total > MAX_COUNT_TOTAL) {
@@ -231,18 +231,18 @@ s32 func_020a0570(void) {
     return total;
 }
 
-/* The same as func_020a0684, for the third count; from 100 on, the species'
- * flags are set (func_020a0fd8). */
-u32 func_020a04c0(s32 id, s32 delta) {
+/* The same as addSpeciesFirstCount, for the third count; from 100 on, the species'
+ * flags are set (setSpeciesFlags640And7D0). */
+u32 addSpeciesThirdCount(s32 id, s32 delta) {
     s16 count;
     struct SpeciesRecord *record;
     struct SpeciesData *species;
 
     species = loadSpeciesData(id);
     if (species->listed == 0) {
-        id = func_020a31e8(func_020a3224(id));
+        id = findSpeciesByKey(getSpeciesKey(id));
     }
-    record = func_020a0470(id);
+    record = getSpeciesRecord(id);
     count  = delta + record->count2;
     if (count > MAX_COUNT) {
         count = MAX_COUNT;
@@ -250,22 +250,22 @@ u32 func_020a04c0(s32 id, s32 delta) {
         count = 0;
     }
     if (count >= 100) {
-        func_020a0fd8(id);
+        setSpeciesFlags640And7D0(id);
     }
     record->count2 = count;
-    func_0209fa00();
+    updateQuestEventFlags();
     return record->count2;
 }
 
 /* Returns the third count of a species. */
-u32 func_020a04a0(s32 id) {
-    struct SpeciesRecord *record = func_020a0470(id);
+u32 getSpeciesThirdCount(s32 id) {
+    struct SpeciesRecord *record = getSpeciesRecord(id);
 
     return record->count2;
 }
 
 /* Returns the record of a species, or NULL for an id out of range. */
-void *func_020a0470(s32 id) {
+void *getSpeciesRecord(s32 id) {
     if (id < 0 || id >= SPECIES_COUNT) {
         return NULL;
     }
@@ -273,7 +273,7 @@ void *func_020a0470(s32 id) {
 }
 
 /* Raises the save's unk4444 to value, kept within 0 to 9999. */
-s16 func_020a0428(s32 value) {
+s16 raiseSaveUnk4444(s32 value) {
     if (SAVE->unk4444 < value) {
         SAVE->unk4444 = value;
     }
@@ -286,13 +286,13 @@ s16 func_020a0428(s32 value) {
 }
 
 /* Heals the first three party Digimon and the first three of the other
- * kind (func_020a11e0 and func_020a1188). */
-void func_020a03f0(void) {
+ * kind (getActivePartyDigimonId and getReservePartyDigimonId). */
+void healPartyDigimon(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        healDigimon(func_020a11e0(i));
-        healDigimon(func_020a1188(i));
+        healDigimon(getActivePartyDigimonId(i));
+        healDigimon(getReservePartyDigimonId(i));
     }
 }
 
@@ -314,7 +314,7 @@ void healDigimon(s32 id) {
 }
 
 /* Records the highest level of the Digimon kept, but those with status bit
- * 2 (func_020a2c9c). */
+ * 2 (getDigimonStatusBits). */
 void recordHighestLevel(void) {
     s16 level;
     s32 i;
@@ -339,7 +339,7 @@ s16 getHighestLevel(void) {
 }
 
 /* Raises the save's unk4442 to the number of Digimon records in use. */
-void func_020a02f4(void) {
+void recordDigimonRecordCount(void) {
     s32 i;
     s32 count;
     struct Digimon *digimon;
@@ -359,7 +359,7 @@ void func_020a02f4(void) {
 }
 
 /* Counts the set flags of the 60 from 0x1C9. */
-s16 func_020a02b0(void) {
+s16 countSetFlags1C9(void) {
     s16 total = 0;
     s16 i;
 
@@ -370,27 +370,27 @@ s16 func_020a02b0(void) {
 }
 
 /* Returns one of the 60 flags from 0x1C9. */
-s16 func_020a0288(s32 index) {
+s16 getFlag1C9(s32 index) {
     return getGameFlag(index + FLAGS_UNK1C9);
 }
 
 /* Sets one of the flags from 0x2BC. */
-void func_020a0278(s32 index) {
+void setFlag2BC(s32 index) {
     setGameFlag(index + FLAGS_UNK2BC);
 }
 
 /* Returns one of the flags from 0x2BC. */
-s32 func_020a0268(s32 index) {
+s32 getFlag2BC(s32 index) {
     return getGameFlag(index + FLAGS_UNK2BC);
 }
 
 /* Returns one of the 32-byte entries of data_02127678. */
-struct QuestRecord *func_020a0258(s32 index) {
+struct QuestRecord *getQuestRecord(s32 index) {
     return (struct QuestRecord *) (data_02127678 + (index << 5));
 }
 
 /* Returns the first set flag of the 60 from 301, or -1. */
-s32 func_020a020c(void) {
+s32 getFirstSetQuestIndex(void) {
     s16 i;
 
     for (i = 0; i < 60; i++) {
@@ -405,7 +405,7 @@ s32 func_020a020c(void) {
 }
 
 /* Returns whether the Digimon in the save's unk443C is in a group. */
-BOOL func_020a01d8(s32 group) {
+BOOL isSaveDigimonInGroup(s32 group) {
     if (SAVE->unk443C == 0) {
         return FALSE;
     }
@@ -415,13 +415,13 @@ BOOL func_020a01d8(s32 group) {
     return FALSE;
 }
 
-/* Starts the task that counts the play time (func_020a0130), up to 100
+/* Starts the task that counts the play time (tickPlayTimeClock), up to 100
  * hours. */
 s32 startPlayTimeClock(void) {
     struct PlayTimeTask *task;
     s32 id;
 
-    task          = createTask(func_020a0130, 0x125);
+    task          = createTask(tickPlayTimeClock, 0x125);
     task->state   = 0;
     task->wait    = 0;
     id            = getTaskId(task);

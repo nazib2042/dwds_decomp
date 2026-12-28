@@ -35,11 +35,11 @@ BOOL runMoveScriptCommand(void) {
             task->pc += 4;
             return 0;
         case 2:
-            func_ov001_021fe44c((u16) task->script[task->pc + 1]);
+            unloadBgEffectCmd2((u16) task->script[task->pc + 1]);
             task->pc += 2;
             return 0;
         case 3:
-            func_ov001_021fe408((u16) task->script[task->pc + 1]);
+            unloadBgEffectCmd3((u16) task->script[task->pc + 1]);
             task->pc += 2;
             return 0;
         case 4:
@@ -89,7 +89,7 @@ BOOL runMoveScriptCommand(void) {
             }
             return 1;
         case 12:
-            func_020846bc(0, 0x80, task->script[task->pc + 1]);
+            shiftMainPalette(0, 0x80, task->script[task->pc + 1]);
             markMainPalettesDirty();
             FADE_LEVEL = task->script[task->pc + 1];
             task->pc += 2;
@@ -235,11 +235,11 @@ void tickFadeTask(void) {
     FADE_LEVEL += fade->step;
     if ((FADE_LEVEL < fade->level && fade->step < 0) || (FADE_LEVEL > fade->level && fade->step > 0)) {
         FADE_LEVEL = fade->level;
-        func_020846bc(fade->start, fade->count, FADE_LEVEL);
+        shiftMainPalette(fade->start, fade->count, FADE_LEVEL);
         markMainPalettesDirty();
         endTask(fade);
     } else {
-        func_020846bc(fade->start, fade->count, FADE_LEVEL);
+        shiftMainPalette(fade->start, fade->count, FADE_LEVEL);
         markMainPalettesDirty();
     }
 }

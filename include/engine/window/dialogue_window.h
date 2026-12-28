@@ -13,13 +13,13 @@ extern s16 data_021270dc[][2];
 
 struct Rect;
 
-BOOL func_020a7538(void);
-void func_020a725c(void);
-void func_020a74a0(u16 unk2E, u16 unk26);
-void func_020a74ec(u16 unk2E, u16 unk26);
-void func_020a7554(struct Rect *out, struct Rect rect, s32 mode);
-void func_020a76fc(struct Rect *out, u16 sprite, s32 mode);
-void func_020a77d0(struct Rect *out, u16 sprite, s32 mode);
-void func_020a78a4(void);
+BOOL isMarkerTextBoxOpen(void);
+void runMainTextBoxTask(void);
+void startSubTextBox(u16 unk2E, u16 unk26);
+void startMainTextBox(u16 unk2E, u16 unk26);
+void convertSpriteRectForWindow(struct Rect *out, struct Rect rect, s32 mode);
+void getMainTextSpriteRect(struct Rect *out, u16 sprite, s32 mode);
+void getSubTextSpriteRect(struct Rect *out, u16 sprite, s32 mode);
+void runMarkerTextBoxTask(void);
 
 #endif /* ENGINE_WINDOW_DIALOGUE_WINDOW_H */

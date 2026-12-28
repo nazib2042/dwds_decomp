@@ -38,9 +38,9 @@ void runQuestList(void) {
             list->unk2C = 0;
             list->unk2E = 0;
             list->unk20 = 0;
-            func_0207a574(list->quests, (s8) list->unk2E);
-            list->fonts[0] = func_020aa1a4(0xC, -1, list->unk21);
-            list->fonts[1] = func_020aa1a4(0x61, -1, (s8) (list->unk21 + 1));
+            buildQuestOrder(list->quests, (s8) list->unk2E);
+            list->fonts[0] = loadSubFontFileSlot(0xC, -1, list->unk21);
+            list->fonts[1] = loadSubFontFileSlot(0x61, -1, (s8) (list->unk21 + 1));
             list->state++;
             break;
         case 1:
@@ -58,9 +58,9 @@ void runQuestList(void) {
             params.unk16     = 0xFFFF;
             params.unk18     = 0xFFFF;
             params.callback  = NULL;
-            list->windows[2] = func_020a91c4(&params);
-            formatNumber(func_020a02b0() * 100 / 60, 3, text, 2);
-            func_020a6990(list->windows[2], 0x19, 1, 4, 2, text, 0, 2, 0x88);
+            list->windows[2] = createWindow(&params);
+            formatNumber(countSetFlags1C9() * 100 / 60, 3, text, 2);
+            drawWindowText(list->windows[2], 0x19, 1, 4, 2, text, 0, 2, 0x88);
 
             params.flags       = 1;
             params.x           = 0;
@@ -76,7 +76,7 @@ void runQuestList(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            list->windows[1]   = func_020a91c4(&params);
+            list->windows[1]   = createWindow(&params);
             window             = getWindow((u8) list->windows[1]);
             window->sprites[0] = createLoopingMainSprite(0x1F7, (s16) (window->x * 8 + 0x14), (s16) (window->y * 8 + 8),
                                                          (u16) (list->unk22 + 1), 0, 0, 0, 0);
@@ -98,7 +98,7 @@ void runQuestList(void) {
             params.callback  = NULL;
             params.unk16     = 0xFFFF;
             params.unk18     = 0xFFFF;
-            list->windows[0] = func_020a91c4(&params);
+            list->windows[0] = createWindow(&params);
             window           = getWindow((u8) list->windows[0]);
             for (i = 0; i < 6; i++) {
                 window->sprites[i] = createLoopingMainSprite(0x3E1, 0x3E7, 0x3E7, (u16) list->unk22, 0, 0, 0, 0);
@@ -113,7 +113,7 @@ void runQuestList(void) {
                                                          (s16) (window->y * 8), (u16) (list->unk22 + 3), 0, 0x40, 1, 0);
             list->unk6E        = window->y * 8;
             openQuestWindow(list->quests[list->unk2A + list->unk2C], 2, 0);
-            func_0207a2fc(list->windows[0], list->unk2A, list->quests);
+            drawQuestListRows(list->windows[0], list->unk2A, list->quests);
             list->state = 500;
             break;
         case 500:
@@ -123,14 +123,15 @@ void runQuestList(void) {
                 return;
             }
             window        = getWindow((u8) list->windows[0]);
-            list->buttons = createButtonGroup(1, 0, func_0207a680);
+            list->buttons = createButtonGroup(1, 0, handleQuestListButtons);
             addRectButton((s16) (window->x * 8 + 8), (s16) (window->y * 8 + 8), 0xD0, 0x10, 0, list->buttons);
             addRectButton((s16) (window->x * 8 + 8), (s16) (window->y * 8 + 0x18), 0xD0, 0x10, 0, list->buttons);
             addRectButton((s16) (window->x * 8 + 8), (s16) (window->y * 8 + 0x28), 0xD0, 0x10, 0, list->buttons);
             addRectButton((s16) (window->x * 8 + 8), (s16) (window->y * 8 + 0x38), 0xD0, 0x10, 0, list->buttons);
             addRectButton((s16) (window->x * 8 + 8), (s16) (window->y * 8 + 0x48), 0xD0, 0x10, 0, list->buttons);
             addRectButton((s16) (window->x * 8 + 8), (s16) (window->y * 8 + 0x58), 0xD0, 0x10, 0, list->buttons);
-            list->unk30 = func_020839c8((s16) (list->unk2C + ((list->unk21 + 2) * 16 + 1)), 1, 0x7FFF, 0x50, 1, 2, 10000);
+            list->unk30 =
+                startSubPaletteBlink((s16) (list->unk2C + ((list->unk21 + 2) * 16 + 1)), 1, 0x7FFF, 0x50, 1, 2, 10000);
             list->state = 700;
             break;
         case 700:
@@ -143,7 +144,7 @@ void runQuestList(void) {
 
 /* The quest list's button group callback: moves its cursor, scroll and
  * selected quest by pad, buttons and touch. */
-void func_0207a680(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleQuestListButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct QuestList *list;
     struct Window *questWindow;
     u16 repeat;
@@ -186,7 +187,7 @@ void func_0207a680(s16 touched, s16 cursor, struct ButtonGroup *group) {
             list->unk2E = 0;
         }
         setSubSpriteAnim(window->sprites[6], list->unk2E, -1);
-        func_0207a574(list->quests, (s8) list->unk2E);
+        buildQuestOrder(list->quests, (s8) list->unk2E);
         playSound(0xE);
     } else if ((repeat & 0x40) != 0) {
         list->unk2C--;
@@ -235,13 +236,13 @@ void func_0207a680(s16 touched, s16 cursor, struct ButtonGroup *group) {
     if (oldUnk2C != list->unk2C) {
         restoreSubPalette((s16) ((list->unk21 + 2) * 16), 0x10);
         stopSubPaletteEffects(list->unk30);
-        list->unk30 = func_020839c8((s16) (list->unk2C + ((list->unk21 + 2) * 16 + 1)), 1, 0x7FFF, 0x50, 1, 2, 10000);
+        list->unk30 = startSubPaletteBlink((s16) (list->unk2C + ((list->unk21 + 2) * 16 + 1)), 1, 0x7FFF, 0x50, 1, 2, 10000);
     }
     if (oldUnk2E != list->unk2E || oldUnk28 != list->unk28 || oldUnk2A != list->unk2A || oldUnk2C != list->unk2C) {
         /* match depends on the u16 second parameter type: the shared header declares
          * showQuestWindowQuest's second parameter as s16. */
         ((void (*)(s32, u16)) showQuestWindowQuest)(list->quests[list->unk2A + list->unk2C], list->unk28);
-        func_0207a2fc(list->windows[0], list->unk2A, list->quests);
+        drawQuestListRows(list->windows[0], list->unk2A, list->quests);
         list->unk6E = window->y * 8 + (list->unk2A + list->unk2C) * 0x60 / 0x36;
     }
     if (list->unk6E < window->y * 8) {
@@ -253,7 +254,7 @@ void func_0207a680(s16 touched, s16 cursor, struct ButtonGroup *group) {
     setSubSpritePos(window->sprites[9], (u16) ((window->x + window->width - 2) * 8 - 1), (u16) list->unk6E);
 }
 
-/* An entry of the temporary quest list func_0207a574 sorts: the quest id and
+/* An entry of the temporary quest list buildQuestOrder sorts: the quest id and
  * the key it sorts by. */
 struct QuestSortEntry {
     u16 id;
@@ -261,7 +262,7 @@ struct QuestSortEntry {
 };
 
 /* Builds the quest list's order: 0 to 59, or by status. */
-void func_0207a574(s8 *order, s8 mode) {
+void buildQuestOrder(s8 *order, s8 mode) {
     struct QuestSortEntry entries[60];
     s32 i;
 
@@ -274,21 +275,21 @@ void func_0207a574(s8 *order, s8 mode) {
             break;
         case 600:
             /* match depends on the s16 parameter type: the shared header declares
-             * func_020a0288 and func_020a0268 as taking s32, but the game passes a
+             * getFlag1C9 and getFlag2BC as taking s32, but the game passes a
              * sign-extended s16 index. */
             for (i = 0; i < 60; i++) {
                 entries[i].id = i;
-                if (func_020a020c() == i) {
+                if (getFirstSetQuestIndex() == i) {
                     entries[i].order = i;
-                } else if (((s16(*)(s16)) func_020a0288)((s16) i) != 0) {
+                } else if (((s16(*)(s16)) getFlag1C9)((s16) i) != 0) {
                     entries[i].order = i + 3000;
-                } else if (((s32(*)(s16)) func_020a0268)((s16) i) != 0) {
+                } else if (((s32(*)(s16)) getFlag2BC)((s16) i) != 0) {
                     entries[i].order = i + 1000;
                 } else {
                     entries[i].order = i + 2000;
                 }
             }
-            func_020b0b9c(entries, 60, 0);
+            sortDigimonListByKey(entries, 60, 0);
             break;
     }
     for (i = 0; i < 60; i++) {
@@ -297,7 +298,7 @@ void func_0207a574(s8 *order, s8 mode) {
 }
 
 /* Draws the six rows of the quest list in its window. */
-void func_0207a2fc(u8 windowId, s16 index, s8 *quests) {
+void drawQuestListRows(u8 windowId, s16 index, s8 *quests) {
     s32 i;
     struct Window *window;
     u16 text[0x10];
@@ -308,15 +309,15 @@ void func_0207a2fc(u8 windowId, s16 index, s8 *quests) {
         formatNumber(quests[index + i] + 1, 2, text, 1);
         text[2] = 0x12;
         text[3] = 0xFFFF;
-        func_020a6990(windowId, 5, (s16) (1 + i * 2), 3, 2, text, (u16) (i * 6), 2, 0x82);
-        func_020a6990(windowId, 8, (s16) (1 + i * 2), 0xE, 2,
-                      func_020a0268(quests[index + i]) != 0 ? func_0209d6f8(quests[index + i] * 3)
-                                                            : func_0209d470(data_0211738c, 0xF),
-                      (u16) (0x24 + i * 0x1C), 2, 0x80);
-        if (quests[index + i] == func_020a020c()) {
+        drawWindowText(windowId, 5, (s16) (1 + i * 2), 3, 2, text, (u16) (i * 6), 2, 0x82);
+        drawWindowText(windowId, 8, (s16) (1 + i * 2), 0xE, 2,
+                       getFlag2BC(quests[index + i]) != 0 ? getTextBankText(quests[index + i] * 3)
+                                                          : getTableString(data_0211738c, 0xF),
+                       (u16) (0x24 + i * 0x1C), 2, 0x80);
+        if (quests[index + i] == getFirstSetQuestIndex()) {
             setSubSpritePos(window->sprites[i], (u16) (window->x * 8 + 0xC), (u16) (window->y * 8 + 8 + i * 0x10));
             setSubSpriteAnim(window->sprites[i], 0, -1);
-        } else if (func_020a0288(quests[index + i]) != 0) {
+        } else if (getFlag1C9(quests[index + i]) != 0) {
             setSubSpritePos(window->sprites[i], (u16) (window->x * 8 + 0xC), (u16) (window->y * 8 + 8 + i * 0x10));
             setSubSpriteAnim(window->sprites[i], 1, -1);
         } else {
@@ -326,7 +327,7 @@ void func_0207a2fc(u8 windowId, s16 index, s8 *quests) {
 }
 
 /* Puts the quest list, if it is open, in its state 600. */
-void func_0207a2c0(void) {
+void resumeQuestList(void) {
     if (getUiFlag(UI_FLAG_QUEST_LIST) == 0) {
         return;
     }
@@ -334,7 +335,7 @@ void func_0207a2c0(void) {
 }
 
 /* Whether the quest list's unk20 is 0; 0 with no list. */
-s32 func_0207a278(void) {
+s32 isQuestListInteractive(void) {
     if (getUiFlag(UI_FLAG_QUEST_LIST) == 0) {
         return 0;
     }

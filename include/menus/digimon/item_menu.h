@@ -15,71 +15,71 @@ void freeItemMenuBgs(struct ItemMenu *menu);
 void loadItemMenuBgs(struct ItemMenu *menu);
 void tickItemMenu(void);
 
-void func_ov006_0227cd80(struct ItemMenu *menu);
-void func_ov006_0227cbd0(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227cdc4(struct ItemMenu *menu);
-void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227d2e4(struct ItemMenu *menu);
-void func_ov006_0227d314(struct ItemMenu *menu);
-void func_ov006_0227d344(struct ItemMenu *menu);
-void func_ov006_0227d420(struct ItemMenu *menu);
+void freeKeyItemArrows(struct ItemMenu *menu);
+void handleKeyItemHoldArrows(s16 button, s16 cursor, struct ButtonGroup *group);
+void createKeyItemArrows(struct ItemMenu *menu);
+void handleKeyItemArrowInput(s16 button, s16 cursor, struct ButtonGroup *group);
+void resumeKeyItemList(struct ItemMenu *menu);
+void pauseKeyItemList(struct ItemMenu *menu);
+void closeKeyItemList(struct ItemMenu *menu);
+void buildKeyItemList(struct ItemMenu *menu);
 
 extern const s16 data_ov006_0229ef98[2 * 4]; /* x, y, width and height of each button */
 extern const s16 data_ov006_0229eff0[6 * 4]; /* x, y, width and height of each button */
 
-void func_ov006_0227d780(void);
-void func_ov006_0227d600(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode);
-void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group);
+void queueItemIconGraphics(void);
+void drawItemMenuIconFlags(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode);
+void handleItemIconChoice(s16 button, s16 cursor, struct ButtonGroup *group);
 
 extern const s16 data_ov006_0229efd0[8 * 2]; /* x and y of each icon, in tiles */
 
-void func_ov006_0227e9a8(struct ItemMenu *menu);
-void func_ov006_0227ec34(struct ItemMenu *menu);
-void func_ov006_0227e520(struct ItemMenu *menu);
-void func_ov006_0227e5c4(struct ItemMenu *menu);
-void func_ov006_0227e804(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227e9dc(struct ItemMenu *menu);
-void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227ec68(struct ItemMenu *menu);
+void closeItemTwoChoiceDialog(struct ItemMenu *menu);
+void closeItemThreeChoiceMenu(struct ItemMenu *menu);
+void closeItemPopup(struct ItemMenu *menu);
+void openItemPopup(struct ItemMenu *menu);
+void handleItemTwoChoiceDialog(s16 button, s16 cursor, struct ButtonGroup *group);
+void openItemTwoChoiceDialog(struct ItemMenu *menu);
+void handleItemThreeChoiceMenu(s16 button, s16 cursor, struct ButtonGroup *group);
+void openItemThreeChoiceMenu(struct ItemMenu *menu);
 
 extern const s16 data_ov006_0229ef78[2 * 4]; /* x, y, width and height of each button */
 extern const s16 data_ov006_0229efb8[3 * 4]; /* x, y, width and height of each button, from the menu's corner */
 extern const s16 data_ov006_0229f050[8 * 4]; /* x, y, width and height of each button */
 
-void func_ov006_0227ef34(struct ItemMenu *menu);
-void func_ov006_0227ed84(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227ef78(struct ItemMenu *menu);
-void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group);
-void func_ov006_0227f4a8(struct ItemMenu *menu);
-void func_ov006_0227f4d8(struct ItemMenu *menu);
-void func_ov006_0227f508(struct ItemMenu *menu);
-void func_ov006_0227f604(struct ItemMenu *menu);
+void freeItemListArrows(struct ItemMenu *menu);
+void handleItemHoldArrows(s16 button, s16 cursor, struct ButtonGroup *group);
+void createItemListArrows(struct ItemMenu *menu);
+void handleItemArrowInput(s16 button, s16 cursor, struct ButtonGroup *group);
+void resumeItemList(struct ItemMenu *menu);
+void pauseItemList(struct ItemMenu *menu);
+void closeItemList(struct ItemMenu *menu);
+void buildItemList(struct ItemMenu *menu);
 
 extern const s16 data_ov006_0229efa8[2 * 4]; /* x, y, width and height of each button */
 extern const s16 data_ov006_0229f020[6 * 4]; /* x, y, width and height of each button */
 
-void func_ov006_0227fe1c(struct ItemMenu *menu);
-void func_ov006_0227fd6c(void);
+void uploadItemMenuBackgrounds(struct ItemMenu *menu);
+void clearItemMenuScreenBuffers(void);
 void loadItemMenuFonts(void);
 void unloadItemMenuFonts(void);
-void func_ov006_0227fc08(struct ItemMenu *menu);
-void func_ov006_0227fbe8(void);
-void func_ov006_0227fb2c(struct ItemMenu *menu);
-void func_ov006_0227fb0c(void);
-void func_ov006_0227fa90(struct ItemMenu *menu);
-void func_ov006_0227fa70(void);
-void func_ov006_0227f9d8(struct ItemMenu *menu);
-void func_ov006_0227f9b8(void);
-void func_ov006_0227f904(struct ItemMenu *menu);
-void func_ov006_0227f8dc(struct ItemMenu *menu);
-void func_ov006_0227f7e4(s16 button, s16 cursor, struct ButtonGroup *group);
+void openItemMenuRecordDisplay(struct ItemMenu *menu);
+void closeItemMenuRecordDisplay(void);
+void openItemMenuBagDisplay(struct ItemMenu *menu);
+void closeItemMenuBagDisplay(void);
+void openItemMenuNameDisplay(struct ItemMenu *menu);
+void closeItemMenuNameDisplay(void);
+void openItemMenuKeyItemDisplay(struct ItemMenu *menu);
+void closeItemMenuKeyItemDisplay(void);
+void createItemChoiceButtons(struct ItemMenu *menu);
+void freeItemChoiceButtons(struct ItemMenu *menu);
+void handleItemChoiceButtons(s16 button, s16 cursor, struct ButtonGroup *group);
 
 extern const s16 data_ov006_0229ef88[2 * 4]; /* x, y, width and height of each button */
 
 void openItemMenu(void);
 u8 isItemMenuClosed(void);
 void onItemMenuEnd(void);
-void func_ov006_02281b38(struct ItemMenu *menu);
+void destroyItemMenu(struct ItemMenu *menu);
 
 extern struct ItemMenu *ITEM_MENU;
 

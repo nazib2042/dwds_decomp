@@ -25,19 +25,19 @@ s32 allocSaveBuffer(void) {
     s32 pageSize;
     s32 size;
 
-    if (func_0207c290(0x1001, &data_021db5f8) == 0) {
-        func_02087884();
-        func_020878ec();
+    if (openBackup(0x1001, &data_021db5f8) == 0) {
+        setDisplayFlag4();
+        setDisplayFlag2();
         return -1;
     }
     pageSize       = getBackupPageSize();
     size           = (~(pageSize - 1) & SAVE_SIZE) + (((pageSize - 1) & SAVE_SIZE) ? pageSize : 0);
     writer->buffer = heapAlloc(size, 4);
-    if (func_0207c0f0(writer->buffer, size) != 0) {
+    if (setBackupChunkLayout(writer->buffer, size) != 0) {
         return 1;
     }
-    func_02087884();
-    func_020878ec();
+    setDisplayFlag4();
+    setDisplayFlag2();
     return 0;
 }
 
@@ -60,7 +60,7 @@ s32 runSaveWriter(void) {
     struct SaveWriter *writer = &SAVE_WRITER;
     s32 result;
 
-    func_0207c22c();
+    runBackupRequest();
     /* match depends on: case 0 and the default share the request handling
      * body, cases 8-11 are listed to give the target's 0-11 jump table, and
      * case 7 is written before case 6 for the block layout. */
@@ -74,7 +74,7 @@ s32 runSaveWriter(void) {
                 if (result != 1) {
                     return result;
                 }
-                if (isBackupDone() == 0 || func_0207bf40() == 0) {
+                if (isBackupDone() == 0 || startBackupFill() == 0) {
                     writer->state = 9999;
                     return 1;
                 }
@@ -88,7 +88,7 @@ s32 runSaveWriter(void) {
                 if (result != 1) {
                     return result;
                 }
-                if (isBackupDone() == 0 || func_0207bf40() == 0) {
+                if (isBackupDone() == 0 || startBackupFill() == 0) {
                     writer->state = 9999;
                     return 1;
                 }
@@ -103,7 +103,7 @@ s32 runSaveWriter(void) {
                     return result;
                 }
                 memcpy(writer->buffer, &data_021db5f8, SAVE_SIZE);
-                if (isBackupDone() == 0 || func_0207bf8c(&data_021db5f8, SAVE_SIZE) == 0) {
+                if (isBackupDone() == 0 || startBackupWrite(&data_021db5f8, SAVE_SIZE) == 0) {
                     writer->state = 9999;
                     return 1;
                 }
@@ -117,7 +117,7 @@ s32 runSaveWriter(void) {
                 if (result != 1) {
                     return result;
                 }
-                if (isBackupDone() == 0 || func_0207bff4(&data_021db5f8, SAVE_SIZE) == 0) {
+                if (isBackupDone() == 0 || startBackupRead(&data_021db5f8, SAVE_SIZE) == 0) {
                     writer->state = 9999;
                     return 1;
                 }
@@ -152,8 +152,8 @@ s32 runSaveWriter(void) {
             if (writer->requests[3] == 0) {
                 writer->tries[3] = 0;
             }
-            func_02087884();
-            func_020878ec();
+            setDisplayFlag4();
+            setDisplayFlag2();
             break;
         case 9999:
             switch (getBackupResult()) {
@@ -162,7 +162,7 @@ s32 runSaveWriter(void) {
                 case 3:
                 case 4:
                 case 5:
-                    func_0207bec8();
+                    resetBackupState();
                     writer->state       = 0;
                     writer->requests[0] = 0;
                     writer->requests[1] = 0;
@@ -173,13 +173,13 @@ s32 runSaveWriter(void) {
                     writer->tries[2]    = 0;
                     writer->tries[3]    = 0;
                     freeSaveBuffer();
-                    func_0207c06c();
-                    func_02087884();
-                    func_020878ec();
+                    settleBackupResult();
+                    setDisplayFlag4();
+                    setDisplayFlag2();
                     return 0;
                 case 7:
                     if (writer->tries[0] >= 2) {
-                        func_0207bec8();
+                        resetBackupState();
                         writer->state       = 0;
                         writer->requests[0] = 0;
                         writer->requests[1] = 0;
@@ -190,9 +190,9 @@ s32 runSaveWriter(void) {
                         writer->tries[2]    = 0;
                         writer->tries[3]    = 0;
                         freeSaveBuffer();
-                        func_0207c06c();
-                        func_02087884();
-                        func_020878ec();
+                        settleBackupResult();
+                        setDisplayFlag4();
+                        setDisplayFlag2();
                         return 0;
                     }
                     writer->state       = 0;
@@ -204,7 +204,7 @@ s32 runSaveWriter(void) {
                     writer->tries[2]    = 0;
                     writer->tries[3]    = 0;
                     freeSaveBuffer();
-                    func_0207c06c();
+                    settleBackupResult();
                     break;
                 case 6:
                     writer->state       = 0;
@@ -217,9 +217,9 @@ s32 runSaveWriter(void) {
                     writer->tries[2]    = 0;
                     writer->tries[3]    = 0;
                     freeSaveBuffer();
-                    func_0207c06c();
-                    func_02087884();
-                    func_020878ec();
+                    settleBackupResult();
+                    setDisplayFlag4();
+                    setDisplayFlag2();
                     return 0;
                 case 0:
                 case 8:
@@ -237,9 +237,9 @@ s32 runSaveWriter(void) {
                     writer->tries[2]    = 0;
                     writer->tries[3]    = 0;
                     freeSaveBuffer();
-                    func_0207c06c();
-                    func_02087884();
-                    func_020878ec();
+                    settleBackupResult();
+                    setDisplayFlag4();
+                    setDisplayFlag2();
                     return -1;
             }
     }
@@ -268,8 +268,8 @@ void closeDigiconvert(struct Digiconvert *digiconvert) {
     removeAllSubBattleChrs();
     endBattleChrs();
     freeDigiconvertBgs(digiconvert);
-    func_0205f6b0();
-    func_0205f5e8();
+    freeDigiconvertBackground();
+    freeDigiconvertFonts();
     if (digiconvert->windows[0] != 0xFF) {
         closeWindow(digiconvert->windows[0]);
         digiconvert->windows[0] = 0xFF;
@@ -313,8 +313,8 @@ void unloadDigiconvert(struct Digiconvert *digiconvert) {
     removeAllSubBattleChrs();
     endBattleChrs();
     freeDigiconvertBgs(digiconvert);
-    func_0205f6b0();
-    func_0205f5e8();
+    freeDigiconvertBackground();
+    freeDigiconvertFonts();
     if (digiconvert->windows[0] != 0xFF) {
         closeWindow(digiconvert->windows[0]);
         digiconvert->windows[0] = 0xFF;
@@ -355,7 +355,7 @@ void openDigiconvert(void) {
     closeDebugPrint();
     stopDebugPrint();
     startMenuDisplaysTask();
-    func_020a3454(8);
+    setupDisplayModeScreens(8);
     digiconvert             = (struct Digiconvert *) createTask(tickDigiconvert, 0x11A);
     DIGICONVERT             = digiconvert;
     digiconvert->task.onEnd = onDigiconvertEnd;
@@ -363,10 +363,10 @@ void openDigiconvert(void) {
     memset(digiconvert->work, 0, sizeof(struct DigiconvertWork));
     loadDigiconvertSpecies(digiconvert);
     digiconvert->work->list = digiconvert->work->lists[3];
-    func_0205dc1c(digiconvert->work->lists[0]);
-    func_0205db84(digiconvert->work->lists[1]);
-    func_0205dab8(digiconvert->work->lists[2]);
-    func_0205d9e0(digiconvert->work->lists[3]);
+    fillConvertListById(digiconvert->work->lists[0]);
+    fillConvertListByGameOrder(digiconvert->work->lists[1]);
+    sortConvertListByIcon(digiconvert->work->lists[2]);
+    sortConvertListByScan(digiconvert->work->lists[3]);
     clearSpeciesList(digiconvert->work->lists[4]);
     digiconvert->order = heapAlloc(sizeof(struct DigiconvertOrder), 4);
     CLEAR(digiconvert->order, sizeof(struct DigiconvertOrder));
@@ -389,10 +389,10 @@ void openDigiconvert(void) {
     digiconvert->windows[4]    = 0xFF;
     digiconvert->unk9E         = 0;
     loadDigiconvertBgs(digiconvert);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
-    func_0205f630();
-    func_0205f6cc();
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
+    loadDigiconvertFonts();
+    loadDigiconvertBackground();
 }
 
 /* Comes back to the screen: as openDigiconvert makes it, keeping the lists and
@@ -403,10 +403,10 @@ void reloadDigiconvert(void) {
 
     closeDebugPrint();
     stopDebugPrint();
-    func_020a3454(8);
+    setupDisplayModeScreens(8);
     digiconvert             = DIGICONVERT;
     digiconvert->task.onEnd = onDigiconvertEnd;
-    func_0205d9e0(digiconvert->work->lists[3]);
+    sortConvertListByScan(digiconvert->work->lists[3]);
     initMainBattleChrs(0x200);
     initSubBattleChrs(0x200);
     digiconvert->species       = -1;
@@ -424,8 +424,8 @@ void reloadDigiconvert(void) {
     digiconvert->windows[4]    = 0xFF;
     digiconvert->unk9E         = 0;
     loadDigiconvertBgs(digiconvert);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
-    func_0205f630();
-    func_0205f6cc();
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
+    loadDigiconvertFonts();
+    loadDigiconvertBackground();
 }

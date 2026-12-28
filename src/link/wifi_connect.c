@@ -36,7 +36,7 @@ void showWifiError(struct WifiConnect *connect) {
     step = connect->step;
     switch ((s32) step) {
         case 0:
-            func_020ac6f8();
+            closeMessageWindow();
             connect->step = (u16) (connect->step + 1);
             return;
         case 1:
@@ -46,43 +46,43 @@ void showWifiError(struct WifiConnect *connect) {
                 default:
                     break;
                 case 2:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xB6, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 3:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xB7, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 4:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xB8, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 5:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xB9, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 6:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xBA, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 7:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xBB, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 8:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xBC, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 9:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xBD, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 10:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     openFarmMessage(0xBE, 1, 8, 0xA, 0xF, 0x806);
                     break;
                 case 1:
-                    func_0209cfc4(0, code, 5);
+                    setNumberTextArg(0, code, 5);
                     if (code != 0) {
                         openFarmMessage(0xBF, 1, 8, 0xA, 0xF, 0x806);
                     } else {
@@ -102,7 +102,7 @@ void showWifiError(struct WifiConnect *connect) {
                 return;
             }
             connect->step = 10;
-            func_020ac6f8();
+            closeMessageWindow();
             return;
         case 10:
             connect->state = (u16) (connect->state + 1);
@@ -112,34 +112,34 @@ void showWifiError(struct WifiConnect *connect) {
                 return;
             }
             connect->state = (u16) (connect->state + 1);
-            func_020ac6f8();
+            closeMessageWindow();
             return;
     }
 }
 
 /* The task that connects to Nintendo Wi-Fi: sets the Wi-Fi state and, once
- * func_020b599c returns 10, loads the menus' overlay and resets the game. */
+ * readLinkState returns 10, loads the menus' overlay and resets the game. */
 void runWifiConnect(void) {
     struct WifiConnect *connect = (struct WifiConnect *) getCurrentTask();
 
     switch (connect->state) {
         case 0:
-            func_020b59a8(1, 0);
+            runLinkStateMachine(1, 0);
             connect->state++;
             break;
         case 1:
-            if (func_020b599c() != 10) {
+            if (readLinkState() != 10) {
                 break;
             }
             loadOverlay(6);
-            func_020b59a8(7, 0);
-            func_020b59a8(2, 0);
+            runLinkStateMachine(7, 0);
+            runLinkStateMachine(2, 0);
             OS_EnableIrqMask(1);
             GX_VBlankIntr(1);
             (void) *(vu16 *) REG_IME_ADDR; /* reads the old REG_IME before setting it */
             *(vu16 *) REG_IME_ADDR = 1;
             OS_EnableInterrupts();
-            func_020878ec();
+            setDisplayFlag2();
             softReset();
             connect->state++;
             break;
@@ -164,14 +164,14 @@ void showWifiLinkIcon(s32 palette, u16 unk12) {
         sprite         = createSubSprite(0x3F4, 0xF0, 0, palette, unk12);
         MAIN_LINK_ICON = sprite;
         setSubSpriteBgPriority(sprite, 0);
-        func_0203e848(MAIN_LINK_ICON, 0);
+        setSubSpriteUnk1D(MAIN_LINK_ICON, 0);
         return;
     }
     freeSubSprite(SUB_LINK_ICON);
     sprite         = createSubSprite(0x3F4, 0xF0, 0, palette, unk12);
     MAIN_LINK_ICON = sprite;
     setSubSpriteBgPriority(sprite, 0);
-    func_0203e848(MAIN_LINK_ICON, 0);
+    setSubSpriteUnk1D(MAIN_LINK_ICON, 0);
 }
 
 /* Frees the signal icon. */
@@ -248,7 +248,7 @@ void startFriendRosterMenu(void) {
     struct WifiMenu *menu;
     struct WifiMenuWork *work;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     menu              = createTask(runFriendRosterMenu, 0x11B);
     menu->task.onEnd  = onFriendRosterMenuEnd;
     WIFI_MENU_TASK_ID = getTaskId(menu);
@@ -283,7 +283,7 @@ void freeFriendRosterMenu(void) {
         return;
     }
     menu = findTask(WIFI_MENU_TASK_ID);
-    func_0208577c((u8) menu->message.unk4, menu->message.unkA);
+    popMainVramToMark((u8) menu->message.unk4, menu->message.unkA);
     if (menu->message.width != 0 && menu->message.height != 0) {
         freeWindowImage(&menu->message);
         memset(&menu->message, 0, sizeof(struct TextWindow));

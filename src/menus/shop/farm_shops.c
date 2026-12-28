@@ -86,7 +86,7 @@ s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 hand
 /* The item shop's list state: A picks the entry under the cursor and opens
  * the quantity screen, B goes back to the menu, and moving the cursor redraws
  * the list and its item record. */
-void func_020d1c38(struct Shop *shop) {
+void tickItemShopList(struct Shop *shop) {
     u16 text[3];
     s32 action;
     u8 entryIndex;
@@ -100,7 +100,7 @@ void func_020d1c38(struct Shop *shop) {
     money      = addMoney(0);
     if (isShopBackPressed() == 1) {
         action = 2;
-    } else if (func_020d5340(shop) == 1) {
+    } else if (handleShopListInput(shop) == 1) {
         action = 1;
     }
     entry = &SHOP_LIST[(u8) (shop->cursor + shop->scroll)];
@@ -113,13 +113,13 @@ void func_020d1c38(struct Shop *shop) {
                     if ((u32) (money / entry->price) < shop->unk2C) {
                         shop->unk2C = money / entry->price;
                     }
-                    func_0209d004();
-                    setTextArg(0, func_0209d5f4((s16) entry->id));
+                    clearTextArgs();
+                    setTextArg(0, getItemName((s16) entry->id));
                     formatNumber(shop->unk2B, 2, text, 0);
                     text[2] = TEXT_END;
                     setTextArg(1, text);
-                    func_020ad1bc(0xd3, 0xc, 5, 0x200);
-                    func_020d5108(0x22);
+                    openFarmMessageNoCursor(0xd3, 0xc, 5, 0x200);
+                    drawShopLabelWindow(0x22);
                     shop->state = 4;
                     shop->step  = 0;
                 } else {
@@ -137,13 +137,13 @@ void func_020d1c38(struct Shop *shop) {
         } else if (shop->choice == 1) {
             shop->unk2B = 1;
             shop->unk2C = ((u8 *) entry)[3];
-            func_0209d004();
-            setTextArg(0, func_0209d5f4((s16) entry->id));
+            clearTextArgs();
+            setTextArg(0, getItemName((s16) entry->id));
             formatNumber(shop->unk2B, 2, text, 0);
             text[2] = TEXT_END;
             setTextArg(1, text);
-            func_020ad1bc(0xd5, 0xc, 5, 0x200);
-            func_020d5108(0x24);
+            openFarmMessageNoCursor(0xd5, 0xc, 5, 0x200);
+            drawShopLabelWindow(0x24);
             restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
             stopSubPaletteEffects(shop->cursorFlash);
             shop->state = 4;
@@ -154,15 +154,15 @@ void func_020d1c38(struct Shop *shop) {
     }
     if (action == 2) {
         playSound(3);
-        func_020d5598(shop);
-        func_020d0ef8(shop);
+        clearShopListRows(shop);
+        clearItemStockCount(shop);
         restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
         hideSlotSprite(0x82);
         hideSlotSprite(0x83);
         hideSlotSprite(0x84);
-        func_020d5108(0x1D);
-        func_020d1014(shop);
+        drawShopLabelWindow(0x1D);
+        closeItemShopRecord(shop);
         showSlotSprite(0x81);
         shop->state = 2;
         return;
@@ -171,10 +171,10 @@ void func_020d1c38(struct Shop *shop) {
         return;
     }
     playSound(0);
-    func_020d569c(0, shop);
+    drawShopListRows(0, shop);
     restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
     stopSubPaletteEffects(shop->cursorFlash);
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     if (shop->scroll != 0) {
         showSlotSprite(0x82);
     } else {
@@ -185,14 +185,14 @@ void func_020d1c38(struct Shop *shop) {
     } else {
         hideSlotSprite(0x83);
     }
-    func_02050edc(0, entry->id);
-    func_020d0f30(shop, entry->id);
+    setItemRecordDisplayItem(0, entry->id);
+    drawItemStockCount(shop, entry->id);
     return;
 }
 
 /* The item shop's quantity screen (state 4): picks how many of the item to buy
  * or sell, then shows the result. */
-void func_020d1760(struct Shop *shop) {
+void tickItemShopQuantity(struct Shop *shop) {
     u16 text[11];
     u8 oldQuantity;
     s32 message;
@@ -201,14 +201,14 @@ void func_020d1760(struct Shop *shop) {
     entry = &SHOP_LIST[(u8) (shop->cursor + shop->scroll)];
     switch (shop->step) {
         case 0:
-            if (func_020ac678() == 0) {
+            if (isMessageWindowFlag200Set() == 0) {
                 shop->step++;
             }
             return;
         case 1:
             showSlotSprite(0x8B);
-            func_0209d004();
-            setTextArg(0, func_0209d5f4((s16) entry->id));
+            clearTextArgs();
+            setTextArg(0, getItemName((s16) entry->id));
             formatNumber(shop->unk2B, 2, text, 0);
             text[2] = TEXT_END;
             setTextArg(1, text);
@@ -220,11 +220,11 @@ void func_020d1760(struct Shop *shop) {
             } else if (shop->choice == 1) {
                 message = 0xd5;
             }
-            func_020ac220(getFarmText((s16) message), text + 3);
+            printMessageWindowTexts(getFarmText((s16) message), text + 3);
             shop->step++;
             return;
         case 2:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
                     if (shop->choice == 0) {
                         addItem(entry->id, (s16) shop->unk2B);
@@ -236,13 +236,13 @@ void func_020d1760(struct Shop *shop) {
                         message = 0xd6;
                     }
                     playSound(0xA);
-                    func_020d51a8(shop);
-                    func_0209d004();
-                    setTextArg(0, func_0209d5f4((s16) entry->id));
+                    drawShopMoney(shop);
+                    clearTextArgs();
+                    setTextArg(0, getItemName((s16) entry->id));
                     formatNumber(shop->unk2B, 2, text, 0);
                     text[2] = TEXT_END;
                     setTextArg(1, text);
-                    func_020ac650((s16) message, -1, 2);
+                    showFarmMessageWindowText((s16) message, -1, 2);
                     hideSlotSprite(0x8B);
                     hideSlotSprite(0x8C);
                     shop->state = 5;
@@ -251,26 +251,26 @@ void func_020d1760(struct Shop *shop) {
                 case 1:
                 case 0x270F:
                     playSound(3);
-                    func_020ac6f8();
+                    closeMessageWindow();
                     hideSlotSprite(0x8B);
                     hideSlotSprite(0x8C);
                     if (shop->choice == 0) {
-                        func_020d5108(0x21);
+                        drawShopLabelWindow(0x21);
                     } else if (shop->choice == 1) {
-                        func_020d5108(0x23);
+                        drawShopLabelWindow(0x23);
                     }
                     shop->state = 3;
                     return;
             }
             if (isShopBackPressed() == 1) {
-                func_020ac6f8();
-                shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                closeMessageWindow();
+                shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
                 hideSlotSprite(0x8B);
                 hideSlotSprite(0x8C);
                 if (shop->choice == 0) {
-                    func_020d5108(0x21);
+                    drawShopLabelWindow(0x21);
                 } else if (shop->choice == 1) {
-                    func_020d5108(0x23);
+                    drawShopLabelWindow(0x23);
                 }
                 shop->state = 3;
                 return;
@@ -304,8 +304,8 @@ void func_020d1760(struct Shop *shop) {
                 return;
             }
             playSound(0xD);
-            func_0209d004();
-            setTextArg(0, func_0209d5f4((s16) entry->id));
+            clearTextArgs();
+            setTextArg(0, getItemName((s16) entry->id));
             formatNumber(shop->unk2B, 2, text, 0);
             text[2] = TEXT_END;
             setTextArg(1, text);
@@ -317,7 +317,7 @@ void func_020d1760(struct Shop *shop) {
             } else if (shop->choice == 1) {
                 message = 0xd5;
             }
-            func_020ac220(getFarmText((s16) message), text + 3);
+            printMessageWindowTexts(getFarmText((s16) message), text + 3);
             if (shop->unk2B > 1) {
                 showSlotSprite(0x8C);
             } else {
@@ -335,7 +335,7 @@ void func_020d1760(struct Shop *shop) {
 /* The item shop's last list state: waits for the result message, then redraws
  * the buy list or the sell list; when nothing is left to sell, goes back to
  * the menu. */
-void func_020d1478(struct Shop *shop) {
+void tickItemShopResult(struct Shop *shop) {
     switch (shop->step) {
         case 0: {
             union Fixed16 dx;
@@ -357,10 +357,10 @@ void func_020d1478(struct Shop *shop) {
                 shop->timer--;
                 return;
             }
-            if (func_020ac6b8() != 0) {
+            if (getMessageWindowResult() != 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             shop->timer = 0x1E;
             shop->step++;
             dy.value      = 0;
@@ -375,40 +375,41 @@ void func_020d1478(struct Shop *shop) {
                 return;
             }
             if (shop->choice == 0) {
-                func_020d569c(0, shop);
-                shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
-                func_020d5108(0x21);
-                func_020d0f30(shop, SHOP_LIST[(u8) (shop->cursor + shop->scroll)].id);
+                drawShopListRows(0, shop);
+                shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                drawShopLabelWindow(0x21);
+                drawItemStockCount(shop, SHOP_LIST[(u8) (shop->cursor + shop->scroll)].id);
                 shop->state = 3;
                 return;
             }
             if (shop->choice == 1) {
-                shop->count = (u8) func_020d1144();
+                shop->count = (u8) fillItemShopSellList();
                 if (shop->count != 0) {
                     shop->cursor = 0;
                     shop->scroll = 0;
-                    func_020d569c(0, shop);
-                    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                    drawShopListRows(0, shop);
+                    shop->cursorFlash =
+                        startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
                     hideSlotSprite(0x82);
                     if (shop->count > 6) {
                         showSlotSprite(0x83);
-                        func_020d52c8(shop);
+                        placeShopScrollThumb(shop);
                     } else {
                         hideSlotSprite(0x83);
                         hideSlotSprite(0x84);
                     }
-                    func_020d5108(0x23);
-                    func_02050edc(0, SHOP_LIST[shop->cursor].id);
-                    func_020d0f30(shop, SHOP_LIST[shop->cursor].id);
+                    drawShopLabelWindow(0x23);
+                    setItemRecordDisplayItem(0, SHOP_LIST[shop->cursor].id);
+                    drawItemStockCount(shop, SHOP_LIST[shop->cursor].id);
                     shop->state = 3;
                 } else {
-                    func_020d5598(shop);
-                    func_020d0ef8(shop);
+                    clearShopListRows(shop);
+                    clearItemStockCount(shop);
                     hideSlotSprite(0x82);
                     hideSlotSprite(0x83);
                     hideSlotSprite(0x84);
-                    func_020d5108(0x1D);
-                    func_020d1014(shop);
+                    drawShopLabelWindow(0x1D);
+                    closeItemShopRecord(shop);
                     showSlotSprite(0x81);
                     shop->state = 2;
                 }
@@ -419,7 +420,7 @@ void func_020d1478(struct Shop *shop) {
 
 /* The item shop's last state: fades out over SHOP_FADE_FRAMES, then takes the
  * shop down and ends its task. */
-void func_020d12dc(struct Shop *shop) {
+void closeItemShop(struct Shop *shop) {
     s32 i;
     struct ShopBg *bg;
 
@@ -456,9 +457,9 @@ void func_020d12dc(struct Shop *shop) {
             for (i = 0xFF; i >= 0; i--) {
                 releaseSlotSprite(i);
             }
-            func_020a98a8(2);
-            func_020a9844(2);
-            func_0207e6bc(1);
+            releaseMainGfxSlotsWithFile(2);
+            releaseSubGfxSlotsWithFile(2);
+            setShopClosed(1);
             endTask(getCurrentTask());
             shop->state = 7;
             break;
@@ -473,13 +474,13 @@ void loadItemCatalogs(void) {
     u32 i;
 
     for (i = 0; i < SHOP_ITEM_COUNT; i++, entry++) {
-        item         = (struct ShopItem *) func_020a1410(data_0213857c[i]);
+        item         = (struct ShopItem *) getConsumableItemData(data_0213857c[i]);
         entry->id    = data_0213857c[i];
         entry->unk2  = item->unk4;
         entry->price = item->price;
     }
     for (i = 0; i < SHOP_ITEM_COUNT_2; i++, entry++) {
-        item         = (struct ShopItem *) func_020a1410(data_021384c0[i]);
+        item         = (struct ShopItem *) getConsumableItemData(data_021384c0[i]);
         entry->id    = data_021384c0[i];
         entry->unk2  = item->unk4;
         entry->price = item->price;
@@ -494,7 +495,7 @@ s32 fillItemShopList(void) {
     s32 count;
 
     dst = (struct ShopEntryBytes *) SHOP_LIST;
-    if (func_0207e694() == 0) {
+    if (getShopListKind() == 0) {
         src   = (struct ShopEntryBytes *) ITEM_CATALOG;
         count = SHOP_ITEM_COUNT;
     } else {
@@ -511,7 +512,7 @@ s32 fillItemShopList(void) {
 
 /* Lists the consumable items that are in stock, at half their price, in the
  * shop's list and returns their count. */
-s32 func_020d1144(void) {
+s32 fillItemShopSellList(void) {
     u16 list[ITEM_ID_WEAPONS];
     s32 i;
     s32 count;
@@ -519,14 +520,14 @@ s32 func_020d1144(void) {
     struct ShopItem *item;
     struct ShopEntry *entry;
 
-    count = func_0205c1cc(list, ITEM_STOCK);
+    count = listShopConsumableItemIds(list, ITEM_STOCK);
     entry = SHOP_LIST;
     for (i = 0; i < count; i++) {
         slot              = getItemSlot(list[i]);
         entry->id         = slot->item;
         entry->unk8       = slot->id;
         ((u8 *) entry)[3] = (u8) slot->count;
-        item              = (struct ShopItem *) func_020a1410(entry->id);
+        item              = (struct ShopItem *) getConsumableItemData(entry->id);
         entry->price      = item->price / 2;
         entry++;
     }
@@ -538,7 +539,7 @@ u8 getStockCount(u32 item) {
     if (hasItem(item) != 1) {
         return 0;
     }
-    return ((struct ShopStock *) func_0205c728(item, 0))->count;
+    return ((struct ShopStock *) adjustItemStock(item, 0))->count;
 }
 
 /* How many more of an item the stock takes. */
@@ -552,8 +553,8 @@ u8 getStockRoom(u32 item) {
     return SHOP_STOCK_MAX;
 }
 
-/* Shows func_02050ffc's display of an item in window unk25. */
-void func_020d107c(u16 item, struct Shop *shop) {
+/* Shows openItemRecordDisplay's display of an item in window unk25. */
+void showItemShopRecord(u16 item, struct Shop *shop) {
     struct Params02050ffc params;
 
     params.item   = item;
@@ -569,72 +570,72 @@ void func_020d107c(u16 item, struct Shop *shop) {
     params.unk14  = SHOP_BGS[1].chars + 0x50;
     params.unk16  = 2;
     params.unk18  = 0;
-    func_02050ffc(0, &params);
+    openItemRecordDisplay(0, &params);
 }
 
-/* Takes down func_020d107c's display and clears its window. */
-void func_020d1014(struct Shop *shop) {
+/* Takes down showItemShopRecord's display and clears its window. */
+void closeItemShopRecord(struct Shop *shop) {
     freeItemRecordDisplaySprites(0);
     closeItemRecordDisplay(0);
     freeTextBank();
-    func_020a8a98(shop->unk25, 0, 0, 0xD, 0x10, 0);
-    func_020867fc(0, 0x12, 7, 0xD, 0x10, 0);
+    fillWindowMap24(shop->unk25, 0, 0, 0xD, 0x10, 0);
+    clearMainBgRect(0, 0x12, 7, 0xD, 0x10, 0);
 }
 
 /* Writes label 0x1B and how many of an item the stock holds in the shop's
  * window. */
-void func_020d0f30(struct Shop *shop, u32 item) {
+void drawItemStockCount(struct Shop *shop, u32 item) {
     u16 text[16];
     s32 count;
 
-    func_020a68cc(shop->window, 6, 0x11, 6, 2, func_0209ec68(0x1B), 0x11C, 0xB, 3, 2, 0);
+    drawWindowTextBg2(shop->window, 6, 0x11, 6, 2, getSystemText(0x1B), 0x11C, 0xB, 3, 2, 0);
     count   = getStockCount(item);
     text[0] = TEXT_UNKE9;
     text[1] = 0x81;
     formatNumber(count, 2, &text[2], 0);
     text[4] = TEXT_UNKE9;
     text[5] = TEXT_END;
-    func_020a68cc(shop->window, 0x10, 0x11, 3, 2, text, 0x128, 0xB, 3, 2, 2);
+    drawWindowTextBg2(shop->window, 0x10, 0x11, 3, 2, text, 0x128, 0xB, 3, 2, 2);
 }
 
-/* Clears what func_020d0f30 wrote. */
-void func_020d0ef8(struct Shop *shop) {
-    func_020a8a98(shop->window, 6, 0x11, 0xD, 2, 0xFFFF);
+/* Clears what drawItemStockCount wrote. */
+void clearItemStockCount(struct Shop *shop) {
+    fillWindowMap24(shop->window, 6, 0x11, 0xD, 2, 0xFFFF);
 }
 
 /* The farm upgrade shop (mode 4): runs its state. */
 void runFarmUpgradeShop(struct Shop *shop) {
     switch (shop->state) {
         case 0:
-            func_020d0bf4(shop);
+            initFarmUpgradeShop(shop);
             break;
         case 1:
-            func_020d0af8(shop);
+            fadeInFarmUpgradeShop(shop);
             break;
         case 2:
-            func_020d0858(shop);
+            tickFarmUpgradeShopMenu(shop);
             break;
         case 3:
-            func_020d06a8(shop);
+            tickFarmUpgradeShopFarmList(shop);
             break;
         case 4:
-            func_020d0148(shop);
+            tickFarmUpgradeShopList(shop);
             break;
         case 5:
-            func_020cfe28(shop);
+            tickFarmUpgradeShopConfirm(shop);
             break;
         case 6:
-            func_020cfbdc(shop);
+            tickFarmUpgradeShopResult(shop);
             break;
         case 7:
-            func_020cfa2c(shop);
+            closeFarmUpgradeShop(shop);
             break;
     }
 }
 
 /* The farm upgrade shop (state 0): loads its background, sprites, window and
  * status panel, then opens its menu. */
-void func_020d0bf4(struct Shop *shop) {
+void initFarmUpgradeShop(struct Shop *shop) {
     s32 i;
     struct ShopBg *bg;
     struct ShopBgParams *params;
@@ -670,7 +671,7 @@ void func_020d0bf4(struct Shop *shop) {
             }
         }
         loadBg->unk2[0] = palette >> 4;
-        palette         = func_020d5d44(flags, palette, loadBg, params);
+        palette         = loadShopBackground(flags, palette, loadBg, params);
     }
     sprite = data_0213863c;
     for (i = 0; i < sizeof(data_0213863c) / sizeof(data_0213863c[0]); i++, sprite++) {
@@ -685,9 +686,9 @@ void func_020d0bf4(struct Shop *shop) {
             showSlotSprite(sprite->handle);
         }
     }
-    func_020aa340(0, 1);
-    func_020aa308(0, 1);
-    shop->unk22  = func_020aa1a4(0x6B, -1, 0xA);
+    setMainWindowBackgrounds(0, 1);
+    setSubWindowBackgrounds(0, 1);
+    shop->unk22  = loadSubFontFileSlot(0x6B, -1, 0xA);
     window.flags = 1;
     window.x     = 9;
     window.y     = 4;
@@ -703,18 +704,18 @@ void func_020d0bf4(struct Shop *shop) {
     window.unk16    = 0x13C;
     window.unk18    = 0xFFFF;
     window.callback = NULL;
-    shop->window    = func_020a91c4(&window);
-    func_ov005_02289a78();
-    shop->unk25 = func_020aa220(0x3A, -1, 0);
+    shop->window    = createWindow(&window);
+    loadFarmMapBackground();
+    shop->unk25 = loadMainFontFileSlot(0x3A, -1, 0);
     openFarmStatusById(0, shop->unk25);
-    func_020d51a8(shop);
-    func_020cf0d8(shop);
+    drawShopMoney(shop);
+    drawFarmFoodCount(shop);
     shop->state = 1;
     shop->step  = 0;
 }
 
 /* The farm upgrade shop's fade in, then its menu (state 2). */
-void func_020d0af8(struct Shop *shop) {
+void fadeInFarmUpgradeShop(struct Shop *shop) {
     switch (shop->step) {
         case 0:
             shop->timer = SHOP_FADE_FRAMES;
@@ -736,7 +737,7 @@ void func_020d0af8(struct Shop *shop) {
 
 /* The farm upgrade shop's menu (state 2): picks upgrading a farm, buying farm
  * goods or a farm, or selling a farm, and opens the chosen list. */
-void func_020d0858(struct Shop *shop) {
+void tickFarmUpgradeShopMenu(struct Shop *shop) {
     s32 action;
     u8 oldChoice;
     u16 touched;
@@ -767,19 +768,19 @@ void func_020d0858(struct Shop *shop) {
     if (action == 1) {
         playSound(1);
         if (shop->choice == 0) {
-            shop->count = (u8) func_020cf374(0);
+            shop->count = (u8) fillFarmShopFarmList(0);
             shop->state = 3;
         } else if (shop->choice == 1) {
-            shop->count = (u8) func_020cf1bc();
+            shop->count = (u8) fillFarmUpgradeShopBuyList();
             shop->state = 4;
         } else if (shop->choice == 2) {
-            shop->count = (u8) func_020cf374(1);
+            shop->count = (u8) fillFarmShopFarmList(1);
             shop->state = 4;
         }
         shop->cursor = 0;
         shop->scroll = 0;
-        func_020cf558(shop);
-        shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+        drawFarmUpgradeShopList(shop);
+        shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
         if (shop->count > 6) {
             showSlotSprite(0x83);
             showSlotSprite(0x84);
@@ -788,8 +789,7 @@ void func_020d0858(struct Shop *shop) {
         if (shop->choice == 1) {
             if (FARM_UPGRADES[shop->cursor].unk0 <= 8) {
                 makeTempFarm((s8) FARM_UPGRADES[shop->cursor].unk0, &data_021f5d8c);
-                func_0209d2d0((u16 *) func_0209ec68((s16) (FARM_UPGRADES[shop->cursor].unk0 + 0x25)),
-                              (u16 *) data_021f5d8c.name);
+                copyText((u16 *) getSystemText((s16) (FARM_UPGRADES[shop->cursor].unk0 + 0x25)), (u16 *) data_021f5d8c.name);
                 drawFarmStatus(-2);
             } else {
                 drawFarmStatus(0);
@@ -816,7 +816,7 @@ void func_020d0858(struct Shop *shop) {
 /* The farm upgrade shop's list of farms: A picks the one under the cursor and
  * shows its upgrades (state 4), B goes back to the menu (state 2), and moving
  * the cursor shows the farm it is on. */
-void func_020d06a8(struct Shop *shop) {
+void tickFarmUpgradeShopFarmList(struct Shop *shop) {
     s32 action;
     u8 cursor;
     u8 oldEntry;
@@ -827,7 +827,7 @@ void func_020d06a8(struct Shop *shop) {
     oldEntry = cursor + shop->scroll;
     if (isShopBackPressed() == 1) {
         action = 2;
-    } else if (func_020d5340(shop) == 1) {
+    } else if (handleShopListInput(shop) == 1) {
         action = 1;
     }
     newEntry = shop->cursor + shop->scroll;
@@ -837,15 +837,15 @@ void func_020d06a8(struct Shop *shop) {
         shop->cursor = 0;
         restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
-        shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+        shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
         shop->count       = fillFarmUpgrades(shop->unk2A);
-        func_020cf558(shop);
+        drawFarmUpgradeShopList(shop);
         shop->state = 4;
         return;
     }
     if (action == 2) {
         playSound(3);
-        func_020cf464(shop);
+        clearFarmUpgradeShopList(shop);
         restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
         drawFarmStatus(0);
@@ -859,7 +859,7 @@ void func_020d06a8(struct Shop *shop) {
     playSound(0);
     restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
     stopSubPaletteEffects(shop->cursorFlash);
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     getFarmSlotAt(newEntry);
     drawFarmStatusBySlot();
 }
@@ -867,7 +867,7 @@ void func_020d06a8(struct Shop *shop) {
 /* The farm upgrade shop's list state: A confirms the entry under the cursor
  * (state 5 or an error message in state 6), B goes back to the menu (state 2),
  * and moving the cursor redraws the list and its info panel. */
-void func_020d0148(struct Shop *shop) {
+void tickFarmUpgradeShopList(struct Shop *shop) {
     u16 text[8];
     s32 action;
     u8 oldIndex;
@@ -883,7 +883,7 @@ void func_020d0148(struct Shop *shop) {
     money    = addMoney(0);
     if (isShopBackPressed() == 1) {
         action = 2;
-    } else if (func_020d5340(shop) == 1) {
+    } else if (handleShopListInput(shop) == 1) {
         action = 1;
     }
     entryIndex = (u8) (shop->cursor + shop->scroll);
@@ -895,7 +895,7 @@ void func_020d0148(struct Shop *shop) {
             if (entry->price > 0) {
                 if ((u32) entry->price <= money) {
                     farm = (struct Farm *) getFarmInOrder(shop->unk2A);
-                    func_0209d004();
+                    clearTextArgs();
                     setTextArg(0, farm->name);
                     formatNumber(entry->price, 6, text, 0);
                     text[6] = 0x34;
@@ -921,8 +921,8 @@ void func_020d0148(struct Shop *shop) {
                 shop->state = 6;
                 shop->step  = 0;
             } else {
-                func_0209d004();
-                setTextArg(0, func_0209ec68((s16) (entry->unk0 + 0x25)));
+                clearTextArgs();
+                setTextArg(0, getSystemText((s16) (entry->unk0 + 0x25)));
                 formatNumber(entry->price, 6, text, 0);
                 text[6] = 0x34;
                 text[7] = TEXT_END;
@@ -932,9 +932,9 @@ void func_020d0148(struct Shop *shop) {
             }
         } else if (shop->choice == 2) {
             if (entry->price > 0) {
-                if (func_020a01d8(getFarmIdAt((s8) (entry->unk0 - 0xF))) == 0) {
+                if (isSaveDigimonInGroup(getFarmIdAt((s8) (entry->unk0 - 0xF))) == 0) {
                     farm = (struct Farm *) getFarmInOrder(entry->unk0 - 0xF);
-                    func_0209d004();
+                    clearTextArgs();
                     setTextArg(0, farm->name);
                     formatNumber(entry->price, 6, text, 0);
                     text[6] = 0x34;
@@ -960,7 +960,7 @@ void func_020d0148(struct Shop *shop) {
     }
     if (action == 2) {
         playSound(3);
-        func_020cf464(shop);
+        clearFarmUpgradeShopList(shop);
         restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
         hideSlotSprite(0x82);
@@ -975,10 +975,10 @@ void func_020d0148(struct Shop *shop) {
         return;
     }
     playSound(0);
-    func_020cf558(shop);
+    drawFarmUpgradeShopList(shop);
     restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
     stopSubPaletteEffects(shop->cursorFlash);
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     if (shop->scroll != 0) {
         showSlotSprite(0x82);
     } else {
@@ -995,7 +995,7 @@ void func_020d0148(struct Shop *shop) {
     if (shop->choice == 1) {
         if (entry->unk0 <= 8) {
             makeTempFarm((s8) entry->unk0, &data_021f5d8c);
-            func_0209d2d0((u16 *) func_0209ec68((s16) (entry->unk0 + 0x25)), (u16 *) data_021f5d8c.name);
+            copyText((u16 *) getSystemText((s16) (entry->unk0 + 0x25)), (u16 *) data_021f5d8c.name);
             drawFarmStatus(-2);
         } else {
             drawFarmStatus(0);
@@ -1009,7 +1009,7 @@ void func_020d0148(struct Shop *shop) {
 /* The farm upgrade shop's confirmation state: on yes applies the chosen farm
  * upgrade, farm or food purchase, or farm sale, then shows its result message;
  * on no goes back to the list. */
-void func_020cfe28(struct Shop *shop) {
+void tickFarmUpgradeShopConfirm(struct Shop *shop) {
     u16 text[8];
     u8 entryIndex;
     s32 message;
@@ -1019,7 +1019,7 @@ void func_020cfe28(struct Shop *shop) {
     s32 choice;
 
     if (isShopBackPressed() != 1) {
-        choice = func_020ac6b8();
+        choice = getMessageWindowResult();
         if (choice != 0) {
             if (choice != 1 && choice != 0x270F) {
                 return;
@@ -1028,7 +1028,7 @@ void func_020cfe28(struct Shop *shop) {
             entryIndex = (u8) (shop->cursor + shop->scroll);
             entry      = &FARM_UPGRADES[entryIndex];
             farm       = (struct Farm *) getFarmInOrder(shop->unk2A);
-            func_0209d004();
+            clearTextArgs();
             if (shop->choice == 0) {
                 if (shop->cursor == 0) {
                     raiseFarmLevelAt((s8) shop->unk2A, FARM_LEVEL_CAPACITY);
@@ -1058,7 +1058,7 @@ void func_020cfe28(struct Shop *shop) {
                     addFood(1000);
                 }
                 addMoney(-entry->price);
-                setTextArg(0, func_0209ec68((s16) (entry->unk0 + 0x25)));
+                setTextArg(0, getSystemText((s16) (entry->unk0 + 0x25)));
                 formatNumber(entry->price, 6, text, 0);
                 text[6] = 0x34;
                 text[7] = TEXT_END;
@@ -1076,7 +1076,7 @@ void func_020cfe28(struct Shop *shop) {
                     if (farm->goods[0] == 0) {
                         break;
                     }
-                    func_ov005_02286010(farm->goods[0]);
+                    removeFarmGoodsFromFarm(farm->goods[0]);
                 }
                 deleteFarm(getFarmSlotAt((s8) entryIndex));
                 addMoney(entry->price);
@@ -1087,24 +1087,24 @@ void func_020cfe28(struct Shop *shop) {
                 setTextArg(1, text);
                 message = 0xD2;
             }
-            func_020ac650((s16) message, -1, 2);
+            showFarmMessageWindowText((s16) message, -1, 2);
             playSound(0xA);
-            func_020d51a8(shop);
+            drawShopMoney(shop);
             shop->state = 6;
             shop->step  = 0;
             return;
         }
     }
     playSound(3);
-    func_020ac6f8();
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    closeMessageWindow();
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     shop->state       = 4;
 }
 
 /* The farm upgrade shop's list refresh and result state: waits for the
  * result message, then redraws the farm upgrade contract list, or closes the
  * shop when a farm was just created. */
-void func_020cfbdc(struct Shop *shop) {
+void tickFarmUpgradeShopResult(struct Shop *shop) {
     switch (shop->step) {
         case 0: {
             union Fixed16 dx;
@@ -1126,10 +1126,10 @@ void func_020cfbdc(struct Shop *shop) {
                 shop->timer--;
                 return;
             }
-            if (func_020ac6b8() != 0) {
+            if (getMessageWindowResult() != 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             shop->timer = 0x1E;
             shop->step++;
             dy.value      = 0;
@@ -1151,13 +1151,13 @@ void func_020cfbdc(struct Shop *shop) {
                     shop->step  = 0;
                     return;
                 }
-                func_020cf0d8(shop);
+                drawFarmFoodCount(shop);
             } else if (shop->choice == 2) {
-                shop->count  = (u8) func_020cf374(1);
+                shop->count  = (u8) fillFarmShopFarmList(1);
                 shop->cursor = 0;
             }
-            func_020cf558(shop);
-            shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+            drawFarmUpgradeShopList(shop);
+            shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
             if (shop->scroll != 0) {
                 showSlotSprite(0x82);
             } else {
@@ -1169,7 +1169,7 @@ void func_020cfbdc(struct Shop *shop) {
                 hideSlotSprite(0x83);
             }
             if (shop->count > 6) {
-                func_020d52c8(shop);
+                placeShopScrollThumb(shop);
             }
             if (shop->choice == 2) {
                 getFarmSlotAt((s8) shop->cursor);
@@ -1182,7 +1182,7 @@ void func_020cfbdc(struct Shop *shop) {
 
 /* The farm upgrade shop's last state: fades out, takes the shop down and ends
  * its task. */
-void func_020cfa2c(struct Shop *shop) {
+void closeFarmUpgradeShop(struct Shop *shop) {
     s32 i;
     struct ShopBg *bg;
 
@@ -1199,8 +1199,8 @@ void func_020cfa2c(struct Shop *shop) {
             if (shop->timer > 0) {
                 break;
             }
-            func_ov005_02289a34();
-            func_ov005_022890f0();
+            freeFarmMapBackground();
+            closeFarmStatusWindow();
             releaseGfxSlot((s8) shop->unk25);
             releaseGfxSlot(shop->unk22);
             closeWindow(shop->window);
@@ -1217,9 +1217,9 @@ void func_020cfa2c(struct Shop *shop) {
             for (i = 0xFF; i >= 0; i--) {
                 releaseSlotSprite(i);
             }
-            func_020a98a8(2);
-            func_020a9844(2);
-            func_0207e6bc(1);
+            releaseMainGfxSlotsWithFile(2);
+            releaseSubGfxSlotsWithFile(2);
+            setShopClosed(1);
             if (!(shop->unk1C & 1)) {
                 setScriptGlobal(0xFFFF8025, -1);
             }
@@ -1232,7 +1232,7 @@ void func_020cfa2c(struct Shop *shop) {
 /* Draws the farm upgrade shop's list of upgrades or farms in its two columns,
  * with the prices and the unavailable entries marked, and clears the rows
  * past the end of the list. */
-void func_020cf558(struct Shop *shop) {
+void drawFarmUpgradeShopList(struct Shop *shop) {
     u16 text[21];
     s32 row;
     s32 disabled;
@@ -1274,9 +1274,9 @@ void func_020cf558(struct Shop *shop) {
             len++;
         }
         if (upgrade->unk0 <= 0xE) {
-            func_0209d2d0((u16 *) func_0209ec68(upgrade->unk0 + 0x25), &text[len]);
+            copyText((u16 *) getSystemText(upgrade->unk0 + 0x25), &text[len]);
         } else {
-            func_0209d2d0(((struct Farm *) getFarmInOrder(upgrade->unk0 - 0xF))->name, &text[len]);
+            copyText(((struct Farm *) getFarmInOrder(upgrade->unk0 - 0xF))->name, &text[len]);
         }
         while (text[len] != TEXT_END) {
             len++;
@@ -1286,7 +1286,7 @@ void func_020cf558(struct Shop *shop) {
             len++;
             text[len] = TEXT_END;
         }
-        func_020a6808(shop->window, 2, (s16) y, 0xB, 2, text, (u16) tiles, 0xB, (u8) (row + 0xA), 2, 0);
+        drawWindowTextBg3(shop->window, 2, (s16) y, 0xB, 2, text, (u16) tiles, 0xB, (u8) (row + 0xA), 2, 0);
         if (upgrade->price != 0) {
             len = 0;
             if (disabled == 0) {
@@ -1310,7 +1310,7 @@ void func_020cf558(struct Shop *shop) {
                 text[len++] = 0xFFE6;
             }
             text[len] = TEXT_END;
-            func_020a6808(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (row + 0xA), 2, 2);
+            drawWindowTextBg3(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (row + 0xA), 2, 2);
         }
         if (shop->count <= shop->scroll + row + 1) {
             row++;
@@ -1324,14 +1324,14 @@ void func_020cf558(struct Shop *shop) {
     }
     text[0] = TEXT_END;
     for (; row < 6; row++) {
-        func_020a6808(shop->window, 2, (s16) (row * 2 + 1), 0xB, 2, text, (u16) (row * 0x16), 0xB, (u8) (row + 0xA), 2, 0);
-        func_020a6808(shop->window, 0xD, (s16) (row * 2 + 1), 7, 2, text, (u16) (row * 0xE + 0x84), 0xB, (u8) (row + 0xA), 2,
-                      2);
+        drawWindowTextBg3(shop->window, 2, (s16) (row * 2 + 1), 0xB, 2, text, (u16) (row * 0x16), 0xB, (u8) (row + 0xA), 2, 0);
+        drawWindowTextBg3(shop->window, 0xD, (s16) (row * 2 + 1), 7, 2, text, (u16) (row * 0xE + 0x84), 0xB, (u8) (row + 0xA),
+                          2, 2);
     }
 }
 
 /* Clears the farm upgrade shop's list rows in both columns. */
-void func_020cf464(struct Shop *shop) {
+void clearFarmUpgradeShopList(struct Shop *shop) {
     u16 text[1];
     s32 i;
     s32 tiles;
@@ -1344,8 +1344,8 @@ void func_020cf464(struct Shop *shop) {
     y       = 1;
     tiles2  = 0x84;
     for (; i < 6; i++) {
-        func_020a6808(shop->window, 2, (s16) y, 0xB, 2, text, (u16) tiles, 0xB, (u8) (i + 0xA), 2, 0);
-        func_020a6808(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (i + 0xA), 2, 2);
+        drawWindowTextBg3(shop->window, 2, (s16) y, 0xB, 2, text, (u16) tiles, 0xB, (u8) (i + 0xA), 2, 0);
+        drawWindowTextBg3(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (i + 0xA), 2, 2);
         tiles += 0x16;
         y += 2;
         tiles2 += 0xE;
@@ -1353,9 +1353,9 @@ void func_020cf464(struct Shop *shop) {
 }
 
 /* The farm upgrade shop's farm list: fills it with the farms the save has, at
- * the price each is worth (func_020cf364 its kind, plus the cost of its
+ * the price each is worth (getFarmShopPrice its kind, plus the cost of its
  * upgrades), or 0 for upgrading a farm when mode is 0. */
-u8 func_020cf374(s32 mode) {
+u8 fillFarmShopFarmList(s32 mode) {
     s32 i;
     u8 count;
     struct ShopUpgrade *upgrade;
@@ -1371,10 +1371,10 @@ u8 func_020cf374(s32 mode) {
             upgrade->price = 0;
         } else if (i > 0) {
             farm           = (struct Farm *) getFarmInOrder(i);
-            upgrade->price = func_020cf364((u8) farm->kind);
-            upgrade->price += func_020cf284(i, 0, 1);
-            upgrade->price += func_020cf284(i, 1, 1);
-            upgrade->price += func_020cf284(i, 2, 1);
+            upgrade->price = getFarmShopPrice((u8) farm->kind);
+            upgrade->price += getFarmUpgradeCost(i, 0, 1);
+            upgrade->price += getFarmUpgradeCost(i, 1, 1);
+            upgrade->price += getFarmUpgradeCost(i, 2, 1);
             upgrade->price /= 2;
         } else {
             upgrade->price = -1;
@@ -1385,14 +1385,14 @@ u8 func_020cf374(s32 mode) {
 }
 
 /* An entry of data_0213854c. */
-s32 func_020cf364(s32 index) {
+s32 getFarmShopPrice(s32 index) {
     return data_0213854c[index];
 }
 
 /* The cost of an upgrade of a farm (0 Increase Size, 1 Increase EXP, 2
  * Increase Food) at its current level, or the sum of the costs of all its
  * levels when sum is set. */
-s32 func_020cf284(u8 farm, s32 upgrade, s32 sum) {
+s32 getFarmUpgradeCost(u8 farm, s32 upgrade, s32 sum) {
     struct Farm *group;
     s32 *costs;
     u8 level;
@@ -1428,7 +1428,7 @@ s32 func_020cf284(u8 farm, s32 upgrade, s32 sum) {
     return total;
 }
 
-/* Fills the three upgrades of a farm with their prices (func_020cf284) and
+/* Fills the three upgrades of a farm with their prices (getFarmUpgradeCost) and
  * returns their count. */
 u8 fillFarmUpgrades(u8 farm) {
     u8 i;
@@ -1437,22 +1437,22 @@ u8 fillFarmUpgrades(u8 farm) {
     upgrade = FARM_UPGRADES;
     for (i = 0; i <= SHOP_UPGRADE_COUNT - 1; i++) {
         upgrade->unk0  = i + 12;
-        upgrade->price = func_020cf284(farm, i, 0);
+        upgrade->price = getFarmUpgradeCost(farm, i, 0);
         upgrade++;
     }
     return i;
 }
 
 /* Fills the farm upgrade shop's list with the farm goods and farms the save's
- * progress allows (data_021385f4's row of func_020a0eb0), at their prices
- * (func_020cf364), and returns their count. */
-u8 func_020cf1bc(void) {
+ * progress allows (data_021385f4's row of getSaveUnk3E34), at their prices
+ * (getFarmShopPrice), and returns their count. */
+u8 fillFarmUpgradeShopBuyList(void) {
     s32 i;
     u8 count;
     struct ShopUpgrade *upgrade;
     u8 *row;
 
-    row     = data_021385f4[func_020a0eb0()];
+    row     = data_021385f4[getSaveUnk3E34()];
     upgrade = FARM_UPGRADES;
     count   = 0;
     for (i = 0; i <= 11; i++) {
@@ -1460,7 +1460,7 @@ u8 func_020cf1bc(void) {
             break;
         }
         upgrade->unk0  = *row;
-        upgrade->price = func_020cf364(upgrade->unk0);
+        upgrade->price = getFarmShopPrice(upgrade->unk0);
         upgrade++;
         count++;
         row++;
@@ -1469,50 +1469,50 @@ u8 func_020cf1bc(void) {
 }
 
 /* Writes label 0x1C and the food the player has in the shop's window. */
-void func_020cf0d8(struct Shop *shop) {
+void drawFarmFoodCount(struct Shop *shop) {
     u16 text[18];
     s32 food;
 
-    func_020a68cc(shop->window, 6, 0x11, 6, 2, func_0209ec68(0x1C), 0x11C, 0xB, 3, 2, 0);
+    drawWindowTextBg2(shop->window, 6, 0x11, 6, 2, getSystemText(0x1C), 0x11C, 0xB, 3, 2, 0);
     food    = addFood(0);
     text[0] = TEXT_UNKE9;
     formatNumber(food, 6, &text[1], 0);
     text[7] = TEXT_UNKE9;
     text[8] = 0x35;
     text[9] = TEXT_END;
-    func_020a68cc(shop->window, 0xC, 0x11, 7, 2, text, 0x128, 0xB, 3, 2, 2);
+    drawWindowTextBg2(shop->window, 0xC, 0x11, 7, 2, text, 0x128, 0xB, 3, 2, 2);
 }
 
 /* The farm goods shop (mode 5): runs its state. */
 void runFarmGoodsShop(struct Shop *shop) {
     switch (shop->state) {
         case 0:
-            func_020cedc0(shop);
+            initFarmGoodsShop(shop);
             break;
         case 1:
-            func_020cecc4(shop);
+            fadeInFarmGoodsShop(shop);
             break;
         case 2:
-            func_020cea44(shop);
+            tickFarmGoodsShopMenu(shop);
             break;
         case 4:
-            func_020ce610(shop);
+            tickFarmGoodsShopList(shop);
             break;
         case 5:
-            func_020ce478(shop);
+            tickFarmGoodsShopConfirm(shop);
             break;
         case 6:
-            func_020ce1d8(shop);
+            tickFarmGoodsShopResult(shop);
             break;
         case 7:
-            func_020ce044(shop);
+            closeFarmGoodsShop(shop);
             break;
     }
 }
 
 /* The farm goods shop (states 0 and 1): loads the goods, then its background,
  * sprites, window and goods panel, and opens its menu. */
-void func_020cedc0(struct Shop *shop) {
+void initFarmGoodsShop(struct Shop *shop) {
     s32 i;
     struct ShopBg *bg;
     struct ShopBgParams *params;
@@ -1558,7 +1558,7 @@ void func_020cedc0(struct Shop *shop) {
             }
         }
         loadBg->unk2[0] = palette >> 4;
-        palette         = func_020d5d44(flags, palette, loadBg, params);
+        palette         = loadShopBackground(flags, palette, loadBg, params);
     }
     sprite = data_021389e8;
     for (i = 0; i < sizeof(data_021389e8) / sizeof(data_021389e8[0]); i++, sprite++) {
@@ -1573,9 +1573,9 @@ void func_020cedc0(struct Shop *shop) {
             showSlotSprite(sprite->handle);
         }
     }
-    func_020aa340(0, 1);
-    func_020aa308(0, 1);
-    shop->unk22  = func_020aa1a4(0x6B, -1, 0xA);
+    setMainWindowBackgrounds(0, 1);
+    setSubWindowBackgrounds(0, 1);
+    shop->unk22  = loadSubFontFileSlot(0x6B, -1, 0xA);
     window.flags = 1;
     window.x     = 9;
     window.y     = 4;
@@ -1591,17 +1591,17 @@ void func_020cedc0(struct Shop *shop) {
     window.unk16    = 0x13C;
     window.unk18    = 0xFFFF;
     window.callback = NULL;
-    shop->window    = func_020a91c4(&window);
-    func_020d51a8(shop);
+    shop->window    = createWindow(&window);
+    drawShopMoney(shop);
     startMainActorTask();
-    func_ov005_02289a78();
+    loadFarmMapBackground();
     openGoodsPanel(0, 0, 0);
     shop->state = 1;
     shop->step  = 0;
 }
 
 /* The farm goods shop's fade in, then its menu (state 2). */
-void func_020cecc4(struct Shop *shop) {
+void fadeInFarmGoodsShop(struct Shop *shop) {
     switch (shop->step) {
         case 0:
             shop->timer = SHOP_FADE_FRAMES;
@@ -1622,7 +1622,7 @@ void func_020cecc4(struct Shop *shop) {
 }
 
 /* The farm goods shop's menu (state 2): picks buying, selling or going back. */
-void func_020cea44(struct Shop *shop) {
+void tickFarmGoodsShopMenu(struct Shop *shop) {
     s32 action;
     u8 oldChoice;
     u16 touched;
@@ -1663,8 +1663,8 @@ void func_020cea44(struct Shop *shop) {
         if (shop->count != 0) {
             shop->cursor = 0;
             shop->scroll = 0;
-            func_020cd800(shop);
-            shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+            drawFarmGoodsShopList(shop);
+            shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
             if (shop->count > 6) {
                 showSlotSprite(0x83);
                 showSlotSprite(0x84);
@@ -1672,7 +1672,7 @@ void func_020cea44(struct Shop *shop) {
             hideSlotSprite(0x81);
             showSlotSprite(0x8B);
             if (shop->choice == 0) {
-                func_020cd6b8(SHOP_LIST[shop->cursor].id, shop);
+                drawFarmGoodsOwnedCount(SHOP_LIST[shop->cursor].id, shop);
             }
             if (shop->choice == 0) {
                 makeTempFarmGoods((s16) SHOP_LIST[shop->cursor].id, &data_021f5cdc);
@@ -1703,7 +1703,7 @@ void func_020cea44(struct Shop *shop) {
 /* The farm goods shop's list state: A confirms the good under the cursor,
  * buying or selling it (state 5), B goes back to the menu (state 2), and
  * moving the cursor redraws the list and its goods panel. */
-void func_020ce610(struct Shop *shop) {
+void tickFarmGoodsShopList(struct Shop *shop) {
     u16 text[8];
     s32 action;
     u8 entryIndex;
@@ -1717,7 +1717,7 @@ void func_020ce610(struct Shop *shop) {
     money      = addMoney(0);
     if (isShopBackPressed() == 1) {
         action = 2;
-    } else if (func_020d5340(shop) == 1) {
+    } else if (handleShopListInput(shop) == 1) {
         action = 1;
     } else if ((getPadPressed() & 0x4) != 0 || isSpriteTapped(0xB) == 1) {
         toggleGoodsPanelText();
@@ -1727,8 +1727,8 @@ void func_020ce610(struct Shop *shop) {
         if (shop->choice == 0) {
             if (countPlayerGoods() < 50) {
                 if (entry->price <= money) {
-                    func_0209d004();
-                    setTextArg(0, func_0209d378((s16) entry->id));
+                    clearTextArgs();
+                    setTextArg(0, getFarmGoodsName((s16) entry->id));
                     formatNumber(entry->price, 6, text, 0);
                     text[6] = 0x34;
                     text[7] = TEXT_END;
@@ -1752,8 +1752,8 @@ void func_020ce610(struct Shop *shop) {
         }
         if (shop->choice == 1) {
             if (entry->unkC == 0 && entry->price > 0) {
-                func_0209d004();
-                setTextArg(0, func_0209d378((s16) entry->id));
+                clearTextArgs();
+                setTextArg(0, getFarmGoodsName((s16) entry->id));
                 formatNumber(entry->price, 6, text, 0);
                 text[6] = 0x34;
                 text[7] = TEXT_END;
@@ -1771,7 +1771,7 @@ void func_020ce610(struct Shop *shop) {
     }
     if (action == 2) {
         playSound(3);
-        func_020d5598(shop);
+        clearShopListRows(shop);
         restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
         stopSubPaletteEffects(shop->cursorFlash);
         hideSlotSprite(0x82);
@@ -1780,7 +1780,7 @@ void func_020ce610(struct Shop *shop) {
         hideSlotSprite(0x8B);
         showSlotSprite(0x81);
         if (shop->choice == 0) {
-            func_020cd6ac(shop);
+            clearFarmGoodsOwnedCount(shop);
         }
         setGoodsPanelGoods(0);
         shop->state = 2;
@@ -1790,10 +1790,10 @@ void func_020ce610(struct Shop *shop) {
         return;
     }
     playSound(0);
-    func_020cd800(shop);
+    drawFarmGoodsShopList(shop);
     restoreSubPalette((u8) (cursor + SHOP_ROW_COLORS), 1);
     stopSubPaletteEffects(shop->cursorFlash);
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     if (shop->scroll != 0) {
         showSlotSprite(0x82);
     } else {
@@ -1805,7 +1805,7 @@ void func_020ce610(struct Shop *shop) {
         hideSlotSprite(0x83);
     }
     if (shop->choice == 0) {
-        func_020cd6b8(entry->id, shop);
+        drawFarmGoodsOwnedCount(entry->id, shop);
     }
     if (shop->choice == 0) {
         makeTempFarmGoods((s16) entry->id, &data_021f5cdc);
@@ -1817,13 +1817,13 @@ void func_020ce610(struct Shop *shop) {
 
 /* The farm goods shop's confirmation state: on yes buys or sells the good under
  * the cursor and opens the result message; on no goes back to the list. */
-void func_020ce478(struct Shop *shop) {
+void tickFarmGoodsShopConfirm(struct Shop *shop) {
     struct ShopEntry *entry;
     s32 choice;
     s32 message;
 
     if (isShopBackPressed() != 1) {
-        choice = func_020ac6b8();
+        choice = getMessageWindowResult();
         if (choice != 0) {
             if (choice != 1 && choice != 0x270F) {
                 return;
@@ -1840,18 +1840,18 @@ void func_020ce478(struct Shop *shop) {
                 message = 0xd2;
             }
             playSound(0xA);
-            func_020d51a8(shop);
-            func_0209d004();
-            setTextArg(0, func_0209d378((s16) entry->id));
-            func_020ac650((s16) message, -1, 2);
+            drawShopMoney(shop);
+            clearTextArgs();
+            setTextArg(0, getFarmGoodsName((s16) entry->id));
+            showFarmMessageWindowText((s16) message, -1, 2);
             shop->state = 6;
             shop->step  = 0;
             return;
         }
     }
     playSound(3);
-    func_020ac6f8();
-    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+    closeMessageWindow();
+    shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
     if (shop->scroll != 0) {
         showSlotSprite(0x82);
     } else {
@@ -1867,7 +1867,7 @@ void func_020ce478(struct Shop *shop) {
 
 /* The farm goods shop's list refresh and result state: waits for the result
  * message, then redraws the buy list or rebuilds the sell list after a sale. */
-void func_020ce1d8(struct Shop *shop) {
+void tickFarmGoodsShopResult(struct Shop *shop) {
     switch (shop->step) {
         case 0: {
             union Fixed16 dx;
@@ -1889,10 +1889,10 @@ void func_020ce1d8(struct Shop *shop) {
                 shop->timer--;
                 return;
             }
-            if (func_020ac6b8() != 0) {
+            if (getMessageWindowResult() != 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             shop->timer = 0x1E;
             shop->step++;
             dy.value      = 0;
@@ -1907,9 +1907,9 @@ void func_020ce1d8(struct Shop *shop) {
                 return;
             }
             if (shop->choice == 0) {
-                func_020cd800(shop);
-                shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
-                func_020cd6b8(SHOP_LIST[shop->cursor + shop->scroll].id, shop);
+                drawFarmGoodsShopList(shop);
+                shop->cursorFlash = startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                drawFarmGoodsOwnedCount(SHOP_LIST[shop->cursor + shop->scroll].id, shop);
                 shop->state = 4;
                 return;
             }
@@ -1918,12 +1918,13 @@ void func_020ce1d8(struct Shop *shop) {
                 if (shop->count != 0) {
                     shop->cursor = 0;
                     shop->scroll = 0;
-                    func_020cd800(shop);
-                    shop->cursorFlash = func_020839c8((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
+                    drawFarmGoodsShopList(shop);
+                    shop->cursorFlash =
+                        startSubPaletteBlink((u8) (shop->cursor + SHOP_ROW_COLORS), 1, 0x7FFF, 0x4B, 0, 1, 10000);
                     hideSlotSprite(0x82);
                     if (shop->count > 6) {
                         showSlotSprite(0x83);
-                        func_020d52c8(shop);
+                        placeShopScrollThumb(shop);
                     } else {
                         hideSlotSprite(0x83);
                         hideSlotSprite(0x84);
@@ -1931,7 +1932,7 @@ void func_020ce1d8(struct Shop *shop) {
                     setGoodsPanelGoods(SHOP_LIST[shop->cursor].unk8);
                     shop->state = 4;
                 } else {
-                    func_020d5598(shop);
+                    clearShopListRows(shop);
                     hideSlotSprite(0x82);
                     hideSlotSprite(0x83);
                     hideSlotSprite(0x84);
@@ -1947,7 +1948,7 @@ void func_020ce1d8(struct Shop *shop) {
 
 /* The farm goods shop's last state: fades out, takes the shop down and ends
  * its task. */
-void func_020ce044(struct Shop *shop) {
+void closeFarmGoodsShop(struct Shop *shop) {
     s32 i;
     struct ShopBg *bg;
 
@@ -1966,8 +1967,8 @@ void func_020ce044(struct Shop *shop) {
             }
             deleteMainActors();
             endMainActorTask();
-            func_ov005_02289a34();
-            func_ov005_0228c7f0();
+            freeFarmMapBackground();
+            closeGoodsPanel();
             releaseGfxSlot(shop->unk22);
             closeWindow(shop->window);
             if (data_021f5d08.chars != 0xFFFF) {
@@ -1983,9 +1984,9 @@ void func_020ce044(struct Shop *shop) {
             for (i = 0xFF; i >= 0; i--) {
                 releaseSlotSprite(i);
             }
-            func_020a98a8(2);
-            func_020a9844(2);
-            func_0207e6bc(1);
+            releaseMainGfxSlotsWithFile(2);
+            releaseSubGfxSlotsWithFile(2);
+            setShopClosed(1);
             endTask(getCurrentTask());
             shop->state = 8;
             break;
@@ -1994,7 +1995,7 @@ void func_020ce044(struct Shop *shop) {
 
 /* Picks 16 distinct farm goods for the shops from the goods available at the
  * save's progress, and hands them to the unit panels' goods list. */
-void func_020cde88(void) {
+void selectShopFarmGoods(void) {
     /* match depends on the sort's separate inner index declared before the
      * list, keeping it out of the generation loop's j register. */
     s32 k;
@@ -2008,7 +2009,7 @@ void func_020cde88(void) {
     s32 i;
     s32 j;
 
-    mode  = func_020a0eb0();
+    mode  = getSaveUnk3E34();
     total = 16;
     if (mode >= 1) {
         total += 11;
@@ -2069,10 +2070,10 @@ void func_020cde88(void) {
             list[min] = value;
         }
     }
-    func_0207e574(list);
+    setFarmGoodsIds(list);
 }
 
-/* Fills the farm goods for sale from the ids func_0207e5a0 holds, with each
+/* Fills the farm goods for sale from the ids getFarmGoodsIds holds, with each
  * one's price. */
 void loadFarmGoods(void) {
     s32 i;
@@ -2080,7 +2081,7 @@ void loadFarmGoods(void) {
     u16 *ids;
 
     entry = FARM_GOODS;
-    ids   = func_0207e5a0();
+    ids   = getFarmGoodsIds();
     for (i = 0; i < SHOP_FARM_GOODS_COUNT; i++) {
         entry->id    = *ids;
         entry->price = getFarmGoodsData(entry->id)->price;

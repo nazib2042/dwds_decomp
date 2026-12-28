@@ -136,7 +136,7 @@ struct Window {
     void (*callback)(u16 flags, struct Window *window); /* on update and close */
 };
 
-/* What func_020a91c4 makes a window of, returning its index: it copies x, y,
+/* What createWindow makes a window of, returning its index: it copies x, y,
  * width, height and gfxSlot to the window's own, unk8 and unkA to its unk2A
  * and unk2C, unk10 and unk12 to its unk4 and unk6, and loads unk14, unk16 and
  * unk18 unless 0xFFFF. */
@@ -168,31 +168,31 @@ struct GfxSlotFrame {
 /* One of the 24 graphics slots of getGfxSlot, 0x2C bytes. */
 struct GfxSlot {
     u16 flags; /* bit 0: in use */
-    s16 file;  /* set by func_020aa220 */
+    s16 file;  /* set by loadMainFontFileSlot */
     u8 unk4[2];
     u16 unk6;
-    s16 users;   /* func_020aa068 counts one in, releaseGfxSlot one out and
+    s16 users;   /* loadMainGfxFile counts one in, releaseGfxSlot one out and
                 * frees the slot's buffers at 0 */
-    s16 palette; /* the palette row of its tiles (func_020a91c4) */
+    s16 palette; /* the palette row of its tiles (createWindow) */
     s16 unkC;
     u16 unkE;
     u8 unk10[8];
     u16 *unk18; /* the file as loaded: a u16[4] header with the width and
                  * height of a frame in pixels at [2] and [3], then the frames,
-                 * each a u16 and its tiles (func_020a5ecc) */
+                 * each a u16 and its tiles (getMainGlyphFrame) */
     u8 unk1C[0xC];
     struct GfxSlotFrame *unk28;
 };
 
 /* A picture of engine/text/text_object.c's that a window shows, freed by freeWindowImage:
- * a canvas texts are printed into (func_020a5338). */
+ * a canvas texts are printed into (printTextToCanvas). */
 struct WindowImage {
     /* 0x00 */ u32 flags;   /* 0 for none; see WINDOW_IMAGE_* in engine/text/text_object.h */
     /* 0x04 */ u16 bg;
     /* 0x06 */ u16 unk6;
     /* 0x08 */ u16 unk8;
     /* 0x0A */ u16 tiles;   /* taken when WINDOW_IMAGE_TILES is set */
-    /* 0x0C */ u16 file;    /* the graphics file of its slot (func_020a60bc) */
+    /* 0x0C */ u16 file;    /* the graphics file of its slot (setWindowImageFile) */
     /* 0x0E */ s16 unkE;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ s16 width;   /* in tiles */
@@ -245,22 +245,22 @@ struct PartyPanel {
     /* 0xD0 */ u8 unkD0[0x148];
 };
 
-/* The block of a digimon's record that func_020a23e4 (digivolving) updates:
+/* The block of a digimon's record that digivolveDigimon (digivolving) updates:
  * forms has the species it took at each stage, which the digivolution screen
- * shows as the forms it has had. func_020a2894 sets it up for a new Digimon. */
+ * shows as the forms it has had. initDigimonHistory sets it up for a new Digimon. */
 struct DigimonHistory {
-    /* 0x00 */ s32 unk0;     /* func_020a23e4: 0x18 if unk4E was 0, 0x10 if 1,
+    /* 0x00 */ s32 unk0;     /* digivolveDigimon: 0x18 if unk4E was 0, 0x10 if 1,
                           * else 0 */
     /* 0x04 */ s32 forms[5]; /* by stage */
     /* 0x18 */ u8 unk18[0x36];
-    /* 0x4E */ u8 unk4E; /* a stage, the new one after func_020a23e4 unless it
+    /* 0x4E */ u8 unk4E; /* a stage, the new one after digivolveDigimon unless it
                           * was 4 */
     /* 0x4F */ u8 unk4F;
     /* 0x50 */ s16 unk50;          /* the species' unk16 */
     /* 0x52 */ s16 resistances[7]; /* the species' (struct SpeciesData) */
 };
 
-/* A parent or a grandparent of a Digimon, as its family tree (func_020985d0)
+/* A parent or a grandparent of a Digimon, as its family tree (drawFamilyTreeAncestor)
  * shows it. */
 struct DigimonAncestor {
     /* 0x0 */ s16 species;      /* as a Digimon's species */
@@ -270,7 +270,7 @@ struct DigimonAncestor {
 
 /* A Digimon's record, one of the 40 in the save at data_021db82c:
  * getDigimonAt returns one by index and getDigimon by its id.
- * func_020a29c4 builds a new one from its species' record; the fields it fills
+ * buildDigimonRecord builds a new one from its species' record; the fields it fills
  * from a known field of struct SpeciesData say so below. */
 struct Digimon {
     /* 0x000 */ s32 id; /* 0 for an empty record */
@@ -284,7 +284,7 @@ struct Digimon {
     /* 0x01E */ u8 stage; /* its stage (getSpeciesStage); its row of
                            * FOOD_PER_STAGE, what it costs a farm */
     /* 0x01F */ s8 eggKind; /* of an egg (flag 0x10 of unk108): its entry of DIGI_EGGS */
-    /* 0x020 */ s16 eggSize; /* of an egg, by func_020994ac */
+    /* 0x020 */ s16 eggSize; /* of an egg, by getEggSize */
     /* 0x022 */ s16 abilities[4]; /* its abilities, ids of data_0210c11c, -1 for
                                    * none; the species' ability first */
     /* 0x02A */ u8 unk2A[2];
@@ -299,7 +299,7 @@ struct Digimon {
     /* 0x04E */ s16 speed; /* speed */
     /* 0x050 */ s16 unk50; /* the species' unk12 */
     /* 0x052 */ s16 maxLevel; /* the species' aptitude */
-    /* 0x054 */ u16 skills[7]; /* its skills, ids of data_02113698 (func_020a1268);
+    /* 0x054 */ u16 skills[7]; /* its skills, ids of data_02113698 (getSkillData);
                                 * 0xFFFF, or any id from 0x1B3, ends them; the
                                 * species' four first */
     /* 0x062 */ u16 unk62[7]; /* the equipment that taught each skill, or NO_ITEM */
@@ -313,11 +313,11 @@ struct Digimon {
     /* 0x100 */ u16 unk100; /* 0xFFFF for none */
     /* 0x102 */ u8 unk102[2];
     /* 0x104 */ s32 flags;
-    /* 0x108 */ u16 unk108; /* func_020a2c9c; DIGIMON_GUEST and DIGIMON_LENT (func_020a2d34 sets,
-                             * func_020a2cc0 clears); 0x10: an egg, 0x20: one of the
+    /* 0x108 */ u16 unk108; /* getDigimonStatusBits; DIGIMON_GUEST and DIGIMON_LENT (setDigimonStatusBits sets,
+                             * clearDigimonStatusBits clears); 0x10: an egg, 0x20: one of the
                              * other DS's (packExchangeData) */
     /* 0x10A */ u8 unk10A[2];
-    /* 0x10C */ s32 unk10C; /* a guest's: func_020719e0's when it came */
+    /* 0x10C */ s32 unk10C; /* a guest's: getPartnerSaveId's when it came */
     /* 0x110 */ s32 homeId; /* a guest's: its id in its owner's save */
     /* 0x114 */ struct DigimonAncestor parents[2];
     /* 0x138 */ struct DigimonAncestor grandparents[4];
@@ -348,8 +348,8 @@ struct StatusParams {
     u8 unk2C;
 };
 
-/* What func_02051edc, func_02053200, func_020539ac, func_02054e00,
- * func_02056940 and drawDigimonDetail need to show what each shows of a Digimon in
+/* What openEquippedDisplay, openMoveListDisplay, openMoveDisplay, openAbilityListDisplay,
+ * openAbilityDisplay and drawDigimonDetail need to show what each shows of a Digimon in
  * a window, at a place in tiles from the window's corner: one display of each
  * kind a slot, as with drawStatusWindow. */
 struct Params02051edc {
@@ -383,7 +383,7 @@ struct Params020539ac {
     s16 y;
     s16 unk6;
     s16 unk8;
-    u16 unkA; /* an id of data_0210c11c (func_020a1250) */
+    u16 unkA; /* an id of data_0210c11c (getAbilityData) */
     s32 unkC;
     u16 unk10;
     s16 unk12;
@@ -415,7 +415,7 @@ struct Params02056940 {
     s16 y;
     s16 unk6;
     s16 unk8;
-    u16 item; /* an id of data_02113698 (func_020a1268), 0xFFFF for none */
+    u16 item; /* an id of data_02113698 (getSkillData), 0xFFFF for none */
     u16 unkC;
     u16 unkE;
     u16 unk10;
@@ -500,7 +500,7 @@ struct DigiEgg {
     /* 0x10 */ s16 species[3]; /* -1 for none */
     /* 0x16 */ s8 chance[3];   /* in percent, summed up: species[i] hatches
                               * below chance[i] */
-    /* 0x19 */ s8 conditions[3]; /* for func_020995a4, the texts of tamaf.sdb */
+    /* 0x19 */ s8 conditions[3]; /* for matchesBreedingCondition, the texts of tamaf.sdb */
     /* 0x1C */ s32 values[3];    /* of the conditions */
 };
 
@@ -532,17 +532,17 @@ struct DigimonItem {
 };
 
 /* What the game counts of a species, one of the 426 of SPECIES_RECORDS
- * (func_020a0470): three counts, each 0 to 999. */
+ * (getSpeciesRecord): three counts, each 0 to 999. */
 struct SpeciesRecord {
-    u32 count0 : 10; /* func_020a0684 */
-    u32 count1 : 10; /* func_020a05e4, summed by func_020a0570 */
-    u32 count2 : 10; /* func_020a04c0; from 100 on, the species' flags are set */
+    u32 count0 : 10; /* addSpeciesFirstCount */
+    u32 count1 : 10; /* addSpeciesSecondCount, summed by sumSpeciesSecondCounts */
+    u32 count2 : 10; /* addSpeciesThirdCount; from 100 on, the species' flags are set */
     u32 unk : 2;
 };
 
 /* The item ids come in ranges of one kind each, as long as item_wep_hlp.sdb
  * (137 texts), item_arm_hlp.sdb (168), item_acc_hlp.sdb (74) and
- * item_dij_hlp.sdb (70) are; func_020a1318 tells them apart. */
+ * item_dij_hlp.sdb (70) are; getItemCategory tells them apart. */
 enum ItemId {
     ITEM_ID_WEAPONS     = 0x32,
     ITEM_ID_ARMOR       = 0xBB,
@@ -593,11 +593,11 @@ struct SaveData {
     /* 0x01F8 */ s32 playTime; /* 64 a second (PLAY_TIME_TICKS): setPlayTime sets
                                 * it from hours, minutes and seconds */
     /* 0x01FC */ u32 farmDayTimer; /* the frames tickFarmDayTimer counts; cleared
-                                    * with the farm's flags by func_020b4b80 */
+                                    * with the farm's flags by resetFarmDayState */
     /* 0x0200 */ u8 unk200[4];   /* data_021db7f8 */
     /* 0x0204 */ s16 day; /* strongly inferred: 0 to 999, 1 in a new game
                            * (initNewGame); a script command adds 1 and the
-                           * player goods' "grew" flags clear (func_020a0764) */
+                           * player goods' "grew" flags clear (addDay) */
     /* 0x0206 */ u8 unk206[2];
     /* 0x0208 */ u32 lastId; /* the last id takeNextId gave a Digimon, a farm
                               * or a farm's goods */
@@ -605,16 +605,16 @@ struct SaveData {
     /* 0x0234 */ struct Digimon digimon[40]; /* data_021db82c */
     /* 0x3E34 */ u8 unk3E34;
     /* 0x3E35 */ u8 unk3E35[3];
-    /* 0x3E38 */ s32 unk3E38; /* up to 999999 (func_020a0864) */
+    /* 0x3E38 */ s32 unk3E38; /* up to 999999 (addSaveUnk3E38) */
     /* 0x3E3C */ s8 farmOrder[4]; /* FARM_ORDER: slots of farms, -1 for none */
     /* 0x3E40 */ struct Farm farms[4]; /* FARMS */
     /* 0x3FF0 */ struct FarmGoods playerGoods[50]; /* PLAYER_GOODS */
     /* 0x43D8 */ struct DigimonItem digimonItems[8]; /* data_021df9d0 */
     /* 0x4438 */ s32 unk4438;
-    /* 0x443C */ s32 unk443C; /* a Digimon id, or 0 (func_020a01d8) */
+    /* 0x443C */ s32 unk443C; /* a Digimon id, or 0 (isSaveDigimonInGroup) */
     /* 0x4440 */ s16 highestLevel; /* of the Digimon kept (recordHighestLevel) */
-    /* 0x4442 */ s16 unk4442; /* the largest count of Digimon records in use (func_020a02f4) */
-    /* 0x4444 */ s16 unk4444; /* up to 9999, only ever raised (func_020a0428) */
+    /* 0x4442 */ s16 unk4442; /* the largest count of Digimon records in use (recordDigimonRecordCount) */
+    /* 0x4444 */ s16 unk4444; /* up to 9999, only ever raised (raiseSaveUnk4444) */
     /* 0x4448 */ struct EquipSlot weaponStock[EQUIP_STOCK_SIZE]; /* WEAPON_STOCK */
     /* 0x46A0 */ struct EquipSlot armorStock[EQUIP_STOCK_SIZE]; /* ARMOR_STOCK */
     /* 0x48F8 */ struct EquipSlot accessoryStock[EQUIP_STOCK_SIZE]; /* ACCESSORY_STOCK */
@@ -780,10 +780,10 @@ struct Font {
 /* A window that text is drawn into, its size in 8-pixel tiles. */
 struct TextWindow {
     s32 flags;
-    u16 unk4; /* the background func_020a5d1c draws it on */
+    u16 unk4; /* the background drawWindowImage draws it on */
     s16 unk6;
     s16 unk8;
-    u16 unkA; /* its first character; 0xFFFF: allocated by func_020a6b10 */
+    u16 unkA; /* its first character; 0xFFFF: allocated by initTextCanvas */
     u16 font;
     s16 unkE;
     u16 unk10;
@@ -821,11 +821,11 @@ struct UnitStatus {
 };
 
 /* A number drawn with sprites, a digit per half sprite: set up by
- * func_020a503c and redrawn at (x, y) by func_020a4980 and func_020a4ad4. */
+ * initNumberSpriteAlt and redrawn at (x, y) by redrawNumberSprites and setNumberPosition. */
 struct NumberSprite {
     u8 unk00;
     u8 unk01;
-    u16 unk02; /* 0xFFFF for func_020a503c to find one */
+    u16 unk02; /* 0xFFFF for initNumberSpriteAlt to find one */
     u8 palette;
     u8 unk05;
     s8 digits;
@@ -864,7 +864,7 @@ struct UnitPanel {
     /* 0x002 */ u16 timer;
     /* 0x004 */ u8 unk4;
     /* 0x005 */ u8 sprites[3]; /* handles; the second 0xFF for none */
-    /* 0x008 */ s32 unk8;      /* handed to func_0209d900 or func_0209d954 when it closes */
+    /* 0x008 */ s32 unk8;      /* handed to freeSubSpriteText or freeMainSpriteText when it closes */
     /* 0x00C */ u8 unkC[0x50];
     /* 0x05C */ struct TextWindow text;
     /* 0x084 */ struct NumberSprite numbers[2]; /* the second only for the units up to 5 */
@@ -882,9 +882,9 @@ struct UnitPanel {
     /* 0x218 */ struct FixedPos velocity;
 };
 
-/* An equipment item's record of /dat/eq/, as func_020a142c loads it (ids 0x32
+/* An equipment item's record of /dat/eq/, as getEquipmentData loads it (ids 0x32
  * to 0x1AC): the fields read here are what it adds to the stats of whoever
- * equips it, the set* ones only as part of a full set (func_0207f6c0). The
+ * equips it, the set* ones only as part of a full set (hasFullEquipSet). The
  * stats are in the order of a /dat/en/ record's (attack at 0x0A), the others
  * in the order of enum AbilityEffect's. */
 struct ItemData {
@@ -961,7 +961,7 @@ struct BgOffset {
 #define BG_OFFSET_MASK 0x1FF
 
 /* A stack of marks in a screen's VRAM: base is where it starts, and marks the
- * places it was taken up to, the top one last. func_02085520 and the like pop
+ * places it was taken up to, the top one last. popSubVramTopToMark and the like pop
  * it back to a mark. Each screen has a set of five whose bases its callers
  * give (the BG character loaders take from them, allocMainVram for the main
  * screen) and a set of five that start at VRAM_STACK_TOP. */
@@ -1031,7 +1031,7 @@ struct PaletteEffect {
 #define PALETTE_FOREVER 10000 /* the times of an effect that does not end */
 
 /* The kinds of palette effect, as stepPaletteEffects steps them. Kinds 2 and 3 step
- * with func_02083cd0, 4 and 5 with func_02083c0c, the first of each pair a
+ * with rotatePaletteEffectUp, 4 and 5 with rotatePaletteEffectDown, the first of each pair a
  * number of times and the second forever; 8 and 10 take turns, 9 goes to 11
  * and 11 back to 9. */
 enum PaletteEffectKind {
@@ -1102,7 +1102,7 @@ struct FarmTask {
     s16 unk28;
     s16 unk2A;
     u8 unk2C[4];
-    s16 iconX; /* where func_ov005_0228f954 puts the icon */
+    s16 iconX; /* where createFarmGoodsIcon puts the icon */
     s16 iconY;
     s16 picked; /* a slot of FARM_DIGIMON_ACTORS, -1 for none */
     u16 icon;   /* the sprite of an item's icon, 0xFFFF for none */
@@ -1117,7 +1117,7 @@ struct FarmTask {
     s8 unk53;
 };
 
-/* The task func_020b4f50 starts, run by func_ov005_02292f48. */
+/* The task startFarmMenuScreen starts, run by tickFarmMenuScreenTask. */
 struct Task02292f48 {
     struct Task task;
     s32 state;
@@ -1127,11 +1127,11 @@ struct Task02292f48 {
     s16 unk2A;
     s16 unk2C;
     u8 unk2E[2];
-    u16 bg;  /* func_02085f34's, freed with func_0208577c */
+    u16 bg;  /* loadMainBgLayer's, freed with popMainVramToMark */
     u16 unk32;
 };
 
-/* The task func_020b48b4 starts, run by func_020b3614. Its result is left in
+/* The task startFarmCommandTask starts, run by tickFarmCommandTask. Its result is left in
  * data_021e5ca4, -1 until then. */
 struct Task020b3614 {
     struct Task task;
@@ -1204,7 +1204,7 @@ struct CellAnimFile {
 /* A sprite of one of the screens (the layout of setSubSpritePos's module). */
 struct Sprite {
     /* 0x00 */ u16 unk0;
-    /* 0x02 */ s16 x; /* the whole part of a 16.16 position, which func_0203f840 adds to as a word */
+    /* 0x02 */ s16 x; /* the whole part of a 16.16 position, which addMainSpriteOffset adds to as a word */
     /* 0x04 */ u16 unk4;
     /* 0x06 */ s16 y;
     /* 0x08 */ u8 unk8[0x10];
@@ -1217,7 +1217,7 @@ struct Sprite {
     /* 0x22 */ s16 unk22;     /* its cells' id */
     /* 0x24 */ u16 charSlot;  /* where its characters are in the screen's sprite VRAM */
     /* 0x26 */ u16 charIndex; /* which of the SpriteChars' sets it shows */
-    /* 0x28 */ u8 palette; /* the OAM palette; func_020a0a00 makes the sprite again with it */
+    /* 0x28 */ u8 palette; /* the OAM palette; changeSubSpriteToEquipIcon makes the sprite again with it */
     /* 0x29 */ u8 unk29;
     /* 0x2A */ u16 unk2A;
     /* 0x2C */ s16 unk2C;
@@ -1246,13 +1246,13 @@ struct Sprite {
 /* The number of species. */
 #define SPECIES_COUNT 426
 
-/* An entry of an encounter table of /dat/ec/ (func_020a128c). */
+/* An entry of an encounter table of /dat/ec/ (getEncounterData). */
 struct EncounterEntry {
     /* 0x0 */ u16 weight;
     /* 0x2 */ u16 values[5];
 };
 
-/* An encounter record of /dat/ec/, loaded by func_020a128c. */
+/* An encounter record of /dat/ec/, loaded by getEncounterData. */
 struct EncounterRecord {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ s16 unk2;
@@ -1261,7 +1261,7 @@ struct EncounterRecord {
 };
 
 /* An enemy's record of /dat/en/ (54 files of eight records each), as
- * func_020a14e8 loads it by id. The stats are where struct SpeciesData has
+ * getEnemyData loads it by id. The stats are where struct SpeciesData has
  * them in /dat/dm/ (the values are close). */
 struct EnemyData {
     /* 0x00 */ u8 unk00[3];
@@ -1272,10 +1272,10 @@ struct EnemyData {
     /* 0x0E */ s16 spirit;
     /* 0x10 */ s16 speed;
     /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 skillResists[8]; /* read by func_02080008 */
+    /* 0x14 */ s16 skillResists[8]; /* read by getSkillElementResistBonus */
     /* 0x24 */ s16 abilities[4]; /* ids of struct Ability, -1 for none (copyAbilities) */
     /* 0x2C */ u16 skills[5]; /* ids of data_02113698; the fifth, 0xFFFF for none, for recovery */
-    /* 0x36 */ u8 unk36[6]; /* the first four: the skills' weights in func_ov002_02250718 */
+    /* 0x36 */ u8 unk36[6]; /* the first four: the skills' weights in pickEnemySkillSlot */
     /* 0x3C */ s32 values[8];
     /* 0x5C */ u16 dropItem;
     /* 0x5E */ s16 dropChance;
@@ -1304,7 +1304,7 @@ struct SkillEffect {
     s16 value;
 };
 
-/* A skill, one of the SKILL_COUNT of data_02113698, which func_020a1268
+/* A skill, one of the SKILL_COUNT of data_02113698, which getSkillData
  * returns. */
 struct SkillData {
     /* 0x00 */ u16 id;
@@ -1326,13 +1326,13 @@ struct SkillData {
 };
 
 /* A species' record, one of 426: loadSpeciesData loads it from dat/dm, 8 to a
- * file, and func_020a29c4 builds a new Digimon's record from it. The layout
+ * file, and buildDigimonRecord builds a new Digimon's record from it. The layout
  * matches the community's map of dat/dm; the names are the fields the
  * Digimon's record takes them into. */
 struct SpeciesData {
     /* 0x00 */ u16 id;
     /* 0x02 */ s8 level;
-    /* 0x03 */ u8 unk3; /* func_020a3098's; a Digimon's unk1A */
+    /* 0x03 */ u8 unk3; /* getSpeciesRecordByte3's; a Digimon's unk1A */
     /* 0x04 */ s32 hp;
     /* 0x08 */ s16 mp;
     /* 0x0A */ s16 attack;
@@ -1345,7 +1345,7 @@ struct SpeciesData {
     /* 0x16 */ s16 unk16;
     /* 0x18 */ s16 resistances[7]; /* to fire, thunder, wind, water, steel, holy
                                     * and dark; 500 in most records */
-    /* 0x26 */ u8 unk26; /* func_020a2f3c makes a Digimon's unk1D of it */
+    /* 0x26 */ u8 unk26; /* pickRandomMaskBit makes a Digimon's unk1D of it */
     /* 0x27 */ u8 ability; /* an id of data_0210c11c, the abilities (abi_help.sdb
                             * has as many texts), the first of a Digimon's abilities */
     /* 0x28 */ u8 unk28;   /* another ability, offered after the Digimon's own */
@@ -1354,11 +1354,11 @@ struct SpeciesData {
     /* 0x2B */ u8 unk2B;
     /* 0x2C */ u16 skills[4]; /* ids of data_02113698, the skills (as many as
                                * their names), the first of a Digimon's skills */
-    /* 0x34 */ u8 unk34; /* func_ov006_02287af4 shows the Digimon's skills[0] from
+    /* 0x34 */ u8 unk34; /* openTechniquePageDisplays shows the Digimon's skills[0] from
                           * this level on */
     /* 0x35 */ u8 unk35[6];
-    /* 0x3B */ u8 listed; /* 0 for a species that counts as another (func_020a3224
-                           * and func_020a31e8 give which) and that ov006's lists
+    /* 0x3B */ u8 listed; /* 0 for a species that counts as another (getSpeciesKey
+                           * and findSpeciesByKey give which) and that ov006's lists
                            * leave out */
 };
 
@@ -1373,7 +1373,7 @@ struct FollowTrail {
     /* 0x328 */ s32 steps;
 };
 
-/* The walk of an actor to a point, set up by func_020c4668. */
+/* The walk of an actor to a point, set up by setupActorWalk. */
 struct ActorWalk {
     /* 0x00 */ struct Actor *actor;
     /* 0x04 */ struct FollowTrail *trail;
@@ -1463,10 +1463,10 @@ struct ActorExtra {
 
 /* One of the 48 actors of each screen, the characters walking on the field:
  * MAIN_ACTORS on the main screen and SUB_ACTORS on the sub screen.
- * getMainActor and getSubActor return one by index, func_020c7520 and
- * func_020c79fc make one, and the screen's task (func_020c5a8c, func_020c5534)
+ * getMainActor and getSubActor return one by index, createSubActor and
+ * createMainActor make one, and the screen's task (tickMainActors, tickSubActors)
  * runs its state's handler and draws it. kind is the index of its map
- * character, data_02107f34, which func_020a3224 gives for a species. */
+ * character, data_02107f34, which getSpeciesKey gives for a species. */
 struct Actor {
     /* 0x00 */ union {
         s32 xFixed; /* 16.16 */
@@ -1499,7 +1499,7 @@ struct Actor {
     /* 0x2E */ s16 unk2E; /* half the size of the first frame */
     /* 0x30 */ s16 unk30;
     /* 0x32 */ u8 unk32[2];
-    /* 0x34 */ s32 updates[16]; /* per-frame functions, run by func_02045304 */
+    /* 0x34 */ s32 updates[16]; /* per-frame functions, run by tickCaptionResources */
     /* 0x74 */ s16 cell;      /* of the frame showing */
     /* 0x76 */ s16 drawnCell; /* the cell in VRAM */
     /* 0x78 */ s16 frameTime; /* frames since the animation started */
@@ -1523,7 +1523,7 @@ struct Actor {
 };
 
 /* One of the 48 records of data_021e0ccc: the sub screen's actor as kept over
- * a battle, restored by func_020c26f8. kind 0xFFFF marks an empty record. */
+ * a battle, restored by restoreSubActors. kind 0xFFFF marks an empty record. */
 struct SavedActor {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
@@ -1556,8 +1556,8 @@ struct Curve {
     /* 0x20 */ s16 endX;
     /* 0x22 */ s16 endY;
 };
-/* The message window tasks that func_020a74ec (id data_021e33d8) and
- * func_020a74a0 (id data_021e33dc) start. */
+/* The message window tasks that startMainTextBox (id data_021e33d8) and
+ * startSubTextBox (id data_021e33dc) start. */
 struct MessageWindowTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
@@ -1847,15 +1847,15 @@ struct SpritePalette {
 };
 
 /* The task of tickBgScreen, started by startBgScreenTask: it sets up two
- * backgrounds, fades them in, waits for func_02083738, fades out and tears
+ * backgrounds, fades them in, waits for isNameEntryArg2Two, fades out and tears
  * them down (closeBgScreen). */
 struct BgScreenTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ struct BgGraphics *graphics; /* two, in one block of the heap */
     /* 0x20 */ u16 state;
     /* 0x24 */ void *arg; /* startBgScreenTask's */
-    /* 0x28 */ s32 unk28; /* from func_02083e78, freed by stopSubPaletteEffectsButFades */
-    /* 0x2C */ s32 unk2C; /* from func_02083ea8, freed by stopMainPaletteEffectsButFades */
+    /* 0x28 */ s32 unk28; /* from startSubPaletteFlash, freed by stopSubPaletteEffectsButFades */
+    /* 0x2C */ s32 unk2C; /* from startMainPaletteFlash, freed by stopMainPaletteEffectsButFades */
 };
 
 /* A copy that queueVramTransfer adds to its queue of copies, in rows of unk10
@@ -1883,7 +1883,7 @@ struct SpriteOffset {
 struct MenuDigivolveTask;
 struct FieldMenuTask;
 /* The event script state at data_021e0bf8: the script index at 0xD0 kept for
- * func_ov000_021fbd40. */
+ * restoreSubMapForThread. */
 struct EventScriptState {
     /* 0x00 */ u8 unk0[0xD0];
     /* 0xD0 */ u16 eventScript;
@@ -1893,7 +1893,7 @@ struct LinkTransfer;
 #define UNIT_PANEL_SPRITES 5
 
 /* The unit panels that ov006's item and Digimon screens show through ov002's
- * (func_ov002_0224b7b8 and the like), in slots. */
+ * (setupUnitPanelStatus and the like), in slots. */
 struct UnitPanelSlots {
     /* 0x00 */ u16 ids[UNIT_PANEL_SLOT_COUNT]; /* 0xFFFF for a free slot */
     /* 0x10 */ s32 unk10[UNIT_PANEL_SLOT_COUNT];
@@ -1934,7 +1934,7 @@ struct ItemNameDisplay {
     /* 0x18 */ struct WindowImage images[2];
 };
 
-/* An item's record (func_020a1410), in the shops too. */
+/* An item's record (getConsumableItemData), in the shops too. */
 struct ItemRecordDisplay {
     /* 0x00 */ u8 window;
     /* 0x01 */ u8 flags;
@@ -1953,7 +1953,7 @@ struct ItemRecordDisplay {
     /* 0x2C */ struct WindowImage images[2];
 };
 
-/* A piece of equipment (func_020a142c). */
+/* A piece of equipment (getEquipmentData). */
 struct EquipmentDisplay {
     /* 0x00 */ u8 window;
     /* 0x01 */ u8 flags;
@@ -1997,7 +1997,7 @@ struct BagDisplay {
     /* 0x03C */ u8 unk3C[0x12];
     /* 0x04E */ u16 screenFlags;
     /* 0x050 */ u8 unk50[0x2D4];
-    /* 0x324 */ u8 unk324[0x88]; /* what func_020501f4 returns */
+    /* 0x324 */ u8 unk324[0x88]; /* what getBagDisplayItems returns */
     /* 0x3AC */ s32 textList;
     /* 0x3B0 */ s32 textList2;
 };
@@ -2008,18 +2008,18 @@ struct KeyItemDisplay {
     /* 0x001 */ u8 flags;
     /* 0x002 */ s16 x;
     /* 0x004 */ s16 y;
-    /* 0x006 */ s16 count; /* func_0205c164's */
+    /* 0x006 */ s16 count; /* listKeyItemIds's */
     /* 0x008 */ s32 sprites[6];
     /* 0x020 */ u8 unk20[0x2E];
     /* 0x04E */ u16 screenFlags;
     /* 0x050 */ u8 unk50[2];
     /* 0x052 */ s16 unk52;
     /* 0x054 */ u8 unk54[0x320];
-    /* 0x374 */ u8 list[0x8C]; /* func_0205c164's, what getKeyItemDisplayList returns */
+    /* 0x374 */ u8 list[0x8C]; /* listKeyItemIds's, what getKeyItemDisplayList returns */
     /* 0x400 */ s32 textList;
 };
-/* The skill displays of menus/widgets/skill_displays.c: the moves (func_020a1250) and the
- * abilities (func_020a1268), each as a list and as one. One of each. */
+/* The skill displays of menus/widgets/skill_displays.c: the moves (getAbilityData) and the
+ * abilities (getSkillData), each as a list and as one. One of each. */
 
 struct MoveListDisplay {
     /* 0x00 */ u8 window;
@@ -2132,7 +2132,7 @@ struct NumberDisplay {
     /* 0x16 */ s16 unk16;
     /* 0x18 */ struct WindowImage images[4];
 };
-/* A panel of ov006's item menu (func_ov006_0227e520), one of 3: two sprites
+/* A panel of ov006's item menu (closeItemPopup), one of 3: two sprites
  * and three images in a window. */
 struct ItemMenuPanel {
     /* 0x00 */ u8 window;
@@ -2175,7 +2175,7 @@ struct NameEntrySprite {
     /* 0x12 */ u16 show;
 };
 /* The display of an icon (a sprite) and two images in a window, for ov006's
- * item menu (func_ov006_0227e520). */
+ * item menu (closeItemPopup). */
 struct IconDisplay {
     /* 0x00 */ u8 window;
     /* 0x01 */ u8 flags; /* PANEL_IN_USE */

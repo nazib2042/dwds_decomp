@@ -51,18 +51,18 @@
 void setMainBgOffset(s32 layer, s32 x, s32 y);
 void setSubBgOffset(s32 layer, s32 x, s32 y);
 void createDigiconvertLists(struct Digiconvert *digiconvert);
-void func_0205eeac(struct Digiconvert *digiconvert);
-void func_0205ee44(struct Digiconvert *digiconvert);
+void drawConvertStatusPreview(struct Digiconvert *digiconvert);
+void updateConvertPreviewStatus(struct Digiconvert *digiconvert);
 void createDigiconvertScrollBar(struct Digiconvert *digiconvert);
 void freeDigiconvertScrollBar(struct Digiconvert *digiconvert);
 void createDigiconvertArrows(struct Digiconvert *digiconvert);
 void freeDigiconvertArrows(struct Digiconvert *digiconvert);
-void func_0205f348(struct Digiconvert *digiconvert);
-void func_0205f364(struct Digiconvert *digiconvert);
-void func_0205f3bc(struct Digiconvert *digiconvert, s32 mode);
-u8 func_0205f4b0(s16 x, s16 y);
-u8 func_0205f51c(s16 x, s16 y);
-u8 func_0205f588(s16 x, s16 y);
+void freeConvertDial(struct Digiconvert *digiconvert);
+void createConvertDial(struct Digiconvert *digiconvert);
+void drawConvertPreviewRect(struct Digiconvert *digiconvert, s32 mode);
+u8 openConvertPromptWindow(s16 x, s16 y);
+u8 openConvertMessageWindow(s16 x, s16 y);
+u8 openConvertListWindow(s16 x, s16 y);
 
 /* The Digiconvert screen's task: its state machine, then redraws its
  * backgrounds and preview sprites every frame. */
@@ -72,7 +72,7 @@ void tickDigiconvert(void) {
 
     switch (digiconvert->state) {
         case 0x0:
-            func_0205f7b0(digiconvert);
+            uploadDigiconvertBackgrounds(digiconvert);
             digiconvert->previewX      = 0xB0;
             digiconvert->previewY      = 0xA0;
             digiconvert->previewSprite = createSubSprite(0x3B8, 0xB0, 0xA0, 0, 0);
@@ -94,9 +94,9 @@ void tickDigiconvert(void) {
             setMainSpriteBgPriority(digiconvert->unk8C, 2);
             digiconvert->unk54      = createMainSprite(0x1F7, 0x14, 0xA8, 0xF, 0);
             digiconvert->windows[0] = createMenuWindow(0, 1, -0x10, 3);
-            digiconvert->windows[1] = func_0205f588(0x20, 1);
+            digiconvert->windows[1] = openConvertListWindow(0x20, 1);
             createDigiconvertLists(digiconvert);
-            func_0205eeac(digiconvert);
+            drawConvertStatusPreview(digiconvert);
             digiconvert->order->scrollX = -0xD0;
             digiconvert->order->scrollY = 0x2E;
             digiconvert->order->centerX = 0x64;
@@ -138,7 +138,7 @@ void tickDigiconvert(void) {
 
             window0Done = isWindowSlideDone(digiconvert->windows[0]);
             window1Done = isWindowSlideDone(digiconvert->windows[1]);
-            presetDone  = func_0204c634(0);
+            presetDone  = advanceTextListPreset(0);
             if (digiconvert->order->unkA > -0x60) {
                 digiconvert->order->unkA -= 4;
                 digiconvert->order->angle -= 4;
@@ -157,8 +157,8 @@ void tickDigiconvert(void) {
         case 0x4:
             createDigiconvertScrollBar(digiconvert);
             createDigiconvertArrows(digiconvert);
-            func_0205e660(digiconvert);
-            func_0205f364(digiconvert);
+            createConvertListButtons(digiconvert);
+            createConvertDial(digiconvert);
             setMainSpriteAnim(digiconvert->unk88, 1, 1);
             clearMainSpriteFlags(digiconvert->unk8C, 0x10);
             createBackButton((s16 *) &digiconvert->state, 0x2332, 0x10, 0xA8, 0x30, 0x10, 2);
@@ -167,7 +167,7 @@ void tickDigiconvert(void) {
         case 0xA: {
             struct DialTask *dial;
 
-            dial = func_02043558(digiconvert->unk40);
+            dial = getDial(digiconvert->unk40);
             if (getPadPressed() & 0x200) {
                 digiconvert->unk34->unk8 = 1;
             } else if (getPadPressed() & 0x100) {
@@ -178,7 +178,7 @@ void tickDigiconvert(void) {
                     if (getTouchHeld() != 0) {
                         digiconvert->unk34->unk8 = 0;
                     } else {
-                        func_020433f4(digiconvert->unk40, 4);
+                        turnDial(digiconvert->unk40, 4);
                         if (getDialAngle(digiconvert->unk40) % dial->step == 0) {
                             digiconvert->unk34->unk8 = 0;
                             dial->unk1F              = 1;
@@ -189,7 +189,7 @@ void tickDigiconvert(void) {
                     if (getTouchHeld() != 0) {
                         digiconvert->unk34->unk8 = 0;
                     } else {
-                        func_020433f4(digiconvert->unk40, -4);
+                        turnDial(digiconvert->unk40, -4);
                         if (getDialAngle(digiconvert->unk40) % dial->step == 0) {
                             digiconvert->unk34->unk8 = 0;
                             dial->unk1F              = 1;
@@ -210,19 +210,19 @@ void tickDigiconvert(void) {
                 makeScanTexts(digiconvert->work->scanTexts, digiconvert->work->list, digiconvert->scroll->top);
                 redrawTextList(digiconvert->scanList);
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
             }
-            func_02060364(digiconvert);
+            updateDialListOrder(digiconvert);
             break;
         }
         case 0x2332:
             freeDigiconvertLists(digiconvert);
-            func_0205ee24();
+            hideConvertStatus();
             freeDigiconvertScrollBar(digiconvert);
             freeDigiconvertArrows(digiconvert);
-            func_0205e638(digiconvert);
-            func_0205f348(digiconvert);
+            closeDigiconvertButtons(digiconvert);
+            freeConvertDial(digiconvert);
             fadeOutMainPalette(0, 0x100, 0, 0, 4);
             fadeOutMainPalette(0x100, 0x7FD, 0, 0, 4);
             fadeOutMainPalette(0x900, 0x100, 0, 0, 4);
@@ -243,8 +243,8 @@ void tickDigiconvert(void) {
             closeBackButton();
             freeDigiconvertScrollBar(digiconvert);
             freeDigiconvertArrows(digiconvert);
-            func_0205e638(digiconvert);
-            func_0205f348(digiconvert);
+            closeDigiconvertButtons(digiconvert);
+            freeConvertDial(digiconvert);
             params.window = digiconvert->windows[1];
             params.x      = 0x20;
             params.y      = 1;
@@ -267,7 +267,7 @@ void tickDigiconvert(void) {
             }
             freeDigiconvertLists(digiconvert);
             if (getGameFlag(0x384) == 0) {
-                record = func_020a0470(digiconvert->species);
+                record = getSpeciesRecord(digiconvert->species);
                 if (record != NULL && record->count2 < 100) {
                     playSound(4);
                     digiconvert->state = 0x1784;
@@ -285,7 +285,7 @@ void tickDigiconvert(void) {
             break;
         }
         case 0x139C:
-            digiconvert->windows[2] = func_0205f51c(0x20, 6);
+            digiconvert->windows[2] = openConvertMessageWindow(0x20, 6);
             showBefriendLimitMessage(digiconvert);
             digiconvert->state++;
             break;
@@ -332,7 +332,7 @@ void tickDigiconvert(void) {
             digiconvert->state = 0x1E;
             break;
         case 0x1784:
-            digiconvert->windows[2] = func_0205f51c(0x20, 6);
+            digiconvert->windows[2] = openConvertMessageWindow(0x20, 6);
             showScanTooLowMessage(digiconvert);
             digiconvert->state++;
             break;
@@ -379,8 +379,8 @@ void tickDigiconvert(void) {
             digiconvert->state = 0x1E;
             break;
         case 0x14:
-            digiconvert->windows[2] = func_0205f51c(0x20, 6);
-            digiconvert->windows[3] = func_0205f4b0(0x20, 0xE);
+            digiconvert->windows[2] = openConvertMessageWindow(0x20, 6);
+            digiconvert->windows[3] = openConvertPromptWindow(0x20, 0xE);
             showDigiconvertPrompt(digiconvert);
             digiconvert->state++;
             break;
@@ -488,7 +488,7 @@ void tickDigiconvert(void) {
                 closeWindow(digiconvert->windows[3]);
                 digiconvert->windows[3] = 0xFF;
             }
-            digiconvert->windows[1] = func_0205f588(0x20, 1);
+            digiconvert->windows[1] = openConvertListWindow(0x20, 1);
             createDigiconvertLists(digiconvert);
             digiconvert->state++;
             break;
@@ -511,8 +511,8 @@ void tickDigiconvert(void) {
         case 0x21:
             createDigiconvertScrollBar(digiconvert);
             createDigiconvertArrows(digiconvert);
-            func_0205e660(digiconvert);
-            func_0205f364(digiconvert);
+            createConvertListButtons(digiconvert);
+            createConvertDial(digiconvert);
             createBackButton((s16 *) &digiconvert->state, 0x2332, 0x10, 0xA8, 0x30, 0x10, 2);
             digiconvert->state = 0xA;
             break;
@@ -538,7 +538,7 @@ void tickDigiconvert(void) {
                 closeWindow(digiconvert->windows[3]);
                 digiconvert->windows[3] = 0xFF;
             }
-            func_0205ee24();
+            hideConvertStatus();
             unloadDigiconvert(digiconvert);
             digiconvert->state++;
             return;
@@ -567,7 +567,7 @@ void tickDigiconvert(void) {
         case 0x6A:
             closeDebugPrint();
             stopDebugPrint();
-            func_020a3454(8);
+            setupDisplayModeScreens(8);
             digiconvert->state = 0x190;
             return;
         case 0x190:
@@ -605,13 +605,13 @@ void tickDigiconvert(void) {
     setMainBg3Center(digiconvert->order->centerX, digiconvert->order->centerY);
     rotateMainBg3((u8) angle);
     digiconvert->order->angle = angle;
-    func_0205d7d4(digiconvert);
-    func_0205fe00(digiconvert);
+    updateConvertPreview(digiconvert);
+    layoutDialPreviewSprites(digiconvert);
 }
 
 /* Picks the order of lists the dial shows: updates the list, its names and
  * scan texts, and the species picked. */
-void func_02060364(struct Digiconvert *digiconvert) {
+void updateDialListOrder(struct Digiconvert *digiconvert) {
     struct DigiconvertWork *work;
     s32 value;
 
@@ -624,50 +624,50 @@ void func_02060364(struct Digiconvert *digiconvert) {
         case 1:
             work       = digiconvert->work;
             work->list = work->lists[0];
-            func_0204bfd8(digiconvert->nameList, (s32) digiconvert->work->list);
+            setTextListRowData(digiconvert->nameList, (s32) digiconvert->work->list);
             makeScanTexts(digiconvert->work->scanTexts, digiconvert->work->list, digiconvert->scroll->top);
             redrawTextList(digiconvert->scanList);
             digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-            func_0205d8f0();
-            func_0205ee44(digiconvert);
+            markConvertPreviewChanged();
+            updateConvertPreviewStatus(digiconvert);
             break;
         case 4:
             work       = digiconvert->work;
             work->list = work->lists[1];
-            func_0204bfd8(digiconvert->nameList, (s32) digiconvert->work->list);
+            setTextListRowData(digiconvert->nameList, (s32) digiconvert->work->list);
             makeScanTexts(digiconvert->work->scanTexts, digiconvert->work->list, digiconvert->scroll->top);
             redrawTextList(digiconvert->scanList);
             digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-            func_0205d8f0();
-            func_0205ee44(digiconvert);
+            markConvertPreviewChanged();
+            updateConvertPreviewStatus(digiconvert);
             break;
         case 3:
             work       = digiconvert->work;
             work->list = work->lists[2];
-            func_0204bfd8(digiconvert->nameList, (s32) digiconvert->work->list);
+            setTextListRowData(digiconvert->nameList, (s32) digiconvert->work->list);
             makeScanTexts(digiconvert->work->scanTexts, digiconvert->work->list, digiconvert->scroll->top);
             redrawTextList(digiconvert->scanList);
             digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-            func_0205d8f0();
-            func_0205ee44(digiconvert);
+            markConvertPreviewChanged();
+            updateConvertPreviewStatus(digiconvert);
             break;
         case 2:
             work       = digiconvert->work;
             work->list = work->lists[3];
-            func_0204bfd8(digiconvert->nameList, (s32) digiconvert->work->list);
+            setTextListRowData(digiconvert->nameList, (s32) digiconvert->work->list);
             makeScanTexts(digiconvert->work->scanTexts, digiconvert->work->list, digiconvert->scroll->top);
             redrawTextList(digiconvert->scanList);
             digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-            func_0205d8f0();
-            func_0205ee44(digiconvert);
+            markConvertPreviewChanged();
+            updateConvertPreviewStatus(digiconvert);
             break;
         case 0:
             work       = digiconvert->work;
             work->list = work->lists[4];
-            func_0204bfd8(digiconvert->nameList, (s32) digiconvert->work->list);
+            setTextListRowData(digiconvert->nameList, (s32) digiconvert->work->list);
             digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-            func_0205d8f0();
-            func_0205ee44(digiconvert);
+            markConvertPreviewChanged();
+            updateConvertPreviewStatus(digiconvert);
             break;
     }
 }
@@ -675,7 +675,7 @@ void func_02060364(struct Digiconvert *digiconvert) {
 /* Lays out the four preview sprites around the dial: each at its angle's
  * place on the circle, scaled down away from its angle's centre with BG
  * priority 2. */
-void func_0205fe00(struct Digiconvert *digiconvert) {
+void layoutDialPreviewSprites(struct Digiconvert *digiconvert) {
     s16 angle;
     s16 scaleAngle;
     s16 x;
@@ -706,7 +706,7 @@ void func_0205fe00(struct Digiconvert *digiconvert) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(digiconvert->previewSprites[0], scaleX, scaleY);
+    setMainSpriteScale(digiconvert->previewSprites[0], scaleX, scaleY);
     setMainSpriteBgPriority(digiconvert->previewSprites[1], 2);
     angle -= 0x40;
     if (angle < 0) {
@@ -730,7 +730,7 @@ void func_0205fe00(struct Digiconvert *digiconvert) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(digiconvert->previewSprites[1], scaleX, scaleY);
+    setMainSpriteScale(digiconvert->previewSprites[1], scaleX, scaleY);
     setMainSpriteBgPriority(digiconvert->previewSprites[2], 2);
     angle -= 0x40;
     if (angle < 0) {
@@ -754,7 +754,7 @@ void func_0205fe00(struct Digiconvert *digiconvert) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(digiconvert->previewSprites[2], scaleX, scaleY);
+    setMainSpriteScale(digiconvert->previewSprites[2], scaleX, scaleY);
     setMainSpriteBgPriority(digiconvert->previewSprites[3], 2);
     angle -= 0x40;
     if (angle < 0) {
@@ -778,22 +778,22 @@ void func_0205fe00(struct Digiconvert *digiconvert) {
     } else {
         scaleX.value = scaleY.value = 0x8000;
     }
-    func_0203f7d8(digiconvert->previewSprites[3], scaleX, scaleY);
+    setMainSpriteScale(digiconvert->previewSprites[3], scaleX, scaleY);
 }
 
 /* Loads the screen's backgrounds: m_bg02 twice and m_kaiten. */
 void loadDigiconvertBgs(struct Digiconvert *digiconvert) {
     const char **files;
 
-    files                                  = func_0204871c(0xF);
+    files                                  = getBgGraphicsFiles(0xF);
     digiconvert->work->bg02[1].paletteFile = loadPaletteFile(&digiconvert->work->bg02[1].palette, files[0]);
     digiconvert->work->bg02[1].charFile    = loadCharFile(&digiconvert->work->bg02[1].chars, files[1]);
     digiconvert->work->bg02[1].screenFile  = loadScreenFile(&digiconvert->work->bg02[1].screen, files[2]);
-    files                                  = func_0204871c(0xF);
+    files                                  = getBgGraphicsFiles(0xF);
     digiconvert->work->bg02[0].paletteFile = loadPaletteFile(&digiconvert->work->bg02[0].palette, files[0]);
     digiconvert->work->bg02[0].charFile    = loadCharFile(&digiconvert->work->bg02[0].chars, files[1]);
     digiconvert->work->bg02[0].screenFile  = loadScreenFile(&digiconvert->work->bg02[0].screen, files[2]);
-    files                                  = func_0204871c(0xE);
+    files                                  = getBgGraphicsFiles(0xE);
     digiconvert->work->kaiten.paletteFile  = loadPaletteFile(&digiconvert->work->kaiten.palette, files[0]);
     digiconvert->work->kaiten.charFile     = loadCharFile(&digiconvert->work->kaiten.chars, files[1]);
     digiconvert->work->kaiten.screenFile   = loadScreenFile(&digiconvert->work->kaiten.screen, files[2]);
@@ -855,7 +855,7 @@ void freeDigiconvertBgs(struct Digiconvert *digiconvert) {
 
 /* Clears the main screen's BG2 and copies the Digiconvert screen's
  * backgrounds, characters, palettes and screens to VRAM. */
-void func_0205f7b0(struct Digiconvert *digiconvert) {
+void uploadDigiconvertBackgrounds(struct Digiconvert *digiconvert) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -885,7 +885,7 @@ void func_0205f7b0(struct Digiconvert *digiconvert) {
     palette = digiconvert->work->bg02[0].palette;
     size    = getPaletteSize((s32) digiconvert->work->bg02[0].paletteFile, palette);
     loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    digiconvert->unkA0 = func_02083e78(2, 0xE, 6, 1, 10000);
+    digiconvert->unkA0 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData         = digiconvert->work->bg02[0].screen;
     screen.bg          = 0;
     screen.unk2        = 0;
@@ -909,7 +909,7 @@ void func_0205f7b0(struct Digiconvert *digiconvert) {
     palette = digiconvert->work->bg02[1].palette;
     size    = getPaletteSize((s32) digiconvert->work->bg02[1].paletteFile, palette);
     loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    digiconvert->unkA4 = func_02083ea8(2, 0xE, 6, 1, 10000);
+    digiconvert->unkA4 = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData         = digiconvert->work->bg02[1].screen;
     screen.bg          = 0;
     screen.unk2        = 0;
@@ -977,13 +977,13 @@ void clearDigiconvertScreens(void) {
 }
 
 /* Loads the window frame and m_listbg00 (bg file 0xD). */
-void func_0205f6cc(void) {
+void loadDigiconvertBackground(void) {
     loadSubWindowFrameInSlot(1, 2);
-    func_020aa2c0(func_0204871c(0xD), 0, -1, 2);
+    loadMainGfxFileOnCurrentBg(getBgGraphicsFiles(0xD), 0, -1, 2);
 }
 
 /* Unloads the window frame and m_listbg00. */
-void func_0205f6b0(void) {
+void freeDigiconvertBackground(void) {
     unloadSubWindowFrame();
-    func_020a9610(0);
+    releaseFontSlot(0);
 }

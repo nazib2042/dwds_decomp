@@ -7,13 +7,13 @@
 #include "link/exchange.h"
 #include "types.h"
 
-void func_02064e84(struct Exchange *exchange, s32 unk);
-void func_02065220(struct Exchange *exchange, s32 unk);
-void func_02065bac(struct Exchange *exchange, s32 unk);
-void func_020661c4(struct Exchange *exchange, s32 unk);
-void func_02066794(struct Exchange *exchange, s32 unk);
-void func_02066d94(struct Exchange *exchange, s32 unk);
-void func_020670bc(struct Exchange *exchange, s32 unk);
-void func_020674bc(struct Exchange *exchange, s32 unk);
+void stepFinalTradeExchange(struct Exchange *exchange, s32 unk);
+void stepSaveAndEndExchange(struct Exchange *exchange, s32 unk);
+void stepThirdTransfer(struct Exchange *exchange, s32 unk);
+void stepSecondTransfer(struct Exchange *exchange, s32 unk);
+void stepFirstTransfer(struct Exchange *exchange, s32 unk);
+void stepTrainingSelection(struct Exchange *exchange, s32 unk);
+void stepSecondTradeSelection(struct Exchange *exchange, s32 unk);
+void stepTradeSelection(struct Exchange *exchange, s32 unk);
 
 #endif /* LINK_EXCHANGE_FLOW_H */

@@ -43,11 +43,11 @@ void sleepScriptThread(u8 thread, s16 frames) {
     }
 }
 
-/* Starts func_02094ec4's fade from level 0 down to -16. */
-void func_02095044(void) {
+/* Starts runSubMapFadeTask's fade from level 0 down to -16. */
+void startSubMapFadeOut(void) {
     struct MapFadeTask *task;
 
-    task              = createTask(func_02094ec4, 0xF000);
+    task              = createTask(runSubMapFadeTask, 0xF000);
     task->state       = 0;
     task->wait        = 0;
     task->step        = -4;
@@ -56,28 +56,28 @@ void func_02095044(void) {
     task->thread      = 0xFF;
 }
 
-/* Shifts three palette ranges (func_020846bc) by level, a step every frame,
+/* Shifts three palette ranges (shiftMainPalette) by level, a step every frame,
  * until it reaches its target, then wakes its thread. */
-void func_02094f84(void) {
+void runMainMapFadeTask(void) {
     struct MapFadeTask *task = (struct MapFadeTask *) getCurrentTask();
 
     switch (task->state) {
         case 0:
-            func_ov000_021fbec0();
+            stopMainMapScrollEffects();
             task->state = 0x12C;
             return;
         case 0x12C:
             task->level = task->level + task->step;
-            func_020846bc(0, 0x90, task->level);
-            func_020846bc(0x900, 0x100, task->level);
-            func_020846bc(0xA00, 0x800, task->level);
+            shiftMainPalette(0, 0x90, task->level);
+            shiftMainPalette(0x900, 0x100, task->level);
+            shiftMainPalette(0xA00, 0x800, task->level);
             markMainPalettesDirty();
             if (task->level == task->targetLevel) {
                 task->state = 0x2710;
             }
             return;
         case 0x2710:
-            func_ov000_021fc028();
+            startMainMapScrollEffects();
             if (task->thread != 0xFF) {
                 wakeScriptThread(task->thread);
             }
@@ -86,27 +86,27 @@ void func_02094f84(void) {
     }
 }
 
-/* The same with func_020845e4, the other screen's version of func_020846bc. */
-void func_02094ec4(void) {
+/* The same with shiftSubPalette, the other screen's version of shiftMainPalette. */
+void runSubMapFadeTask(void) {
     struct MapFadeTask *task = (struct MapFadeTask *) getCurrentTask();
 
     switch (task->state) {
         case 0:
-            func_ov000_021fbe88();
+            stopSubMapScrollEffects();
             task->state = 0x12C;
             return;
         case 0x12C:
             task->level = task->level + task->step;
-            func_020845e4(0, 0x90, task->level);
-            func_020845e4(0x900, 0x100, task->level);
-            func_020845e4(0xA00, 0x800, task->level);
+            shiftSubPalette(0, 0x90, task->level);
+            shiftSubPalette(0x900, 0x100, task->level);
+            shiftSubPalette(0xA00, 0x800, task->level);
             markSubPalettesDirty();
             if (task->level == task->targetLevel) {
                 task->state = 0x2710;
             }
             return;
         case 0x2710:
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             if (task->thread != 0xFF) {
                 wakeScriptThread(task->thread);
             }
@@ -115,9 +115,9 @@ void func_02094ec4(void) {
     }
 }
 
-/* Starts func_02094ec4's fade from level -16 back up to 0. */
-void func_02094e74(void) {
-    struct MapFadeTask *task = createTask(func_02094ec4, 0xF000);
+/* Starts runSubMapFadeTask's fade from level -16 back up to 0. */
+void startSubMapFadeIn(void) {
+    struct MapFadeTask *task = createTask(runSubMapFadeTask, 0xF000);
 
     task->state       = 0;
     task->wait        = 0;
@@ -128,7 +128,7 @@ void func_02094e74(void) {
 }
 
 /* Returns whether any of the main screen's palette fades is still going. */
-s32 func_02094e64(void) {
+s32 isMainPaletteFadeRunning(void) {
     return isMainPaletteEffectRunning(-1);
 }
 
@@ -143,7 +143,7 @@ void wakeScriptThread(u8 thread) {
 }
 
 /* Sets a script thread's local variable index to value. */
-void func_02094e14(s32 thread, s32 index, s16 value) {
+void setScriptThreadVar(s32 thread, s32 index, s16 value) {
     getScriptThread(thread)->vars[index] = value;
 }
 
@@ -166,7 +166,7 @@ s32 cmdJumpAheadAndWait(struct ScriptThread *thread) {
 
 /* Command 0xC0: jumps ahead and waits for the next frame if a local variable
  * holds a value. */
-s32 func_02094d64(struct ScriptThread *thread) {
+s32 cmdJumpAheadIfVarEqualsAndWait(struct ScriptThread *thread) {
     s32 index = resolveOperand(thread, thread->pc[1]);
     s32 value = resolveOperand(thread, thread->pc[2]);
 
@@ -256,7 +256,7 @@ s32 cmdRandom(struct ScriptThread *thread) {
 
 /* Command 0x145: draws a random number below the first operand into the local
  * variable of the second. */
-s32 func_02094b7c(struct ScriptThread *thread) {
+s32 cmdRandomRangeToVar(struct ScriptThread *thread) {
     s16 range;
     s16 index;
 
@@ -310,7 +310,7 @@ s32 cmdJumpUnlessFlagIs(struct ScriptThread *thread) {
 
 /* Command: tests a local flag and jumps ahead unless it has the operand's
  * state. */
-s32 func_02094a28(struct ScriptThread *thread) {
+s32 cmdJumpUnlessLocalFlag(struct ScriptThread *thread) {
     s32 bit = testBit(resolveOperand(thread, (s16) thread->pc[1]), thread->localFlags);
 
     if (bit == thread->pc[2]) {
@@ -349,7 +349,7 @@ s32 cmdPlaySound(struct ScriptThread *thread) {
 }
 
 /* Command: increments the local variable of the operand. */
-s32 func_0209498c(struct ScriptThread *thread) {
+s32 cmdIncrementVar(struct ScriptThread *thread) {
     s16 index;
 
     index = readOperand(thread);
@@ -358,7 +358,7 @@ s32 func_0209498c(struct ScriptThread *thread) {
 }
 
 /* Command: adds the second operand to the local variable of the first. */
-s32 func_02094950(struct ScriptThread *thread) {
+s32 cmdAddToVar(struct ScriptThread *thread) {
     s16 index;
     s16 value;
 
@@ -369,7 +369,7 @@ s32 func_02094950(struct ScriptThread *thread) {
 }
 
 /* Command: negates the local variable of the operand. */
-s32 func_0209492c(struct ScriptThread *thread) {
+s32 cmdNegateVar(struct ScriptThread *thread) {
     s16 index;
 
     index               = readOperand(thread);
@@ -378,7 +378,7 @@ s32 func_0209492c(struct ScriptThread *thread) {
 }
 
 /* Command: subtracts the second operand from the local variable of the first. */
-s32 func_020948f4(struct ScriptThread *thread) {
+s32 cmdSubtractVar(struct ScriptThread *thread) {
     s16 index;
     s16 value;
 

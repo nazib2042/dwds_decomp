@@ -29,7 +29,7 @@
 #include "title/title_menu.h"
 
 /* Sets the sub screen's BG3 control and mode for subBg3Setup's three setups. */
-void func_ov002_0224bca8(void) {
+void applySubBg3Setup(void) {
     if (BATTLE->subBg3Setup == 0) {
         GXS_SetGraphicsMode(0);
         REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x4);
@@ -69,7 +69,7 @@ void applyBattleSubBlendOff(void) {
 
 /* Fills each of the five slots' adjacent abilities from the units before and
  * after it in units, when they are present and alive. */
-void func_ov002_0224ba58(s8 *units) {
+void updateAdjacentAbilities(s8 *units) {
     struct BattleStats *stats;
     struct SpeciesData *species;
     s8 *slot;
@@ -105,7 +105,7 @@ void func_ov002_0224ba58(s8 *units) {
 
 /* Clears the third part of each stat of the side's units, then adds the
  * adjacent slots' ability values to the matching stat of each unit. */
-void func_ov002_0224b8e8(s32 side) {
+void applyAdjacentAbilityBonuses(s32 side) {
     struct BattleUnit *unit;
     struct BattleStats *stats;
     s32 unitIndex;
@@ -145,7 +145,7 @@ void func_ov002_0224b8e8(s32 side) {
 
 /* Finds the units of one side in the first three slots of its order and
  * places each in the result slot of its mode bit in unk01, -1 for none. */
-void func_ov002_0224b83c(s32 side, s8 *units) {
+void fillUnitsByModeBit(s32 side, s8 *units) {
     struct BattleUnit *unit;
     s32 unitIndex;
     s32 i;
@@ -171,86 +171,86 @@ void func_ov002_0224b83c(s32 side, s8 *units) {
 }
 
 /* Updates the sprite slots. */
-void func_ov002_0224b830(void) {
+void updateBattleSpriteSlots(void) {
     updateSpriteSlots();
 }
 
 /* Sets up the sprite slots. */
-void func_ov002_0224b824(void) {
+void initBattleSpriteSlots(void) {
     initSpriteSlots();
 }
 
 /* Updates the unit panels. */
-void func_ov002_0224b818(void) {
+void updateBattleUnitPanels(void) {
     updateUnitPanels();
 }
 
 /* Sets up the unit panels. */
-void func_ov002_0224b80c(void) {
+void initBattleUnitPanels(void) {
     initUnitPanels();
 }
 
 /* Frees the unit panels' texts. */
-void func_ov002_0224b800(void) {
+void freeBattleUnitPanelTexts(void) {
     freeUnitPanelTexts();
 }
 
-/* Hands a unit's panel to func_0207debc. */
-void func_ov002_0224b7f4(s8 unit) {
-    func_0207debc(unit);
+/* Hands a unit's panel to bindUnitPanel. */
+void attachUnitPanel(s8 unit) {
+    bindUnitPanel(unit);
 }
 
 /* Shows a unit's panel at (x, y). */
-void func_ov002_0224b7e8(s8 unit, s16 x, s16 y) {
-    func_0207d990(unit, x, y);
+void showUnitPanel(s8 unit, s16 x, s16 y) {
+    showUnitPanelAt(unit, x, y);
 }
 
 /* Takes a unit's panel off the screen. */
-void func_ov002_0224b7dc(s8 unit) {
-    func_0207d920(unit);
+void takeUnitPanelOff(s8 unit) {
+    hideUnitPanel(unit);
 }
 
 /* Moves a unit's panel to (x, y). */
-void func_ov002_0224b7d0(s8 unit, s16 x, s16 y) {
-    func_0207d638(unit, x, y);
+void moveUnitPanelTo(s8 unit, s16 x, s16 y) {
+    layoutUnitPanelAt(unit, x, y);
 }
 
 /* Sets the priority of a unit's panel's sprites. */
-void func_ov002_0224b7c4(s8 unit, s32 priority) {
-    func_0207d524(unit, priority);
+void setUnitPanelPriority(s8 unit, s32 priority) {
+    applyUnitPanelPriority(unit, priority);
 }
 
 /* Sets up a unit's panel for the Digimon id, with its maximum HP and MP. */
-void func_ov002_0224b7b8(s8 unit, s32 id, s16 maxHp, s16 maxMp) {
-    func_0207d404(unit, id, maxHp, maxMp);
+void setupUnitPanelStatus(s8 unit, s32 id, s16 maxHp, s16 maxMp) {
+    initUnitPanelStatus(unit, id, maxHp, maxMp);
 }
 
 /* Sets up the battle's screens: the map and its scroll, the battle characters,
  * BG effects, list sprites and move scripts, the backgrounds and the map's
  * scroll limits. */
 void initBattleScreens(void) {
-    func_ov002_0222c318();
+    startBattleMapScroll();
     clearBattleChrState();
     initMainBattleChrs(0);
     initSubBattleChrs(0x280);
-    loadBattleMap(func_02080eb4(), 0x87, 0x3C);
+    loadBattleMap(getBattleBgId(), 0x87, 0x3C);
     initBgEffects();
     clearListSprites();
     initMoveScripts();
     initTextLists();
     stopDebugPrint();
     G2S_SetBG0Control(1, 0, 6, 6, 0);
-    func_020a9c40(2, 1, 0xA);
-    func_020a9c40(1, 2, 0x10);
-    func_020a9c40(4, 3, 0x10);
-    func_020a9c40(5, 4, 0x10);
-    func_020a9ae0(2, 5, 0xC);
-    func_020a9ae0(1, 6, 0xE);
-    func_020a9ae0(4, 7, 0xE);
-    func_020a9ae0(5, 8, 0xE);
-    func_020a9ae0(1, 9, 0x10);
-    func_020a9ae0(4, 0xA, 0x10);
-    func_020a9ae0(5, 0xB, 0x10);
+    loadMainFontEntry(2, 1, 0xA);
+    loadMainFontEntry(1, 2, 0x10);
+    loadMainFontEntry(4, 3, 0x10);
+    loadMainFontEntry(5, 4, 0x10);
+    loadSubFontEntry(2, 5, 0xC);
+    loadSubFontEntry(1, 6, 0xE);
+    loadSubFontEntry(4, 7, 0xE);
+    loadSubFontEntry(5, 8, 0xE);
+    loadSubFontEntry(1, 9, 0x10);
+    loadSubFontEntry(4, 0xA, 0x10);
+    loadSubFontEntry(5, 0xB, 0x10);
     /* The map's size in pixels less the screen's. */
     BATTLE->maxScrollX = BATTLE_MAP_SCROLL.width[0] * 8 - 256;
     BATTLE->maxScrollY = BATTLE_MAP_SCROLL.height[0] * 8 - 192;
@@ -263,7 +263,7 @@ void loadBattleBgs(void) {
     struct BattleBg *bg;
     s32 size;
 
-    func_020aa340(1, 1);
+    setMainWindowBackgrounds(1, 1);
     loadBattleBgGraphics(1, &BATTLE->unk088C.gfx);
     loadBattleBgGraphics(0x63, &BATTLE->unk0AA8.gfx);
     loadBattleBgGraphics(0, &BATTLE->unk0CC4.gfx);
@@ -278,9 +278,9 @@ void loadBattleBgs(void) {
     loadMainPalette(0xF0, (u16) (size >> 1), (s32) bg->gfx.palette->pRawData);
     setMainBgOffset(1, 0, 0);
     setMainBgPriorities(2, 0, 1, 3);
-    func_ov002_02249a2c();
-    func_ov002_022474e0();
-    func_ov002_02245f60();
+    setupBattleSubBgs();
+    initDisplayedUnitPanels();
+    initBattlePanels();
 }
 
 /* The overlay 2 data object sections, in mwccarm's section order. */

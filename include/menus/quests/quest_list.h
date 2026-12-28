@@ -8,11 +8,11 @@
 struct ButtonGroup;
 
 void runQuestList(void);
-void func_0207a680(s16 touched, s16 cursor, struct ButtonGroup *group);
-void func_0207a574(s8 *order, s8 mode);
-void func_0207a2fc(u8 windowId, s16 index, s8 *quests);
-void func_0207a2c0(void);
-s32 func_0207a278(void);
+void handleQuestListButtons(s16 touched, s16 cursor, struct ButtonGroup *group);
+void buildQuestOrder(s8 *order, s8 mode);
+void drawQuestListRows(u8 windowId, s16 index, s8 *quests);
+void resumeQuestList(void);
+s32 isQuestListInteractive(void);
 void closeQuestList(void);
 void openQuestWindow(s16 quest, u8 unk20, u8 unk21);
 

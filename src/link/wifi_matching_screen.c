@@ -27,16 +27,16 @@
 #include "nitro/g2.h"
 #include "title/title_menu.h"
 
-/* The friend data func_020b51c4 returns, copied into the session's profile. */
+/* The friend data createWifiExchangeToken returns, copied into the session's profile. */
 struct FriendData {
     u8 bytes[12];
 };
 
 /* DWC_CheckHasProfile is a Wi-Fi library function without a header declaration. */
 s32 DWC_CheckHasProfile();
-void func_02077664(struct WifiMatching *matching);
-void func_02077b7c(struct WifiMatching *matching);
-void func_0207827c(struct WifiMatching *matching);
+void stepWifiMatchingMessageAndSave(struct WifiMatching *matching);
+void stepWifiMatchingSetupAndError(struct WifiMatching *matching);
+void stepWifiMatchingConfirmation(struct WifiMatching *matching);
 
 /* The Wi-Fi matching session's task: steps its backgrounds, fonts, Wi-Fi
  * setup and its sub-state machines, and ends the task at the end. */
@@ -44,7 +44,7 @@ void runWifiMatching(void) {
     struct WifiMatching *matching;
 
     matching = (struct WifiMatching *) getCurrentTask();
-    func_020b551c();
+    tickLinkStateMachine();
     updateWifiLinkIcons();
     /* match depends on the empty cases 0x64, 0x65, 0x2365 and the
      * jump-table cases 0x2374-0x2377 and 0x2379-0x2381: they give the
@@ -59,15 +59,15 @@ void runWifiMatching(void) {
             setSubBgOffset(1, 0, 0);
             setSubBgOffset(2, 0, 0);
             setSubBgOffset(3, 0, 0);
-            func_020aa308(2, 1);
-            func_020aa340(2, 1);
+            setSubWindowBackgrounds(2, 1);
+            setMainWindowBackgrounds(2, 1);
             loadWifiMatchingFonts();
-            func_02042a6c(&matching->work->bgs[1], 0x72, 0, 0);
-            func_02042aa8(&matching->work->bgs[0], 0x72, 0, 0);
-            matching->unk3C[0] = func_02083e78(1, 0xC, 6, 1, 0x2710);
-            matching->unk3C[1] = func_02083e78(0x11, 8, 6, 1, 0x2710);
-            matching->unk44[0] = func_02083ea8(1, 0xC, 6, 1, 0x2710);
-            matching->unk44[1] = func_02083ea8(0x11, 8, 6, 1, 0x2710);
+            loadSubBgGraphicsDefault(&matching->work->bgs[1], 0x72, 0, 0);
+            loadMainBgGraphicsDefault(&matching->work->bgs[0], 0x72, 0, 0);
+            matching->unk3C[0] = startSubPaletteFlash(1, 0xC, 6, 1, 0x2710);
+            matching->unk3C[1] = startSubPaletteFlash(0x11, 8, 6, 1, 0x2710);
+            matching->unk44[0] = startMainPaletteFlash(1, 0xC, 6, 1, 0x2710);
+            matching->unk44[1] = startMainPaletteFlash(0x11, 8, 6, 1, 0x2710);
             matching->unk28++;
             break;
         case 1:
@@ -75,60 +75,60 @@ void runWifiMatching(void) {
             matching->unk28 = 0x14;
             break;
         case 0x14:
-            func_0208786c();
-            func_020878d4();
-            func_0207827c(matching);
+            clearDisplayFlag4();
+            clearDisplayFlag2();
+            stepWifiMatchingConfirmation(matching);
             break;
         case 0x15:
-            func_0208786c();
-            func_020878d4();
+            clearDisplayFlag4();
+            clearDisplayFlag2();
             matching->unk28 = 0x28;
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 0x16:
-            func_0208786c();
-            func_020878d4();
+            clearDisplayFlag4();
+            clearDisplayFlag2();
             matching->unk28 = 0x2382;
-            func_02079330(2);
+            setWifiMatchingResult(2);
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 0x1D:
-            func_0208786c();
-            func_020878d4();
+            clearDisplayFlag4();
+            clearDisplayFlag2();
             matching->unk28 = 0x2382;
-            func_02079330(2);
+            setWifiMatchingResult(2);
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 0x28:
-            func_0208786c();
-            func_020878d4();
+            clearDisplayFlag4();
+            clearDisplayFlag2();
             openFarmMessage(0xC6, 1, 8, 0xA, 0xF, 4);
             matching->unk28++;
             break;
         case 0x29: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 matching->unk28 = 0x32;
-                func_020ac6f8();
+                closeMessageWindow();
                 return;
             } else if (answer == 1) {
                 matching->unk28 = 0x2382;
-                func_020ac6f8();
-                func_02079330(2);
+                closeMessageWindow();
+                setWifiMatchingResult(2);
                 return;
             }
             break;
         }
         case 0x32:
-            func_0208786c();
-            func_020878d4();
-            func_02077b7c(matching);
+            clearDisplayFlag4();
+            clearDisplayFlag2();
+            stepWifiMatchingSetupAndError(matching);
             break;
         case 0x33:
             matching->unk28 = 0x3C;
@@ -141,7 +141,7 @@ void runWifiMatching(void) {
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
-            func_02079330(2);
+            setWifiMatchingResult(2);
             break;
         case 0x35:
             matching->unk28 = 0x3C;
@@ -150,9 +150,9 @@ void runWifiMatching(void) {
             matching->unk32 = 0;
             break;
         case 0x3C:
-            func_0208786c();
-            func_020878d4();
-            func_02077664(matching);
+            clearDisplayFlag4();
+            clearDisplayFlag2();
+            stepWifiMatchingMessageAndSave(matching);
             break;
         case 0x3D:
             matching->unk28 = 0x46;
@@ -171,10 +171,10 @@ void runWifiMatching(void) {
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
-            func_02079330(3);
+            setWifiMatchingResult(3);
             break;
         case 0x46:
-            func_02076030(matching);
+            stepWifiMatchingMatchFlow(matching);
             break;
         case 0x47:
             matching->unk28 = 0x235A;
@@ -182,28 +182,28 @@ void runWifiMatching(void) {
             matching->wait  = 0;
             matching->unk32 = 0;
             matching->unk6F = 1;
-            func_02079330(1);
+            setWifiMatchingResult(1);
             break;
         case 0x48:
             matching->unk28 = 0x270F;
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
-            func_02079330(2);
+            setWifiMatchingResult(2);
             break;
         case 0x49:
             matching->unk28 = 0x3C;
             matching->state = 1;
             matching->wait  = 0;
             matching->unk32 = 0;
-            func_02079330(2);
+            setWifiMatchingResult(2);
             break;
         case 0x4F:
             matching->unk28 = 0x2328;
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
-            func_02079330(3);
+            setWifiMatchingResult(3);
             break;
         case 0x64:
         case 0x65:
@@ -216,15 +216,15 @@ void runWifiMatching(void) {
             matching->state = 0;
             matching->wait  = 0;
             matching->unk32 = 0;
-            func_02079330(3);
+            setWifiMatchingResult(3);
             break;
         case 0x2332:
             openFarmMessage(0xC3, 1, 8, 0xA, 0xF, 6);
-            func_020798f4(2, 0);
+            syncWifiSaveAndDispatch(2, 0);
             matching->unk28++;
             break;
         case 0x2333:
-            if (func_020b599c() != 0) {
+            if (readLinkState() != 0) {
                 return;
             }
             if (matching->unk38 == 0) {
@@ -237,7 +237,7 @@ void runWifiMatching(void) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             matching->unk28 = 0x235A;
             break;
         case 0x235A:
@@ -250,13 +250,13 @@ void runWifiMatching(void) {
                 return;
             }
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             matching->unk28++;
             matching->wait = 0;
             break;
         case 0x235C:
             if ((u32) (runSaveWriter() + 1) <= 1) {
-                func_020ac6f8();
+                closeMessageWindow();
                 matching->unk28 = 0x2364;
                 return;
             }
@@ -270,7 +270,7 @@ void runWifiMatching(void) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             matching->unk28++;
             break;
         case 0x235E:
@@ -287,7 +287,7 @@ void runWifiMatching(void) {
         case 0x2365:
             return;
         case 0x2382:
-            if (func_020b599c() != 0) {
+            if (readLinkState() != 0) {
                 return;
             }
             freeWifiMatching();
@@ -297,7 +297,7 @@ void runWifiMatching(void) {
             endTask(matching);
             break;
         case 0x270F:
-            if (func_020b599c() != 0) {
+            if (readLinkState() != 0) {
                 return;
             }
             if (matching->unk38 == 0) {
@@ -315,13 +315,13 @@ void runWifiMatching(void) {
                 return;
             }
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             matching->unk28++;
             matching->wait = 0;
             break;
         case 0x2370:
             if ((u32) (runSaveWriter() + 1) <= 1) {
-                func_020ac6f8();
+                closeMessageWindow();
                 matching->unk28 = 0x2378;
                 return;
             }
@@ -335,7 +335,7 @@ void runWifiMatching(void) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             matching->unk28++;
             break;
         case 0x2372:
@@ -379,7 +379,7 @@ void runWifiMatching(void) {
 }
 
 /* The Wi-Fi matching session's confirmation prompt state machine. */
-void func_0207827c(struct WifiMatching *matching) {
+void stepWifiMatchingConfirmation(struct WifiMatching *matching) {
     switch (matching->state) {
         case 0:
             openFarmMessage(0x94, 1, 8, 0xA, 0xF, 4);
@@ -388,7 +388,7 @@ void func_0207827c(struct WifiMatching *matching) {
             matching->unk32 = 0;
             break;
         case 1: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 matching->state = 0xA;
                 matching->wait  = 0;
@@ -398,19 +398,19 @@ void func_0207827c(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 matching->wait  = 0;
                 matching->unk32 = 0;
-                func_020ac6f8();
-                func_02079330(2);
+                closeMessageWindow();
+                setWifiMatchingResult(2);
             }
             break;
         }
         case 0xA:
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             matching->state++;
             break;
         case 0xB:
             if ((u32) (runSaveWriter() + 1) <= 1) {
-                func_020ac6f8();
+                closeMessageWindow();
                 matching->state = 0x2328;
                 break;
             }
@@ -424,7 +424,7 @@ void func_0207827c(struct WifiMatching *matching) {
             if ((getPadPressed() & 1) == 0 && getTouchPressed() == 0) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             matching->state++;
             break;
         case 0xD:
@@ -446,17 +446,17 @@ void func_0207827c(struct WifiMatching *matching) {
 }
 
 /* The Wi-Fi matching session's setup and error state machine. */
-void func_02077b7c(struct WifiMatching *matching) {
+void stepWifiMatchingSetupAndError(struct WifiMatching *matching) {
     switch (matching->state) {
         case 0:
             if (matching->wait++ > 0x78) {
-                func_020798f4(2, 0);
+                syncWifiSaveAndDispatch(2, 0);
                 matching->wait = 0;
             }
-            if (func_020b599c() != 0) {
+            if (readLinkState() != 0) {
                 break;
             }
-            func_020798f4(1, 0);
+            syncWifiSaveAndDispatch(1, 0);
             matching->state++;
             matching->wait = 0;
             break;
@@ -465,15 +465,15 @@ void func_02077b7c(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 0xA:
-            if (func_020b63d0() != 0) {
+            if (isWifiSetupStatusError() != 0) {
                 matching->state = 0x14;
                 break;
             }
-            MI_CpuCopy8(data_021db618, (void *) func_020b63ac(), sizeof(struct WifiData));
+            MI_CpuCopy8(data_021db618, (void *) getWifiUserDataAddress(), sizeof(struct WifiData));
             matching->state++;
             break;
         case 0xB:
-            switch (func_020b6308()) {
+            switch (checkWifiUserDataValidity()) {
                 case 2:
                     matching->state = 0x12C;
                     break;
@@ -498,11 +498,11 @@ void func_02077b7c(struct WifiMatching *matching) {
                 break;
             }
             matching->state = 0x270F;
-            func_020ac6f8();
+            closeMessageWindow();
             break;
         case 0x64: {
             struct WifiData *wifi                                = (struct WifiData *) data_021db618;
-            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
+            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) createWifiExchangeToken(wifi);
             *(s64 *) matching->profile->unk28                    = DWC_CreateFriendKey(wifi);
             matching->unk28++;
             break;
@@ -513,13 +513,13 @@ void func_02077b7c(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0xC9: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 matching->state = 0x1F4;
-                func_020ac6f8();
+                closeMessageWindow();
             } else if (answer == 1) {
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         }
@@ -529,19 +529,19 @@ void func_02077b7c(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0xD3: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 matching->state++;
-                func_020ac6f8();
+                closeMessageWindow();
             } else if (answer == 1) {
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         }
         case 0xD4: {
             struct WifiData *wifi                                = (struct WifiData *) data_021db618;
-            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
+            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) createWifiExchangeToken(wifi);
             *(s64 *) matching->profile->unk28                    = DWC_CreateFriendKey(wifi);
             matching->unk28 += 3;
             break;
@@ -556,20 +556,20 @@ void func_02077b7c(struct WifiMatching *matching) {
                 break;
             }
             matching->state++;
-            func_020ac6f8();
+            closeMessageWindow();
             break;
         case 0x12E:
             openFarmMessage(0xB4, 1, 8, 0xA, 0xF, 0x804);
             matching->state++;
             break;
         case 0x12F: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 matching->state++;
-                func_020ac6f8();
+                closeMessageWindow();
             } else if (answer == 1) {
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         }
@@ -578,7 +578,7 @@ void func_02077b7c(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0x131: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 s32 i;
                 /* match depends on the do-while loop: with the file's
@@ -586,15 +586,15 @@ void func_02077b7c(struct WifiMatching *matching) {
                 i = 0;
                 do {
                     deleteFriend((struct WifiData *) data_021db618, 0);
-                    func_02072718(0);
+                    removeFriendRosterRow(0);
                     i++;
                 } while (i < WIFI_FRIEND_COUNT);
-                MI_CpuCopy8(data_021db618, (void *) func_020b63ac(), sizeof(struct WifiData));
+                MI_CpuCopy8(data_021db618, (void *) getWifiUserDataAddress(), sizeof(struct WifiData));
                 matching->state = 0x1F4;
-                func_020ac6f8();
+                closeMessageWindow();
             } else if (answer == 1) {
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         }
@@ -612,57 +612,57 @@ void func_02077b7c(struct WifiMatching *matching) {
             break;
         case 0x1F5: {
             struct WifiData *wifi                                = (struct WifiData *) data_021db618;
-            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
+            *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) createWifiExchangeToken(wifi);
             *(s64 *) matching->profile->unk28                    = DWC_CreateFriendKey(wifi);
             matching->unk28++;
             break;
         }
         case 0x270F:
-            func_020798f4(2, 0);
+            syncWifiSaveAndDispatch(2, 0);
             matching->unk28 += 2;
             break;
     }
 }
 
 /* The Wi-Fi matching session's message and save state machine. */
-void func_02077664(struct WifiMatching *matching) {
+void stepWifiMatchingMessageAndSave(struct WifiMatching *matching) {
     switch (matching->state) {
         case 0:
             openFarmMessage(0xC5, 1, 8, 0xA, 0xF, 0x806);
             matching->state++;
             break;
         case 1:
-            if (matching->unk32++ > 0x1C20 || func_020b599c() == 1) {
+            if (matching->unk32++ > 0x1C20 || readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
                 break;
             }
-            if (func_020b599c() != 0xA) {
+            if (readLinkState() != 0xA) {
                 break;
             }
-            func_020798f4(8, 0);
+            syncWifiSaveAndDispatch(8, 0);
             matching->state++;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 2:
-            if (matching->unk32++ > 0x3840 || func_020b599c() == 1) {
+            if (matching->unk32++ > 0x3840 || readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
-                func_020ac6f8();
+                closeMessageWindow();
                 matching->state = 0x270F;
                 break;
             }
-            if (func_020b599c() != 0xD) {
+            if (readLinkState() != 0xD) {
                 break;
             }
-            if (func_020b61cc() != 0) {
-                func_020b6344();
-                MI_CpuCopy8((void *) func_020b63ac(), data_021db618, sizeof(struct WifiData));
-                func_0206267c();
+            if (hasPendingWifiUserDataChanges() != 0) {
+                clearWifiUserDataDirtyFlag();
+                MI_CpuCopy8((void *) getWifiUserDataAddress(), data_021db618, sizeof(struct WifiData));
+                requestSaveWriter1And3();
                 matching->state = 0x190;
                 break;
             }
@@ -675,40 +675,40 @@ void func_02077664(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0x15:
-            if (matching->unk32++ > 0x1C20 || func_020b599c() == 1) {
+            if (matching->unk32++ > 0x1C20 || readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
                 break;
             }
-            if (func_020b599c() != 0xA) {
+            if (readLinkState() != 0xA) {
                 break;
             }
-            func_020798f4(8, 0);
+            syncWifiSaveAndDispatch(8, 0);
             matching->state++;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 0x16:
-            if (matching->unk32++ > 0x3840 || func_020b599c() == 1) {
+            if (matching->unk32++ > 0x3840 || readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
-                func_020ac6f8();
+                closeMessageWindow();
                 matching->state = 0x270F;
                 break;
             }
-            if (func_020b599c() != 0xD) {
+            if (readLinkState() != 0xD) {
                 break;
             }
-            func_020b6344();
-            MI_CpuCopy8((void *) func_020b63ac(), data_021db618, sizeof(struct WifiData));
-            func_0206267c();
+            clearWifiUserDataDirtyFlag();
+            MI_CpuCopy8((void *) getWifiUserDataAddress(), data_021db618, sizeof(struct WifiData));
+            requestSaveWriter1And3();
             matching->state = 0x190;
             break;
         case 0xA:
-            func_020ac6f8();
+            closeMessageWindow();
             matching->state++;
             break;
         case 0xB:
@@ -722,7 +722,7 @@ void func_02077664(struct WifiMatching *matching) {
             if (isSaveWriterIdle() == 0) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             matching->state++;
             break;
         case 0x191:
@@ -739,17 +739,17 @@ void func_02077664(struct WifiMatching *matching) {
                 break;
             }
             matching->state++;
-            func_020ac6f8();
+            closeMessageWindow();
             break;
         case 0x193:
             matching->state = 0xA;
             break;
         case 0x24B8:
-            func_020ac6f8();
+            closeMessageWindow();
             matching->state++;
             break;
         case 0x24B9:
-            func_020798f4(2, 0);
+            syncWifiSaveAndDispatch(2, 0);
             matching->unk28 += 2;
             break;
         case 0x270F:
@@ -761,12 +761,12 @@ void func_02077664(struct WifiMatching *matching) {
 /* The Wi-Fi matching session's states: sets up the screen, sends the music
  * and the profile, waits for the other DS's answers and the link to finish,
  * and shows the matched or failed message. */
-void func_02076030(struct WifiMatching *matching) {
+void stepWifiMatchingMatchFlow(struct WifiMatching *matching) {
     u16 *buffer;
 
     switch (matching->state) {
         case 0:
-            func_0204252c(&matching->work->bgs[2], 1, 3, 0, 0, 0, 1, 0x1F, 0x16, 0x20, 0x20);
+            putMainBgGraphics(&matching->work->bgs[2], 1, 3, 0, 0, 0, 1, 0x1F, 0x16, 0x20, 0x20);
             G2_SetBlendAlpha(2, 0x21, 8, 8);
             if (matching->work->sprites[4] == -1) {
                 matching->work->sprites[4] = createMainSprite(0x3F0, 0xB0, 0x18, 3, 0);
@@ -786,14 +786,14 @@ void func_02076030(struct WifiMatching *matching) {
             if (matching->wait++ < 0x40) {
                 return;
             }
-            func_02042ee0(1, 0x10, 0x1E, 2);
-            func_02075bf0(matching);
+            clearMainBgArea(1, 0x10, 0x1E, 2);
+            createWifiMatchingButtons(matching);
             matching->state = 10;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 10:
-            if (func_020b599c() != 1) {
+            if (readLinkState() != 1) {
                 return;
             }
             freeWifiMatchingButtons(matching);
@@ -814,18 +814,18 @@ void func_02076030(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0x65: {
-            s32 answer = func_020ac6b8();
+            s32 answer = getMessageWindowResult();
             if (answer == 0) {
                 matching->state = 0x2328;
                 openFarmMessage(0xC3, 1, 8, 0xA, 0xF, 6);
             } else if (answer == 1) {
                 matching->state = 0;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         }
         case 20:
-            func_02042ce8(8, 0x10, (u16 *) func_0209cd08(0x2C), 0, matching->unk68, 0);
+            drawMainBgTextWithFlags(8, 0x10, (u16 *) getMenuHelpText(0x2C), 0, matching->unk68, 0);
             matching->state++;
             matching->wait  = 0;
             matching->unk32 = 0;
@@ -835,42 +835,42 @@ void func_02076030(struct WifiMatching *matching) {
                 return;
             }
             if (matching->unk38 == 0) {
-                func_020798f4(0xA, 0);
+                syncWifiSaveAndDispatch(0xA, 0);
             } else if (matching->unk38 == 1) {
-                func_020798f4(9, 0);
+                syncWifiSaveAndDispatch(9, 0);
             }
             matching->state++;
             matching->wait  = 0;
             matching->unk32 = 0;
             break;
         case 22:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b599c() == 0xE) {
+            if (readLinkState() == 0xE) {
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state++;
             }
             break;
         case 23:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b599c() == 0xE) {
+            if (readLinkState() == 0xE) {
                 if ((getPadPressed() & 2) != 0 || isSpriteTapped((u16) matching->work->sprites[2]) != 0) {
                     matching->state = 0x1F40;
                 }
                 return;
             }
-            if (func_020b599c() == 0xF) {
+            if (readLinkState() == 0xF) {
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state++;
@@ -890,11 +890,11 @@ void func_02076030(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 31:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
                 return;
             }
             if (matching->wait++ < 0x80) {
@@ -911,7 +911,7 @@ void func_02076030(struct WifiMatching *matching) {
             matching->profile->rank                  = SAVE->unk3E34;
             matching->profile->unk18                 = SAVE->unk1E0;
             matching->profile->magic                 = 0x8080;
-            func_020b5208((s32) matching->profile, 0x34);
+            sendWifiReliableData((s32) matching->profile, 0x34);
             if (matching->work->sprites[2] != -1) {
                 freeMainSprite(matching->work->sprites[2]);
                 matching->work->sprites[2] = -1;
@@ -921,7 +921,7 @@ void func_02076030(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 33:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -935,14 +935,14 @@ void func_02076030(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b2990() != 0) {
+            if (takeSendCompleteFlag() != 0) {
                 matching->state++;
                 matching->unk32 = 0;
                 matching->wait  = 0;
             }
             break;
         case 34:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -956,7 +956,7 @@ void func_02076030(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b296c() != 0) {
+            if (consumeReceivedData() != 0) {
                 matching->state++;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -964,7 +964,7 @@ void func_02076030(struct WifiMatching *matching) {
             }
             break;
         case 35:
-            func_02075d04(matching);
+            drawMatchedPartnerProfile(matching);
             if (matching->unk30 != 2) {
                 return;
             }
@@ -979,7 +979,7 @@ void func_02076030(struct WifiMatching *matching) {
             matching->state = 0x28;
             break;
         case 40:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
@@ -990,16 +990,16 @@ void func_02076030(struct WifiMatching *matching) {
                     return;
                 }
             }
-            func_02042ee0(1, 0x10, 0x1E, 2);
-            func_02042ce8(8, 0x10, (u16 *) func_0209cd08(0x48), 0, matching->unk68, 0);
+            clearMainBgArea(1, 0x10, 0x1E, 2);
+            drawMainBgTextWithFlags(8, 0x10, (u16 *) getMenuHelpText(0x48), 0, matching->unk68, 0);
             matching->profile->magic = 0x8081;
-            func_020b5208((s32) matching->profile, 0x34);
+            sendWifiReliableData((s32) matching->profile, 0x34);
             matching->state++;
             matching->unk32 = 0;
             matching->wait  = 0;
             break;
         case 41:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -1013,14 +1013,14 @@ void func_02076030(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b2990() != 0) {
+            if (takeSendCompleteFlag() != 0) {
                 matching->state++;
                 matching->unk32 = 0;
                 matching->wait  = 0;
             }
             break;
         case 42:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -1041,10 +1041,10 @@ void func_02076030(struct WifiMatching *matching) {
             matching->unk32 = 0;
             matching->wait  = 0;
             setReceiveBuffer(NULL, 0);
-            func_020b296c();
+            consumeReceivedData();
             break;
         case 43:
-            func_02042ee0(1, 0x10, 0x1E, 2);
+            clearMainBgArea(1, 0x10, 0x1E, 2);
             matching->state++;
             matching->unk32 = 0;
             matching->wait  = 0;
@@ -1076,11 +1076,11 @@ void func_02076030(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 51:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
                 return;
             }
             if (matching->wait++ < 0x80) {
@@ -1091,13 +1091,13 @@ void func_02076030(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 52:
-            func_020b5208((s32) matching->sendData, matching->dataSize);
+            sendWifiReliableData((s32) matching->sendData, matching->dataSize);
             matching->state++;
             matching->unk32 = 0;
             matching->wait  = 0;
             break;
         case 53:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -1111,14 +1111,14 @@ void func_02076030(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b2990() != 0) {
+            if (takeSendCompleteFlag() != 0) {
                 matching->state++;
                 matching->unk32 = 0;
                 matching->wait  = 0;
             }
             break;
         case 54:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -1132,7 +1132,7 @@ void func_02076030(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b296c() != 0) {
+            if (consumeReceivedData() != 0) {
                 setReceiveBuffer(NULL, 0);
                 matching->state++;
                 matching->unk32 = 0;
@@ -1154,12 +1154,12 @@ void func_02076030(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 61:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
                 matching->state = 0x270F;
-                func_020ac6f8();
+                closeMessageWindow();
                 return;
             }
             if (matching->wait++ < 0xF0) {
@@ -1176,13 +1176,13 @@ void func_02076030(struct WifiMatching *matching) {
             matching->profile->rank                  = SAVE->unk3E34;
             matching->profile->unk18                 = SAVE->unk1E0;
             matching->profile->magic                 = 0x8082;
-            func_020b5208((s32) matching->profile, 0x34);
+            sendWifiReliableData((s32) matching->profile, 0x34);
             matching->state++;
             matching->unk32 = 0;
             matching->wait  = 0;
             break;
         case 63:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -1196,14 +1196,14 @@ void func_02076030(struct WifiMatching *matching) {
                 matching->state = 0x270F;
                 return;
             }
-            if (func_020b2990() != 0) {
+            if (takeSendCompleteFlag() != 0) {
                 matching->state++;
                 matching->unk32 = 0;
                 matching->wait  = 0;
             }
             break;
         case 64:
-            if (func_020b599c() == 1) {
+            if (readLinkState() == 1) {
                 matching->unk6E = 0;
                 matching->unk32 = 0;
                 matching->wait  = 0;
@@ -1231,16 +1231,16 @@ void func_02076030(struct WifiMatching *matching) {
             matching->wait  = 0;
             break;
         case 0xC8:
-            func_020ac6f8();
+            closeMessageWindow();
             matching->state++;
             break;
         case 0xC9:
             openFarmMessage(0xC3, 1, 8, 0xA, 0xF, 6);
-            func_020798f4(2, 0);
+            syncWifiSaveAndDispatch(2, 0);
             matching->state++;
             break;
         case 0xCA:
-            if (func_020b599c() != 0) {
+            if (readLinkState() != 0) {
                 return;
             }
             if (matching->unk38 == 0) {
@@ -1254,7 +1254,7 @@ void func_02076030(struct WifiMatching *matching) {
             if (matching->wait++ <= 0x78) {
                 return;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             matching->state++;
             matching->wait = 0;
             break;
@@ -1273,7 +1273,7 @@ void func_02076030(struct WifiMatching *matching) {
         case 0xCD:
             if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
                 matching->state++;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         case 0xCE:
@@ -1284,14 +1284,14 @@ void func_02076030(struct WifiMatching *matching) {
         case 0xCF:
             if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
                 matching->state++;
-                func_020ac6f8();
+                closeMessageWindow();
             }
             break;
         case 0xD0:
             matching->unk28++;
             break;
         case 0x1F40:
-            func_020798f4(0xB, 0);
+            syncWifiSaveAndDispatch(0xB, 0);
             matching->state++;
             break;
         case 0x1F41:
@@ -1299,18 +1299,18 @@ void func_02076030(struct WifiMatching *matching) {
             matching->state++;
             break;
         case 0x1F42:
-            func_02042ce8(8, 0x10, (u16 *) func_0209cd08(0x48), 0, matching->unk68, 0);
+            drawMainBgTextWithFlags(8, 0x10, (u16 *) getMenuHelpText(0x48), 0, matching->unk68, 0);
             matching->unk28 += 3;
             break;
         case 0x2328:
-            func_020798f4(0xB, 0);
+            syncWifiSaveAndDispatch(0xB, 0);
             matching->state++;
             break;
         case 0x2329:
-            if (func_020b599c() != 0xA) {
+            if (readLinkState() != 0xA) {
                 return;
             }
-            func_020798f4(2, 0);
+            syncWifiSaveAndDispatch(2, 0);
             matching->state++;
             break;
         case 0x232A:
@@ -1319,7 +1319,7 @@ void func_02076030(struct WifiMatching *matching) {
             break;
         case 0x232B:
             if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 matching->state++;
             }
             break;
@@ -1357,7 +1357,7 @@ void clearWifiMatchingScreen(struct WifiMatching *matching) {
     copy.srcWidth  = 0x20;
     copy.srcHeight = 0x20;
     copyMainBgScreenAndFlush((u8 *) &copy);
-    func_02042ee0(0, 0, 0x20, 0x17);
+    clearMainBgArea(0, 0, 0x20, 0x17);
     if (matching->work->sprites[4] != -1) {
         freeMainSprite(matching->work->sprites[4]);
         matching->work->sprites[4] = -1;
@@ -1383,14 +1383,14 @@ void clearWifiMatchingScreen(struct WifiMatching *matching) {
 
 /* Draws the matched partner's profile, waiting for the text and the window
  * before showing its numbers, then sends it back. */
-void func_02075d04(struct WifiMatching *matching) {
+void drawMatchedPartnerProfile(struct WifiMatching *matching) {
     u16 *buffer;
     struct WifiPlayer *partner;
 
     if (matching->unk30 == 0) {
         matching->unk30++;
-        func_02042ee0(1, 0x10, 0x1E, 2);
-        func_02042be8(1, 0x10, func_0209cd08(0x45), 0, matching->unk68, 4, 0x1E);
+        clearMainBgArea(1, 0x10, 0x1E, 2);
+        drawMainBgTextWidth(1, 0x10, getMenuHelpText(0x45), 0, matching->unk68, 4, 0x1E);
     }
     if (matching->partner->visits == -1) {
         return;
@@ -1414,22 +1414,22 @@ void func_02075d04(struct WifiMatching *matching) {
     setMainSpriteAnim(matching->work->sprites[3], 2, -1);
     matching->partner->unkA = 0xFFFF;
     partner                 = matching->partner;
-    func_02042be8(4, 7, partner, 2, matching->unk60, 0, 5);
+    drawMainBgTextWidth(4, 7, partner, 2, matching->unk60, 0, 5);
     buffer = (u16 *) allocVramTransferData(0x40);
     formatNumber(matching->partner->visits, 3, buffer, 0);
-    *(struct PlayerName *) (buffer + 3) = *(struct PlayerName *) func_0209cd08(0x3B);
-    func_02042be8(0xC, 7, buffer, 2, matching->unk62, 0, 8);
+    *(struct PlayerName *) (buffer + 3) = *(struct PlayerName *) getMenuHelpText(0x3B);
+    drawMainBgTextWidth(0xC, 7, buffer, 2, matching->unk62, 0, 8);
     buffer = (u16 *) allocVramTransferData(0xE);
     formatNumber(matching->partner->score, 6, buffer, 0);
-    func_02042be8(0x16, 7, buffer, 2, matching->unk64, 8, 6);
+    drawMainBgTextWidth(0x16, 7, buffer, 2, matching->unk64, 8, 6);
 }
 
 /* Creates the matching session's cursor sprite and its button group. */
-void func_02075bf0(struct WifiMatching *matching) {
+void createWifiMatchingButtons(struct WifiMatching *matching) {
     if (matching->buttons != -1) {
         return;
     }
-    func_02042ee0(4, 7, 0x18, 8);
+    clearMainBgArea(4, 7, 0x18, 8);
     if (matching->work->sprites[0] == -1) {
         matching->work->sprites[0] = createMainSprite(0x41C, data_021357d8[0], data_021357d8[1], 1, 0);
         setMainSpriteAnim(matching->work->sprites[0], 0, -1);
@@ -1438,8 +1438,8 @@ void func_02075bf0(struct WifiMatching *matching) {
     matching->choice[0] = matching->choice[1];
     /* match depends on the void pointer cast: mwcc 1.2 crashes when the
      * callback is passed to the unprototyped createButtonGroup directly. */
-    matching->buttons = createButtonGroup(0, matching->choice[0], (void *) func_020759f4);
-    func_020b139c(matching->work->sprites[0], 0, matching->buttons);
+    matching->buttons = createButtonGroup(0, matching->choice[0], (void *) onWifiMatchingChoiceButton);
+    addSpriteButton(matching->work->sprites[0], 0, matching->buttons);
     findTask(matching->buttons);
     setMainSpriteAnim(matching->work->sprites[matching->choice[0]], matching->choice[0] * 2 + 1, -1);
 }
@@ -1465,7 +1465,7 @@ void freeWifiMatchingButtons(struct WifiMatching *matching) {
 
 /* The matching choice's buttons' callback: moves the cursor and its sprite,
  * picks a choice, or goes back to the previous screen. */
-void func_020759f4(s32 touched, s32 cursor, struct ButtonGroup *group) {
+void onWifiMatchingChoiceButton(s32 touched, s32 cursor, struct ButtonGroup *group) {
     s32 id;
     struct WifiMatching *matching;
     s32 changed;

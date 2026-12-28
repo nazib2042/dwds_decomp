@@ -8,8 +8,8 @@
 
 struct TamerScreen;
 
-void func_ov006_0227b6f0(struct TamerScreen *screen);
-void func_ov006_0227b6a0(void);
+void drawTamerStatistics(struct TamerScreen *screen);
+void reloadTamerMainBackgrounds(void);
 s16 countRosterFriends(void);
 void drawPlayTime(struct TamerScreen *screen);
 

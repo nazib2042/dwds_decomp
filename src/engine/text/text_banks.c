@@ -34,7 +34,7 @@
 
 /* Draws the sprites of the current sprite text, positioning each one from its
  * text's fixed position and the screen bounds and adding its OAM entry. */
-void func_0209d9d8(void) {
+void drawSubSpriteText(void) {
     s32 i;
     struct SpriteText *text = (struct SpriteText *) getCurrentTask();
     struct SpriteTextSprite *entry;
@@ -67,46 +67,46 @@ void func_0209d9d8(void) {
 }
 
 /* Sets sprite text id's x and y positions. */
-void func_0209d9a8(s32 id, union Fixed16 x, union Fixed16 y) {
+void setSpriteTextPosition(s32 id, union Fixed16 x, union Fixed16 y) {
     struct SpriteText *text = findTask(id);
 
     text->x = x;
     text->y = y;
 }
 
-/* Ends a sprite text, giving its tiles back with func_0208558c. */
-void func_0209d954(s32 id) {
+/* Ends a sprite text, giving its tiles back with popMainVramTopToMark. */
+void freeMainSpriteText(s32 id) {
     struct SpriteText *text;
     void *sprites;
 
     text = findTask(id);
-    func_0208558c(4, text->tiles);
+    popMainVramTopToMark(4, text->tiles);
     sprites = text->sprites;
     heapFree(sprites);
     endTaskById(id);
 }
 
-/* The same as func_0209d954, with func_02085520. */
-void func_0209d900(s32 id) {
+/* The same as freeMainSpriteText, with popSubVramTopToMark. */
+void freeSubSpriteText(s32 id) {
     struct SpriteText *text;
     void *sprites;
 
     text = findTask(id);
-    func_02085520(4, text->tiles);
+    popSubVramTopToMark(4, text->tiles);
     sprites = text->sprites;
     heapFree(sprites);
     endTaskById(id);
 }
 
 /* Returns a sprite text's unk3C. */
-s16 func_0209d8e8(s32 id) {
+s16 getSpriteTextUnk3C(s32 id) {
     struct SpriteText *text = findTask(id);
 
     return text->unk3C;
 }
 
 /* Returns whether a task runs. */
-BOOL func_0209d8c8(s32 id) {
+BOOL isTaskRunning(s32 id) {
     if (findTask(id) != NULL) {
         return TRUE;
     }
@@ -114,7 +114,7 @@ BOOL func_0209d8c8(s32 id) {
 }
 
 /* Takes down the window picture task id after updating its picture. */
-void func_0209d7cc(s32 id) {
+void closeTextPictureTask(s32 id) {
     struct TextPictureTask *task = findTask(id);
     struct WindowImage *image;
 
@@ -124,9 +124,9 @@ void func_0209d7cc(s32 id) {
     getWindow(task->window);
     image = &task->image;
     if (task->flags & 2) {
-        func_020a8ce0(task->window, task->x, task->y, image->width, image->height, task->unk6C);
+        copyTilesToWindowMap20(task->window, task->x, task->y, image->width, image->height, task->unk6C);
     } else {
-        func_020a8c40(task->window, task->x, task->y, image->width, image->height, task->unk6C);
+        copyTilesToWindowMap24(task->window, task->x, task->y, image->width, image->height, task->unk6C);
     }
     redrawWindow(task->window);
     if (task->sprite != 0xFFFF) {
@@ -171,26 +171,26 @@ void freeTextBank(void) {
 }
 
 /* Returns text index of the loaded text bank. */
-void *func_0209d6f8(s32 index) {
+void *getTextBankText(s32 index) {
     return (u8 *) data_021da41c + ((s32 *) data_021da41c)[index];
 }
 
 /* Returns the name of an item, from the table of its kind, or NULL. */
-void *func_0209d5f4(s32 item) {
+void *getItemName(s32 item) {
     if (item >= 0 && item < ITEMS_WEAPONS) {
-        return func_0209d470(data_0210b388, item);
+        return getTableString(data_0210b388, item);
     }
     if (item >= ITEMS_WEAPONS && item < ITEMS_ARMOR) {
-        return func_0209d470(data_0210dbd8, item - ITEMS_WEAPONS);
+        return getTableString(data_0210dbd8, item - ITEMS_WEAPONS);
     }
     if (item >= ITEMS_ARMOR && item < ITEMS_ACCESSORIES) {
-        return func_0209d470(data_0210f82c, item - ITEMS_ARMOR);
+        return getTableString(data_0210f82c, item - ITEMS_ARMOR);
     }
     if (item >= ITEMS_ACCESSORIES && item < ITEMS_DIJ) {
-        return func_0209d470(data_0210d3cc, item - ITEMS_ACCESSORIES);
+        return getTableString(data_0210d3cc, item - ITEMS_ACCESSORIES);
     }
     if (item >= ITEMS_DIJ && item < ITEMS_END) {
-        return func_0209d470(data_0210cce0, item - ITEMS_DIJ);
+        return getTableString(data_0210cce0, item - ITEMS_DIJ);
     }
     return NULL;
 }
@@ -199,23 +199,23 @@ void *func_0209d5f4(s32 item) {
 void *getItemHelp(s32 item) {
     if (item >= 0 && item < ITEMS_WEAPONS) {
         loadTextBank(TEXT_BANK_ITEM_DIK_HELP);
-        return func_0209d6f8(item);
+        return getTextBankText(item);
     }
     if (item >= ITEMS_WEAPONS && item < ITEMS_ARMOR) {
         loadTextBank(TEXT_BANK_ITEM_WEAPON_HELP);
-        return func_0209d6f8(item - ITEMS_WEAPONS);
+        return getTextBankText(item - ITEMS_WEAPONS);
     }
     if (item >= ITEMS_ARMOR && item < ITEMS_ACCESSORIES) {
         loadTextBank(TEXT_BANK_ITEM_ARMOR_HELP);
-        return func_0209d6f8(item - ITEMS_ARMOR);
+        return getTextBankText(item - ITEMS_ARMOR);
     }
     if (item >= ITEMS_ACCESSORIES && item < ITEMS_DIJ) {
         loadTextBank(TEXT_BANK_ITEM_ACC_HELP);
-        return func_0209d6f8(item - ITEMS_ACCESSORIES);
+        return getTextBankText(item - ITEMS_ACCESSORIES);
     }
     if (item >= ITEMS_DIJ && item < ITEMS_END) {
         loadTextBank(TEXT_BANK_ITEM_DIJ_HELP);
-        return func_0209d6f8(item - ITEMS_DIJ);
+        return getTextBankText(item - ITEMS_DIJ);
     }
     return NULL;
 }
@@ -229,7 +229,7 @@ void *getFarmNameById(s32 id) {
 
 /* Returns one of the 24 texts of snk_hlp.sdb, filled with up to three text
  * arguments, or NULL. */
-void *func_0209d47c(s32 index, void *text0, void *text1, void *text2) {
+void *getFormattedSkillHelpText(s32 index, void *text0, void *text1, void *text2) {
     if (index < 0 || index >= 24) {
         return NULL;
     }
@@ -243,11 +243,11 @@ void *func_0209d47c(s32 index, void *text0, void *text1, void *text2) {
         setTextArg(2, text2);
     }
     loadTextBank(TEXT_BANK_SNK_HELP);
-    return func_0209e344(func_0209d6f8(index));
+    return expandText(getTextBankText(index));
 }
 
 /* Returns the string at table[index]'s offset from the table. */
-void *func_0209d470(s32 *table, s32 index) {
+void *getTableString(s32 *table, s32 index) {
     return (u8 *) table + table[index];
 }
 
@@ -267,7 +267,7 @@ void *getCharacterName(s16 index) {
 }
 
 /* Returns a Digimon's name field. */
-void *func_0209d41c(s16 id) {
+void *getDigimonRecordName(s16 id) {
     return (u8 *) getDigimonAt(id) + 8;
 }
 
@@ -280,64 +280,64 @@ void *getDigimonName(s32 id) {
 
 /* Returns the name of a skill (data_0211cbd0). */
 void *getSkillName(s32 index) {
-    return func_0209d470(data_0211cbd0, index);
+    return getTableString(data_0211cbd0, index);
 }
 
 /* Returns the help text of a skill. */
 void *getSkillHelp(s32 index) {
     loadTextBank(TEXT_BANK_SKILL_HELP);
-    return func_0209d6f8(index);
+    return getTextBankText(index);
 }
 
 /* Returns the name of an ability (data_02110974). */
 void *getAbilityName(s32 index) {
-    return func_0209d470(data_02110974, index);
+    return getTableString(data_02110974, index);
 }
 
 /* Returns the help text of an ability. */
 void *getAbilityHelp(s32 index) {
     loadTextBank(TEXT_BANK_ABILITY_HELP);
-    return func_0209d6f8(index);
+    return getTextBankText(index);
 }
 
 /* Returns the name of farm goods, three levels to a name (data_02118a78). */
-u8 *func_0209d378(s32 value) {
+u8 *getFarmGoodsName(s32 value) {
     return (u8 *) data_02118a78 + data_02118a78[value / 3];
 }
 
 /* Returns the description of farm goods, three levels to one. */
-void *func_0209d350(s32 value) {
+void *getFarmGoodsDescription(s32 value) {
     loadTextBank(TEXT_BANK_FARM_GOODS_INFO);
-    return func_0209d6f8(value / 3);
+    return getTextBankText(value / 3);
 }
 
 /* Returns the help text of farm goods at one level. */
-void *func_0209d334(s32 index) {
+void *getFarmGoodsHelp(s32 index) {
     loadTextBank(TEXT_BANK_FARM_GOODS_HELP);
-    return func_0209d6f8(index);
+    return getTextBankText(index);
 }
 
 /* Returns one of the names of data_0211809c ("Water Gun", "Volcano"). */
-void *func_0209d320(s32 index) {
+void *getFarmEventName(s32 index) {
     return (u8 *) data_0211809c + data_0211809c[index];
 }
 
 /* Returns the text of fpinfo.sdb that goes with them. */
-void *func_0209d304(s32 index) {
+void *getFarmEventDescription(s32 index) {
     loadTextBank(TEXT_BANK_FP_INFO);
-    return func_0209d6f8(index);
+    return getTextBankText(index);
 }
 
 /* Copies a terminated UTF-16 text, ending at 0xFFFE or 0xFFFF, and returns a
  * pointer to its terminator. */
-u16 *func_0209d2d0(const u16 *src, u16 *dst) {
+u16 *copyText(const u16 *src, u16 *dst) {
     do {
         *dst++ = *src++;
     } while (dst[-1] != 0xFFFF && dst[-1] != 0xFFFE);
     return dst - 1;
 }
 
-/* Writes a number as text (func_0209d168). */
+/* Writes a number as text (formatNumber64). */
 u16 *formatNumber(s32 value, s32 digits, u16 *buffer, s32 flags) {
-    return func_0209d168((u64) (u32) value, digits, buffer, flags);
+    return formatNumber64((u64) (u32) value, digits, buffer, flags);
 }

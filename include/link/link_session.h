@@ -7,7 +7,7 @@
 #include "engine/data.h"
 #include "types.h"
 
-/* What a link session connects for (func_020722f0's mode). */
+/* What a link session connects for (startLinkSessionWithSavePrompt's mode). */
 enum LinkMode {
     LINK_TRADE,
     LINK_TRAINING,
@@ -38,14 +38,14 @@ struct LinkSessionWork {
     /* 0x154 */ s32 sprites[2]; /* or -1 */
     /* 0x15C */ s32 unk15C[2]; /* or -1 */
     /* 0x164 */ s32 unk164; /* a sprite (0x3F8) beside the list, or -1 */
-    /* 0x168 */ s64 unk168; /* func_020b50f0's */
+    /* 0x168 */ s64 unk168; /* getWifiFriendKey's */
     /* 0x170 */ u8 unk170[8];
     /* 0x178 */ u16 unk178; /* shown with system text 0x3D */
     /* 0x17A */ s16 unk17A[6]; /* allocMainVram's */
     /* 0x186 */ u16 unk186;
 };
 
-/* The link session, a task made by func_02071f18. */
+/* The link session, a task made by startLinkSessionWithoutSavePrompt. */
 struct LinkSession {
     /* 0x00 */ struct Task task;
     /* 0x1C */ struct LinkSessionWork *work;
@@ -57,8 +57,8 @@ struct LinkSession {
     /* 0x32 */ u16 step; /* within some states */
     /* 0x34 */ s16 unk34;
     /* 0x36 */ s16 unk36;
-    /* 0x38 */ s32 unk38; /* set by func_02071b28 */
-    /* 0x3C */ s32 unk3C; /* when set, ending the session calls func_0207270c(2, 0) */
+    /* 0x38 */ s32 unk38; /* set by setLinkSessionResultCode */
+    /* 0x3C */ s32 unk3C; /* when set, ending the session calls dispatchLinkMode(2, 0) */
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 kind; /* LINK_KIND of its mode */
     /* 0x48 */ u16 unk48;
@@ -69,7 +69,7 @@ struct LinkSession {
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s32 unk58;
     /* 0x5C */ s32 unk5C;
-    /* 0x60 */ s32 unk60[3]; /* set together by func_02071acc */
+    /* 0x60 */ s32 unk60[3]; /* set together by setLinkSessionExchangeBuffers */
     /* 0x6C */ s32 unk6C;
     /* 0x70 */ s32 unk70;
     /* 0x74 */ s32 unk74;
@@ -90,19 +90,19 @@ extern s32 SUB_LINK_ICON;
 extern struct LinkSession *LINK_SESSION;
 extern s32 LINK_SESSION_TASK_ID; /* the link session's task id */
 
-void func_02071acc(s32 a, s32 b, s32 c);
-void func_02071b28(s32 value);
-void func_02071b4c(void);
-s32 func_02071b5c(void);
+void setLinkSessionExchangeBuffers(s32 a, s32 b, s32 c);
+void setLinkSessionResultCode(s32 value);
+void clearLinkSessionResultCode(void);
+s32 getLinkSessionResultCode(void);
 u8 isLinkSessionEnded(void);
-BOOL func_02071ba8(void);
-struct LinkBlock *func_0207198c(void);
-s32 func_020719e0(void);
+BOOL isMatchingLinkSessionReady(void);
+struct LinkBlock *getPartnerRow(void);
+s32 getPartnerSaveId(void);
 void onLinkSessionEnd(void);
 s32 getTradeBlockReason(s32 digimon);
 void endLinkSession(void);
-s32 func_02071c20(void);
-void func_02071d34(void);
-void func_02071f18(s32 mode);
+s32 getLinkSessionOutcome(void);
+void freeLinkSessionResources(void);
+void startLinkSessionWithoutSavePrompt(s32 mode);
 
 #endif /* LINK_LINK_SESSION_H */

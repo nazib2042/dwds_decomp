@@ -18,7 +18,7 @@
 
 /* Puts a farm of the other DS on the sub screen at (x, y), loads its map and
  * shuffles the places of its digimon. */
-void func_0209a420(s32 id, s16 x, s16 y) {
+void placeOtherDsFarmOnSubScreen(s32 id, s16 x, s16 y) {
     struct FarmKind *kind;
     struct Farm *farm;
     s32 i;
@@ -28,10 +28,10 @@ void func_0209a420(s32 id, s16 x, s16 y) {
 
     data_ov005_022a1d00 = 1;
     data_ov005_022a1d0c = id;
-    loadSubMap((u16) func_0209a408(id), x, y);
-    func_ov000_021fb95c(x, y, -1);
-    func_ov000_021fbef8();
-    farm = func_0209a628(id);
+    loadSubMap((u16) getOtherDsFarmLayoutIndex(id), x, y);
+    scrollSubMapTo(x, y, -1);
+    startSubMapScrollEffects();
+    farm = getPartnerFarm(id);
     kind = getFarmKind(farm->kind);
     for (i = 0; i < 8; i++) {
         data_021e5cd0[i] = i;
@@ -47,21 +47,21 @@ void func_0209a420(s32 id, s16 x, s16 y) {
 }
 
 /* Returns the index of the layout of a farm of the other DS. */
-s16 func_0209a408(s32 id) {
-    return *func_0209a3dc(id);
+s16 getOtherDsFarmLayoutIndex(s32 id) {
+    return *getOtherDsFarmLayout(id);
 }
 
 /* Returns the layout of a farm of the other DS, by its kind and its layout
  * level. */
-s16 *func_0209a3dc(s32 id) {
+s16 *getOtherDsFarmLayout(s32 id) {
     struct Farm *group;
 
-    group = func_0209a628(id);
+    group = getPartnerFarm(id);
     return getFarmLayout(getFarmKind(group->kind)->layouts[group->layoutLevel - 1]);
 }
 
 /* Returns the id of the other DS's farm at a place of its order, or 0. */
-s32 func_0209a38c(s32 place) {
+s32 getOtherDsFarmIdAtPlace(s32 place) {
     s8 slot;
 
     if (place < 0 || place >= 4) {
@@ -75,7 +75,7 @@ s32 func_0209a38c(s32 place) {
 }
 
 /* Returns the place of a farm of the other DS in its order, or -1. */
-s8 func_0209a31c(s32 id) {
+s8 getOtherDsFarmPlace(s32 id) {
     s32 slot;
     s32 place;
 
@@ -92,7 +92,7 @@ s8 func_0209a31c(s32 id) {
 }
 
 /* Returns how many farms the other DS has. */
-s32 func_0209a2d8(void) {
+s32 countOtherDsFarms(void) {
     s32 count;
 
     for (count = 0; count < 4 && data_021da40c->farmOrder.slots[count] != -1; count++) {
@@ -104,13 +104,13 @@ s32 func_0209a2d8(void) {
 }
 
 /* Returns the id of the farm of the other DS that holds a Digimon, or 0. */
-s32 func_0209a270(s32 id) {
+s32 findOtherDsFarmWithDigimon(s32 id) {
     struct Farm *farm;
     s32 place;
     s32 i;
 
     for (place = 0; place < 4; place++) {
-        farm = func_0209a220(place);
+        farm = getOtherDsFarmAtPlace(place);
         if (farm == NULL) {
             return 0;
         }
@@ -124,7 +124,7 @@ s32 func_0209a270(s32 id) {
 }
 
 /* Returns the farm of the other DS at a place of its order, or NULL. */
-struct Farm *func_0209a220(s32 place) {
+struct Farm *getOtherDsFarmAtPlace(s32 place) {
     struct ExchangeData *data;
     s8 slot;
 
@@ -141,23 +141,23 @@ struct Farm *func_0209a220(s32 place) {
 
 /* Shows the goods of a farm of the other DS through drawFarmStatus, as
  * the farm of id -2. */
-void func_0209a1f8(s32 id) {
+void drawOtherDsFarmStatus(s32 id) {
     /* declared an s32 in farm/data.h */
-    TEMP_FARM = (s32) func_0209a628(id);
+    TEMP_FARM = (s32) getPartnerFarm(id);
     drawFarmStatus(-2);
 }
 
 /* Shows a farm of the other DS through openFarmStatus, as the farm of id
  * -2. */
-void func_0209a1b8(s32 id, s32 gfxSlot) {
+void openOtherDsFarmStatus(s32 id, s32 gfxSlot) {
     /* declared an s32 in farm/data.h */
-    TEMP_FARM = (s32) func_0209a628(id);
+    TEMP_FARM = (s32) getPartnerFarm(id);
     openFarmStatus(0, -2, gfxSlot, 0, 3);
 }
 
 /* Picks the kind of egg two parents get: the lowest-ranked kind whose
  * conditions either pair meets, or a random one of the lowest. */
-s32 func_02099fa4(struct Digimon *parentA, struct Digimon *parentB) {
+s32 pickEggKindFromParents(struct Digimon *parentA, struct Digimon *parentB) {
     /* match depends on the declaration order of i and kind: the loop counter
      * takes r8 and the egg kind r7. */
     s16 ranks[48];
@@ -171,16 +171,16 @@ s32 func_02099fa4(struct Digimon *parentA, struct Digimon *parentB) {
     for (i = 0; i < 48; i++) {
         ranks[i] = 9999;
         kind     = getDigiEgg(i);
-        if (func_020995a4(kind->conditionA, 0, parentA, parentB) == 1 &&
-            func_020995a4(kind->conditionA2, kind->valueA2, parentA, parentB) == 1 &&
-            func_020995a4(kind->conditionB, 0, parentB, parentA) == 1 &&
-            func_020995a4(kind->conditionB2, kind->valueB2, parentB, parentA) == 1) {
+        if (matchesBreedingCondition(kind->conditionA, 0, parentA, parentB) == 1 &&
+            matchesBreedingCondition(kind->conditionA2, kind->valueA2, parentA, parentB) == 1 &&
+            matchesBreedingCondition(kind->conditionB, 0, parentB, parentA) == 1 &&
+            matchesBreedingCondition(kind->conditionB2, kind->valueB2, parentB, parentA) == 1) {
             ranks[i] = kind->rank;
         }
-        if (func_020995a4(kind->conditionA, 0, parentB, parentA) == 1 &&
-            func_020995a4(kind->conditionA2, kind->valueA2, parentB, parentA) == 1 &&
-            func_020995a4(kind->conditionB, 0, parentA, parentB) == 1 &&
-            func_020995a4(kind->conditionB2, kind->valueB2, parentA, parentB) == 1) {
+        if (matchesBreedingCondition(kind->conditionA, 0, parentB, parentA) == 1 &&
+            matchesBreedingCondition(kind->conditionA2, kind->valueA2, parentB, parentA) == 1 &&
+            matchesBreedingCondition(kind->conditionB, 0, parentA, parentB) == 1 &&
+            matchesBreedingCondition(kind->conditionB2, kind->valueB2, parentA, parentB) == 1) {
             ranks[i] = kind->rank;
         }
     }
@@ -210,7 +210,7 @@ s32 func_02099fa4(struct Digimon *parentA, struct Digimon *parentB) {
 
 /* Hatches an egg: records the species in the gallery, builds its record,
  * grows its stats and clears its egg flag. */
-void func_02099eec(struct Digimon *egg) {
+void hatchEgg(struct Digimon *egg) {
     struct DigiEgg *kind;
     s32 species;
     struct EggRecord *record;
@@ -225,15 +225,15 @@ void func_02099eec(struct Digimon *egg) {
     } else if (kind->species[2] == species) {
         record->hatched |= 4;
     }
-    func_020a29c4(species, egg);
-    func_02099d70(egg, egg->eggSize);
+    buildDigimonRecord(species, egg);
+    growHatchedEggStats(egg, egg->eggSize);
     egg->expToNext = getLevelUpExpById(egg->id, egg->level);
-    func_020a2cc0(egg, 0x10);
-    func_020a0fd8(species);
+    clearDigimonStatusBits(egg, 0x10);
+    setSpeciesFlags640And7D0(species);
 }
 
 /* Grows a hatched egg's stats by its size, up to their limits. */
-void func_02099d70(struct Digimon *digimon, s32 rate) {
+void growHatchedEggStats(struct Digimon *digimon, s32 rate) {
     digimon->maxHp += digimon->maxHp * rate * 4 / 100000;
     if (digimon->maxHp > 9999) {
         digimon->maxHp = 9999;
@@ -271,7 +271,7 @@ BOOL isEggReadyToHatch(struct Digimon *egg) {
     kind  = getDigiEgg(egg->eggKind);
     ready = TRUE;
     for (i = 0; i < 3; i++) {
-        if (func_020995a4(kind->conditions[i], kind->values[i], egg, 0) == 0) {
+        if (matchesBreedingCondition(kind->conditions[i], kind->values[i], egg, 0) == 0) {
             ready = FALSE;
             break;
         }

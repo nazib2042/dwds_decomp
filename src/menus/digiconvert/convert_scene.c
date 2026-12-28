@@ -38,7 +38,7 @@ void startConvertTask(s32 species) {
         return;
     }
     initCaptions();
-    func_020a3454(7);
+    setupDisplayModeScreens(7);
     task              = (struct ConvertTask *) createTask(tickConvert, 0x120);
     task->task.onEnd  = endConvertTask;
     CONVERT_TASK_ID   = getTaskId(task);
@@ -52,7 +52,7 @@ void startConvertTask(s32 species) {
     task->unk26      = 0;
     task->unk28      = 1;
     task->species    = species;
-    task->unk2C      = func_020a31d8(species);
+    task->unk2C      = getSpeciesFormNumber(species);
     task->windows[0] = 0xFF;
     task->windows[1] = 0xFF;
     task->windows[2] = 0xFF;
@@ -74,7 +74,7 @@ void startConvertTask(s32 species) {
             task->unk2A = 3;
             break;
     }
-    func_020aa308(0, 1);
+    setSubWindowBackgrounds(0, 1);
     loadConvertBg(task);
     loadSubWindowFrame();
     initConvertText();
@@ -122,7 +122,7 @@ void closeConvert(struct ConvertTask *task) {
 void loadConvertBg(struct ConvertTask *task) {
     const char **paths;
 
-    paths                      = func_0204871c(0xF);
+    paths                      = getBgGraphicsFiles(0xF);
     task->work->bg.paletteFile = loadPaletteFile(&task->work->bg.palette, paths[0]);
     task->work->bg.charFile    = loadCharFile(&task->work->bg.chars, paths[1]);
     task->work->bg.screenFile  = loadScreenFile(&task->work->bg.screen, paths[2]);
@@ -152,7 +152,7 @@ void freeConvertBg(struct ConvertTask *task) {
 
 /* Copies the scene's background characters to the sub screen's VRAM, loads
  * its palette, starts its palette effect and copies its screen. */
-void func_02046f90(struct ConvertTask *task) {
+void showConvertSceneBackground(struct ConvertTask *task) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -168,7 +168,7 @@ void func_02046f90(struct ConvertTask *task) {
     palette = task->work->bg.palette;
     size    = getPaletteSize((s32) task->work->bg.paletteFile, palette);
     loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    task->unk4C      = func_02083e78(2, 0xE, 6, 1, 10000);
+    task->unk4C      = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData       = task->work->bg.screen;
     screen.bg        = 3;
     screen.unk2      = 0;
@@ -205,26 +205,26 @@ void freeSubWindowFrame(void) {
 
 /* Sets up the main screen's text slots 1, 2, 4 and 5. */
 void initConvertText(void) {
-    func_020a9ae0(2, 1, 0xE);
-    func_020a9ae0(1, 2, 0xE);
-    func_020a9ae0(4, 3, 0xE);
-    func_020a9ae0(5, 4, 0xE);
+    loadSubFontEntry(2, 1, 0xE);
+    loadSubFontEntry(1, 2, 0xE);
+    loadSubFontEntry(4, 3, 0xE);
+    loadSubFontEntry(5, 4, 0xE);
 }
 
 /* Frees them. */
 void freeConvertText(void) {
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
 }
 
 /* Shows the converted Digimon in the detail and status windows. */
-void func_02046dc4(struct ConvertTask *task) {
+void showConvertedDigimon(struct ConvertTask *task) {
     struct Params02059d8c detail;
     struct StatusParams status;
 
-    func_020a29c4(task->species, &task->work->digimon);
+    buildDigimonRecord(task->species, &task->work->digimon);
     task->work->digimon.expCurve = 0xFF;
     task->work->digimon.unk1D    = 0xFF;
     detail.digimon               = &task->work->digimon;
@@ -271,32 +271,32 @@ void func_02046dc4(struct ConvertTask *task) {
 void createConvertedDigimon(struct ConvertTask *task) {
     struct Digimon *digimon;
 
-    func_020a1c70(&task->work->digimon, task->species);
+    rebuildDigimonStats(&task->work->digimon, task->species);
     digimon           = getDigimonAt(addDigimon(task->species));
     CONVERTED_DIGIMON = digimon->id;
     MI_CpuCopy8(&task->work->digimon, digimon, sizeof(struct Digimon));
     digimon->id = CONVERTED_DIGIMON;
-    func_020a0fd8(task->species);
+    setSpeciesFlags640And7D0(task->species);
     setDigimonDetailDigimon(0, &task->work->digimon);
-    func_02059acc(0, 0, 0, 1, 0, 1);
-    func_02058590(0, &task->work->digimon);
+    setDigimonDetailTextKinds(0, 0, 0, 1, 0, 1);
+    updateStatusWindow(0, &task->work->digimon);
 }
 
 /* Closes the status displays the scene opened. */
 void closeConvertStatus(void) {
     freeDigimonDetailSprites(0);
-    func_02059c50(0);
+    closeDigimonDetailDisplay(0);
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
 }
 
 /* Sets the four scan digits' sprites at x, y to the species' scan
  * percentage. */
-void func_02046b38(s32 species, s32 x, s32 y) {
+void setScanDigits(s32 species, s32 x, s32 y) {
     struct SpeciesRecord *record;
     s32 count;
 
-    record = func_020a0470(species);
+    record = getSpeciesRecord(species);
     count  = record->count2;
     createSubSpriteAt(0x3B7, (s16) x, y, 6, 0, 0);
     createSubSpriteAt(0x3B7, (s16) (x + 0x16), y, 6, 0, 1);
@@ -308,11 +308,11 @@ void func_02046b38(s32 species, s32 x, s32 y) {
 }
 
 /* Shows the species' scan percentage less one on the sub screen's digits. */
-void func_02046a18(s32 species) {
+void decrementScanPercentage(s32 species) {
     struct SpeciesRecord *record;
     s32 count;
 
-    record = func_020a0470(species);
+    record = getSpeciesRecord(species);
     count  = record->count2;
     count--;
     if (count < 0) {
@@ -328,6 +328,6 @@ void func_02046a18(s32 species) {
 void clearScanPercent(s32 species) {
     s32 *state;
 
-    state = func_020a0470(species);
+    state = getSpeciesRecord(species);
     *state &= 0xC00FFFFF;
 }

@@ -22,14 +22,14 @@ extern struct NameEntrySprite data_02136474[17];
 /* The name entry screen: a keyboard of three pages on the touch screen, which
  * the script commands open to name the player or a Digimon (engine/palette/palette_buffers.c). */
 
-/* The states of func_0208337c, the name entry's task. */
+/* The states of tickNameEntry, the name entry's task. */
 enum NameEntryState {
-    NAME_ENTRY_OPEN,    /* func_02082c24 */
-    NAME_ENTRY_STATE_1, /* func_02082b3c */
-    NAME_ENTRY_INPUT,   /* func_02081cd8 */
-    NAME_ENTRY_CONFIRM, /* func_02081bf4 */
-    NAME_ENTRY_MESSAGE, /* func_02081bd0 */
-    NAME_ENTRY_CLOSE,   /* func_02081a5c */
+    NAME_ENTRY_OPEN,    /* initNameEntryLayout */
+    NAME_ENTRY_STATE_1, /* finishNameEntrySetup */
+    NAME_ENTRY_INPUT,   /* handleNameEntryInput */
+    NAME_ENTRY_CONFIRM, /* handleNameEntryConfirm */
+    NAME_ENTRY_MESSAGE, /* handleNameEntryMessage */
+    NAME_ENTRY_CLOSE,   /* finishNameEntry */
     NAME_ENTRY_CLOSED
 };
 
@@ -60,16 +60,16 @@ struct NameEntry {
     /* 0x78 */ s32 unk78; /* the countdown of the open state */
 };
 
-void func_02081a5c(struct NameEntry *entry);
-void func_02081bd0(struct NameEntry *entry);
-void func_02081bf4(struct NameEntry *entry);
-s32 func_02081c4c(struct NameEntry *entry);
-void func_02081cd8(struct NameEntry *entry);
-void func_02082b3c(struct NameEntry *entry);
-void func_02082c24(struct NameEntry *entry);
-void func_02082f84(struct NameEntry *entry);
-void func_020831c4(struct NameEntry *entry);
-void func_02083318(struct NameEntry *entry);
-void func_0208337c(void);
+void finishNameEntry(struct NameEntry *entry);
+void handleNameEntryMessage(struct NameEntry *entry);
+void handleNameEntryConfirm(struct NameEntry *entry);
+s32 findNameEntrySpecialCode(struct NameEntry *entry);
+void handleNameEntryInput(struct NameEntry *entry);
+void finishNameEntrySetup(struct NameEntry *entry);
+void initNameEntryLayout(struct NameEntry *entry);
+void drawNameEntryKeyboard(struct NameEntry *entry);
+void drawNameEntryName(struct NameEntry *entry);
+void drawNameEntryPromptText(struct NameEntry *entry);
+void tickNameEntry(void);
 
 #endif /* MENUS_NAME_ENTRY_NAME_ENTRY_H */

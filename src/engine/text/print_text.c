@@ -16,27 +16,27 @@
 #define NO_LIMIT 9999
 
 /* Clears flag 0x80 of the text flags (data_021e33cc). */
-void func_020a5830(void) {
+void clearTextFlag80(void) {
     data_021e33cc &= ~0x80;
 }
 
 /* Sets flag 0x400 of the text flags. */
-void func_020a5818(void) {
+void setTextFlag400(void) {
     data_021e33cc |= 0x400;
 }
 
 /* Clears flag 0x400 of the text flags. */
-void func_020a5800(void) {
+void clearTextFlag400(void) {
     data_021e33cc &= ~0x400;
 }
 
 /* Sets the text flags. */
-void func_020a57f0(s16 flags) {
+void setTextFlags(s16 flags) {
     data_021e33cc = flags;
 }
 
 /* Sets data_021e33c8. */
-void func_020a57e0(s16 value) {
+void setTextUnkC8(s16 value) {
     data_021e33c8 = value;
 }
 
@@ -44,7 +44,7 @@ void func_020a57e0(s16 value) {
  * characters. The control codes toggle the text flags, switch the font, fill
  * the canvas, start a new line or end the text. Returns the index it stopped
  * at. */
-s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
+s32 printTextToCanvas(void *canvas, void *text, u16 index, u16 limit) {
     /* match depends on the u16 parameters, the declaration order, the local
      * flags pointer and the s32 textWidth: they give the original's registers
      * and stack use. */
@@ -59,9 +59,9 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
     s32 textWidth;
 
     if (window->flags & 1) {
-        slot = func_020a9764(window->font);
+        slot = getSubCharGfxSlot(window->font);
     } else {
-        slot = func_020a97c8(window->font);
+        slot = getMainCharGfxSlot(window->font);
     }
     header = slot->unk18;
     flags  = &data_021e33cc;
@@ -70,18 +70,18 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
     count   = 0;
     if (window->flags & 4) {
         if (window->flags & 2) {
-            textWidth     = func_0209d090(&chars[index]);
+            textWidth     = countTextLineChars(&chars[index]);
             window->unk16 = (window->width * 8 - textWidth * window->unk10) / 2;
         } else {
-            window->unk16 = (window->width * 8 - func_0209d080(&chars[index], window)) / 2;
+            window->unk16 = (window->width * 8 - measureTextWidthFlagged(&chars[index], window)) / 2;
         }
     }
     if (window->flags & 8) {
         if (window->flags & 2) {
-            textWidth     = func_0209d090(&chars[index]);
+            textWidth     = countTextLineChars(&chars[index]);
             window->unk16 = window->width * 8 - textWidth * window->unk10;
         } else {
-            window->unk16 = window->width * 8 - func_0209d080(&chars[index], window);
+            window->unk16 = window->width * 8 - measureTextWidthFlagged(&chars[index], window);
         }
         if (window->unk16 < 0) {
             window->unk16 = 0;
@@ -105,18 +105,18 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
                 window->unk18 += header[3];
                 if (window->flags & 4) {
                     if (window->flags & 2) {
-                        textWidth     = func_0209d090(&chars[index + 1]);
+                        textWidth     = countTextLineChars(&chars[index + 1]);
                         window->unk16 = (window->width * 8 - textWidth * window->unk10) / 2;
                     } else {
-                        window->unk16 = (window->width * 8 - func_0209d080(&chars[index + 1], window)) / 2;
+                        window->unk16 = (window->width * 8 - measureTextWidthFlagged(&chars[index + 1], window)) / 2;
                     }
                 }
                 if (window->flags & 8) {
                     if (window->flags & 2) {
-                        textWidth     = func_0209d090(&chars[index + 1]);
+                        textWidth     = countTextLineChars(&chars[index + 1]);
                         window->unk16 = window->width * 8 - textWidth * window->unk10;
                     } else {
-                        window->unk16 = window->width * 8 - func_0209d080(&chars[index + 1], window);
+                        window->unk16 = window->width * 8 - measureTextWidthFlagged(&chars[index + 1], window);
                     }
                     if (window->unk16 < 0) {
                         window->unk16 = 0;
@@ -129,7 +129,7 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
             case 0xFFFB:
                 /* match depends on reading unk8 as u16 and truncating the
                  * width times height count to s16. */
-                func_020a6ae8(window->unk1C, (u16) window->unk8, (s16) (window->width * window->height));
+                fillTiles(window->unk1C, (u16) window->unk8, (s16) (window->width * window->height));
                 index++;
                 window->unk16 = 0;
                 window->unk18 = 0;
@@ -145,10 +145,10 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
             case 0xFFEF:
                 if ((*flags) & 0x10) {
                     (*flags) &= ~0x10;
-                    func_020a60bc(window, 2);
+                    setWindowImageFile(window, 2);
                 } else {
                     (*flags) |= 0x10;
-                    func_020a60bc(window, 1);
+                    setWindowImageFile(window, 1);
                 }
                 index++;
                 break;
@@ -203,7 +203,7 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
             default:
                 /* match depends on testing the failure first: it gives the
                  * original's branch order. */
-                if (!func_020a6128(window, c)) {
+                if (!drawGlyph(window, c)) {
                     index |= 0x8000;
                     running = FALSE;
                 } else {
@@ -219,37 +219,37 @@ s32 func_020a5338(void *canvas, void *text, u16 index, u16 limit) {
     return index;
 }
 
-/* Prints a text, as func_0209e344 gives it, into a text canvas
- * (func_020a5338). */
-u16 func_020a5304(void *canvas, void *text) {
-    return func_020a5338(canvas, func_0209e344(text), 0, NO_LIMIT);
+/* Prints a text, as expandText gives it, into a text canvas
+ * (printTextToCanvas). */
+u16 printExpandedText(void *canvas, void *text) {
+    return printTextToCanvas(canvas, expandText(text), 0, NO_LIMIT);
 }
 
 /* The same, with the text flags cleared. */
-u16 func_020a52c0(void *canvas, void *text) {
+u16 printExpandedTextClearFlags(void *canvas, void *text) {
     data_021e33cc = 0;
-    return func_020a5338(canvas, func_0209e344(text), 0, NO_LIMIT);
+    return printTextToCanvas(canvas, expandText(text), 0, NO_LIMIT);
 }
 
-/* The same, with func_0209e238 on the text first. */
-u16 func_020a5268(void *canvas, void *text, s32 value) {
+/* The same, with wrapText on the text first. */
+u16 printWrappedText(void *canvas, void *text, s32 value) {
     void *handle;
 
     data_021e33cc = 0;
-    handle        = func_0209e344(text);
-    func_0209e238(handle, canvas, value);
-    return func_020a5338(canvas, handle, 0, NO_LIMIT);
+    handle        = expandText(text);
+    wrapText(handle, canvas, value);
+    return printTextToCanvas(canvas, handle, 0, NO_LIMIT);
 }
 
-/* Prints a text as it is into a text canvas, after func_020a6a40. */
-u16 func_020a522c(void *canvas, void *text) {
-    func_020a6a40(canvas);
-    return func_020a5338(canvas, text, 0, NO_LIMIT);
+/* Prints a text as it is into a text canvas, after clearTextCanvas. */
+u16 printRawText(void *canvas, void *text) {
+    clearTextCanvas(canvas);
+    return printTextToCanvas(canvas, text, 0, NO_LIMIT);
 }
 
 /* Sets up a number drawn with sprites: its tiles, unless it has some, and
  * its palette. */
-void func_020a5134(void *sprite) {
+void initNumberSprite(void *sprite) {
     struct NumberSprite *number = sprite;
     u16 vram;
     s32 size;
@@ -266,7 +266,7 @@ void func_020a5134(void *sprite) {
             number->unk02 = allocMainVram(number->unk01, (s16) size);
         } else {
             size          = (number->digits + 1) / 2;
-            number->unk02 = func_02085670(number->unk01, (s16) size);
+            number->unk02 = allocMainVramTop(number->unk01, (s16) size);
         }
         number->flags |= NUMBER_IN_USE;
     }
@@ -283,8 +283,8 @@ void func_020a5134(void *sprite) {
     }
 }
 
-/* The same as func_020a5134, with the other tiles (NUMBER_UNK2). */
-void func_020a503c(void *sprite) {
+/* The same as initNumberSprite, with the other tiles (NUMBER_UNK2). */
+void initNumberSpriteAlt(void *sprite) {
     struct NumberSprite *number = sprite;
     u16 vram;
     s32 size;
@@ -301,7 +301,7 @@ void func_020a503c(void *sprite) {
             number->unk02 = allocSubVram(number->unk01, (s16) size);
         } else {
             size          = (number->digits + 1) / 2;
-            number->unk02 = func_020855f8(number->unk01, (s16) size);
+            number->unk02 = allocSubVramTop(number->unk01, (s16) size);
         }
         number->flags |= NUMBER_IN_USE;
     }

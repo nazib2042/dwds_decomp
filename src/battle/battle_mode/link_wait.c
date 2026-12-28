@@ -43,7 +43,7 @@ void startLinkSetupTask(void) {
     task->otherPartyData = heapAlloc(sizeof(struct LinkParty), 4);
     task->option         = heapAlloc(1, 4);
     task->otherOption    = heapAlloc(1, 4);
-    func_020aa340(0, 1);
+    setMainWindowBackgrounds(0, 1);
     LINK_SETUP_RESULT = LINK_PENDING;
 }
 
@@ -57,7 +57,7 @@ u8 getLinkSetupResult(void) {
  * and LINK_OK once it holds after five frames more. */
 void tickLinkWaitTask(void) {
     struct LinkWaitTask *task = (struct LinkWaitTask *) getCurrentTask();
-    s32 link                  = func_02071b5c();
+    s32 link                  = getLinkSessionResultCode();
 
     switch (task->state) {
         case 0:
@@ -65,19 +65,19 @@ void tickLinkWaitTask(void) {
             task->state = 1;
             break;
         case 1:
-            func_020722f0(3);
+            startLinkSessionWithSavePrompt(3);
             task->state = 2;
             break;
         case 2:
             if (link == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 task->result = LINK_FAILED;
                 task->state  = 4;
             } else if (link == 2) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 task->result = LINK_FAILED;
                 task->state  = 4;
-            } else if (func_02071c20() != 0) {
+            } else if (getLinkSessionOutcome() != 0) {
                 task->wait = 5;
                 task->state++;
             }
@@ -89,7 +89,7 @@ void tickLinkWaitTask(void) {
             }
             /* A link lost now still ends as linked: the result is set over. */
             if (link == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 task->result = LINK_FAILED;
                 task->state  = 4;
             }

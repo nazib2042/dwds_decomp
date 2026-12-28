@@ -13,17 +13,17 @@
 #include "field/map/map_sprite.h"
 #include "field/map/map_state.h"
 
-void func_02080f2c(u16 id);
+void startEncounterBattle(u16 id);
 
 /* Loads the main screen map's /dat/map/<n>.a file, if the map has one, and
  * clears the screen's characters and rectangles. */
-void func_ov000_02202048(s32 map) {
+void loadMainMapFile(s32 map) {
     char path[64];
 
     data_ov000_0220d964 = 0;
     if (data_ov000_0220a860[map] != NULL) {
         joinPath(path, data_ov000_0220abb4, data_ov000_0220a860[map]);
-        func_02043fc4(&data_ov000_0220d964, path);
+        loadCompressedGfxAtFront(&data_ov000_0220d964, path);
     }
     memset(data_ov000_0220d968, -1, sizeof(data_ov000_0220d968));
     memset(MAIN_MAP_RECTS, -1, sizeof(MAIN_MAP_RECTS));
@@ -31,13 +31,13 @@ void func_ov000_02202048(s32 map) {
 }
 
 /* The same for the sub screen's map. */
-void func_ov000_02201fc0(s32 map) {
+void loadSubMapFile(s32 map) {
     char path[64];
 
     data_ov000_0220d960 = 0;
     if (data_ov000_0220a860[map] != NULL) {
         joinPath(path, data_ov000_0220aba8, data_ov000_0220a860[map]);
-        func_02043fc4(&data_ov000_0220d960, path);
+        loadCompressedGfxAtFront(&data_ov000_0220d960, path);
     }
     memset(SUB_MAP_CHARACTER_SLOTS, 0xFF, sizeof(SUB_MAP_CHARACTER_SLOTS));
     memset(SUB_MAP_RECTS, 0xFF, sizeof(SUB_MAP_RECTS));
@@ -46,7 +46,7 @@ void func_ov000_02201fc0(s32 map) {
 
 /* Frees the main screen map's loaded map file and characters, and clears its
  * rectangles and flag. */
-void func_ov000_02201f00(void) {
+void freeMainMapFile(void) {
     s32 i;
 
     if (data_ov000_0220d964 != NULL) {
@@ -65,7 +65,7 @@ void func_ov000_02201f00(void) {
 }
 
 /* The same for the sub screen's map. */
-void func_ov000_02201e40(void) {
+void freeSubMapFile(void) {
     s32 i;
 
     if (data_ov000_0220d960 != NULL) {
@@ -85,7 +85,7 @@ void func_ov000_02201e40(void) {
 
 /* Places a main screen actor on the map's tile: tracks the rectangle it is
  * in as a script global, and creates its sprite from the tile's character. */
-void func_ov000_02201bc4(struct Actor *actor) {
+void placeMainActorOnMap(struct Actor *actor) {
     struct MapSprite *sprite;
     s32 tileX;
     s32 tileY;
@@ -166,12 +166,12 @@ void func_ov000_02201bc4(struct Actor *actor) {
     field = actor->animFile->unk8;
     switch (field) {
         case 0:
-            sprite            = getMainMapSprite(func_ov000_021fafac(character, x, y, tile));
+            sprite            = getMainMapSprite(createMainMapSprite(character, x, y, tile));
             sprite->unk3A     = 0x60;
             sprite->animation = actor->animation;
             break;
         case 1:
-            sprite            = getMainMapSprite(func_ov000_021fafac((u16) (character + 1), x, y, tile));
+            sprite            = getMainMapSprite(createMainMapSprite((u16) (character + 1), x, y, tile));
             sprite->unk3A     = 0x60;
             sprite->animation = actor->animation;
             break;
@@ -180,9 +180,9 @@ void func_ov000_02201bc4(struct Actor *actor) {
     }
 }
 
-/* Places a sub screen actor on the map's tile, as func_ov000_02201bc4 does
+/* Places a sub screen actor on the map's tile, as placeMainActorOnMap does
  * for the main screen. */
-void func_ov000_022018e4(struct Actor *actor) {
+void placeSubActorOnMap(struct Actor *actor) {
     struct MapSprite *sprite;
     s32 tileX;
     s32 tileY;
@@ -246,7 +246,7 @@ void func_ov000_022018e4(struct Actor *actor) {
     tile = *(data_ov000_0220d960->pixels + tileX + tileY * width);
     if (data_ov000_0220d954 == 1 && (actor->flags & 0xF0) == 0x10 && getGameFlag(0x3EA) == 0 &&
         (actor->xFixed != actor->prevX.value || actor->yFixed != actor->prevY.value)) {
-        func_ov000_02201594(tile);
+        advanceSubMapRandomTimer(tile);
     }
     if (actor->animation < 8) {
         actor->unk8A = 0;
@@ -267,12 +267,12 @@ void func_ov000_022018e4(struct Actor *actor) {
     field = actor->animFile->unk8;
     switch (field) {
         case 0:
-            sprite            = getSubMapSprite(func_ov000_021faccc(character, x, y, tile));
+            sprite            = getSubMapSprite(createSubMapSprite(character, x, y, tile));
             sprite->unk3A     = 0x60;
             sprite->animation = actor->animation;
             break;
         case 1:
-            sprite            = getSubMapSprite(func_ov000_021faccc((u16) (character + 1), x, y, tile));
+            sprite            = getSubMapSprite(createSubMapSprite((u16) (character + 1), x, y, tile));
             sprite->unk3A     = 0x60;
             sprite->animation = actor->animation;
             break;
@@ -282,7 +282,7 @@ void func_ov000_022018e4(struct Actor *actor) {
 }
 
 /* Sets one of the main screen map's rectangles. */
-void func_ov000_02201890(s32 index, s16 left, s16 top, s16 right, s16 bottom, u16 value) {
+void setMainMapRect(s32 index, s16 left, s16 top, s16 right, s16 bottom, u16 value) {
     MAIN_MAP_RECTS[index].left   = left;
     MAIN_MAP_RECTS[index].top    = top;
     MAIN_MAP_RECTS[index].right  = right;
@@ -338,31 +338,31 @@ void getSubMapRect(s32 index, s16 *left, s16 *top, s16 *right, s16 *bottom, u16 
 }
 
 /* Sets the main screen map's flag data_ov000_0220d950 (a script command). */
-void func_ov000_022016e0(void) {
+void setMainMapFlag(void) {
     data_ov000_0220d950 = 1;
 }
 
 /* Sets the sub screen map's flag data_ov000_0220d954 and clears event flag
  * 0x5F (a script command). */
-void func_ov000_022016c0(void) {
+void setSubMapFlag(void) {
     data_ov000_0220d954 = 1;
     clearGameFlag(0x5F);
 }
 
 /* Clears the main screen map's flag data_ov000_0220d950. */
-void func_ov000_022016ac(void) {
+void clearMainMapFlag(void) {
     data_ov000_0220d950 = 0;
 }
 
 /* Clears the sub screen map's flag data_ov000_0220d954 and sets event flag
  * 0x5F. */
-void func_ov000_0220168c(void) {
+void clearSubMapFlag(void) {
     data_ov000_0220d954 = 0;
     setGameFlag(0x5F);
 }
 
 /* Advances the random step timer of the sub map's character in slot `index`. */
-void func_ov000_02201594(s16 index) {
+void advanceSubMapRandomTimer(s16 index) {
     struct MapState *state;
     u16 character;
     struct EncounterRecord *data;
@@ -377,7 +377,7 @@ void func_ov000_02201594(s16 index) {
         return;
     }
     character = (u16) value;
-    data      = func_020a128c(character);
+    data      = getEncounterData(character);
     if (state->unk74 == 0) {
         state->unk76 = getRandom((u16) (data->unk4 - data->unk2));
         state->unk76 = (u16) (state->unk76 + data->unk2);
@@ -388,7 +388,7 @@ void func_ov000_02201594(s16 index) {
     }
     if ((u32) state->unk70 >= 0xC350) {
         state->unk70 = 0;
-        func_02080f2c(character);
+        startEncounterBattle(character);
         setScriptGlobal(0xFFFF8012, 0x13);
         setScriptGlobal(0xFFFF8024, 1);
     }
@@ -406,20 +406,20 @@ void restoreSubMapRects(void) {
 }
 
 /* Empties the halfword data_ov000_0220d95c (0xFFFF) and returns it. */
-u16 *func_ov000_02201524(void) {
+u16 *resetMainMapHitRect(void) {
     data_ov000_0220d95c = 0xFFFF;
     return &data_ov000_0220d95c;
 }
 
 /* Empties the halfword data_ov000_0220d958 (0xFFFF) and returns it. */
-u16 *func_ov000_0220150c(void) {
+u16 *resetSubMapHitRect(void) {
     data_ov000_0220d958 = 0xFFFF;
     return &data_ov000_0220d958;
 }
 
 /* Loads the main screen map's .a file and its eight map files, allocating
  * their block. */
-void func_ov000_0220140c(u16 map) {
+void loadMainMapLayerFiles(u16 map) {
     char path[64];
     s32 i;
     char *const *files;
@@ -429,7 +429,7 @@ void func_ov000_0220140c(u16 map) {
         data_ov000_0220d930[i] = NULL;
         if (files[i] != NULL) {
             joinPath(path, data_ov000_0220ab9c, files[i]);
-            data_ov000_0220d904 = func_02043fc4(&data_ov000_0220d930[i], path);
+            data_ov000_0220d904 = loadCompressedGfxAtFront(&data_ov000_0220d930[i], path);
             if (i == 0 && data_ov000_0220d904 != 0) {
                 data_ov000_0220d908 = heapAlloc(data_ov000_0220d904, 0x10);
                 memset(data_ov000_0220d908, 0, data_ov000_0220d904);
@@ -439,7 +439,7 @@ void func_ov000_0220140c(u16 map) {
 }
 
 /* The same for the sub screen's map. */
-void func_ov000_0220130c(u16 map) {
+void loadSubMapLayerFiles(u16 map) {
     char path[64];
     s32 i;
     char *const *files;
@@ -449,7 +449,7 @@ void func_ov000_0220130c(u16 map) {
         data_ov000_0220d910[i] = NULL;
         if (files[i] != NULL) {
             joinPath(path, data_ov000_0220ab90, files[i]);
-            data_ov000_0220d900 = func_02043fc4(&data_ov000_0220d910[i], path);
+            data_ov000_0220d900 = loadCompressedGfxAtFront(&data_ov000_0220d910[i], path);
             if (i == 0 && data_ov000_0220d900 != 0) {
                 data_ov000_0220d90c = heapAlloc(data_ov000_0220d900, 0x10);
                 memset(data_ov000_0220d90c, 0, data_ov000_0220d900);
@@ -460,7 +460,7 @@ void func_ov000_0220130c(u16 map) {
 
 /* Puts the main screen actor's collision rectangle on the map with the
  * rectangle it moved from as its previous place. */
-void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor) {
+void resolveMainActorCollision(s32 *rect, s32 *pos, struct Actor *actor) {
     s32 offset;
     s32 i;
 
@@ -476,7 +476,7 @@ void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor) {
         offset = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (!func_ov000_022008c8(rect, pos, actor, offset, 0)) {
+        if (!resolveMapCollision(rect, pos, actor, offset, 0)) {
             return;
         }
         offset++;
@@ -484,7 +484,7 @@ void func_ov000_0220126c(s32 *rect, s32 *pos, struct Actor *actor) {
 }
 
 /* The same for the sub screen's map. */
-void func_ov000_022011cc(s32 *rect, s32 *pos, struct Actor *actor) {
+void resolveSubActorCollision(s32 *rect, s32 *pos, struct Actor *actor) {
     s32 offset;
     s32 i;
 
@@ -500,7 +500,7 @@ void func_ov000_022011cc(s32 *rect, s32 *pos, struct Actor *actor) {
         offset = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (!func_ov000_022008c8(rect, pos, actor, offset, 1)) {
+        if (!resolveMapCollision(rect, pos, actor, offset, 1)) {
             return;
         }
         offset++;

@@ -10,22 +10,22 @@
 #include "engine/window/dialogue_window.h"
 #include "field/map/map_state.h"
 
-/* Command 0x98: fades the sub screen's palettes out (func_0208f668). */
-s32 func_0208f6fc(struct ScriptThread *thread) {
-    func_ov000_021fbec0();
-    func_0208f668(0, 4);
+/* Command 0x98: fades the sub screen's palettes out (fadeMainScreenPalettesOut). */
+s32 cmdFadeMainScreenPalettesOut(struct ScriptThread *thread) {
+    stopMainMapScrollEffects();
+    fadeMainScreenPalettesOut(0, 4);
     return 1;
 }
 
-/* Command 0x99: fades the main screen's palettes out (func_0208f5f8). */
-s32 func_0208f6d8(struct ScriptThread *thread) {
-    func_ov000_021fbe88();
-    func_0208f5f8(0, 4);
+/* Command 0x99: fades the main screen's palettes out (fadeSubScreenPalettesOut). */
+s32 cmdFadeSubScreenPalettesOut(struct ScriptThread *thread) {
+    stopSubMapScrollEffects();
+    fadeSubScreenPalettesOut(0, 4);
     return 1;
 }
 
 /* Fades the sub screen's palettes out (fadeOutMainPalette). */
-void func_0208f668(s16 interval, s16 step) {
+void fadeMainScreenPalettesOut(s16 interval, s16 step) {
     fadeOutMainPalette(0, 0x100, 0, interval, step);
     fadeOutMainPalette(0x900, 0x100, 0, interval, step);
     fadeOutMainPalette(0xA00, 0x300, 0, interval, step);
@@ -33,7 +33,7 @@ void func_0208f668(s16 interval, s16 step) {
 }
 
 /* Fades the main screen's palettes out (fadeOutSubPalette). */
-void func_0208f5f8(s16 interval, s16 step) {
+void fadeSubScreenPalettesOut(s16 interval, s16 step) {
     fadeOutSubPalette(0, 0x100, 0, interval, step);
     fadeOutSubPalette(0x900, 0x100, 0, interval, step);
     fadeOutSubPalette(0xA00, 0x300, 0, interval, step);
@@ -41,32 +41,32 @@ void func_0208f5f8(s16 interval, s16 step) {
 }
 
 /* Command 0x165: command 0x98 at a given pace. */
-s32 func_0208f5bc(struct ScriptThread *thread) {
+s32 cmdFadeMainPaletteOutPaced(struct ScriptThread *thread) {
     s16 interval;
     s16 step;
 
     interval = readOperand(thread);
     step     = readOperand(thread);
-    func_ov000_021fbec0();
-    func_0208f668(interval, step);
+    stopMainMapScrollEffects();
+    fadeMainScreenPalettesOut(interval, step);
     return 1;
 }
 
 /* Command 0x166: command 0x99 at a given pace. */
-s32 func_0208f580(struct ScriptThread *thread) {
+s32 cmdFadeSubPaletteOutPaced(struct ScriptThread *thread) {
     s16 interval;
     s16 step;
 
     interval = readOperand(thread);
     step     = readOperand(thread);
-    func_ov000_021fbe88();
-    func_0208f5f8(interval, step);
+    stopSubMapScrollEffects();
+    fadeSubScreenPalettesOut(interval, step);
     return 1;
 }
 
 /* Command 0x13F: fades the sub screen's palettes out with three operands for
  * fadeOutMainPalette. */
-s32 func_0208f4e4(struct ScriptThread *thread) {
+s32 cmdFadeMainScreenPaletteToColorOut(struct ScriptThread *thread) {
     s16 a;
     s16 interval;
     s16 step;
@@ -75,7 +75,7 @@ s32 func_0208f4e4(struct ScriptThread *thread) {
     interval      = readOperand(thread);
     step          = readOperand(thread);
     data_021d8ca4 = 0;
-    func_ov000_021fbec0();
+    stopMainMapScrollEffects();
     fadeOutMainPalette(0, 0x100, a, interval, step);
     fadeOutMainPalette(0x900, 0x100, a, interval, step);
     fadeOutMainPalette(0xA00, 0x800, a, interval, step);
@@ -83,7 +83,7 @@ s32 func_0208f4e4(struct ScriptThread *thread) {
 }
 
 /* Command 0x140: the same on the main screen (fadeOutSubPalette). */
-s32 func_0208f448(struct ScriptThread *thread) {
+s32 cmdFadeSubScreenPaletteToColorOut(struct ScriptThread *thread) {
     s16 a;
     s16 interval;
     s16 step;
@@ -92,18 +92,18 @@ s32 func_0208f448(struct ScriptThread *thread) {
     interval      = readOperand(thread);
     step          = readOperand(thread);
     data_021d8ca0 = 0;
-    func_ov000_021fbe88();
+    stopSubMapScrollEffects();
     fadeOutSubPalette(0, 0x100, a, interval, step);
     fadeOutSubPalette(0x900, 0x100, a, interval, step);
     fadeOutSubPalette(0xA00, 0x800, a, interval, step);
     return 1;
 }
 
-/* Command 0x12E: starts func_02094f84's fade from level -16 up to 0, and sleeps until it is done. */
-s32 func_0208f3ec(struct ScriptThread *thread) {
+/* Command 0x12E: starts runMainMapFadeTask's fade from level -16 up to 0, and sleeps until it is done. */
+s32 cmdShiftMainScreenPaletteUp(struct ScriptThread *thread) {
     struct MapFadeTask *task;
 
-    task              = createTask(&func_02094f84, 0xF000);
+    task              = createTask(&runMainMapFadeTask, 0xF000);
     task->state       = 0;
     task->wait        = 0;
     task->step        = 4;
@@ -114,11 +114,11 @@ s32 func_0208f3ec(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Command 0x12F: starts func_02094ec4's fade from level -16 up to 0, and sleeps until it is done. */
-s32 func_0208f390(struct ScriptThread *thread) {
+/* Command 0x12F: starts runSubMapFadeTask's fade from level -16 up to 0, and sleeps until it is done. */
+s32 cmdShiftSubScreenPaletteUp(struct ScriptThread *thread) {
     struct MapFadeTask *task;
 
-    task              = createTask(&func_02094ec4, 0xF000);
+    task              = createTask(&runSubMapFadeTask, 0xF000);
     task->state       = 0;
     task->wait        = 0;
     task->step        = 4;
@@ -129,11 +129,11 @@ s32 func_0208f390(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Command 0x130: starts func_02094f84's fade from level 0 down to -16, and sleeps until it is done. */
-s32 func_0208f338(struct ScriptThread *thread) {
+/* Command 0x130: starts runMainMapFadeTask's fade from level 0 down to -16, and sleeps until it is done. */
+s32 cmdShiftMainScreenPaletteDown(struct ScriptThread *thread) {
     struct MapFadeTask *task;
 
-    task              = createTask(&func_02094f84, 0xF000);
+    task              = createTask(&runMainMapFadeTask, 0xF000);
     task->state       = 0;
     task->wait        = 0;
     task->step        = -4;
@@ -144,11 +144,11 @@ s32 func_0208f338(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Command 0x131: starts func_02094ec4's fade from level 0 down to -16, and sleeps until it is done. */
-s32 func_0208f2e0(struct ScriptThread *thread) {
+/* Command 0x131: starts runSubMapFadeTask's fade from level 0 down to -16, and sleeps until it is done. */
+s32 cmdShiftSubScreenPaletteDown(struct ScriptThread *thread) {
     struct MapFadeTask *task;
 
-    task              = createTask(&func_02094ec4, 0xF000);
+    task              = createTask(&runSubMapFadeTask, 0xF000);
     task->state       = 0;
     task->wait        = 0;
     task->step        = -4;
@@ -160,12 +160,12 @@ s32 func_0208f2e0(struct ScriptThread *thread) {
 }
 
 /* Command 0x9A: waits until the sub screen's palette fades are done; after a
- * fade in, calls func_ov000_021fc028. */
-s32 func_0208f28c(struct ScriptThread *thread) {
+ * fade in, calls startMainMapScrollEffects. */
+s32 cmdWaitForMainScreenPaletteFade(struct ScriptThread *thread) {
     if (isMainPaletteEffectRunning(-1) == 0) {
         if ((u8) data_021d8ca4 != 0) {
             data_021d8ca4 = 0;
-            func_ov000_021fc028();
+            startMainMapScrollEffects();
         }
         return 1;
     }
@@ -173,12 +173,12 @@ s32 func_0208f28c(struct ScriptThread *thread) {
     return 0;
 }
 
-/* Command 0x9B: the same on the main screen, with func_ov000_021fbef8. */
-s32 func_0208f238(struct ScriptThread *thread) {
+/* Command 0x9B: the same on the main screen, with startSubMapScrollEffects. */
+s32 cmdWaitForSubScreenPaletteFade(struct ScriptThread *thread) {
     if (isSubPaletteEffectRunning(-1) == 0) {
         if ((u8) data_021d8ca0 != 0) {
             data_021d8ca0 = 0;
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
         }
         return 1;
     }
@@ -187,7 +187,7 @@ s32 func_0208f238(struct ScriptThread *thread) {
 }
 
 /* Command: the same for the second message window. */
-s32 func_0208f1ac(struct ScriptThread *thread) {
+s32 cmdShowMainMessage(struct ScriptThread *thread) {
     s16 bank;
     s16 text;
 
@@ -202,14 +202,14 @@ s32 func_0208f1ac(struct ScriptThread *thread) {
         return 1;
     }
     data_021d8cb8 |= 1;
-    func_0208f068(thread, bank, text);
+    openBankedMessageWindow(thread, bank, text);
     setGameFlag(0x3F4);
     return 0;
 }
 
 /* Command: shows a message in the first window and sets event flag 0x3F4;
  * if a message is showing, sets flag 0x3F3 and rewinds the script. */
-s32 func_0208f120(struct ScriptThread *thread) {
+s32 cmdShowSubMessage(struct ScriptThread *thread) {
     s16 bank;
     s16 text;
 
@@ -224,24 +224,24 @@ s32 func_0208f120(struct ScriptThread *thread) {
         return 1;
     }
     data_021d8cb8 |= 2;
-    func_0208f068(thread, bank, text);
+    openBankedMessageWindow(thread, bank, text);
     setGameFlag(0x3F4);
     return 0;
 }
 
 /* Opens a message window for a text in a text bank and starts the task that
  * sleeps the thread until the message closes. */
-void func_0208f068(struct ScriptThread *thread, s16 bank, s16 text) {
+void openBankedMessageWindow(struct ScriptThread *thread, s16 bank, s16 text) {
     struct ThreadWaitTask *task;
 
     loadTextBank(bank);
     if (data_021d8cb8 & 1) {
-        func_020a74ec((u16) text, 0);
-        task = createTask(&func_0208f030, 0x106);
+        startMainTextBox((u16) text, 0);
+        task = createTask(&waitMainTextBoxCloseTask, 0x106);
         data_021d8cb8 |= 4;
     } else if (data_021d8cb8 & 2) {
-        func_020a74a0((u16) text, 0);
-        task = createTask(&func_0208eff8, 0x106);
+        startSubTextBox((u16) text, 0);
+        task = createTask(&waitSubTextBoxCloseTask, 0x106);
         data_021d8cb8 |= 8;
     }
     task->thread = thread->index;
@@ -249,7 +249,7 @@ void func_0208f068(struct ScriptThread *thread, s16 bank, s16 text) {
 }
 
 /* Wakes its thread once bit 2 of data_021d8cb8 is clear. */
-void func_0208f030(void) {
+void waitMainTextBoxCloseTask(void) {
     struct ThreadWaitTask *task;
 
     task = (struct ThreadWaitTask *) getCurrentTask();
@@ -261,7 +261,7 @@ void func_0208f030(void) {
 }
 
 /* Wakes its thread once bit 3 of data_021d8cb8 is clear. */
-void func_0208eff8(void) {
+void waitSubTextBoxCloseTask(void) {
     struct ThreadWaitTask *task;
 
     task = (struct ThreadWaitTask *) getCurrentTask();
@@ -273,31 +273,31 @@ void func_0208eff8(void) {
 }
 
 /* Command 0xAA: closes the message of the first message window, if one is
- * showing, and sleeps until its task has ended (func_0208eebc). */
-s32 func_0208ef8c(struct ScriptThread *thread) {
+ * showing, and sleeps until its task has ended (waitMainMessageCloseTask). */
+s32 cmdCloseMainMessage(struct ScriptThread *thread) {
     if (!(data_021d8cb8 & 1)) {
         return 1;
     }
-    ((struct MessageWindowTask *) findTask(data_021e33d8))->state         = 0x2710;
-    ((struct ThreadWaitTask *) createTask(&func_0208eebc, 0x105))->thread = (u16) thread->index;
+    ((struct MessageWindowTask *) findTask(data_021e33d8))->state                    = 0x2710;
+    ((struct ThreadWaitTask *) createTask(&waitMainMessageCloseTask, 0x105))->thread = (u16) thread->index;
     suspendScriptThread(thread->index);
     return 0;
 }
 
-/* Command 0xAB: the same for the second message window (func_0208ee58). */
-s32 func_0208ef20(struct ScriptThread *thread) {
+/* Command 0xAB: the same for the second message window (waitSubMessageCloseTask). */
+s32 cmdCloseSubMessage(struct ScriptThread *thread) {
     if (!(data_021d8cb8 & 2)) {
         return 1;
     }
-    ((struct MessageWindowTask *) findTask(data_021e33dc))->state         = 0x2710;
-    ((struct ThreadWaitTask *) createTask(&func_0208ee58, 0x105))->thread = (u16) thread->index;
+    ((struct MessageWindowTask *) findTask(data_021e33dc))->state                   = 0x2710;
+    ((struct ThreadWaitTask *) createTask(&waitSubMessageCloseTask, 0x105))->thread = (u16) thread->index;
     suspendScriptThread(thread->index);
     return 0;
 }
 
 /* Once the first message window's task has ended, wakes its thread and clears
  * event flags 0x3F5, 0x3F4, 0x3F2 and 0x3F6. */
-void func_0208eebc(void) {
+void waitMainMessageCloseTask(void) {
     struct ThreadWaitTask *task;
 
     task = (struct ThreadWaitTask *) getCurrentTask();
@@ -313,7 +313,7 @@ void func_0208eebc(void) {
 }
 
 /* The same for the second message window. */
-void func_0208ee58(void) {
+void waitSubMessageCloseTask(void) {
     struct ThreadWaitTask *task;
 
     task = (struct ThreadWaitTask *) getCurrentTask();

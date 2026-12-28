@@ -27,22 +27,22 @@
 #undef createLoopingMainSprite
 s32 createLoopingMainSprite(s32 kind, s32 x, s32 y, u16 unk3, u16 unk4, s16 unk1D, u16 unk1C, s16 anim);
 #include "engine/ui/gauge.h"
-/* func_020a91c4's return type is an int in the callers' original source; the
+/* createWindow's return type is an int in the callers' original source; the
  * shared header declares it as u8. */
-#define func_020a91c4 func_020a91c4_u8_proto
+#define createWindow func_020a91c4_u8_proto
 #include "engine/window/window.h"
-#undef func_020a91c4
-s32 func_020a91c4(struct WindowParams *params);
+#undef createWindow
+s32 createWindow(struct WindowParams *params);
 /* These two window sprite helpers take a signed byte slot. The shared
  * header currently declares the slot as s32; spell the byte prototypes here
  * so the slot argument is narrowed at each call, as in the original. */
-#define func_020a8638 func_020a8638_s32_slot
-#define func_020a869c func_020a869c_s32_slot
+#define setWindowSpriteAnim func_020a8638_s32_slot
+#define setWindowSpritePosition func_020a869c_s32_slot
 #include "engine/window/window_draw.h"
-#undef func_020a8638
-#undef func_020a869c
-void func_020a8638(u32 index, s8 slot, s16 anim);
-void func_020a869c(u32 index, s8 slot, s32 x, s32 y);
+#undef setWindowSpriteAnim
+#undef setWindowSpritePosition
+void setWindowSpriteAnim(u32 index, s8 slot, s16 anim);
+void setWindowSpritePosition(u32 index, s8 slot, s32 x, s32 y);
 #include "farm/data.h"
 #include "farm/event_script.h"
 #include "farm/farm_groups.h"
@@ -72,7 +72,7 @@ struct GoodsSortEntry {
     } value;
 };
 
-/* The task of func_ov005_0228b19c: the goods a farm can place, its buttons,
+/* The task of tickFarmGoodsRemovalTask: the goods a farm can place, its buttons,
  * and the goods panel it drives. Its first fields match struct FarmTask's. */
 struct Task0228b19c {
     /* 0x00 */ struct Task task;
@@ -93,7 +93,7 @@ struct Task0228b19c {
 
 /* The goods panel's task: opens its three windows and actors, then follows
  * the goods list's result, showing the goods or refreshing its texts. */
-void func_ov005_0228d164(void) {
+void tickGoodsPanelTask(void) {
     struct GoodsPanel *panel;
     struct Task0228e23c *list;
 
@@ -106,7 +106,7 @@ void func_ov005_0228d164(void) {
         case 0: {
             struct WindowParams params;
 
-            panel->gfxSlot     = func_020aa220(0x3A, -1, panel->palette);
+            panel->gfxSlot     = loadMainFontFileSlot(0x3A, -1, panel->palette);
             params.flags       = 0;
             params.x           = 0;
             params.y           = -0x18;
@@ -120,9 +120,9 @@ void func_ov005_0228d164(void) {
             params.unk14       = 0x14;
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
-            params.callback    = func_ov005_0228c994;
-            panel->actorWindow = func_020a91c4(&params);
-            func_020a8b6c(panel->actorWindow, 0xB, 0, 2, 0x11, 0);
+            params.callback    = onGoodsPanelActorWindowMove;
+            panel->actorWindow = createWindow(&params);
+            fillWindowMap20(panel->actorWindow, 0xB, 0, 2, 0x11, 0);
             params.flags      = 0;
             params.x          = 0x20;
             params.y          = 1;
@@ -137,7 +137,7 @@ void func_ov005_0228d164(void) {
             params.unk16      = 0xFFFF;
             params.unk18      = 0xFFFF;
             params.callback   = NULL;
-            panel->infoWindow = func_020a91c4(&params);
+            panel->infoWindow = createWindow(&params);
             params.flags      = 0;
             params.x          = 0xD;
             params.y          = 0x18;
@@ -151,15 +151,15 @@ void func_ov005_0228d164(void) {
             params.unk14      = 0x28;
             params.unk16      = 0xFFFF;
             params.unk18      = 0xFFFF;
-            params.callback   = func_ov005_0228c950;
-            panel->nameWindow = func_020a91c4(&params);
-            func_ov005_0228cedc(panel, panel->goodsId, panel->actorWindow);
+            params.callback   = onGoodsPanelNameWindowMove;
+            panel->nameWindow = createWindow(&params);
+            updateGoodsPanelActors(panel, panel->goodsId, panel->actorWindow);
             if (panel->view == 0) {
-                func_ov005_0228cd0c(panel->goodsId, panel->infoWindow);
+                drawGoodsPanelInfo(panel->goodsId, panel->infoWindow);
             } else {
-                func_ov005_0228cb98(panel->goodsId, panel->infoWindow);
+                drawGoodsPanelInfoAlt(panel->goodsId, panel->infoWindow);
             }
-            func_ov005_0228ca20(panel->goodsId, panel->nameWindow);
+            drawGoodsPanelName(panel->goodsId, panel->nameWindow);
             panel->state = 0x1F4;
             break;
         }
@@ -176,13 +176,13 @@ void func_ov005_0228d164(void) {
         case 0xC9:
             panel->goodsId = panel->next;
             panel->next    = -1;
-            func_ov005_0228cedc(panel, panel->goodsId, panel->actorWindow);
+            updateGoodsPanelActors(panel, panel->goodsId, panel->actorWindow);
             if (panel->view == 0) {
-                func_ov005_0228cd0c(panel->goodsId, panel->infoWindow);
+                drawGoodsPanelInfo(panel->goodsId, panel->infoWindow);
             } else {
-                func_ov005_0228cb98(panel->goodsId, panel->infoWindow);
+                drawGoodsPanelInfoAlt(panel->goodsId, panel->infoWindow);
             }
-            func_ov005_0228ca20(panel->goodsId, panel->nameWindow);
+            drawGoodsPanelName(panel->goodsId, panel->nameWindow);
             panel->state = 0x12C;
             break;
         case 0x12C:
@@ -191,35 +191,35 @@ void func_ov005_0228d164(void) {
             }
             break;
         case 0x1F4:
-            func_020a8e04(panel->actorWindow, 0, 0, 4, 4);
-            func_020a8e04(panel->nameWindow, 0xD, 0x11, 1, 1);
+            setWindowRedrawRectWithSize(panel->actorWindow, 0, 0, 4, 4);
+            setWindowRedrawRectWithSize(panel->nameWindow, 0xD, 0x11, 1, 1);
             panel->wait = 7;
             panel->state++;
             break;
         case 0x1F5:
-            func_020a8e04(panel->infoWindow, 0xB, 1, 4, 4);
+            setWindowRedrawRectWithSize(panel->infoWindow, 0xB, 1, 4, 4);
             panel->wait  = 6;
             panel->state = 0x12C;
             break;
         case 0x2BC:
-            func_020a8e04(panel->infoWindow, 0x20, 1, 4, 4);
+            setWindowRedrawRectWithSize(panel->infoWindow, 0x20, 1, 4, 4);
             panel->wait = 9;
             panel->state++;
             break;
         case 0x2BD:
             if (panel->view == 0) {
-                func_ov005_0228cd0c(panel->goodsId, panel->infoWindow);
+                drawGoodsPanelInfo(panel->goodsId, panel->infoWindow);
             } else {
-                func_ov005_0228cb98(panel->goodsId, panel->infoWindow);
+                drawGoodsPanelInfoAlt(panel->goodsId, panel->infoWindow);
             }
-            func_020a8e04(panel->infoWindow, 0xB, 1, 4, 4);
+            setWindowRedrawRectWithSize(panel->infoWindow, 0xB, 1, 4, 4);
             panel->wait  = 6;
             panel->state = 0x12C;
             break;
         case 0x320:
             list = (struct Task0228e23c *) findTask(data_021e5cb4);
-            func_ov005_0228bb40((u8) list->sort, list->count, list->order);
-            func_ov005_0228b650(data_021e5c94, list->sort, list->scroll, list->count, list->order, list->sprites, 0, 0xC, 2);
+            sortGoodsEntries((u8) list->sort, list->count, list->order);
+            drawGoodsListRows(data_021e5c94, list->sort, list->scroll, list->count, list->order, list->sprites, 0, 0xC, 2);
             panel->state++;
             break;
         case 0x321:
@@ -232,7 +232,7 @@ void func_ov005_0228d164(void) {
 
 /* Fills the goods panel's actor window: frees its actors, makes the goods'
  * actors or clears its map, and sets the three rows' values. */
-void func_ov005_0228cedc(struct GoodsPanel *panel, s32 goodsId, u8 windowIndex) {
+void updateGoodsPanelActors(struct GoodsPanel *panel, s32 goodsId, u8 windowIndex) {
     struct Window *window;
     struct FarmGoods *goods;
     struct FarmGoodsData *data;
@@ -246,41 +246,42 @@ void func_ov005_0228cedc(struct GoodsPanel *panel, s32 goodsId, u8 windowIndex) 
         goods = findFarmGoods(goodsId);
         data  = getFarmGoodsData(goods->dataIndex);
     }
-    func_020a8a98(windowIndex, -1, -1, -1, -1, 0xFFFF);
+    fillWindowMap24(windowIndex, -1, -1, -1, -1, 0xFFFF);
     i = 0;
     while (i < 2 && panel->actors[i] != 0xFFFF) {
-        func_020c7060(panel->actors[i]);
+        endMainActor(panel->actors[i]);
         panel->actors[i] = 0xFFFF;
         i++;
     }
     for (i = 0; goodsId != 0 && i < 2 && data->actors[i] != 0xFFFF; i++) {
-        panel->actors[i] = func_020c8410(data->actors[i], (s16) ((window->x + 6) * 8), (s16) ((window->y + 0xF) * 8), 0x18);
-        func_020c2158(panel->actors[i], 1);
+        panel->actors[i] =
+            createMainActorInFreeSlot(data->actors[i], (s16) ((window->x + 6) * 8), (s16) ((window->y + 0xF) * 8), 0x18);
+        setMainActorPriority(panel->actors[i], 1);
         setActorAnimation(getMainActor(panel->actors[i]), 0);
     }
     if (goodsId == 0) {
         setTextArg(0, getFarmText(0x20));
     } else {
-        func_0209cfc4(0, goods->stage, 1);
+        setNumberTextArg(0, goods->stage, 1);
     }
-    func_020a6990(windowIndex, 9, 0x11, 3, 2, getFarmText(0x1C), 0, 2, 8);
+    drawWindowText(windowIndex, 9, 0x11, 3, 2, getFarmText(0x1C), 0, 2, 8);
     if (goodsId == 0) {
         setTextArg(0, getFarmText(0x22));
     } else {
-        func_0209cfc4(0, goods->unkE, 3);
+        setNumberTextArg(0, goods->unkE, 3);
     }
-    func_020a6990(windowIndex, 8, 0x13, 4, 2, getFarmText(0x1D), 6, 2, 2);
+    drawWindowText(windowIndex, 8, 0x13, 4, 2, getFarmText(0x1D), 6, 2, 2);
     if (goodsId == 0 || goods->stage == 3) {
         setTextArg(0, getFarmText(0x21));
     } else {
-        func_0209cfc4(0, goods->countdown, 2);
+        setNumberTextArg(0, goods->countdown, 2);
     }
-    func_020a6990(windowIndex, 9, 0x15, 3, 2, getFarmText(0x1D), 0xE, 2, 2);
+    drawWindowText(windowIndex, 9, 0x15, 3, 2, getFarmText(0x1D), 0xE, 2, 2);
 }
 
 /* Draws the goods panel's info window, view 0: the goods' name, chance and
  * stage and countdown. */
-void func_ov005_0228cd0c(s32 goodsId, u8 windowIndex) {
+void drawGoodsPanelInfo(s32 goodsId, u8 windowIndex) {
     struct Window *window;
     struct FarmGoods *goods;
     struct FarmGoodsData *data;
@@ -297,25 +298,25 @@ void func_ov005_0228cd0c(s32 goodsId, u8 windowIndex) {
     rect.y        = window->unk2C;
     rect.width    = window->width;
     rect.height   = window->height;
-    func_020a89f4(windowIndex, window->gfxSlot, rect, 0, 0);
-    func_020a8a98(windowIndex, 0, 0, window->width, window->height, window->unk4);
+    drawWindowFrame20(windowIndex, window->gfxSlot, rect, 0, 0);
+    fillWindowMap24(windowIndex, 0, 0, window->width, window->height, window->unk4);
     if (goodsId == 0) {
         name = getFarmText(0x28);
         desc = getFarmText(0x24);
     } else {
         goods = findFarmGoods(goodsId);
         data  = getFarmGoodsData(goods->dataIndex);
-        name  = func_0209d378((s16) goods->dataIndex);
+        name  = getFarmGoodsName((s16) goods->dataIndex);
         desc  = text;
-        func_020a6990(windowIndex, 2, 5, 0x12, 8, func_0209d334((s16) goods->dataIndex), 0x10, 2, 0);
+        drawWindowText(windowIndex, 2, 5, 0x12, 8, getFarmGoodsHelp((s16) goods->dataIndex), 0x10, 2, 0);
         formatNumber(data->effects[0].chance, 3, text, 2);
     }
-    func_020a6990(windowIndex, 6, 1, 8, 2, name, 0, 2, 0);
-    func_020a6990(windowIndex, 0xF, 0xD, 4, 2, desc, 0xA0, 2, 2);
+    drawWindowText(windowIndex, 6, 1, 8, 2, name, 0, 2, 0);
+    drawWindowText(windowIndex, 0xF, 0xD, 4, 2, desc, 0xA0, 2, 2);
 }
 
 /* Draws the goods panel's info window, view 1. */
-void func_ov005_0228cb98(s32 goodsId, u8 windowIndex) {
+void drawGoodsPanelInfoAlt(s32 goodsId, u8 windowIndex) {
     struct Window *window;
     struct FarmGoods *goods;
     struct Rect rect;
@@ -329,21 +330,21 @@ void func_ov005_0228cb98(s32 goodsId, u8 windowIndex) {
     rect.y        = window->unk2C;
     rect.width    = window->width;
     rect.height   = window->height;
-    func_020a89f4(windowIndex, window->gfxSlot, rect, 0, 0);
-    func_020a8a98(windowIndex, 0, 0, window->width, window->height, 0);
+    drawWindowFrame20(windowIndex, window->gfxSlot, rect, 0, 0);
+    fillWindowMap24(windowIndex, 0, 0, window->width, window->height, 0);
     if (goodsId == 0) {
         text = getFarmText(0x28);
     } else {
         goods = findFarmGoods(goodsId);
         getFarmGoodsData(goods->dataIndex);
-        text = func_0209d378((s16) goods->dataIndex);
-        func_020a6990(windowIndex, 2, 5, 0x12, 8, func_0209d350((s16) goods->dataIndex), 0, 2, 0);
+        text = getFarmGoodsName((s16) goods->dataIndex);
+        drawWindowText(windowIndex, 2, 5, 0x12, 8, getFarmGoodsDescription((s16) goods->dataIndex), 0, 2, 0);
     }
-    func_020a6990(windowIndex, 6, 1, 8, 2, text, 0x90, 2, 0);
+    drawWindowText(windowIndex, 6, 1, 8, 2, text, 0x90, 2, 0);
 }
 
 /* Shows the goods' icon and two texts in the goods panel's name window. */
-void func_ov005_0228ca20(s32 goodsId, u8 windowIndex) {
+void drawGoodsPanelName(s32 goodsId, u8 windowIndex) {
     struct Window *window;
     struct FarmGoods *goods;
     struct FarmGoodsData *data;
@@ -351,7 +352,7 @@ void func_ov005_0228ca20(s32 goodsId, u8 windowIndex) {
     void *farmName;
 
     window = getWindow(windowIndex);
-    func_020a8a98(windowIndex, -1, -1, -1, -1, 0xFFFF);
+    fillWindowMap24(windowIndex, -1, -1, -1, -1, 0xFFFF);
     if (window->sprites[0] != 0xFF) {
         freeMainSprite(window->sprites[0]);
     }
@@ -361,7 +362,7 @@ void func_ov005_0228ca20(s32 goodsId, u8 windowIndex) {
     } else {
         goods              = findFarmGoods(goodsId);
         data               = getFarmGoodsData(goods->dataIndex);
-        name               = func_0209d320((s16) (data->icon - 0x18F));
+        name               = getFarmEventName((s16) (data->icon - 0x18F));
         window->sprites[0] = (u8) createLoopingSubSprite(data->icon, (s16) ((window->x + 0x11) * 8),
                                                          (s16) ((window->y + 2) * 8), 0, 0, 0, 0, 0);
         if (goods->unk8 == 0) {
@@ -370,12 +371,12 @@ void func_ov005_0228ca20(s32 goodsId, u8 windowIndex) {
             farmName = (u8 *) getFarmById(goods->unk8) + 8;
         }
     }
-    func_020a6990(windowIndex, 7, 2, 8, 2, name, 0, 2, 0);
-    func_020a6990(windowIndex, 9, 4, 9, 2, farmName, 0x10, 2, 8);
+    drawWindowText(windowIndex, 7, 2, 8, 2, name, 0, 2, 0);
+    drawWindowText(windowIndex, 9, 4, 9, 2, farmName, 0x10, 2, 8);
 }
 
 /* Moves the goods panel's actors into its actor window. */
-void func_ov005_0228c994(u16 flags, struct Window *window) {
+void onGoodsPanelActorWindowMove(u16 flags, struct Window *window) {
     struct GoodsPanel *panel;
     struct Actor *actor;
     s32 i;
@@ -399,7 +400,7 @@ void func_ov005_0228c994(u16 flags, struct Window *window) {
 }
 
 /* Keeps the window's first sprite by its right side. */
-void func_ov005_0228c950(u16 flags, struct Window *window) {
+void onGoodsPanelNameWindowMove(u16 flags, struct Window *window) {
     if (window->sprites[0] == 0xFF) {
         return;
     }
@@ -449,7 +450,7 @@ void sortGoodsList(void) {
 }
 
 /* Frees the goods panel's actors, windows, graphics slot and task. */
-void func_ov005_0228c7f0(void) {
+void closeGoodsPanel(void) {
     struct GoodsPanel *panel;
     s32 i;
 
@@ -459,7 +460,7 @@ void func_ov005_0228c7f0(void) {
     }
     for (i = 0; i < 2; i++) {
         if (panel->actors[i] != 0xFFFF) {
-            func_020c7060(panel->actors[i]);
+            endMainActor(panel->actors[i]);
         }
     }
     for (i = 0; i < 3; i++) {
@@ -472,7 +473,7 @@ void func_ov005_0228c7f0(void) {
 }
 
 /* Frees a main screen sprite, if there is one, and marks it none. */
-void func_ov005_0228c7c4(u16 *sprite) {
+void freeMainSpriteSlot(u16 *sprite) {
     if (*sprite != 0xFFFF) {
         freeMainSprite(*sprite);
     }
@@ -480,7 +481,7 @@ void func_ov005_0228c7c4(u16 *sprite) {
 }
 
 /* Frees a sub screen sprite, if there is one, and marks it none. */
-void func_ov005_0228c798(u16 *sprite) {
+void freeSubSpriteSlot(u16 *sprite) {
     if (*sprite != 0xFFFF) {
         freeSubSprite(*sprite);
     }
@@ -488,7 +489,7 @@ void func_ov005_0228c798(u16 *sprite) {
 }
 
 /* Runs the goods list's buttons and scroll bar. */
-void func_ov005_0228c1c0(s16 touched, s16 selected, struct ButtonGroup *group) {
+void onGoodsListButton(s16 touched, s16 selected, struct ButtonGroup *group) {
     struct Task0228e23c *task;
     struct Window *window;
     u16 pressed;
@@ -605,9 +606,9 @@ void func_ov005_0228c1c0(s16 touched, s16 selected, struct ButtonGroup *group) {
                 restoreSubPalette(0xC0, 0x10);
                 stopSubPaletteEffects(data_021e5c98);
             }
-            data_021e5c98 = func_020839c8((s16) (task->cursor + 0xCA), 1, 0x7FFF, 0x50, 1, 2, 10000);
+            data_021e5c98 = startSubPaletteBlink((s16) (task->cursor + 0xCA), 1, 0x7FFF, 0x50, 1, 2, 10000);
         }
-        func_ov005_0228b650(data_021e5c94, task->sort, task->scroll, task->count, task->order, task->sprites, 0, 0xC, 2);
+        drawGoodsListRows(data_021e5c94, task->sort, task->scroll, task->count, task->order, task->sprites, 0, 0xC, 2);
         setGoodsPanelGoods(getFarmGoodsIdAt(task->order[task->scroll + task->cursor]));
     }
     if (task->scroll > 0) {
@@ -620,12 +621,12 @@ void func_ov005_0228c1c0(s16 touched, s16 selected, struct ButtonGroup *group) {
     } else {
         setSubSpritePos(window->sprites[5], (u16) ((window->x + 0xE) * 8 + 0x100), (u16) ((window->y + 0xD) * 8));
     }
-    func_020a58c0(&data_ov005_022a1e00, 0xE0, 0x88);
+    repositionTextCanvasSprites(&data_ov005_022a1e00, 0xE0, 0x88);
 }
 
 /* Sorts the goods list into its three orders, with the temporary buffers of
  * names, keys and text pointers. */
-void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
+void sortGoodsEntries(s32 mode, s32 count, s8 *order) {
     u16 *names;
     struct GoodsSortEntry *a;
     struct GoodsSortEntry *b;
@@ -644,7 +645,7 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                 b[i].id        = order[i];
                 b[i].value.key = getFarmGoodsAt((s8) b[i].id)->stage;
             }
-            func_020b0b9c(b, count, 1);
+            sortDigimonListByKey(b, count, 1);
             for (i = 0; i < count; i++) {
                 a[i].id = b[i].id;
                 goods   = getFarmGoodsAt((s8) a[i].id);
@@ -659,18 +660,18 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                     names[i * 16 + j] = 0xFFFF;
                 }
             }
-            func_020b0d34(a, count, 0);
+            sortDigimonListByText(a, count, 0);
             for (i = 0; i < count; i++) {
                 a[i].id         = b[i].id;
                 a[i].value.text = &names[i * 16];
                 goods           = getFarmGoodsAt((s8) a[i].id);
-                text            = (u16 *) func_0209d378((s16) goods->dataIndex);
+                text            = (u16 *) getFarmGoodsName((s16) goods->dataIndex);
                 for (j = 0; text[j] != 0xFFFF; j++) {
                     names[i * 16 + j] = data_ov005_022951bc[text[j]];
                 }
                 names[i * 16 + j] = 0xFFFF;
             }
-            func_020b0d34(a, count, 0);
+            sortDigimonListByText(a, count, 0);
             for (i = 0; i < count; i++) {
                 order[i] = a[i].id;
             }
@@ -680,18 +681,18 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                 a[i].id         = order[i];
                 a[i].value.text = &names[i * 16];
                 goods           = getFarmGoodsAt((s8) a[i].id);
-                text            = (u16 *) func_0209d378((s16) goods->dataIndex);
+                text            = (u16 *) getFarmGoodsName((s16) goods->dataIndex);
                 for (j = 0; text[j] != 0xFFFF; j++) {
                     names[i * 16 + j] = data_ov005_022951bc[text[j]];
                 }
                 names[i * 16 + j] = 0xFFFF;
             }
-            func_020b0d34(a, count, 0);
+            sortDigimonListByText(a, count, 0);
             for (i = 0; i < count; i++) {
                 b[i].id        = a[i].id;
                 b[i].value.key = getFarmGoodsAt((s8) b[i].id)->stage;
             }
-            func_020b0b9c(b, count, 1);
+            sortDigimonListByKey(b, count, 1);
             for (i = 0; i < count; i++) {
                 a[i].id = b[i].id;
                 goods   = getFarmGoodsAt((s8) a[i].id);
@@ -706,7 +707,7 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                     names[i * 16 + j] = 0xFFFF;
                 }
             }
-            func_020b0d34(a, count, 0);
+            sortDigimonListByText(a, count, 0);
             for (i = 0; i < count; i++) {
                 order[i] = a[i].id;
             }
@@ -716,13 +717,13 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                 a[i].id         = order[i];
                 a[i].value.text = &names[i * 16];
                 goods           = getFarmGoodsAt((s8) a[i].id);
-                text            = (u16 *) func_0209d378((s16) goods->dataIndex);
+                text            = (u16 *) getFarmGoodsName((s16) goods->dataIndex);
                 for (j = 0; text[j] != 0xFFFF; j++) {
                     names[i * 16 + j] = data_ov005_022951bc[text[j]];
                 }
                 names[i * 16 + j] = 0xFFFF;
             }
-            func_020b0d34(a, count, 0);
+            sortDigimonListByText(a, count, 0);
             for (i = 0; i < count; i++) {
                 goods = getFarmGoodsAt((s8) a[i].id);
                 if (goods->unk8 == 0) {
@@ -736,12 +737,12 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
                     names[i * 16 + j] = 0xFFFF;
                 }
             }
-            func_020b0d34(a, count, 0);
+            sortDigimonListByText(a, count, 0);
             for (i = 0; i < count; i++) {
                 b[i].id        = a[i].id;
                 b[i].value.key = getFarmGoodsAt((s8) b[i].id)->stage;
             }
-            func_020b0b9c(b, count, 1);
+            sortDigimonListByKey(b, count, 1);
             for (i = 0; i < count; i++) {
                 order[i] = b[i].id;
             }
@@ -751,8 +752,8 @@ void func_ov005_0228bb40(s32 mode, s32 count, s8 *order) {
 
 /* Draws the six rows of the goods list's window from its entries, in the
  * window's palette, with the goods' names and their stage or farm. */
-void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *order, u16 *sprites, u16 unk7, u16 unk8,
-                         u16 unk9) {
+void drawGoodsListRows(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *order, u16 *sprites, u16 unk7, u16 unk8,
+                       u16 unk9) {
     struct Window *window;
     struct FarmGoods *goods;
     struct Farm *farm;
@@ -769,7 +770,7 @@ void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *or
     u16 mode;
 
     window = getWindow(windowIndex);
-    func_020aa2e4(&unk7D, &unk7C);
+    getSubWindowBackgrounds(&unk7D, &unk7C);
     getSubBgPriorities(&prios[0], &prios[1], &prios[2], &prios[3]);
     i      = 0;
     y      = 1;
@@ -784,14 +785,14 @@ void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *or
         }
         text[j] = 0xFFFF;
         if (goods != NULL) {
-            func_0209d2d0((u16 *) func_0209d378((s16) goods->dataIndex), text);
-            func_020a6808(windowIndex, 5, (s16) y, 8, 2, text, (u16) tiles1, (u8) unk8, (u8) (i + 0xA), 2, 0);
+            copyText((u16 *) getFarmGoodsName((s16) goods->dataIndex), text);
+            drawWindowTextBg3(windowIndex, 5, (s16) y, 8, 2, text, (u16) tiles1, (u8) unk8, (u8) (i + 0xA), 2, 0);
             text[0] = 0xFFFF;
             switch (mode) {
                 case 0:
                     if (goods->unk8 != 0) {
                         farm = (struct Farm *) getFarmById(goods->unk8);
-                        func_0209d2d0(farm->name, text);
+                        copyText(farm->name, text);
                     }
                     break;
                 case 1:
@@ -800,7 +801,7 @@ void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *or
                         sprites[i + 6] = 0xFFFF;
                     }
                     if (goods->flags & 1) {
-                        func_0209d2d0((u16 *) getFarmText(0x10), text);
+                        copyText((u16 *) getFarmText(0x10), text);
                         sprites[i + 6] = (u16) createLoopingMainSprite(0x3D0, (s16) ((window->x + 0x10) * 8),
                                                                        (s16) ((window->y + offset + 1) * 8), (u16) (unk9 + 1),
                                                                        0, (s16) (unk7C << 6), (u16) unk7C, 0);
@@ -828,9 +829,9 @@ void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *or
                 freeSubSprite(sprites[i + 0xC]);
                 sprites[i + 0xC] = 0xFFFF;
             }
-            func_0209d2d0((u16 *) getFarmText(0x28), text);
+            copyText((u16 *) getFarmText(0x28), text);
         }
-        func_020a6808(windowIndex, 0x10, (s16) y, 0xA, 2, text, (u16) tiles2, (u8) unk8, (u8) (i + 0xA), 2, 8);
+        drawWindowTextBg3(windowIndex, 0x10, (s16) y, 0xA, 2, text, (u16) tiles2, (u8) unk8, (u8) (i + 0xA), 2, 8);
         offset += 2;
         scroll++;
         tiles1 += 0x34;
@@ -844,7 +845,7 @@ void func_ov005_0228b650(u8 windowIndex, s32 sort, s32 scroll, s32 count, s8 *or
 
 /* The task that shows the goods a farm can place: makes the window and its
  * help buttons, previews the picked goods, and sets the goods panel to them. */
-void func_ov005_0228b19c(void) {
+void tickFarmGoodsRemovalTask(void) {
     struct FarmTaskState *farm;
     struct Task0228b19c *task;
     struct WindowParams params;
@@ -867,8 +868,8 @@ void func_ov005_0228b19c(void) {
         case 0:
             farm->unk4C = 0;
             farm->unk4E = 0;
-            func_ov005_0228ac88();
-            task->gfxSlot = func_020a9da0(0x3B, -1, 0xE);
+            freeFarmDigimonSubActors();
+            task->gfxSlot = loadSubFontFileBgA(0x3B, -1, 0xE);
             task->sprite  = (u16) createLoopingMainSprite(0x1D0, 0, 0xC0, 8, 0, 0x80, 2, 2);
             farm->iconX   = 0x80;
             farm->iconY   = 0x60;
@@ -881,8 +882,8 @@ void func_ov005_0228b19c(void) {
                 task->buttons[i] = 0xFF;
             }
             farm->icon       = createSubSprite(0x1CF, farm->iconX, farm->iconY, 0, 0);
-            data_021e5cac    = createButtonGroup(0, 0, func_ov005_0228b060);
-            task->buttons[0] = (u8) func_020b139c(task->sprite, 0, data_021e5cac);
+            data_021e5cac    = createButtonGroup(0, 0, onGoodsPlacingButton);
+            task->buttons[0] = (u8) addSpriteButton(task->sprite, 0, data_021e5cac);
             for (i = 0; i < 8 && data_ov005_022a1d5c[i][0] != 0xFFFF; i++) {
                 for (j = 0; j < 2 && data_ov005_022a1d5c[i][j] != 0xFFFF; j++) {
                     task->buttons[i + 1] = (u8) addObjectButton(data_ov005_022a1d5c[i][j], 8, data_021e5cac);
@@ -901,8 +902,8 @@ void func_ov005_0228b19c(void) {
             params.unk14    = 0xFFFF;
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
-            params.callback = func_ov005_0228afd8;
-            task->window    = func_020a91c4(&params);
+            params.callback = onGoodsPlacingWindowMove;
+            task->window    = createWindow(&params);
             task->result    = -1;
             data_021e5ca8   = -1;
             task->state     = 0x12C;
@@ -934,12 +935,12 @@ void func_ov005_0228b19c(void) {
             break;
         case 0x12E:
             freeSubSprite(task->marker);
-            func_ov005_0228a8b8();
-            func_ov005_02286010(getFarmGoodsIdBySlot(task->slot, (s8) task->result));
+            freeGoodsSubActors();
+            removeFarmGoodsFromFarm(getFarmGoodsIdBySlot(task->slot, (s8) task->result));
             task->state++;
             break;
         case 0x12F:
-            func_ov005_0228a980((s8) farm->slot);
+            createGoodsSubActors((s8) farm->slot);
             task->state = 0xC8;
             break;
         case 0x2710:
@@ -948,8 +949,8 @@ void func_ov005_0228b19c(void) {
             task->state++;
             break;
         case 0x2711:
-            func_ov005_0228c7f0();
-            func_ov005_0228ad10((s8) farm->slot);
+            closeGoodsPanel();
+            createFarmDigimonSubActors((s8) farm->slot);
             endTask(task);
             data_021e5ca4 = 0;
             break;
@@ -958,7 +959,7 @@ void func_ov005_0228b19c(void) {
 
 /* The handler of the goods placement's touch buttons: A picks the farm's
  * digimon slot's goods or B cancels. */
-void func_ov005_0228b060(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onGoodsPlacingButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct FarmTask *farm;
     struct Task0228b19c *task;
     u16 pressed;
@@ -982,7 +983,7 @@ void func_ov005_0228b060(s16 touched, s16 cursor, struct ButtonGroup *group) {
             task->result = touched - 1;
         }
     }
-    func_ov005_0228586c(farm, 0x280);
+    handleFarmScreenInput(farm, 0x280);
     if (task->result != -1 && farm->picked != -1) {
         resumeSubActorWander(data_ov005_022a1d5c[farm->picked][0]);
         farm->picked = -1;
@@ -1001,7 +1002,7 @@ void func_ov005_0228b060(s16 touched, s16 cursor, struct ButtonGroup *group) {
 
 /* Moves the window to the bottom of the screen when the goods' icon is at the
  * top, and to the top when the icon is at the bottom. */
-void func_ov005_0228afd8(u16 flags, struct Window *window) {
+void onGoodsPlacingWindowMove(u16 flags, struct Window *window) {
     struct FarmTask *task = findTask(FARM_TASK_ID);
     struct Sprite *icon   = getSubSprite(task->icon);
     s16 y;
@@ -1011,14 +1012,14 @@ void func_ov005_0228afd8(u16 flags, struct Window *window) {
     }
     y = icon->y;
     if (y < 0x48) {
-        func_020a8e3c(window->index, 4, 0x15);
+        setWindowRedrawRect(window->index, 4, 0x15);
     } else if (y > 0x78) {
-        func_020a8e3c(window->index, 4, 1);
+        setWindowRedrawRect(window->index, 4, 1);
     }
 }
 
 /* Makes the digimon of a farm as main actors. */
-void func_ov005_0228ae74(s8 slot) {
+void createFarmDigimonMainActors(s8 slot) {
     struct Farm *farm;
     struct FarmKind *kind;
     struct FarmLayout *layout;
@@ -1036,15 +1037,15 @@ void func_ov005_0228ae74(s8 slot) {
     }
     count = 0;
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
-        if (farm->digimon[i] != 0 && (func_020a2ca8(farm->digimon[i]) & 4) == 0) {
+        if (farm->digimon[i] != 0 && (getDigimonStatusBitsById(farm->digimon[i]) & 4) == 0) {
             data_ov005_022a1d7c[count++] = farm->digimon[i];
         }
     }
     for (i = 0; i < count; i++) {
-        digimon = (struct Digimon *) getDigimon(data_ov005_022a1d7c[i]);
-        data_ov005_022a1d4c[i] =
-            (u16) func_020c8410((u16) func_020a3224(digimon->species), layout->digimonPos[data_ov005_022a1d34[i]][0],
-                                layout->digimonPos[data_ov005_022a1d34[i]][1], (u16) (0x20 + i));
+        digimon                = (struct Digimon *) getDigimon(data_ov005_022a1d7c[i]);
+        data_ov005_022a1d4c[i] = (u16) createMainActorInFreeSlot(
+            (u16) getSpeciesKey(digimon->species), layout->digimonPos[data_ov005_022a1d34[i]][0],
+            layout->digimonPos[data_ov005_022a1d34[i]][1], (u16) (0x20 + i));
         setMainActorFlags(data_ov005_022a1d4c[i], 0x100);
         if ((digimon->unk108 & 0x10) == 0) {
             startMainActorWander(data_ov005_022a1d4c[i], 0x40, 0x30);
@@ -1053,7 +1054,7 @@ void func_ov005_0228ae74(s8 slot) {
 }
 
 /* Makes the digimon of a farm as sub actors. */
-void func_ov005_0228ad10(s8 slot) {
+void createFarmDigimonSubActors(s8 slot) {
     struct Farm *farm;
     struct FarmKind *kind;
     struct FarmLayout *layout;
@@ -1071,15 +1072,15 @@ void func_ov005_0228ad10(s8 slot) {
     }
     count = 0;
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
-        if (farm->digimon[i] != 0 && (func_020a2ca8(farm->digimon[i]) & 4) == 0) {
+        if (farm->digimon[i] != 0 && (getDigimonStatusBitsById(farm->digimon[i]) & 4) == 0) {
             data_ov005_022a1d9c[count++] = farm->digimon[i];
         }
     }
     for (i = 0; i < count; i++) {
         digimon = (struct Digimon *) getDigimon(data_ov005_022a1d9c[i]);
         FARM_DIGIMON_ACTORS[i] =
-            (u16) func_020c7ed8((u16) func_020a3224(digimon->species), layout->digimonPos[data_021e5cd0[i]][0],
-                                layout->digimonPos[data_021e5cd0[i]][1], (u16) (0x20 + i));
+            (u16) createSubActorInFreeSlot((u16) getSpeciesKey(digimon->species), layout->digimonPos[data_021e5cd0[i]][0],
+                                           layout->digimonPos[data_021e5cd0[i]][1], (u16) (0x20 + i));
         setSubActorFlags(FARM_DIGIMON_ACTORS[i], 0x100);
         if ((digimon->unk108 & 0x10) == 0) {
             startSubActorWander(FARM_DIGIMON_ACTORS[i], 0x40, 0x30);
@@ -1088,31 +1089,31 @@ void func_ov005_0228ad10(s8 slot) {
 }
 
 /* Frees the actors of data_ov005_022a1d4c. */
-void func_ov005_0228accc(void) {
+void freeFarmDigimonMainActors(void) {
     s32 i;
 
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (data_ov005_022a1d4c[i] != 0xFFFF) {
-            func_020c7060(data_ov005_022a1d4c[i]);
+            endMainActor(data_ov005_022a1d4c[i]);
             data_ov005_022a1d4c[i] = 0xFFFF;
         }
     }
 }
 
 /* Frees the actors of the farm's digimon. */
-void func_ov005_0228ac88(void) {
+void freeFarmDigimonSubActors(void) {
     s32 i;
 
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (FARM_DIGIMON_ACTORS[i] != 0xFFFF) {
-            func_020c6fb8(FARM_DIGIMON_ACTORS[i]);
+            endSubActor(FARM_DIGIMON_ACTORS[i]);
             FARM_DIGIMON_ACTORS[i] = 0xFFFF;
         }
     }
 }
 
 /* Makes the goods of a farm as main actors on the farm's screen. */
-void func_ov005_0228ab04(s8 slot) {
+void createGoodsMainActors(s8 slot) {
     struct Farm *farm;
     struct FarmKind *kind;
     struct FarmGoodsData *data;
@@ -1136,15 +1137,16 @@ void func_ov005_0228ab04(s8 slot) {
                 if (data->actors[j] == 0xFFFF) {
                     break;
                 }
-                data_ov005_022a1dbc[i][j] = (u16) func_020c8410(data->actors[j], layout->goodsPos[goods->unkC][0],
-                                                                layout->goodsPos[goods->unkC][1], (u16) (0x10 + i * 2 + j));
+                data_ov005_022a1dbc[i][j] =
+                    (u16) createMainActorInFreeSlot(data->actors[j], layout->goodsPos[goods->unkC][0],
+                                                    layout->goodsPos[goods->unkC][1], (u16) (0x10 + i * 2 + j));
                 setActorAnimation(getMainActor(data_ov005_022a1dbc[i][j]), 0);
             }
         }
     }
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (data_ov005_022a1dbc[i][0] != 0xFFFF) {
-            func_020c4c70(data_ov005_022a1dbc[i][0]);
+            startMainActorAnimate(data_ov005_022a1dbc[i][0]);
         }
         if (data_ov005_022a1dbc[i][1] != 0xFFFF) {
             actor = (struct Actor *) getMainActor(data_ov005_022a1dbc[i][0]);
@@ -1156,7 +1158,7 @@ void func_ov005_0228ab04(s8 slot) {
 }
 
 /* Makes the goods of a farm as sub actors on the farm's screen. */
-void func_ov005_0228a980(s8 slot) {
+void createGoodsSubActors(s8 slot) {
     struct Farm *farm;
     struct FarmKind *kind;
     struct FarmGoodsData *data;
@@ -1180,15 +1182,16 @@ void func_ov005_0228a980(s8 slot) {
                 if (data->actors[j] == 0xFFFF) {
                     break;
                 }
-                data_ov005_022a1d5c[i][j] = (u16) func_020c7ed8(data->actors[j], layout->goodsPos[goods->unkC][0],
-                                                                layout->goodsPos[goods->unkC][1], (u16) (0x10 + i * 2 + j));
+                data_ov005_022a1d5c[i][j] =
+                    (u16) createSubActorInFreeSlot(data->actors[j], layout->goodsPos[goods->unkC][0],
+                                                   layout->goodsPos[goods->unkC][1], (u16) (0x10 + i * 2 + j));
                 setActorAnimation(getSubActor(data_ov005_022a1d5c[i][j]), 0);
             }
         }
     }
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (data_ov005_022a1d5c[i][0] != 0xFFFF) {
-            func_020c4bd4(data_ov005_022a1d5c[i][0]);
+            startSubActorAnimate(data_ov005_022a1d5c[i][0]);
         }
         if (data_ov005_022a1d5c[i][1] != 0xFFFF) {
             actor = (struct Actor *) getSubActor(data_ov005_022a1d5c[i][0]);
@@ -1200,7 +1203,7 @@ void func_ov005_0228a980(s8 slot) {
 }
 
 /* Frees the main actors of data_ov005_022a1dbc. */
-void func_ov005_0228a91c(void) {
+void freeGoodsMainActors(void) {
     s32 i;
     s32 j;
 
@@ -1209,14 +1212,14 @@ void func_ov005_0228a91c(void) {
             if (data_ov005_022a1dbc[i][j] == 0xFFFF) {
                 break;
             }
-            func_020c7060(data_ov005_022a1dbc[i][j]);
+            endMainActor(data_ov005_022a1dbc[i][j]);
             data_ov005_022a1dbc[i][j] = 0xFFFF;
         }
     }
 }
 
 /* Frees the sub actors of data_ov005_022a1d5c. */
-void func_ov005_0228a8b8(void) {
+void freeGoodsSubActors(void) {
     s32 i;
     s32 j;
 
@@ -1225,7 +1228,7 @@ void func_ov005_0228a8b8(void) {
             if (data_ov005_022a1d5c[i][j] == 0xFFFF) {
                 break;
             }
-            func_020c6fb8(data_ov005_022a1d5c[i][j]);
+            endSubActor(data_ov005_022a1d5c[i][j]);
             data_ov005_022a1d5c[i][j] = 0xFFFF;
         }
     }
@@ -1233,7 +1236,7 @@ void func_ov005_0228a8b8(void) {
 
 /* Makes the goods list's window, its sprites and buttons, the first time and
  * after a change of the goods. */
-void func_ov005_0228a54c(u16 cursor, u16 cursor2, s8 gfxSlot, s8 gfxSlot2) {
+void setupGoodsPanel(u16 cursor, u16 cursor2, s8 gfxSlot, s8 gfxSlot2) {
     struct WindowParams params;
     struct ButtonGroup *group;
 
@@ -1255,7 +1258,7 @@ void func_ov005_0228a54c(u16 cursor, u16 cursor2, s8 gfxSlot, s8 gfxSlot2) {
     params.unk16     = 0xFFFF;
     params.unk18     = 0xFFFF;
     params.callback  = NULL;
-    data_021e5c90    = func_020a91c4(&params);
+    data_021e5c90    = createWindow(&params);
     params.flags     = 3;
     params.x         = 0;
     params.y         = 0x20;
@@ -1270,29 +1273,29 @@ void func_ov005_0228a54c(u16 cursor, u16 cursor2, s8 gfxSlot, s8 gfxSlot2) {
     params.unk16     = 0x50;
     params.unk18     = 0xFFFF;
     params.callback  = NULL;
-    data_021e5c94    = func_020a91c4(&params);
+    data_021e5c94    = createWindow(&params);
     data_021e5cc8[0] = createSubSprite(0x1D0, 0x18, 0xA0, 8, 0);
     data_021e5cc8[1] = createSubSprite(0x1D1, 0x4C, 0x104, 9, 0);
     data_021e5cc8[2] = createSubSprite(0x1D2, 0x98, 0x104, 0xA, 0);
     data_021e5cc8[3] = createSubSprite(0x1D3, 0xE0, 0x104, 0xB, 0);
-    data_021e5cac    = createButtonGroup(4, (s16) cursor, func_ov005_0228a288);
+    data_021e5cac    = createButtonGroup(4, (s16) cursor, onGoodsPanelLeftButton);
     group            = (struct ButtonGroup *) findTask(data_021e5cac);
-    group->work[0]   = (s16) func_020b139c(data_021e5cc8[0], 0, data_021e5cac);
+    group->work[0]   = (s16) addSpriteButton(data_021e5cc8[0], 0, data_021e5cac);
     group->work[1]   = (s16) addRectButton(0x29, 0x80, 0x5A, 0x40, 0, data_021e5cac);
     group->work[2]   = (s16) addRectButton(0x79, 0x81, 0x48, 0x3D, 0, data_021e5cac);
     group->work[3]   = (s16) addRectButton(0xC0, 0x6C, 0x40, 0x54, 0, data_021e5cac);
-    data_021e5cc0    = createButtonGroup(2, (s16) cursor2, func_ov005_02289fd4);
+    data_021e5cc0    = createButtonGroup(2, (s16) cursor2, onGoodsPanelRightButton);
     group            = (struct ButtonGroup *) findTask(data_021e5cc0);
     group->work[0]   = (s16) addRectButton(0, 0x48, 0x50, 0x10, 0, data_021e5cc0);
     group->work[1]   = (s16) addRectButton(0, 0x58, 0x50, 0x10, 0, data_021e5cc0);
     group->work[2]   = (s16) addRectButton(0, 0x68, 0x50, 0x10, 0, data_021e5cc0);
     group->work[3]   = (s16) addRectButton(0, 0x78, 0x50, 0x10, 0, data_021e5cc0);
-    createTask(func_ov005_02289cd8, 0x10F);
+    createTask(tickGoodsPanelCloseTask, 0x10F);
 }
 
 /* The handler of the goods list's left button group: picks a goods or
  * switches between the two info texts. */
-void func_ov005_0228a288(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onGoodsPanelLeftButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     if (data_021e5ca4 != -1) {
         return;
     }
@@ -1326,19 +1329,19 @@ void func_ov005_0228a288(s16 touched, s16 cursor, struct ButtonGroup *group) {
     }
     switch (cursor) {
         case 0:
-            data_021e5c80 = func_020839c8(0x980, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
+            data_021e5c80 = startSubPaletteBlink(0x980, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
             break;
         case 1:
             setSubSpritePos(data_021e5cc8[1], 0x4C, 0xA0);
-            data_021e5c80 = func_020839c8(0x990, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
+            data_021e5c80 = startSubPaletteBlink(0x990, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
             break;
         case 2:
             setSubSpritePos(data_021e5cc8[2], 0x98, 0xA0);
-            data_021e5c80 = func_020839c8(0x9A0, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
+            data_021e5c80 = startSubPaletteBlink(0x9A0, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
             break;
         case 3:
             setSubSpritePos(data_021e5cc8[3], 0xE0, 0xA0);
-            data_021e5c80 = func_020839c8(0x9B0, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
+            data_021e5c80 = startSubPaletteBlink(0x9B0, 0x10, 0x7FFF, 0x3C, 0, 1, 10000);
             break;
     }
     group->work[4] = cursor;
@@ -1347,7 +1350,7 @@ void func_ov005_0228a288(s16 touched, s16 cursor, struct ButtonGroup *group) {
 
 /* The handler of the goods list's right button group: picks the goods and
  * updates the cursor effect. */
-void func_ov005_02289fd4(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onGoodsPanelRightButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 limit;
     u16 cursorIndex;
     s32 i;
@@ -1405,7 +1408,7 @@ void func_ov005_02289fd4(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 disableButton((s16) i, data_021e5cc0);
             }
             data_021e5ca0 |= 8;
-            func_ov005_02289df4(cursorIndex, data_021e5c94);
+            drawGoodsTypeRows(cursorIndex, data_021e5c94);
         }
         pauseButtonGroup(data_021e5cc0);
     }
@@ -1415,7 +1418,7 @@ void func_ov005_02289fd4(s16 touched, s16 cursor, struct ButtonGroup *group) {
         restoreSubPalette(0xDC, 4);
     }
     if (cursor <= limit && data_021e5c98 == -1) {
-        data_021e5c98 = func_020839c8((s16) (cursor + 0xDC), 1, 0x6BDF, 0x50, 1, 1, 10000);
+        data_021e5c98 = startSubPaletteBlink((s16) (cursor + 0xDC), 1, 0x6BDF, 0x50, 1, 1, 10000);
     }
     group->work[4] = cursor;
     data_021e5ca0 &= ~1;
@@ -1423,7 +1426,7 @@ void func_ov005_02289fd4(s16 touched, s16 cursor, struct ButtonGroup *group) {
 
 /* Frees the goods list's windows, sub screen sprites, palette effects and
  * background. */
-void func_ov005_02289f1c(void) {
+void freeGoodsPanelUi(void) {
     s32 i;
 
     closeWindowAndClear(&data_021e5c90);
@@ -1447,22 +1450,22 @@ void func_ov005_02289f1c(void) {
 
 /* Shows the goods type's rows of the goods panel: one row for each of the
  * type's texts at the window. */
-void func_ov005_02289df4(s32 row, u8 windowIndex) {
+void drawGoodsTypeRows(s32 row, u8 windowIndex) {
     struct Window *window;
     struct Rect rect;
     s32 i;
 
     window = getWindow(windowIndex);
     rect   = data_ov005_022a1bb4;
-    func_020a89f4(windowIndex, window->gfxSlot, rect, 0, 0);
+    drawWindowFrame20(windowIndex, window->gfxSlot, rect, 0, 0);
     for (i = 0; i < 3 && data_ov005_022a1bdc[row][i] != -1; i++) {
-        func_020a6808(windowIndex, 1, (s16) (1 + i * 2), 0xA, 2, getFarmText(data_ov005_022a1bdc[row][i]), (u16) (i * 0x14),
-                      0xD, (u8) (i + 0xC), 2, 0);
+        drawWindowTextBg3(windowIndex, 1, (s16) (1 + i * 2), 0xA, 2, getFarmText(data_ov005_022a1bdc[row][i]),
+                          (u16) (i * 0x14), 0xD, (u8) (i + 0xC), 2, 0);
     }
 }
 
 /* Closes the goods list's task once its window closes. */
-void func_ov005_02289cd8(void) {
+void tickGoodsPanelCloseTask(void) {
     struct Window *window;
     struct Task *task;
 
@@ -1474,7 +1477,7 @@ void func_ov005_02289cd8(void) {
     if (data_021e5ca0 & 8) {
         pauseButtonGroup(data_021e5cc0);
         if (window->y > 8) {
-            func_020a8d80(data_021e5c94, 0, -2);
+            setWindowRelativeRedrawRect(data_021e5c94, 0, -2);
         } else {
             resumeButtonGroup(data_021e5cc0);
             data_021e5ca0 &= ~8;
@@ -1483,7 +1486,7 @@ void func_ov005_02289cd8(void) {
     if (data_021e5ca0 & 0x10) {
         pauseButtonGroup(data_021e5cc0);
         if (window->y < 0x20) {
-            func_020a8d80(data_021e5c94, 0, 2);
+            setWindowRelativeRedrawRect(data_021e5c94, 0, 2);
         } else {
             resumeButtonGroup(data_021e5cc0);
             data_021e5ca0 &= ~0x10;
@@ -1497,19 +1500,19 @@ void func_ov005_02289cd8(void) {
 
 /* Loads the fonts and clears the background character slots of the goods
  * panel. */
-void func_ov005_02289b80(void) {
+void initFarmScreenFonts(void) {
     s32 *data;
     s32 i;
 
-    func_020a9c40(4, -1, 0x1F);
-    func_020a9c40(5, -1, 0xF);
-    func_020a9c40(1, -1, 0xF);
-    func_020a9c40(2, -1, 0xF);
-    func_020a9ae0(4, -1, 0x1F);
-    func_020a9ae0(5, -1, 0xF);
-    func_020a9ae0(0, -1, 0xF);
-    func_020a9ae0(1, -1, 0xF);
-    func_020a9ae0(2, -1, 0xF);
+    loadMainFontEntry(4, -1, 0x1F);
+    loadMainFontEntry(5, -1, 0xF);
+    loadMainFontEntry(1, -1, 0xF);
+    loadMainFontEntry(2, -1, 0xF);
+    loadSubFontEntry(4, -1, 0x1F);
+    loadSubFontEntry(5, -1, 0xF);
+    loadSubFontEntry(0, -1, 0xF);
+    loadSubFontEntry(1, -1, 0xF);
+    loadSubFontEntry(2, -1, 0xF);
     data = allocVramTransferData(0x20);
     for (i = 0; i < 8; i++) {
         data[i] = 0;
@@ -1524,34 +1527,34 @@ void func_ov005_02289b80(void) {
     putSubBgChars(3, 0, 1, (s32) data);
 }
 
-/* Releases the graphics of BGs 1, 2, 4 and 5 (func_020a98a8) and of 0 to 2, 4
- * and 5 (func_020a9844). */
-void func_ov005_02289b28(void) {
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a9844(4);
-    func_020a9844(5);
-    func_020a9844(0);
-    func_020a9844(1);
-    func_020a9844(2);
+/* Releases the graphics of BGs 1, 2, 4 and 5 (releaseMainGfxSlotsWithFile) and of 0 to 2, 4
+ * and 5 (releaseSubGfxSlotsWithFile). */
+void releaseFarmScreenGraphics(void) {
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(0);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
 }
 
 /* Loads the background of entry 0x39 of data_0213537c. */
-void func_ov005_02289a78(void) {
-    s32 *files = func_0204871c(0x39);
+void loadFarmMapBackground(void) {
+    s32 *files = getBgGraphicsFiles(0x39);
 
     data_021e5cd8.paletteFile = (void *) loadTempPaletteFile(&data_021e5cd8.palette, files[0]);
     data_021e5cd8.charFile    = (void *) loadTempCharFile(&data_021e5cd8.chars, files[1]);
     data_021e5cd8.screenFile  = (void *) loadTempScreenFile(&data_021e5cd8.screen, files[2]);
-    data_021e5c9c             = func_02085f34(&data_021e5cd8, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
+    data_021e5c9c             = loadMainBgLayer(&data_021e5cd8, 3, 0xFFFF, 2, 0, 0, 0x20, 0x18, 0, 0);
 }
 
-/* Frees the background of func_ov005_02289a78. */
-void func_ov005_02289a34(void) {
+/* Frees the background of loadFarmMapBackground. */
+void freeFarmMapBackground(void) {
     if (data_021e5c9c != 0xFFFF) {
-        func_0208577c(3, data_021e5c9c);
+        popMainVramToMark(3, data_021e5c9c);
         data_021e5c9c = 0xFFFF;
     }
 }
@@ -1562,7 +1565,7 @@ void openFarmStatusBySlot(s32 slot, s8 gfxSlot) {
 }
 
 /* The same in mode 1. */
-void func_ov005_022899cc(s32 slot, s8 gfxSlot) {
+void openFarmStatusBySlotMode1(s32 slot, s8 gfxSlot) {
     openFarmStatus(1, getFarmId(slot), gfxSlot, 0, 3);
 }
 
@@ -1573,7 +1576,7 @@ void openFarmStatusById(s32 farm, s8 gfxSlot) {
 
 /* Opens the status window of the farm makeTempFarm made in a buffer
  * (id -2), at its address. */
-void func_ov005_02289964(s32 value, s8 gfxSlot) {
+void openTempFarmStatus(s32 value, s8 gfxSlot) {
     TEMP_FARM = value;
     openFarmStatus(0, -2, gfxSlot, 0, 3);
 }
@@ -1599,13 +1602,13 @@ void openFarmStatus(s32 flags, s32 id, s8 gfxSlot, s32 palette, s32 unk) {
         params.unk16    = 0xFFFF;
         params.unk18    = 0xFFFF;
         params.callback = NULL;
-        data_021e5c84   = func_020a91c4(&params);
+        data_021e5c84   = createWindow(&params);
         if (flags & 1) {
-            func_020a8744(0x1E9, 0x3E7, 0x3E7, 2, 0, 0, 0, 0, data_021e5c84, 0x10);
-            func_020a8744(0x1E9, 0x3E7, 0x3E7, 2, 0, 0, 0, 1, data_021e5c84, 0x11);
+            createWindowSprite(0x1E9, 0x3E7, 0x3E7, 2, 0, 0, 0, 0, data_021e5c84, 0x10);
+            createWindowSprite(0x1E9, 0x3E7, 0x3E7, 2, 0, 0, 0, 1, data_021e5c84, 0x11);
         }
         for (i = 0; i < 0xF; i++) {
-            func_020a8744(0x1D4, 0x3E7, 0x3E7, palette, 0, 0, 0, 0, data_021e5c84, (s8) i);
+            createWindowSprite(0x1D4, 0x3E7, 0x3E7, palette, 0, 0, 0, 0, data_021e5c84, (s8) i);
         }
         setUiFlag(0xB);
     }
@@ -1633,83 +1636,83 @@ void drawFarmStatus(s32 id) {
     }
     getWindow(data_021e5c84);
     if (id == 0) {
-        func_020a8e3c(data_021e5c84, 0, 0x18);
-        func_020a8704(data_021e5c84, 0xF);
+        setWindowRedrawRect(data_021e5c84, 0, 0x18);
+        freeWindowSprite(data_021e5c84, 0xF);
         for (i = 0; i < 0xF; i++) {
-            func_020a869c(data_021e5c84, i, 0x3E7, 0x3E7);
+            setWindowSpritePosition(data_021e5c84, i, 0x3E7, 0x3E7);
         }
         return;
     }
-    func_020a8e3c(data_021e5c84, 0, 0);
+    setWindowRedrawRect(data_021e5c84, 0, 0);
     farm   = (struct Farm *) getFarmById(id);
     kind   = getFarmKind(farm->kind);
     layout = (struct FarmLayout *) getFarmLayout(kind->layouts[farm->layoutLevel - 1]);
-    func_020a6990(data_021e5c84, 0x10, 1, 0xA, 2, farm->name, 0, 2, 0x84);
-    formatNumber(func_020b4c34(id), 1, text, 0);
+    drawWindowText(data_021e5c84, 0x10, 1, 0xA, 2, farm->name, 0, 2, 0x84);
+    formatNumber(countFarmDigimon(id), 1, text, 0);
     formatNumber(kind->capacity[farm->capacityLevel - 1], 1, text + 2, 0);
     text[1] = 0xB;
     text[3] = 0xFFFF;
-    func_020a6990(data_021e5c84, 0x18, 7, 8, 2, text, 0x14, 2, 0x82);
+    drawWindowText(data_021e5c84, 0x18, 7, 8, 2, text, 0x14, 2, 0x82);
     formatNumber(countFarmGoods(id), 1, text, 0);
     formatNumber(kind->goodsCapacity[farm->goodsLevel - 1], 1, text + 2, 0);
     text[1] = 0xB;
     text[3] = 0xFFFF;
-    func_020a6990(data_021e5c84, 0x18, 9, 8, 2, text, 0x24, 2, 0x82);
-    formatNumber(func_ov005_02288750(exp, id), 5, text, 0);
+    drawWindowText(data_021e5c84, 0x18, 9, 8, 2, text, 0x24, 2, 0x82);
+    formatNumber(getFarmDailyExp(exp, id), 5, text, 0);
     text[5] = 0x54;
     text[6] = 0x67;
     text[7] = 0x5F;
     text[8] = 0xFFFF;
-    func_020a6990(data_021e5c84, 0x16, 0xB, 9, 2, text, 0x34, 2, 0x82);
+    drawWindowText(data_021e5c84, 0x16, 0xB, 9, 2, text, 0x34, 2, 0x82);
     formatNumber(getFarmFoodProducedById(id), 5, text, 0);
     text[5] = 0x35;
     text[6] = 0xFFFF;
-    func_020a6990(data_021e5c84, 0x16, 0xD, 6, 2, text, 0x46, 2, 0x82);
-    func_020a6990(data_021e5c84, 0x18, 0xF, 7, 2, getFarmText((s16) (*(s16 *) (kind->unk35 + 1) + 6)), 0x52, 2, 0x80);
-    func_020a6990(data_021e5c84, 0x18, 0x11, 7, 2, getFarmText((s16) (*(s16 *) (kind->unk35 + 3) + 6)), 0x62, 2, 0x80);
-    func_020a8744(layout->unk2, 0xC, 4, 3, 0, 0, 0, 0, data_021e5c84, 0xF);
+    drawWindowText(data_021e5c84, 0x16, 0xD, 6, 2, text, 0x46, 2, 0x82);
+    drawWindowText(data_021e5c84, 0x18, 0xF, 7, 2, getFarmText((s16) (*(s16 *) (kind->unk35 + 1) + 6)), 0x52, 2, 0x80);
+    drawWindowText(data_021e5c84, 0x18, 0x11, 7, 2, getFarmText((s16) (*(s16 *) (kind->unk35 + 3) + 6)), 0x62, 2, 0x80);
+    createWindowSprite(layout->unk2, 0xC, 4, 3, 0, 0, 0, 0, data_021e5c84, 0xF);
     for (last = 0; last < 5 && kind->layouts[last] != -1; last++) {
     }
     for (i = 0; i < 5; i++) {
-        func_020a869c(data_021e5c84, i, (s16) (0x10 + i * 0xC), 0x58);
+        setWindowSpritePosition(data_021e5c84, i, (s16) (0x10 + i * 0xC), 0x58);
         if (i < farm->layoutLevel) {
-            func_020a8638(data_021e5c84, i, 0);
+            setWindowSpriteAnim(data_021e5c84, i, 0);
         } else if (i < last) {
-            func_020a8638(data_021e5c84, i, 1);
+            setWindowSpriteAnim(data_021e5c84, i, 1);
         } else {
-            func_020a8638(data_021e5c84, i, 9);
+            setWindowSpriteAnim(data_021e5c84, i, 9);
         }
     }
     for (last = 0; last < 5 && kind->exp[last] != -1; last++) {
     }
     for (i = 0; i < 5; i++) {
-        func_020a869c(data_021e5c84, i + 5, (s16) (0x10 + i * 0xC), 0x70);
+        setWindowSpritePosition(data_021e5c84, i + 5, (s16) (0x10 + i * 0xC), 0x70);
         if (i < farm->expLevel) {
-            func_020a8638(data_021e5c84, i + 5, 2);
+            setWindowSpriteAnim(data_021e5c84, i + 5, 2);
         } else if (i < last) {
-            func_020a8638(data_021e5c84, i + 5, 3);
+            setWindowSpriteAnim(data_021e5c84, i + 5, 3);
         } else {
-            func_020a8638(data_021e5c84, i + 5, 9);
+            setWindowSpriteAnim(data_021e5c84, i + 5, 9);
         }
     }
     for (last = 0; last < 5 && kind->food[last] != -1; last++) {
     }
     for (i = 0; i < 5; i++) {
-        func_020a869c(data_021e5c84, i + 0xA, (s16) (0x10 + i * 0xC), 0x88);
+        setWindowSpritePosition(data_021e5c84, i + 0xA, (s16) (0x10 + i * 0xC), 0x88);
         if (i < farm->foodLevel) {
-            func_020a8638(data_021e5c84, i + 0xA, 4);
+            setWindowSpriteAnim(data_021e5c84, i + 0xA, 4);
         } else if (i < last) {
-            func_020a8638(data_021e5c84, i + 0xA, 5);
+            setWindowSpriteAnim(data_021e5c84, i + 0xA, 5);
         } else {
-            func_020a8638(data_021e5c84, i + 0xA, 9);
+            setWindowSpriteAnim(data_021e5c84, i + 0xA, 9);
         }
     }
-    func_020a869c(data_021e5c84, 0x10, 0x68, 8);
-    func_020a869c(data_021e5c84, 0x11, 0xC8, 8);
+    setWindowSpritePosition(data_021e5c84, 0x10, 0x68, 8);
+    setWindowSpritePosition(data_021e5c84, 0x11, 0xC8, 8);
 }
 
 /* Closes the farm status window and frees its text bank. */
-void func_ov005_022890f0(void) {
+void closeFarmStatusWindow(void) {
     if (getUiFlag(0xB) == 0) {
         return;
     }
@@ -1718,9 +1721,9 @@ void func_ov005_022890f0(void) {
     clearUiFlag(0xB);
 }
 
-/* Opens the window of func_ov005_02288e40, unless it is open, and has that
+/* Opens the window of drawFarmEventInfo, unless it is open, and has that
  * function fill it for index. */
-void func_ov005_02289044(s32 index, s8 gfxSlot) {
+void openFarmEventInfo(s32 index, s8 gfxSlot) {
     struct WindowParams params;
 
     if (data_021e5c8c == 0xFF) {
@@ -1737,14 +1740,14 @@ void func_ov005_02289044(s32 index, s8 gfxSlot) {
         params.unk14    = 0x72;
         params.unk16    = 0xFFFF;
         params.unk18    = 0xFFFF;
-        params.callback = func_ov005_02289004;
-        data_021e5c8c   = func_020a91c4(&params);
+        params.callback = onFarmEventInfoWindowMove;
+        data_021e5c8c   = createWindow(&params);
         getWindow(data_021e5c8c);
     }
-    func_ov005_02288e40(index);
+    drawFarmEventInfo(index);
 }
 
 /* Keeps the window's first sprite by its top left corner. */
-void func_ov005_02289004(u16 flags, struct Window *window) {
+void onFarmEventInfoWindowMove(u16 flags, struct Window *window) {
     setMainSpritePos(window->sprites[0], (window->x + 3) * 8 - 4, (window->y + 4) * 8 - 0x10);
 }

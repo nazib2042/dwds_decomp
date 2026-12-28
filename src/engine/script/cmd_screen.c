@@ -32,7 +32,7 @@
 
 /* Fades both screens out, runs program index of data_02136684 and
  * data_02136694 and fades back in. */
-void func_020892a0(void) {
+void runFadeScreenProgramTask(void) {
     struct ProgramTask *task = (struct ProgramTask *) getCurrentTask();
 
     if (task->wait > 0) {
@@ -51,8 +51,8 @@ void func_020892a0(void) {
             task->state++;
             break;
         case 1:
-            func_ov000_021fbdf8();
-            func_020c28a4();
+            saveSubMapState();
+            saveSubActors();
             task->state++;
             break;
         case 2:
@@ -83,8 +83,8 @@ void func_020892a0(void) {
             task->state++;
             break;
         case 10001:
-            func_020a3454(1);
-            func_020a3454(2);
+            setupDisplayModeScreens(1);
+            setupDisplayModeScreens(2);
             restoreSubMap();
             if (getGameFlag(0x405) == 0) {
                 fadeInMainPalette(0, 0x100, 0, 0, 4);
@@ -101,23 +101,23 @@ void func_020892a0(void) {
             task->state++;
             break;
         case 10002:
-            func_ov000_021fbef8();
+            startSubMapScrollEffects();
             setScriptGlobal(SCRIPT_GLOBAL(9), 1);
             endTask(task);
             break;
     }
 }
 
-/* Command 0x136: calls func_020a0764(1) and func_020b4b80. */
-s32 func_02089280(struct ScriptThread *thread) {
-    func_020a0764(1);
-    func_020b4b80();
+/* Command 0x136: calls addDay(1) and resetFarmDayState. */
+s32 cmdAdvanceDayAndResetFarm(struct ScriptThread *thread) {
+    addDay(1);
+    resetFarmDayState();
     return 1;
 }
 
 /* Command 0x137: goes on if the system was reset by cmdResetGame, else
  * jumps. */
-s32 func_0208924c(struct ScriptThread *thread) {
+s32 cmdJumpUnlessSoftReset(struct ScriptThread *thread) {
     if (isSoftReset()) {
         thread->pc += 1;
     } else {
@@ -130,8 +130,8 @@ s32 func_0208924c(struct ScriptThread *thread) {
  * PLAYER_NAME) and sets global variables 9 to 19 and 27 to 14. */
 s32 cmdEnterPlayerName(struct ScriptThread *thread) {
     setNameEntry(0, 0, 5, &PLAYER_NAME);
-    func_02083628();
-    func_0208357c(8, 0);
+    setNameEntryFlag();
+    setNameEntryValues(8, 0);
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 0xE);
     return 0;
@@ -139,20 +139,20 @@ s32 cmdEnterPlayerName(struct ScriptThread *thread) {
 
 /* Command 0x13C: the same for the name of the group of global variable 28 (5
  * letters). */
-s32 func_02089188(struct ScriptThread *thread) {
+s32 cmdEnterFarmGroupName(struct ScriptThread *thread) {
     setNameEntry(2, 0, 5, getFarmInOrder(getScriptGlobal(SCRIPT_GLOBAL(28))) + 8);
-    func_02083628();
-    func_0208357c(8, 0);
+    setNameEntryFlag();
+    setNameEntryValues(8, 0);
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 0xE);
     return 0;
 }
 
 /* Command 0x13D: the same for name entry kind 4 (8 letters, no buffer). */
-s32 func_02089130(struct ScriptThread *thread) {
+s32 cmdOpenNameEntryKind4(struct ScriptThread *thread) {
     setNameEntry(4, 0, 8, NULL);
-    func_02083628();
-    func_0208357c(8, 0);
+    setNameEntryFlag();
+    setNameEntryValues(8, 0);
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 0xE);
     return 0;
@@ -160,18 +160,18 @@ s32 func_02089130(struct ScriptThread *thread) {
 
 /* Command 0x142: the same for the name of getNameEntryDigimon's Digimon (8
  * letters). */
-s32 func_020890d0(struct ScriptThread *thread) {
+s32 cmdEnterDigimonName(struct ScriptThread *thread) {
     setNameEntry(1, 0, 8, ((struct Digimon *) getDigimon(getNameEntryDigimon()))->name);
-    func_02083628();
-    func_0208357c(8, 0);
+    setNameEntryFlag();
+    setNameEntryValues(8, 0);
     setScriptGlobal(SCRIPT_GLOBAL(9), 0x13);
     setScriptGlobal(SCRIPT_GLOBAL(27), 0xE);
     return 0;
 }
 
-/* Command 0x13E: starts func_0208365c's task. */
-s32 func_0208909c(struct ScriptThread *thread) {
-    struct StateTask *task = createTask(func_0208365c, 0x117);
+/* Command 0x13E: starts runNameEntryScriptTask's task. */
+s32 cmdStartNameEntryFlow(struct ScriptThread *thread) {
+    struct StateTask *task = createTask(runNameEntryScriptTask, 0x117);
 
     task->state = 0;
     task->wait  = 0;
@@ -181,7 +181,7 @@ s32 func_0208909c(struct ScriptThread *thread) {
 /* Loads the graphics of background entry index as a layer of the main screen,
  * locks the main palettes and records the layer in the thread's slot bg: its
  * char base (-1), its palette row and its palette row count. */
-s32 func_02088fd4(struct ScriptThread *thread) {
+s32 cmdLoadMainScreenBgLayer(struct ScriptThread *thread) {
     s16 index = readOperand(thread);
     s16 bg    = readOperand(thread);
     s16 arg   = readOperand(thread);
@@ -189,7 +189,7 @@ s32 func_02088fd4(struct ScriptThread *thread) {
     struct BgGraphics gfx;
 
     lockMainPalettes();
-    func_02086df4(index, (s32 *) &gfx);
+    loadBgGraphicsEntry(index, (s32 *) &gfx);
     layer.charBase     = -1;
     layer.bg           = bg;
     layer.unk4         = arg;
@@ -211,7 +211,7 @@ s32 func_02088fd4(struct ScriptThread *thread) {
 }
 
 /* The same for the sub screen, locking the sub palettes. */
-s32 func_02088f0c(struct ScriptThread *thread) {
+s32 cmdLoadSubScreenBgLayer(struct ScriptThread *thread) {
     s16 index = readOperand(thread);
     s16 bg    = readOperand(thread);
     s16 arg   = readOperand(thread);
@@ -219,7 +219,7 @@ s32 func_02088f0c(struct ScriptThread *thread) {
     struct BgGraphics gfx;
 
     lockSubPalettes();
-    func_02086df4(index, (s32 *) &gfx);
+    loadBgGraphicsEntry(index, (s32 *) &gfx);
     layer.charBase     = -1;
     layer.bg           = bg;
     layer.unk4         = arg;
@@ -244,10 +244,10 @@ s32 func_02088f0c(struct ScriptThread *thread) {
  * (mode 0-3, 9 does nothing) and put the thread to sleep until the fade's
  * task wakes it. */
 /* Command 0x148: the sub screen, fading in. */
-s32 func_02088e60(struct ScriptThread *thread) {
+s32 cmdFadeMainScreenSlotIn(struct ScriptThread *thread) {
     s16 mode                     = readOperand(thread);
     s16 slot                     = readOperand(thread);
-    struct PaletteFadeTask *task = createTask(func_02088b8c, 0x124);
+    struct PaletteFadeTask *task = createTask(runMainScreenSlotFadeInTask, 0x124);
 
     if (mode == 0) {
         task->state = 500;
@@ -274,10 +274,10 @@ s32 func_02088e60(struct ScriptThread *thread) {
 }
 
 /* Command 0x149: the main screen, fading in. */
-s32 func_02088db4(struct ScriptThread *thread) {
+s32 cmdFadeSubScreenSlotIn(struct ScriptThread *thread) {
     s16 mode                     = readOperand(thread);
     s16 slot                     = readOperand(thread);
-    struct PaletteFadeTask *task = createTask(func_02088964, 0x124);
+    struct PaletteFadeTask *task = createTask(runSubScreenSlotFadeInTask, 0x124);
 
     if (mode == 0) {
         task->state = 500;
@@ -306,7 +306,7 @@ s32 func_02088db4(struct ScriptThread *thread) {
 /* Command 0x148's task: fades the slot's palette rows of the sub screen in
  * (fadeInMainPalette) in the way its state (500-800) gives, waits for the fade and
  * wakes the thread; state 1300 only wakes it. */
-void func_02088b8c(void) {
+void runMainScreenSlotFadeInTask(void) {
     struct PaletteFadeTask *task = (struct PaletteFadeTask *) getCurrentTask();
 
     if (task->wait != 0) {
@@ -352,7 +352,7 @@ void func_02088b8c(void) {
 /* Command 0x149's task: fades the slot's palette rows of the main screen in
  * (fadeInSubPalette) in the way its state (500-800) gives, waits for the fade and
  * wakes the thread; state 1300 only wakes it. */
-void func_02088964(void) {
+void runSubScreenSlotFadeInTask(void) {
     struct PaletteFadeTask *task = (struct PaletteFadeTask *) getCurrentTask();
 
     if (task->wait != 0) {
@@ -396,10 +396,10 @@ void func_02088964(void) {
 }
 
 /* Command 0x14A: the sub screen, fading out. */
-s32 func_020888b8(struct ScriptThread *thread) {
+s32 cmdFadeMainScreenSlotOut(struct ScriptThread *thread) {
     s16 mode                     = readOperand(thread);
     s16 slot                     = readOperand(thread);
-    struct PaletteFadeTask *task = createTask(func_02088610, 0x124);
+    struct PaletteFadeTask *task = createTask(runMainScreenSlotFadeOutTask, 0x124);
 
     if (mode == 0) {
         task->state = 500;
@@ -426,10 +426,10 @@ s32 func_020888b8(struct ScriptThread *thread) {
 }
 
 /* Command 0x14B: the main screen, fading out. */
-s32 func_0208880c(struct ScriptThread *thread) {
+s32 cmdFadeSubScreenSlotOut(struct ScriptThread *thread) {
     s16 mode                     = readOperand(thread);
     s16 slot                     = readOperand(thread);
-    struct PaletteFadeTask *task = createTask(func_02088414, 0x124);
+    struct PaletteFadeTask *task = createTask(runSubScreenSlotFadeOutTask, 0x124);
 
     if (mode == 0) {
         task->state = 500;
@@ -458,7 +458,7 @@ s32 func_0208880c(struct ScriptThread *thread) {
 /* Command 0x14A's task: fades the slot's palette rows of the sub screen out
  * (fadeOutMainPalette) in the way its state (500-800) gives, waits for the fade and
  * wakes the thread; state 1300 only wakes it. */
-void func_02088610(void) {
+void runMainScreenSlotFadeOutTask(void) {
     struct PaletteFadeTask *task = (struct PaletteFadeTask *) getCurrentTask();
 
     if (task->wait != 0) {
@@ -491,7 +491,7 @@ void func_02088610(void) {
             task->state = 10000;
             break;
         case 10000:
-            func_0208577c((u8) task->slot, task->unk6A);
+            popMainVramToMark((u8) task->slot, task->unk6A);
             wakeScriptThread(task->thread);
             endTask(task);
             break;
@@ -501,7 +501,7 @@ void func_02088610(void) {
 /* Command 0x14B's task: fades the slot's palette rows of the main screen out
  * (fadeOutSubPalette) in the way its state (500-800) gives, waits for the fade and
  * wakes the thread; state 1300 only wakes it. */
-void func_02088414(void) {
+void runSubScreenSlotFadeOutTask(void) {
     struct PaletteFadeTask *task = (struct PaletteFadeTask *) getCurrentTask();
 
     if (task->wait != 0) {
@@ -534,7 +534,7 @@ void func_02088414(void) {
             task->state = 10000;
             break;
         case 10000:
-            func_02085710((u8) task->slot, task->unk6A);
+            popSubVramToMark((u8) task->slot, task->unk6A);
             wakeScriptThread(task->thread);
             endTask(task);
             break;
@@ -662,7 +662,7 @@ s32 cmdFadeMainScreenOut(struct ScriptThread *thread) {
 
 /* Command 0x155: goes on if one of the buttons given was pressed, or the
  * thread's sub screen sprite was touched; else jumps. */
-s32 func_02087f5c(struct ScriptThread *thread) {
+s32 cmdJumpUnlessButtonOrTappedSprite(struct ScriptThread *thread) {
     u16 pressed = getPadPressed();
 
     if ((pressed & resolveOperand(thread, thread->pc[1])) ||
@@ -674,36 +674,36 @@ s32 func_02087f5c(struct ScriptThread *thread) {
     return 1;
 }
 
-/* Command 0x156: calls func_020a04c0 with two operands and func_020a0f1c with
+/* Command 0x156: calls addSpeciesThirdCount with two operands and setSpeciesFlag7D0 with
  * the first. */
-s32 func_02087f20(struct ScriptThread *thread) {
+s32 cmdAddSpeciesCountAndSetFlag(struct ScriptThread *thread) {
     s16 id = readOperand(thread);
 
-    func_020a04c0(id, readOperand(thread));
-    func_020a0f1c(id);
+    addSpeciesThirdCount(id, readOperand(thread));
+    setSpeciesFlag7D0(id);
     return 1;
 }
 
-/* Command 0x15E: calls func_020a0908 with getNameEntryDigimon's Digimon and the
+/* Command 0x15E: calls addDigimonUnk70 with getNameEntryDigimon's Digimon and the
  * operand. */
-s32 func_02087f00(struct ScriptThread *thread) {
+s32 cmdAddNameEntryDigimonUnk70(struct ScriptThread *thread) {
     s16 value = readOperand(thread);
 
-    func_020a0908(getNameEntryDigimon(), value);
+    addDigimonUnk70(getNameEntryDigimon(), value);
     return 1;
 }
 
-/* Command 0x15F: puts func_020a020c's value into a local variable. */
-s32 func_02087ed4(struct ScriptThread *thread) {
+/* Command 0x15F: puts getFirstSetQuestIndex's value into a local variable. */
+s32 cmdStoreFirstSetEventFlag(struct ScriptThread *thread) {
     s16 var = readOperand(thread);
 
-    thread->vars[var] = func_020a020c();
+    thread->vars[var] = getFirstSetQuestIndex();
     return 1;
 }
 
 /* Command 0x157: goes on if at least count Digimon are of a type
  * (countDigimonAtStage), else jumps. */
-s32 func_02087e74(struct ScriptThread *thread) {
+s32 cmdJumpUnlessStageCount(struct ScriptThread *thread) {
     s16 type  = resolveOperand(thread, thread->pc[1]);
     s16 count = resolveOperand(thread, thread->pc[2]);
 
@@ -717,7 +717,7 @@ s32 func_02087e74(struct ScriptThread *thread) {
 
 /* Command 0x158: goes on if one of the party's members has the species given, else
  * jumps. */
-s32 func_02087e04(struct ScriptThread *thread) {
+s32 cmdJumpUnlessPartyHasSpecies(struct ScriptThread *thread) {
     s16 id = resolveOperand(thread, thread->pc[1]);
     s32 i;
     s32 member;
@@ -725,7 +725,7 @@ s32 func_02087e04(struct ScriptThread *thread) {
     struct Digimon *digimon;
 
     for (i = 0; i < 10; i++) {
-        member = func_020a2d98(i);
+        member = getPartyDigimonId(i);
         if (member != 0) {
             digimon = getDigimon(member);
             value   = digimon->species;
@@ -773,9 +773,9 @@ s32 cmdWakeParent(struct ScriptThread *thread) {
 
 /* Command 0x15C: runs program number - 100 of data_021366a4 and data_021366b8,
  * sleeping until it is done. */
-s32 func_02087ca0(struct ScriptThread *thread) {
+s32 cmdRunScreenProgram(struct ScriptThread *thread) {
     s16 number               = readOperand(thread);
-    struct ProgramTask *task = createTask(func_02087b74, 0x107);
+    struct ProgramTask *task = createTask(updateScreenProgramTask, 0x107);
 
     task->state  = 0;
     task->wait   = 0;
@@ -789,7 +789,7 @@ s32 func_02087ca0(struct ScriptThread *thread) {
  * program's update says it is done, loads the overlays 2, 1 and 4 again,
  * resumes the scripts and wakes the thread. A program without an update
  * keeps the task waiting. */
-void func_02087b74(void) {
+void updateScreenProgramTask(void) {
     struct ProgramTask *task = (struct ProgramTask *) getCurrentTask();
 
     if (task->wait != 0) {
@@ -836,21 +836,21 @@ s32 cmdResetGame(struct ScriptThread *thread) {
 }
 
 /* Command 0x16A: sets an event flag, skips an operand, sets data_021df5f8's
- * word at 0x43C to -244 and calls func_020a0278 with func_020a020c's value. */
-s32 func_02087b14(struct ScriptThread *thread) {
+ * word at 0x43C to -244 and calls setFlag2BC with getFirstSetQuestIndex's value. */
+s32 cmdSetEventFlagAndRecord(struct ScriptThread *thread) {
     s16 flag = readOperand(thread);
 
     readOperand(thread);
     SAVE->unk443C = -244;
     setGameFlag(flag);
-    func_020a0278(func_020a020c());
+    setFlag2BC(getFirstSetQuestIndex());
     return 1;
 }
 
-/* Command 0x16B: once func_020a020c is 59, clears data_021df5f8's word at 0x43C
+/* Command 0x16B: once getFirstSetQuestIndex is 59, clears data_021df5f8's word at 0x43C
  * and event flag 360. */
-s32 func_02087adc(struct ScriptThread *thread) {
-    if (func_020a020c() == 59) {
+s32 cmdClearEventChainAtFlag59(struct ScriptThread *thread) {
+    if (getFirstSetQuestIndex() == 59) {
         SAVE->unk443C = 0;
         clearGameFlag(360);
     }

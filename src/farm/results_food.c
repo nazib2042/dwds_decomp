@@ -32,8 +32,8 @@ void tickFarmFoodInfo(void) {
     }
     switch (balance->state) {
         case 0:
-            func_020a9c40(2, -1, 0xF);
-            balance->gfxSlot = func_020aa220(0x3A, -1, 0xB);
+            loadMainFontEntry(2, -1, 0xF);
+            balance->gfxSlot = loadMainFontFileSlot(0x3A, -1, 0xB);
             balance->state++;
             return;
         case 1:
@@ -51,7 +51,7 @@ void tickFarmFoodInfo(void) {
             params.unk16            = 0xFFFF;
             params.unk18            = 0xFFFF;
             params.callback         = NULL;
-            balance->window         = func_020a91c4(&params);
+            balance->window         = createWindow(&params);
             params.flags            = 0;
             params.x                = 7;
             params.y                = 4;
@@ -66,12 +66,12 @@ void tickFarmFoodInfo(void) {
             params.unk16            = 0xFFFF;
             params.unk18            = 0xFFFF;
             params.callback         = NULL;
-            balance->consumedWindow = func_020a91c4(&params);
+            balance->consumedWindow = createWindow(&params);
             rect.x                  = 0x20;
             rect.y                  = 0x3D;
             rect.width              = 0x12;
             rect.height             = 2;
-            func_020a89f4(balance->consumedWindow, balance->gfxSlot, rect, 0, 5);
+            drawWindowFrame20(balance->consumedWindow, balance->gfxSlot, rect, 0, 5);
             drawFarmFoodInfo(balance->window, balance->consumedWindow, balance->owner);
             balance->state = 0x12C;
             return;
@@ -93,22 +93,22 @@ void drawFarmFoodInfo(u8 window, u8 consumedWindow, s32 owner) {
     s32 i;
 
     setTextArg(0, ((struct Farm *) getFarmById(owner))->name);
-    func_020a6990(window, 3, 0, 0x13, 2, getFarmText(0xCC), 0, 2, 4);
-    func_0209d0ec(getFarmFoodProduced(owner), 6, text);
+    drawWindowText(window, 3, 0, 0x13, 2, getFarmText(0xCC), 0, 2, 4);
+    formatSignedNumberText(getFarmFoodProduced(owner), 6, text);
     setTextArg(0, text);
-    func_020a6990(consumedWindow, 2, 3, 0xE, 2, getFarmText(0x2A), 0, 2, 0);
-    func_020a6990(consumedWindow, 2, 6, 0xE, 2, getFarmText(0xCE), 0x1C, 2, 0);
+    drawWindowText(consumedWindow, 2, 3, 0xE, 2, getFarmText(0x2A), 0, 2, 0);
+    drawWindowText(consumedWindow, 2, 6, 0xE, 2, getFarmText(0xCE), 0x1C, 2, 0);
     countFarmDigimonByStage(owner, counts, 0);
     for (i = 0; i < 5; i++) {
         amount = counts[i] * FOOD_PER_STAGE[i];
         formatNumber(counts[i], 1, text, 0);
         setTextArg(0, text);
-        func_0209d0ec(-amount, 6, text);
+        formatSignedNumberText(-amount, 6, text);
         setTextArg(1, text);
-        func_020a6990(consumedWindow, 2, i * 2 + 8, 8, 2, getFarmText((s16) (i + 0x2C)), i * 0x20 + 0x38, 2, 0);
+        drawWindowText(consumedWindow, 2, i * 2 + 8, 8, 2, getFarmText((s16) (i + 0x2C)), i * 0x20 + 0x38, 2, 0);
         text[0] = 0xFFF1;
         text[1] = 0xFFFF;
-        func_020a6990(consumedWindow, 0xB, i * 2 + 8, 6, 2, text, i * 0x20 + 0x48, 2, 8);
+        drawWindowText(consumedWindow, 0xB, i * 2 + 8, 6, 2, text, i * 0x20 + 0x48, 2, 8);
     }
 }
 
@@ -120,7 +120,7 @@ void closeFarmFoodInfo(void) {
     closeWindowAndClear(&balance->window);
     closeWindowAndClear(&balance->consumedWindow);
     releaseGfxSlot(balance->gfxSlot);
-    func_020a98a8(2);
+    releaseMainGfxSlotsWithFile(2);
     endTaskById(data_ov005_022a1d18);
     freeTextBank();
     data_ov005_022a1d18 = 0;
@@ -139,7 +139,7 @@ void setFarmFoodInfoFarm(s32 owner) {
 void openFoodWindow(s8 unk24, s16 unk26, struct Results *results) {
     struct FoodWindow *foodWindow;
 
-    foodWindow          = createTask(&func_ov005_0227d0c4, 0x10E);
+    foodWindow          = createTask(&tickFoodWindowTask, 0x10E);
     data_ov005_022a1d30 = getTaskId(foodWindow);
     foodWindow->state   = 0;
     foodWindow->wait    = 0;
@@ -150,7 +150,7 @@ void openFoodWindow(s8 unk24, s16 unk26, struct Results *results) {
 
 /* The task of the window of the food of the results: sets up its graphics,
  * window, food icon and texts, and closes on state 10000. */
-void func_ov005_0227d0c4(void) {
+void tickFoodWindowTask(void) {
     struct FoodWindow *foodWindow;
     struct Window *window;
     struct WindowParams params;
@@ -162,8 +162,8 @@ void func_ov005_0227d0c4(void) {
     }
     switch (foodWindow->state) {
         case 0:
-            func_020a9ae0(2, -1, 0xF);
-            foodWindow->gfxSlot = func_020aa1a4(0x55, -1, 0xB);
+            loadSubFontEntry(2, -1, 0xF);
+            foodWindow->gfxSlot = loadSubFontFileSlot(0x55, -1, 0xB);
             foodWindow->state++;
             return;
         case 1:
@@ -181,7 +181,7 @@ void func_ov005_0227d0c4(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            foodWindow->window = func_020a91c4(&params);
+            foodWindow->window = createWindow(&params);
             window             = getWindow(foodWindow->window);
             window->sprites[0] =
                 createLoopingMainSprite(0x1F1, (s16) ((window->x + 3) * 8), (s16) ((window->y + 0xB) * 8), 0, 0, 0, 0, 3);
@@ -218,13 +218,13 @@ void drawFoodWindow(u8 window, struct Results *results) {
     }
     formatNumber(food, 6, text, 0);
     setTextArg(0, text);
-    func_0209d0ec(produced, 6, text);
+    formatSignedNumberText(produced, 6, text);
     setTextArg(1, text);
-    func_0209d0ec(-consumed, 6, text);
+    formatSignedNumberText(-consumed, 6, text);
     setTextArg(2, text);
     formatNumber(after, 6, text, 0);
     setTextArg(3, text);
-    func_020a6990(window, 3, 1, 0x1C, 0xF, getFarmText(0xCD), 0, 2, 1);
+    drawWindowText(window, 3, 1, 0x1C, 0xF, getFarmText(0xCD), 0, 2, 1);
 }
 
 /* Closes the window of the food of the results. */
@@ -234,7 +234,7 @@ void closeFoodWindow(void) {
     foodWindow = findTask(data_ov005_022a1d30);
     closeWindowAndClear(&foodWindow->window);
     releaseGfxSlot(foodWindow->gfxSlot);
-    func_020a9844(2);
+    releaseSubGfxSlotsWithFile(2);
     endTaskById(data_ov005_022a1d30);
     freeTextBank();
     data_ov005_022a1d30 = 0;
@@ -249,7 +249,7 @@ void openStatsCompare(s32 digimon, s8 palette, s8 unk2D, s16 unk2E) {
         showStatsCompare(digimon);
         return;
     }
-    compare          = createTask(&func_ov005_0227c9ac, 0x10F);
+    compare          = createTask(&tickStatsCompareTask, 0x10F);
     data_021e5cb8    = getTaskId(compare);
     compare->state   = 0;
     compare->wait    = 0;

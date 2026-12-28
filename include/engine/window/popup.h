@@ -5,6 +5,6 @@
 
 #include "types.h"
 
-void func_020ac884();
+void runMessageWindowTask();
 
 #endif /* ENGINE_WINDOW_POPUP_H */

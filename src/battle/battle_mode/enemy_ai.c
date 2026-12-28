@@ -6,29 +6,29 @@
 #include "engine/digimon/game_data.h"
 #include "engine/system/system.h"
 
-/* Chooses what an enemy does: its recovery skill when func_ov002_022509bc
- * uses it, else what func_ov002_02250934 does when the enemy's unk68 is 1,
+/* Chooses what an enemy does: its recovery skill when tryEnemyRecoveryAction
+ * uses it, else what tryEnemyFleeAction does when the enemy's unk68 is 1,
  * else one of its skills, by the kind of the skill. */
 void chooseEnemyAction(struct Battle *battle, s32 unit) {
     struct EnemyData *enemy;
     s32 index;
 
-    /* func_020a14e8 returns the record as bytes. */
-    enemy = func_020a14e8(battle->units[unit].unk04);
+    /* getEnemyData returns the record as bytes. */
+    enemy = getEnemyData(battle->units[unit].unk04);
     index = findRecoverySkill(enemy);
-    if (index > 0 && func_ov002_022509bc(battle, unit, enemy->skills[index]) == 1) {
+    if (index > 0 && tryEnemyRecoveryAction(battle, unit, enemy->skills[index]) == 1) {
         return;
     }
-    if (enemy->unk68 == 1 && func_ov002_02250934(battle, unit) == 1) {
+    if (enemy->unk68 == 1 && tryEnemyFleeAction(battle, unit) == 1) {
         return;
     }
-    index = func_ov002_02250718(battle, unit);
-    switch ((func_020a1268(enemy->skills[index]))->kind) {
+    index = pickEnemySkillSlot(battle, unit);
+    switch ((getSkillData(enemy->skills[index]))->kind) {
         case SKILL_ATTACK:
-            func_ov002_0225018c(battle, unit, enemy->skills[index]);
+            buildEnemyAttackAction(battle, unit, enemy->skills[index]);
             break;
         case SKILL_SUPPORT:
-            func_ov002_0224f82c(battle, unit, enemy->skills[index]);
+            buildEnemySupportAction(battle, unit, enemy->skills[index]);
             break;
         case SKILL_RECOVERY:
             break;
@@ -37,7 +37,7 @@ void chooseEnemyAction(struct Battle *battle, s32 unit) {
 
 /* Rolls a number from 1 to range1, and if it reaches min1 one from 1 to
  * range2: 1 if that one reaches min2 too. */
-s32 func_ov002_02250de4(s32 min1, u16 range1, s32 min2, u16 range2) {
+s32 rollTwoStageChance(s32 min1, u16 range1, s32 min2, u16 range2) {
     if ((s32) (getRandom(range1) + 1) < min1) {
         return 0;
     }
@@ -49,7 +49,7 @@ s32 func_ov002_02250de4(s32 min1, u16 range1, s32 min2, u16 range2) {
 
 /* Picks one of the count (1 to 3) units in slots at random, with the same
  * odds, and returns its unk01. */
-u8 func_ov002_02250cf0(struct Battle *battle, s32 count, s8 *slots) {
+u8 pickRandomSlotMask(struct Battle *battle, s32 count, s8 *slots) {
     u16 roll;
     struct BattleUnit *unit;
 
@@ -81,7 +81,7 @@ s32 findRecoverySkill(struct EnemyData *enemy) {
     u16 id;
 
     id = enemy->skills[4];
-    if (id != 0xFFFF && id != -1U && func_02080de8(id) == SKILL_RECOVERY) {
+    if (id != 0xFFFF && id != -1U && getSkillKind(id) == SKILL_RECOVERY) {
         return 4;
     }
     return -1;
@@ -93,7 +93,7 @@ s32 findRecoverySkill(struct EnemyData *enemy) {
  * reaches) and returns 1. */
 /* Match depends on the declaration order and the postfix increments in the
  * mask-building loops. */
-s32 func_ov002_022509bc(struct Battle *battle, s32 unit, s32 skillId) {
+s32 tryEnemyRecoveryAction(struct Battle *battle, s32 unit, s32 skillId) {
     u8 shifts;
     struct BattleUnit *target;
     struct BattleStats *stats;
@@ -138,10 +138,10 @@ s32 func_ov002_022509bc(struct Battle *battle, s32 unit, s32 skillId) {
     if (bestUnit == -1) {
         return 0;
     }
-    if (func_ov002_02250de4(0x96, 0xDC, 0x96, 0xDC) == 1) {
+    if (rollTwoStageChance(0x96, 0xDC, 0x96, 0xDC) == 1) {
         target     = &battle->units[bestUnit];
         targetMask = target->unk01;
-        skill      = func_020a1268(skillId);
+        skill      = getSkillData(skillId);
         reach      = skill->range.bytes[3] & 0x1F;
         mask       = reach;
         bits       = 0;
@@ -228,7 +228,7 @@ s32 func_ov002_022509bc(struct Battle *battle, s32 unit, s32 skillId) {
 
 /* If the unit is at half HP or less, rolls against the enemy's unk6A: on
  * success it fills battle->unk3DF0 with a 0xFFFF action and returns 1. */
-s32 func_ov002_02250934(struct Battle *battle, s32 unit) {
+s32 tryEnemyFleeAction(struct Battle *battle, s32 unit) {
     struct BattleUnit *target;
     struct BattleStats *stats;
     struct EnemyData *enemy;
@@ -237,7 +237,7 @@ s32 func_ov002_02250934(struct Battle *battle, s32 unit) {
     target = &battle->units[unit];
     stats  = &target->stats;
     if (stats->hp <= stats->maxHp / 2) {
-        enemy = func_020a14e8(target->unk04);
+        enemy = getEnemyData(target->unk04);
         if (getRandom(100) < enemy->unk6A) {
             action                = battle->unk3DF0;
             action[0]             = unit;
@@ -250,7 +250,7 @@ s32 func_ov002_02250934(struct Battle *battle, s32 unit) {
 
 /* Picks one of the enemy's first four skills that can reach a live unit and
  * rolls one of them by its weight in unk36; its slot or -1. */
-s32 func_ov002_02250718(struct Battle *battle, s32 unit) {
+s32 pickEnemySkillSlot(struct Battle *battle, s32 unit) {
     s8 i;
     u8 count;
     struct EnemyData *enemy;
@@ -267,7 +267,7 @@ s32 func_ov002_02250718(struct Battle *battle, s32 unit) {
     u32 flags;
     s32 hit;
 
-    enemy = func_020a14e8(battle->units[unit].unk04);
+    enemy = getEnemyData(battle->units[unit].unk04);
     total = 0;
     count = 0;
     for (i = 0; i < 4; i++) {
@@ -277,7 +277,7 @@ s32 func_ov002_02250718(struct Battle *battle, s32 unit) {
         if (enemy->unk36[i] < 1 || enemy->unk36[i] > 100) {
             continue;
         }
-        skill = func_020a1268(enemy->skills[i]);
+        skill = getSkillData(enemy->skills[i]);
         hit   = 0;
         flags = skill->range.flags;
         reach = skill->range.bytes[3] & 0x1F;
@@ -343,7 +343,7 @@ s32 func_ov002_02250718(struct Battle *battle, s32 unit) {
  * kept separate, fallback using target/stats rather than split pointers,
  * j2/j3 being separate loop counters, split postfix-increment statements,
  * and the local declaration order. */
-void func_ov002_0225018c(struct Battle *battle, s32 unit, s32 skillId) {
+void buildEnemyAttackAction(struct Battle *battle, s32 unit, s32 skillId) {
     s32 j2;
     u16 bestScore;
     u8 bestCount;
@@ -370,7 +370,7 @@ void func_ov002_0225018c(struct Battle *battle, s32 unit, s32 skillId) {
     struct BattleUnit *target;
 
     action = (u8 *) battle->unk3DF0;
-    skill  = func_020a1268(skillId);
+    skill  = getSkillData(skillId);
     reach  = skill->range.bytes[3] & 0x1F;
     count  = 0;
     for (i = 0; i < 5; i++) {
@@ -463,7 +463,7 @@ void func_ov002_0225018c(struct Battle *battle, s32 unit, s32 skillId) {
             } else {
                 mask = bestMasks[0];
             }
-            if (func_ov002_02250de4(0x6E, 0xDC, 0x6E, 0xDC) == 1) {
+            if (rollTwoStageChance(0x6E, 0xDC, 0x6E, 0xDC) == 1) {
                 action[0]             = unit;
                 *(u16 *) (action + 6) = skillId;
                 for (i = 0; i < 5; i++) {
@@ -515,7 +515,7 @@ void func_ov002_0225018c(struct Battle *battle, s32 unit, s32 skillId) {
         targets[aliveCount] = unitIndex;
         aliveCount++;
     }
-    bestMasks[0] = func_ov002_02250cf0(battle, aliveCount, targets);
+    bestMasks[0] = pickRandomSlotMask(battle, aliveCount, targets);
     if (count > 1) {
         mask = skill->range.bytes[3] & 0x1F;
         if (bestMasks[0] & 0x10) {

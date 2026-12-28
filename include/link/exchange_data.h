@@ -28,19 +28,19 @@ struct ExchangeData {
     /* 0x3DC4 */ struct FarmGoods playerGoods[50];
 };
 
-/* The task of an exchange (func_0209c438, func_0209c738). */
+/* The task of an exchange (tickWifiExchangeTask, tickLocalExchangeTask). */
 struct ExchangeTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
     /* 0x1E */ s16 wait;
 };
 
-s16 func_0209c268(void);
-u8 func_0209c418(void);
-void func_0209c224(void);
-void func_0209c38c(void);
-void func_0209c438(void);
-void func_0209c738(void);
+s16 incrementFarmVisits(void);
+u8 isExchangeTaskIdle(void);
+void startOtherFarmVisit(void);
+void finishExchangeTask(void);
+void tickWifiExchangeTask(void);
+void tickLocalExchangeTask(void);
 void packExchangeData(struct ExchangeData *data);
 
 #endif /* LINK_EXCHANGE_DATA_H */

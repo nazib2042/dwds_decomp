@@ -10,9 +10,9 @@ extern s16 data_0210ae20[][6];
 extern s16 data_0210ae74[][6];
 extern s16 data_0210aec8[][7];
 
-BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability);
-BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability);
-void func_020a1c70(struct Digimon *digimon, s32 species);
-BOOL func_020a1c1c(struct Digimon *digimon, s16 id);
+BOOL digivolveDigimon(struct Digimon *digimon, s32 species, s16 *ability);
+BOOL convertDigimonSpecies(struct Digimon *digimon, s32 species, s16 *ability);
+void rebuildDigimonStats(struct Digimon *digimon, s32 species);
+BOOL addDigivolutionSlot(struct Digimon *digimon, s16 id);
 
 #endif /* ENGINE_DIGIMON_DIGIVOLUTION_H */

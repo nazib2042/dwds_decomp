@@ -30,7 +30,7 @@ struct BgData *copyMainBgScreen(u8 *params) {
     s32 screen;
 
     screen = getMainBgScreen(*params);
-    return func_020868a0(params, screen, getMainBgScreenSize(*params));
+    return copyBgScreenRect(params, screen, getMainBgScreenSize(*params));
 }
 
 /* Writes params's tiles to its BG layer of the sub screen. */
@@ -38,7 +38,7 @@ struct BgData *copySubBgScreen(u8 *params) {
     s32 screen;
 
     screen = getSubBgScreen(*params);
-    return func_020868a0(params, screen, getSubBgScreenSize(*params));
+    return copyBgScreenRect(params, screen, getSubBgScreenSize(*params));
 }
 
 /* The main screen's BG layer index, as its point address. */
@@ -143,7 +143,7 @@ s32 getSubBgScreenSize(s32 index) {
 /* Copies a rectangle of a BG layer's screen (params is a struct ScreenCopy)
  * into a buffer of tiles, clipped to the screen and split at the right 32
  * tile block boundary, and queues the tiles to screen in VRAM. */
-struct BgData *func_020868a0(u8 *params, s32 screen, s32 size) {
+struct BgData *copyBgScreenRect(u8 *params, s32 screen, s32 size) {
     struct ScreenCopy *copy = (struct ScreenCopy *) params;
     struct BgData *data;
     struct VramCopy transfer;
@@ -188,7 +188,7 @@ struct BgData *func_020868a0(u8 *params, s32 screen, s32 size) {
     if (width < 1 || height < 1) {
         return NULL;
     }
-    data = func_020863a0((s16) (copy->srcX + (x - copy->x)), (s16) (copy->srcY + (y - copy->y)), width, height, params);
+    data = buildBgTileBuffer((s16) (copy->srcX + (x - copy->x)), (s16) (copy->srcY + (y - copy->y)), width, height, params);
     if (x < 0x20 && x + width > 0x20) {
         firstWidth  = 0x20 - x;
         secondWidth = width - firstWidth;
@@ -214,8 +214,8 @@ struct BgData *func_020868a0(u8 *params, s32 screen, s32 size) {
 }
 
 /* Clears a rectangle of a BG layer's screen: fills the copy with the base
- * attributes on the sub screen (func_02086758) or main screen. */
-void func_020867fc(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
+ * attributes on the sub screen (clearSubBgRect) or main screen. */
+void clearMainBgRect(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
     struct Rect rect;
     struct BgData *copy;
     s32 size;
@@ -225,17 +225,17 @@ void func_020867fc(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
     rect.y      = y;
     rect.width  = width;
     rect.height = height;
-    func_0208665c(&rect, size);
+    clipBgRect(&rect, size);
     if (rect.width <= 0) {
         return;
     }
     copy = (struct BgData *) allocVramTransferData(rect.width * rect.height * 2);
     MIi_CpuClear16(data, copy, rect.width * rect.height * 2);
-    func_02086608(bg, rect.x, rect.y, rect.width, rect.height, (s32) copy);
+    queueMainBgTiles(bg, rect.x, rect.y, rect.width, rect.height, (s32) copy);
 }
 
 /* The same for the sub screen. */
-void func_02086758(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
+void clearSubBgRect(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
     struct Rect rect;
     struct BgData *copy;
     s32 size;
@@ -245,18 +245,18 @@ void func_02086758(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
     rect.y      = y;
     rect.width  = width;
     rect.height = height;
-    func_0208665c(&rect, size);
+    clipBgRect(&rect, size);
     if (rect.width <= 0) {
         return;
     }
     copy = (struct BgData *) allocVramTransferData(rect.width * rect.height * 2);
     MIi_CpuClear16(data, copy, rect.width * rect.height * 2);
-    func_020865b4(bg, rect.x, rect.y, rect.width, rect.height, (s32) copy);
+    queueSubBgTiles(bg, rect.x, rect.y, rect.width, rect.height, (s32) copy);
 }
 
 /* Clips a rectangle to the screen size code: clips negative positions and
  * edges past the screen, and clears it when nothing is left. */
-void func_0208665c(struct Rect *rect, s32 size) {
+void clipBgRect(struct Rect *rect, s32 size) {
     s16 maxWidth;
     s16 maxHeight;
 
@@ -285,26 +285,26 @@ void func_0208665c(struct Rect *rect, s32 size) {
     }
 }
 
-/* Runs func_0208644c on the main screen's BG layer. */
-void func_02086608(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src) {
+/* Runs queueBgTiles on the main screen's BG layer. */
+void queueMainBgTiles(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src) {
     s32 screen;
 
     screen = getMainBgScreen(layer);
-    func_0208644c(x, y, width, height, (u16 *) src, screen, getMainBgScreenSize(layer));
+    queueBgTiles(x, y, width, height, (u16 *) src, screen, getMainBgScreenSize(layer));
 }
 
-/* Runs func_0208644c on the sub screen's BG layer. */
-void func_020865b4(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src) {
+/* Runs queueBgTiles on the sub screen's BG layer. */
+void queueSubBgTiles(s32 layer, s16 x, s16 y, s16 width, s16 height, s32 src) {
     s32 screen;
 
     screen = getSubBgScreen(layer);
-    func_0208644c(x, y, width, height, (u16 *) src, screen, getSubBgScreenSize(layer));
+    queueBgTiles(x, y, width, height, (u16 *) src, screen, getSubBgScreenSize(layer));
 }
 
 /* Queues a rectangle of tiles, a row at a time, from src to the screen
  * buffer at the layer's starting address, splitting at column 32 when it
  * crosses it. */
-void func_0208644c(s16 x, s16 y, s16 width, s16 height, u16 *src, s32 screen, s32 size) {
+void queueBgTiles(s16 x, s16 y, s16 width, s16 height, u16 *src, s32 screen, s32 size) {
     struct VramCopy copy;
     s16 firstWidth;
     s16 secondWidth;
@@ -339,7 +339,7 @@ void func_0208644c(s16 x, s16 y, s16 width, s16 height, u16 *src, s32 screen, s3
 /* Writes a rectangle of source tiles into a buffer of width by height tiles,
  * adding attr (the character base and palette) to each tile, and returns the
  * buffer. */
-struct BgData *func_020863a0(s16 x, s16 y, s16 width, s16 height, u8 *params) {
+struct BgData *buildBgTileBuffer(s16 x, s16 y, s16 width, s16 height, u8 *params) {
     struct ScreenCopy *copy = (struct ScreenCopy *) params;
     struct BgData *data;
     s16 size;
@@ -356,26 +356,26 @@ struct BgData *func_020863a0(s16 x, s16 y, s16 width, s16 height, u8 *params) {
     if (copy->srcHeight > 0x20) {
         size += 2;
     }
-    func_02086318(x, y, width, height, copy->srcWidth, copy->src, data->data, size, attr);
+    copyBgTilesRectFromParams(x, y, width, height, copy->srcWidth, copy->src, data->data, size, attr);
     return data;
 }
 
-/* Sets up func_020860c0's arguments from its parameters. */
-void func_02086318(s16 x, s16 y, s16 width, s16 height, s16 srcWidth, void *src, void *dest, s16 size, u16 attr) {
+/* Sets up copyBgTilesRect's arguments from its parameters. */
+void copyBgTilesRectFromParams(s16 x, s16 y, s16 width, s16 height, s16 srcWidth, void *src, void *dest, s16 size, u16 attr) {
     struct Rect rect;
 
     rect.x      = x;
     rect.y      = y;
     rect.width  = width;
     rect.height = height;
-    func_020860c0(rect, srcWidth, src, 0, 0, width, dest, size, attr);
+    copyBgTilesRect(rect, srcWidth, src, 0, 0, width, dest, size, attr);
 }
 
 /* Copies rect's tiles from the source map of tileWidth tiles a row into the
  * destination map at (x, y) with rows width tiles long, adding attr to each
  * tile; a null source fills the destination with attr. The source rect is
  * split at column 32. */
-void func_020860c0(struct Rect rect, s16 tileWidth, void *data, s16 x, s16 y, s16 width, void *map, s32 size, u16 attr) {
+void copyBgTilesRect(struct Rect rect, s16 tileWidth, void *data, s16 x, s16 y, s16 width, void *map, s32 size, u16 attr) {
     s16 firstWidth;
     s16 secondWidth;
     s32 row;
@@ -468,8 +468,8 @@ struct BgData *loadSubBgAndFlush(void *params) {
 
 /* Loads a main screen background layer's graphics, palette and map from a
  * struct BgLayer, returning its tiles. */
-u16 func_02085f34(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
-                  s16 srcY) {
+u16 loadMainBgLayer(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
+                    s16 srcY) {
     struct BgLayer layer;
 
     layer.bg           = bg;
@@ -490,8 +490,8 @@ u16 func_02085f34(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s
 }
 
 /* The same for the sub screen. */
-u16 func_02085eac(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
-                  s16 srcY) {
+u16 loadSubBgLayer(struct BgGraphics *gfx, u8 bg, s16 charBase, s8 unk4, s16 x, s16 y, s16 width, s16 height, s16 srcX,
+                   s16 srcY) {
     struct BgLayer layer;
 
     layer.bg           = bg;
@@ -575,7 +575,7 @@ struct BgData *loadSubBg(void *params) {
 }
 
 /* Clears both screens' BG scroll offsets. */
-void func_02085c84(void) {
+void clearBgOffsets(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -694,7 +694,7 @@ void initSubVramTopStacks(s16 base0, s16 base1, s16 base2, s16 base3, s16 base4)
 
 /* Pushes size tiles onto the main screen's VRAM stack, returning the stack's
  * new count. */
-u8 func_02085884(s32 index, s32 size) {
+u8 pushMainVram(s32 index, s32 size) {
     s32 count;
 
     count = ++MAIN_VRAM_STACKS[index].count;
@@ -705,7 +705,7 @@ u8 func_02085884(s32 index, s32 size) {
 }
 
 /* The same for the sub screen. */
-u8 func_02085838(s32 index, s32 size) {
+u8 pushSubVram(s32 index, s32 size) {
     s32 count;
 
     count = ++SUB_VRAM_STACKS[index].count;
@@ -721,7 +721,7 @@ s16 allocMainVram(s32 index, s32 size) {
     s16 *marks = (s16 *) &MAIN_VRAM_STACKS[index];
     s32 count;
 
-    count = func_02085884(index, size);
+    count = pushMainVram(index, size);
     return marks[count];
 }
 
@@ -730,12 +730,12 @@ s16 allocSubVram(s32 index, s32 size) {
     s16 *marks = (s16 *) &SUB_VRAM_STACKS[index];
     s32 count;
 
-    count = func_02085838(index, size);
+    count = pushSubVram(index, size);
     return marks[count];
 }
 
 /* Pops the main screen's VRAM stack back to the mark matching value. */
-void func_0208577c(s32 index, u16 mark) {
+void popMainVramToMark(s32 index, u16 mark) {
     s32 i;
 
     if (MAIN_VRAM_STACKS[index].count == 0) {
@@ -751,7 +751,7 @@ void func_0208577c(s32 index, u16 mark) {
 }
 
 /* The same for the sub screen. */
-void func_02085710(s32 index, u16 mark) {
+void popSubVramToMark(s32 index, u16 mark) {
     s32 i;
 
     if (SUB_VRAM_STACKS[index].count == 0) {
@@ -767,7 +767,7 @@ void func_02085710(s32 index, u16 mark) {
 }
 
 /* Pops the most recent allocation from the main screen's VRAM stack. */
-void func_020856e8(s32 index) {
+void popMainVram(s32 index) {
     struct VramStack *stack = &MAIN_VRAM_STACKS[index];
 
     if (stack->count != 0) {
@@ -777,7 +777,7 @@ void func_020856e8(s32 index) {
 
 /* Allocates size tiles from the main screen's top VRAM stack, returning
  * where they start. */
-s16 func_02085670(s32 index, s16 size) {
+s16 allocMainVramTop(s32 index, s16 size) {
     s32 count;
 
     count = ++MAIN_VRAM_TOP_STACKS[index].count;
@@ -794,7 +794,7 @@ s16 func_02085670(s32 index, s16 size) {
 }
 
 /* The same for the sub screen. */
-s16 func_020855f8(s32 index, s16 size) {
+s16 allocSubVramTop(s32 index, s16 size) {
     s32 count;
 
     count = ++SUB_VRAM_TOP_STACKS[index].count;
@@ -811,7 +811,7 @@ s16 func_020855f8(s32 index, s16 size) {
 }
 
 /* Pops the main screen's top VRAM stack back to the mark matching value. */
-void func_0208558c(s32 index, u16 mark) {
+void popMainVramTopToMark(s32 index, u16 mark) {
     s32 i;
 
     if (MAIN_VRAM_TOP_STACKS[index].count == 0) {
@@ -827,7 +827,7 @@ void func_0208558c(s32 index, u16 mark) {
 }
 
 /* The same for the sub screen. */
-void func_02085520(s32 index, u16 mark) {
+void popSubVramTopToMark(s32 index, u16 mark) {
     s32 i;
 
     if (SUB_VRAM_TOP_STACKS[index].count == 0) {
@@ -989,7 +989,7 @@ void stopBgm(void) {
 }
 
 /* Has the sound task pass 1 to NNS_SndPlayerPauseAll. */
-void func_02085160(void) {
+void pauseSoundPlayers(void) {
     struct SoundTask *task;
 
     task        = getSoundTask();
@@ -998,7 +998,7 @@ void func_02085160(void) {
 }
 
 /* Has the sound task pass 0 to NNS_SndPlayerPauseAll. */
-void func_02085130(void) {
+void resumeSoundPlayers(void) {
     struct SoundTask *task;
 
     task        = getSoundTask();

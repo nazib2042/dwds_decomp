@@ -15,7 +15,7 @@
 
 /* Command: shows a message about a Digimon in the first message window, choosing the text bank from
  * its stage and the value's tens, and sets event flag 0x3F5. */
-s32 func_0208dfc8(struct ScriptThread *thread) {
+s32 cmdShowMainDigimonStageMessage(struct ScriptThread *thread) {
     s32 id;
     s16 text;
     s32 value;
@@ -30,11 +30,11 @@ s32 func_0208dfc8(struct ScriptThread *thread) {
         if (id == 0x270F) {
             digimon = getDigimonAt(thread->vars[0]);
             bank    = (s16) (digimon->unk1D * 6 + 0x23 + value / 10);
-            func_0208f068(thread, bank, text);
+            openBankedMessageWindow(thread, bank, text);
         } else {
             digimon = getDigimonAt(id);
             bank    = (s16) (digimon->unk1D * 6 + 0x23 + value / 10);
-            func_0208f068(thread, bank, text);
+            openBankedMessageWindow(thread, bank, text);
         }
         setGameFlag(0x3F5);
     }
@@ -42,7 +42,7 @@ s32 func_0208dfc8(struct ScriptThread *thread) {
 }
 
 /* The same for the second message window. */
-s32 func_0208dec8(struct ScriptThread *thread) {
+s32 cmdShowSubDigimonStageMessage(struct ScriptThread *thread) {
     s32 id;
     s16 text;
     s32 value;
@@ -57,11 +57,11 @@ s32 func_0208dec8(struct ScriptThread *thread) {
         if (id == 0x270F) {
             digimon = getDigimonAt(thread->vars[0]);
             bank    = (s16) (digimon->unk1D * 6 + 0x23 + value / 10);
-            func_0208f068(thread, bank, text);
+            openBankedMessageWindow(thread, bank, text);
         } else {
             digimon = getDigimonAt(id);
             bank    = (s16) (digimon->unk1D * 6 + 0x23 + value / 10);
-            func_0208f068(thread, bank, text);
+            openBankedMessageWindow(thread, bank, text);
         }
         setGameFlag(0x3F5);
     }
@@ -69,7 +69,7 @@ s32 func_0208dec8(struct ScriptThread *thread) {
 }
 
 /* Command 0xF5: sets a local variable of a child thread. */
-s32 func_0208de80(struct ScriptThread *thread) {
+s32 cmdSetChildVar(struct ScriptThread *thread) {
     s16 slot;
     s16 var;
     s16 value;
@@ -87,7 +87,7 @@ s32 func_0208de80(struct ScriptThread *thread) {
 
 /* Command 0xF6: copies a local variable of a child thread into one of this
  * thread. Its third operand is read and dropped. */
-s32 func_0208de28(struct ScriptThread *thread) {
+s32 cmdCopyChildVar(struct ScriptThread *thread) {
     s16 slot;
     s16 var;
     s16 childVar;
@@ -105,7 +105,7 @@ s32 func_0208de28(struct ScriptThread *thread) {
 }
 
 /* Command: adds an operand to a child thread's local variable. */
-s32 func_0208ddd4(struct ScriptThread *thread) {
+s32 cmdAddChildVar(struct ScriptThread *thread) {
     s16 slot;
     s16 var;
     s16 value;
@@ -122,7 +122,7 @@ s32 func_0208ddd4(struct ScriptThread *thread) {
 }
 
 /* Command: subtracts an operand from a child thread's local variable. */
-s32 func_0208dd80(struct ScriptThread *thread) {
+s32 cmdSubtractChildVar(struct ScriptThread *thread) {
     s16 slot;
     s16 var;
     s16 value;
@@ -140,7 +140,7 @@ s32 func_0208dd80(struct ScriptThread *thread) {
 
 /* Command 0x167: goes on if the farms have fewer than 50 goods, and jumps
  * ahead otherwise. */
-s32 func_0208dd4c(struct ScriptThread *thread) {
+s32 cmdJumpIfGoodsFull(struct ScriptThread *thread) {
     u16 *pc;
 
     if (countPlayerGoods() < 50) {
@@ -153,7 +153,7 @@ s32 func_0208dd4c(struct ScriptThread *thread) {
 }
 
 /* Command 0xAE: waits until one of the given buttons is pressed. */
-s32 func_0208dd14(struct ScriptThread *thread) {
+s32 cmdWaitForButtons(struct ScriptThread *thread) {
     u16 buttons;
 
     buttons = (u16) readOperand(thread);
@@ -164,7 +164,7 @@ s32 func_0208dd14(struct ScriptThread *thread) {
 }
 
 /* Command 0xFB: waits until an event flag is in a given state. */
-s32 func_0208dcd8(struct ScriptThread *thread) {
+s32 cmdWaitForEventFlag(struct ScriptThread *thread) {
     s16 flag;
     s16 state;
 
@@ -177,43 +177,43 @@ s32 func_0208dcd8(struct ScriptThread *thread) {
 }
 
 /* Command 0xAF: puts a child thread to sleep until woken. */
-s32 func_0208dcb4(struct ScriptThread *thread) {
+s32 cmdSuspendChildThread(struct ScriptThread *thread) {
     suspendScriptThread(thread->children[(u16) readOperand(thread)]);
     return 1;
 }
 
 /* Command 0xB0: wakes a child thread. */
-s32 func_0208dc90(struct ScriptThread *thread) {
+s32 cmdWakeChildThread(struct ScriptThread *thread) {
     wakeScriptThread(thread->children[(u16) readOperand(thread)]);
     return 1;
 }
 
 /* Command 0xB1: pauseMainPaletteEffects with -1. */
-s32 func_0208dc74(struct ScriptThread *thread) {
+s32 cmdPauseMainPaletteEffects(struct ScriptThread *thread) {
     pauseMainPaletteEffects(-1);
     return 1;
 }
 
 /* Command 0xB2: pauseSubPaletteEffects with -1. */
-s32 func_0208dc58(struct ScriptThread *thread) {
+s32 cmdPauseSubPaletteEffects(struct ScriptThread *thread) {
     pauseSubPaletteEffects(-1);
     return 1;
 }
 
 /* Command 0xB3: resumeMainPaletteEffects with -1. */
-s32 func_0208dc3c(struct ScriptThread *thread) {
+s32 cmdResumeMainPaletteEffects(struct ScriptThread *thread) {
     resumeMainPaletteEffects(-1);
     return 1;
 }
 
 /* Command 0xB4: resumeSubPaletteEffects with -1. */
-s32 func_0208dc20(struct ScriptThread *thread) {
+s32 cmdResumeSubPaletteEffects(struct ScriptThread *thread) {
     resumeSubPaletteEffects(-1);
     return 1;
 }
 
 /* Command: jumps if one of the listed event flags does not have its operand's state. */
-s32 func_0208db90(struct ScriptThread *thread) {
+s32 cmdJumpIfAnyFlagDiffers(struct ScriptThread *thread) {
     s16 i;
     s16 count;
     s32 operand;
@@ -234,7 +234,7 @@ s32 func_0208db90(struct ScriptThread *thread) {
 }
 
 /* Command: jumps unless one of the listed event flags has its operand's state. */
-s32 func_0208db00(struct ScriptThread *thread) {
+s32 cmdJumpUnlessAnyFlagsMatch(struct ScriptThread *thread) {
     s16 i;
     s16 count;
     s32 operand;
@@ -255,7 +255,7 @@ s32 func_0208db00(struct ScriptThread *thread) {
 }
 
 /* Command: creates the thread's main sprite from six operands. */
-s32 func_0208da14(struct ScriptThread *thread) {
+s32 cmdCreateThreadMainSprite(struct ScriptThread *thread) {
     u16 kind;
     u16 palette;
     u16 unk1D;
@@ -275,7 +275,7 @@ s32 func_0208da14(struct ScriptThread *thread) {
     thread->mainSprite = (u16) createMainSprite(kind, x, y, palette, 0);
     thread->flags &= ~SCRIPT_THREAD_KEEP_MAIN_SPRITE;
     if (unk1D != 0xFFFF) {
-        func_0203e878(thread->mainSprite, unk1D);
+        setMainSpriteUnk1D(thread->mainSprite, unk1D);
     }
     if (priority != 0xFFFF) {
         setMainSpriteBgPriority(thread->mainSprite, priority);
@@ -284,7 +284,7 @@ s32 func_0208da14(struct ScriptThread *thread) {
 }
 
 /* Command: creates the thread's sub sprite from six operands. */
-s32 func_0208d928(struct ScriptThread *thread) {
+s32 cmdCreateThreadSubSprite(struct ScriptThread *thread) {
     u16 kind;
     u16 palette;
     u16 unk1D;
@@ -304,7 +304,7 @@ s32 func_0208d928(struct ScriptThread *thread) {
     thread->flags &= ~SCRIPT_THREAD_KEEP_MAIN_SPRITE;
     thread->subSprite = (u16) createSubSprite(kind, x, y, palette, 0);
     if (unk1D != 0xFFFF) {
-        func_0203e848(thread->subSprite, unk1D);
+        setSubSpriteUnk1D(thread->subSprite, unk1D);
     }
     if (priority != 0xFFFF) {
         setSubSpriteBgPriority(thread->subSprite, priority);
@@ -313,7 +313,7 @@ s32 func_0208d928(struct ScriptThread *thread) {
 }
 
 /* Command 0xB9: puts the thread's sprites at a point. */
-s32 func_0208d8b8(struct ScriptThread *thread) {
+s32 cmdSetThreadSpritePos(struct ScriptThread *thread) {
     s16 x;
     s16 y;
 

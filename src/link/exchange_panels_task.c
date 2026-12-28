@@ -37,7 +37,7 @@ void clearExchangeScreens(void) {
 }
 
 /* Sets up the exchange's panel buttons, first Digimon and background. */
-void func_0206872c(struct Exchange *exchange) {
+void openExchangePanelScreen(struct Exchange *exchange) {
     struct ButtonGroup *group;
     void *text;
     s16 *rects;
@@ -45,32 +45,32 @@ void func_0206872c(struct Exchange *exchange) {
 
     exchange->unk4C[0] = 0;
     rects              = data_02116944;
-    exchange->buttons  = createButtonGroup(0x30, (s16) exchange->unk4C[0], func_02068174);
+    exchange->buttons  = createButtonGroup(0x30, (s16) exchange->unk4C[0], onExchangePanelSwitchButton);
     for (i = 0; i < 3; i++) {
         addRectButton(rects[i * 4], rects[i * 4 + 1], rects[i * 4 + 2], rects[i * 4 + 3], 0, exchange->buttons);
     }
     group = findTask(exchange->buttons);
-    func_02067a50(0, (struct Digimon *) exchange->unk30, 7, 6, 0, 2, 0);
-    func_020427c4(&exchange->work->bgs[2], 0x71, 1, 0xA, 4, 6, 0, 0x1B, 0x18, 4, 0x40, 0x40);
-    func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x20, 0x18, 4, 0x40, 0x40);
-    func_020423f0(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
+    setupExchangeDigimonPanel(0, (struct Digimon *) exchange->unk30, 7, 6, 0, 2, 0);
+    loadSubBgGraphicsEntry(&exchange->work->bgs[2], 0x71, 1, 0xA, 4, 6, 0, 0x1B, 0x18, 4, 0x40, 0x40);
+    putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x20, 0x18, 4, 0x40, 0x40);
+    putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
     ((u8 *) group->work)[0] = 0;
-    text                    = func_0209cd08(0x33);
-    func_02042ae4(0xA, 4, text, 0, 0x38, 8, 0x10);
-    text = func_0209cd08(0x34);
-    func_02042ae4(0xA, 0xA, text, 0, 0x58, 8, 0x10);
+    text                    = getMenuHelpText(0x33);
+    drawSubBgTextWidth(0xA, 4, text, 0, 0x38, 8, 0x10);
+    text = getMenuHelpText(0x34);
+    drawSubBgTextWidth(0xA, 0xA, text, 0, 0x58, 8, 0x10);
 }
 
 /* Closes the exchange's panel buttons, panels and background. */
-void func_02068638(struct Exchange *exchange) {
+void closeExchangePanelScreen(struct Exchange *exchange) {
     struct ScreenCopy copy;
 
     if (exchange->buttons != -1) {
         closeButtonGroup(exchange->buttons);
         exchange->buttons = -1;
     }
-    func_020678bc(0);
-    func_020678bc(1);
+    freeExchangeDigimonPanel(0);
+    freeExchangeDigimonPanel(1);
     freeBgGraphics(&exchange->work->bgs[2]);
     copy.bg        = 1;
     copy.unk2      = 0;
@@ -91,13 +91,13 @@ void func_02068638(struct Exchange *exchange) {
     copy.x = 0xC;
     copy.y = 0x12;
     copySubBgScreenAndFlush((u8 *) &copy);
-    func_02042e7c(0xA, 4, 0x12, 2);
-    func_02042e7c(0xA, 0xA, 0x12, 2);
+    clearSubBgArea(0xA, 4, 0x12, 2);
+    clearSubBgArea(0xA, 0xA, 0x12, 2);
 }
 
 /* The exchange panel buttons' callback: switches panels and redraws them on a
  * tap. */
-void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void onExchangePanelSwitchButton(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 id;
     s32 changed;
     struct Exchange *exchange;
@@ -117,52 +117,52 @@ void func_02068174(s16 touched, s16 cursor, struct ButtonGroup *group) {
     }
     if (exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->species != -1) {
         if (work[0] == 0) {
-            func_02067a50(1, (struct Digimon *) exchange->unk28, 7, 0xC, 0x14, 2, 1);
+            setupExchangeDigimonPanel(1, (struct Digimon *) exchange->unk28, 7, 0xC, 0x14, 2, 1);
             work[0] = 1;
         }
     } else if (((struct Digimon *) exchange->unk28)->species == -1 && work[0] == 1) {
-        func_020678bc(1);
+        freeExchangeDigimonPanel(1);
         work[0] = 0;
     }
     if (changed == 1) {
         switch (exchange->unk4C[0]) {
             case 0:
-                func_ov005_0227fdd8((struct Digimon *) exchange->unk30);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x1B, 0x18, 4, 0x40, 0x40);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x20, 0x18, 4, 0x40, 0x40);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
+                showDigimonInFarmPanel((struct Digimon *) exchange->unk30);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x1B, 0x18, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x20, 0x18, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
                 break;
             case 1:
                 if (exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->species != -1) {
-                    func_ov005_0227fdd8((struct Digimon *) exchange->unk28);
+                    showDigimonInFarmPanel((struct Digimon *) exchange->unk28);
                 }
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x20, 0x18, 4, 0x40, 0x40);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x1B, 0x18, 4, 0x40, 0x40);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x20, 0x18, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x1B, 0x18, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 8, 0x25, 8, 4, 0x40, 0x40);
                 break;
             case 2:
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x20, 0x18, 4, 0x40, 0x40);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x20, 0x18, 4, 0x40, 0x40);
-                func_020423f0(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 0, 0x25, 8, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 6, 0, 0x20, 0x18, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 4, 0xC, 0, 0x20, 0x18, 4, 0x40, 0x40);
+                putSubBgGraphics(&exchange->work->bgs[2], 1, 0xA, 0xC, 0x12, 0, 0x25, 8, 4, 0x40, 0x40);
                 break;
         }
     }
     if ((getPadPressed() & 1) != 0 || takeButtonGroupTap(id) != 0) {
         if (exchange->unk4C[0] == 0) {
-            func_02068638(exchange);
+            closeExchangePanelScreen(exchange);
             exchange->subState += 2;
-            func_02042e7c(0x10, 4, 0xC, 2);
-            func_02042e7c(0x10, 0xA, 0xC, 2);
+            clearSubBgArea(0x10, 4, 0xC, 2);
+            clearSubBgArea(0x10, 0xA, 0xC, 2);
             return;
         }
         if (exchange->unk4C[0] == 2 && exchange->packetType != 3 && ((struct Digimon *) exchange->unk28)->species != -1) {
-            func_02068638(exchange);
+            closeExchangePanelScreen(exchange);
             exchange->subState++;
         }
         return;
     }
     if ((getPadPressed() & 2) != 0) {
-        func_02068638(exchange);
+        closeExchangePanelScreen(exchange);
         exchange->subState += 2;
     }
 }

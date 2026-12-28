@@ -21,13 +21,13 @@
 /* Loads a shop background from params, copies its rectangle on the screen
  * (or only copies with bit 1 of flags set), and returns the next palette
  * position. Bit 0 picks the sub screen. */
-s32 func_020d5d44(u32 flags, u32 palette, struct ShopBg *bg, struct ShopBgParams *params) {
+s32 loadShopBackground(u32 flags, u32 palette, struct ShopBg *bg, struct ShopBgParams *params) {
     struct ScreenCopy copy;
     const char **files;
     s32 count;
 
     if (!(flags & 2)) {
-        files                    = func_0204871c(params->index);
+        files                    = getBgGraphicsFiles(params->index);
         bg->graphics.paletteFile = loadPaletteFile(&bg->graphics.palette, files[0]);
         bg->graphics.charFile    = loadCharFile(&bg->graphics.chars, files[1]);
         bg->graphics.screenFile  = loadScreenFile(&bg->graphics.screen, files[2]);
@@ -82,21 +82,21 @@ s32 func_020d5d44(u32 flags, u32 palette, struct ShopBg *bg, struct ShopBgParams
 void freeShopBg(struct ShopBg *bg) {
     void *file;
 
-    func_02085710(bg->bg, bg->chars);
+    popSubVramToMark(bg->bg, bg->chars);
     file = bg->graphics.paletteFile;
     heapFree(file);
     file = bg->graphics.charFile;
     heapFree(file);
     file = bg->graphics.screenFile;
     heapFree(file);
-    func_02086758(bg->bg, 0, 0, 0x20, 0x18, 0);
+    clearSubBgRect(bg->bg, 0, 0, 0x20, 0x18, 0);
 }
 
 /* Draws the shop's list rows: each entry's name and price (coloured as
  * unavailable when it cannot be bought or sold) and its icon sprite. */
 /* match depends on the induction updates' order and on incrementing row in
  * the exit path: they give the original's row and stack slots. */
-void func_020d569c(u8 kind, struct Shop *shop) {
+void drawShopListRows(u8 kind, struct Shop *shop) {
     u16 text[20];
     s32 row;
     struct ShopEntry *entry;
@@ -111,7 +111,7 @@ void func_020d569c(u8 kind, struct Shop *shop) {
     s32 i;
 
     entry  = &SHOP_LIST[shop->scroll];
-    mode   = func_0207e6ac();
+    mode   = getShopMode();
     money  = addMoney(0);
     row    = 0;
     y      = 1;
@@ -140,7 +140,7 @@ void func_020d569c(u8 kind, struct Shop *shop) {
             text[0] = 0xFFE6;
             len++;
         }
-        func_0209d2d0(func_0209d5f4((s16) entry->id), &text[len]);
+        copyText(getItemName((s16) entry->id), &text[len]);
         while (text[len] != TEXT_END) {
             len++;
         }
@@ -148,7 +148,7 @@ void func_020d569c(u8 kind, struct Shop *shop) {
             text[len]     = 0xFFE6;
             text[len + 1] = TEXT_END;
         }
-        func_020a6808(shop->window, 3, (s16) y, 10, 2, text, (u16) tiles, 0xB, (u8) (row + 0xA), 2, 0);
+        drawWindowTextBg3(shop->window, 3, (s16) y, 10, 2, text, (u16) tiles, 0xB, (u8) (row + 0xA), 2, 0);
         len = 0;
         if (disabled == 0) {
             text[len++] = TEXT_UNKE9;
@@ -171,7 +171,7 @@ void func_020d569c(u8 kind, struct Shop *shop) {
             text[len++] = 0xFFE6;
         }
         text[len] = TEXT_END;
-        func_020a6808(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (row + 0xA), 2, 2);
+        drawWindowTextBg3(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (row + 0xA), 2, 2);
         handle = row + 0x85;
         setSlotSpriteAnimation(handle, kind);
         showSlotSprite(handle);
@@ -212,16 +212,16 @@ void func_020d569c(u8 kind, struct Shop *shop) {
     }
     text[0] = TEXT_END;
     for (; row < 6; row++) {
-        func_020a6808(shop->window, 3, (s16) (row * 2 + 1), 10, 2, text, (u16) (row * 0x14), 0xB, (u8) (row + 0xA), 2, 2);
-        func_020a6808(shop->window, 0xD, (s16) (row * 2 + 1), 7, 2, text, (u16) (row * 0x10 + 0x78), 0xB, (u8) (row + 0xA), 2,
-                      2);
+        drawWindowTextBg3(shop->window, 3, (s16) (row * 2 + 1), 10, 2, text, (u16) (row * 0x14), 0xB, (u8) (row + 0xA), 2, 2);
+        drawWindowTextBg3(shop->window, 0xD, (s16) (row * 2 + 1), 7, 2, text, (u16) (row * 0x10 + 0x78), 0xB, (u8) (row + 0xA),
+                          2, 2);
         hideSlotSprite(row + 0x85);
     }
 }
 
 /* Clears the shop's list: draws six blank name and price rows and hides
  * their icon sprites. */
-void func_020d5598(struct Shop *shop) {
+void clearShopListRows(struct Shop *shop) {
     u16 text;
     s32 i;
     s32 tiles;
@@ -234,8 +234,8 @@ void func_020d5598(struct Shop *shop) {
     y      = 1;
     tiles2 = 0x78;
     for (; i < 6; i++) {
-        func_020a6808(shop->window, 3, (s16) y, 10, 2, &text, (u16) tiles, 0xB, (u8) (i + 0xA), 2, 2);
-        func_020a6808(shop->window, 0xD, (s16) y, 7, 2, &text, (u16) tiles2, 0xB, (u8) (i + 0xA), 2, 2);
+        drawWindowTextBg3(shop->window, 3, (s16) y, 10, 2, &text, (u16) tiles, 0xB, (u8) (i + 0xA), 2, 2);
+        drawWindowTextBg3(shop->window, 0xD, (s16) y, 7, 2, &text, (u16) tiles2, 0xB, (u8) (i + 0xA), 2, 2);
         hideSlotSprite(i + 0x85);
         tiles += 0x14;
         y += 2;

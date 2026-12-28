@@ -65,7 +65,7 @@ void tickWindowCloses(void);
 s32 tickWindowClose(struct WindowCloseAnim *anim);
 s32 isWindowCloseDone(s32 window);
 void startWindowClose(const struct WindowCloseParams *params);
-void func_0205a504(u16 *map, u16 color, s16 percent, s16 width, s16 height);
-void func_0205a744(u16 *map, u16 color, s16 percent, s16 width, s16 height);
+void shrinkWindowMapVertical(u16 *map, u16 color, s16 percent, s16 width, s16 height);
+void shrinkWindowMapHorizontal(u16 *map, u16 color, s16 percent, s16 width, s16 height);
 
 #endif /* MENUS_WIDGETS_WINDOW_ANIM_H */

@@ -41,8 +41,8 @@ void runExchange(void) {
     if (data_021b77b4 != exchange->subState) {
         data_021b77b4 = exchange->subState;
     }
-    unk = func_02071b5c();
-    if (func_02071c20() != 0) {
+    unk = getLinkSessionResultCode();
+    if (getLinkSessionOutcome() != 0) {
         exchange->packetType = readPartnerPacket(exchange);
     }
     switch (exchange->state) {
@@ -59,22 +59,22 @@ void runExchange(void) {
             exchange->state = 20;
             break;
         case 10:
-            func_020722f0(exchange->unk44);
+            startLinkSessionWithSavePrompt(exchange->unk44);
             exchange->state = 30;
             break;
         case 20:
-            func_02071f18(exchange->unk44);
+            startLinkSessionWithoutSavePrompt(exchange->unk44);
             exchange->state = 30;
             break;
         case 30:
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->state = 9999;
             } else if (unk == 2) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->state = 1000;
             } else {
-                exchange->unk6C[0] = func_02071c20();
+                exchange->unk6C[0] = getLinkSessionOutcome();
                 if (exchange->unk6C[0] != 0) {
                     exchange->state++;
                 }
@@ -85,7 +85,7 @@ void runExchange(void) {
                 break;
             }
             if (unk == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 exchange->state = 9999;
                 break;
             }
@@ -97,7 +97,7 @@ void runExchange(void) {
             }
             break;
         case 50:
-            func_020a3454(9);
+            setupDisplayModeScreens(9);
             startMainActorTask();
             startSubActorTask();
             setMainBgOffset(0, 0, 0);
@@ -108,19 +108,19 @@ void runExchange(void) {
             setSubBgOffset(1, 0, 0);
             setSubBgOffset(2, 0, 0);
             setSubBgOffset(3, 0, 0);
-            func_020aa340(2, 1);
-            func_020aa308(2, 1);
+            setMainWindowBackgrounds(2, 1);
+            setSubWindowBackgrounds(2, 1);
             loadExchangeFonts();
             exchange->state++;
             break;
         case 51:
             REG_POWCNT1 |= 0x8000;
-            func_02042aa8(&exchange->work->bgs[0], 0x72, 0, 0);
-            func_02042a6c(&exchange->work->bgs[1], 0x72, 0, 0);
-            exchange->unk74[0] = func_02083ea8(1, 0xC, 6, 1, 10000);
-            exchange->unk74[1] = func_02083ea8(0x11, 8, 6, 1, 10000);
-            exchange->unk7C[0] = func_02083e78(1, 0xC, 6, 1, 10000);
-            exchange->unk7C[1] = func_02083e78(0x11, 8, 6, 1, 10000);
+            loadMainBgGraphicsDefault(&exchange->work->bgs[0], 0x72, 0, 0);
+            loadSubBgGraphicsDefault(&exchange->work->bgs[1], 0x72, 0, 0);
+            exchange->unk74[0] = startMainPaletteFlash(1, 0xC, 6, 1, 10000);
+            exchange->unk74[1] = startMainPaletteFlash(0x11, 8, 6, 1, 10000);
+            exchange->unk7C[0] = startSubPaletteFlash(1, 0xC, 6, 1, 10000);
+            exchange->unk7C[1] = startSubPaletteFlash(0x11, 8, 6, 1, 10000);
             showSubLinkIcon(0, 0xF);
             exchange->state = 0x3C;
             exchange->wait  = 0;
@@ -137,9 +137,9 @@ void runExchange(void) {
             if (exchange->wait++ < 4) {
                 break;
             }
-            memcpy(exchange->unk2C, getDigimon(func_020adc68()), sizeof(struct Digimon));
+            memcpy(exchange->unk2C, getDigimon(getCursorDigimonId()), sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id = 0;
-            func_ov005_02280d24(func_020adc68(), 10, 0);
+            openFarmDigimonPanelById(getCursorDigimonId(), 10, 0);
             exchange->subState = 0;
             exchange->wait     = 0;
             switch (exchange->unk6C[0]) {
@@ -171,7 +171,7 @@ void runExchange(void) {
             }
             break;
         case 100:
-            func_020674bc(exchange, unk);
+            stepTradeSelection(exchange, unk);
             break;
         case 101:
             exchange->state    = 0xC8;
@@ -194,7 +194,7 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 120:
-            func_020670bc(exchange, unk);
+            stepSecondTradeSelection(exchange, unk);
             break;
         case 121:
             exchange->state    = 0xDC;
@@ -217,7 +217,7 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 140:
-            func_02066d94(exchange, unk);
+            stepTrainingSelection(exchange, unk);
             break;
         case 141:
             exchange->state    = 0xF0;
@@ -240,7 +240,7 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 200:
-            func_02066794(exchange, unk);
+            stepFirstTransfer(exchange, unk);
             break;
         case 201:
             exchange->state    = 0x3C;
@@ -258,7 +258,7 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 220:
-            func_020661c4(exchange, unk);
+            stepSecondTransfer(exchange, unk);
             break;
         case 221:
             exchange->state    = 0x3C;
@@ -276,7 +276,7 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 240:
-            func_02065bac(exchange, unk);
+            stepThirdTransfer(exchange, unk);
             break;
         case 241:
             exchange->state    = 0x3C;
@@ -294,8 +294,8 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 300:
-            func_02065220(exchange, unk);
-            func_020878d4();
+            stepSaveAndEndExchange(exchange, unk);
+            clearDisplayFlag2();
             break;
         case 301:
             switch (exchange->unk6C[0]) {
@@ -318,7 +318,7 @@ void runExchange(void) {
             exchange->wait     = 0;
             break;
         case 400:
-            func_02064e84(exchange, unk);
+            stepFinalTradeExchange(exchange, unk);
             break;
         case 401:
             exchange->state    = 0x3C;
@@ -346,7 +346,7 @@ void runExchange(void) {
             }
             break;
         case 502:
-            func_02064714(exchange, unk);
+            stepExchangeEndScreen(exchange, unk);
             break;
         case 503:
             freeExchange(exchange);
@@ -393,8 +393,8 @@ void runExchange(void) {
             break;
         case 1300:
             closeDigimonList();
-            func_ov005_0227fd00();
-            func_020ac6f8();
+            closeFarmDigimonPanel();
+            closeMessageWindow();
             deleteMainActors();
             deleteSubActors();
             endMainActorTask();
@@ -408,7 +408,7 @@ void runExchange(void) {
             break;
         case 1401:
             if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 freeExchange(exchange);
                 exchange->state++;
             }
@@ -443,7 +443,7 @@ u8 readPartnerPacket(struct Exchange *exchange) {
     struct LinkPacket *packet;
     u8 *block;
 
-    packet = (struct LinkPacket *) getReceivedPacket(func_020b65a0() == 1 ? 1 : 0);
+    packet = (struct LinkPacket *) getReceivedPacket(getPartnerLinkAid() == 1 ? 1 : 0);
     switch (packet->type) {
         default:
             block    = exchange->unk20;
@@ -465,7 +465,7 @@ u8 readPartnerPacket(struct Exchange *exchange) {
 /* Copies digimon to copy, then raises its stats by a tenth, up to their
  * limits, unless its 0x80 flag is set; then sets the flag and refreshes its
  * species. */
-void func_02068bd8(struct Digimon *digimon, void *copy) {
+void applyTrainedDigimonBonus(struct Digimon *digimon, void *copy) {
     s32 id;
 
     id = digimon->id;
@@ -503,9 +503,9 @@ void func_02068bd8(struct Digimon *digimon, void *copy) {
             digimon->maxLevel = 99;
         }
     }
-    func_020a2d34(digimon, 0x80);
-    func_020a0ee0(digimon->species);
-    func_020a0fd8(digimon->species);
+    setDigimonStatusBits(digimon, 0x80);
+    setSpeciesFlag4B0UnlessFlag640(digimon->species);
+    setSpeciesFlags640And7D0(digimon->species);
 }
 
 /* Takes in another player's Digimon for training in a new record, and marks
@@ -514,17 +514,17 @@ void receiveTrainingGuest(struct Digimon *lent, struct Digimon *guest) {
     struct Digimon *record;
     s32 id;
 
-    func_020a0ee0(guest->species);
+    setSpeciesFlag4B0UnlessFlag640(guest->species);
     record = getDigimonAt(addDigimon(guest->species));
     id     = record->id;
     memcpy(record, guest, sizeof(struct Digimon));
     record->id     = id;
     record->homeId = guest->homeId;
-    record->unk10C = func_020719e0();
-    func_020a2d34(record, DIGIMON_GUEST);
-    func_020a2d34(lent, DIGIMON_LENT);
+    record->unk10C = getPartnerSaveId();
+    setDigimonStatusBits(record, DIGIMON_GUEST);
+    setDigimonStatusBits(lent, DIGIMON_LENT);
     removeFarmDigimon(lent->id);
-    func_020b4cf8(record);
+    addDigimonToFreeFarm(record);
 }
 
 /* Takes back an own Digimon, home from training, and frees the guest's
@@ -537,34 +537,34 @@ void receiveTrainedDigimon(struct Digimon *guest, struct Digimon *home) {
     record->id     = home->homeId;
     record->homeId = 0;
     record->unk10C = 0;
-    func_020a2cc0(record, DIGIMON_LENT);
-    func_020a2cc0(record, DIGIMON_GUEST);
-    func_020a2b94(guest->id);
-    func_020b4cf8(record);
+    clearDigimonStatusBits(record, DIGIMON_LENT);
+    clearDigimonStatusBits(record, DIGIMON_GUEST);
+    freeDigimonRecord(guest->id);
+    addDigimonToFreeFarm(record);
 }
 
 /* Loads the exchange's fonts. */
 void loadExchangeFonts(void) {
-    func_020a9c40(2, 0, 0xE);
-    func_020a9c40(1, 1, 0xE);
-    func_020a9c40(4, 3, 0xE);
-    func_020a9c40(5, 2, 0xE);
-    func_020a9ae0(2, 4, 0xE);
-    func_020a9ae0(1, 5, 0xE);
-    func_020a9ae0(5, 6, 0xE);
-    func_020a9ae0(0, 7, 0xF);
-    func_020a9ae0(4, 8, 0x1F);
+    loadMainFontEntry(2, 0, 0xE);
+    loadMainFontEntry(1, 1, 0xE);
+    loadMainFontEntry(4, 3, 0xE);
+    loadMainFontEntry(5, 2, 0xE);
+    loadSubFontEntry(2, 4, 0xE);
+    loadSubFontEntry(1, 5, 0xE);
+    loadSubFontEntry(5, 6, 0xE);
+    loadSubFontEntry(0, 7, 0xF);
+    loadSubFontEntry(4, 8, 0x1F);
 }
 
 /* Frees the exchange's fonts. */
 void freeExchangeFonts(void) {
-    func_020a98a8(2);
-    func_020a98a8(1);
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a9844(2);
-    func_020a9844(1);
-    func_020a9844(5);
-    func_020a9844(0);
-    func_020a9844(4);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(0);
+    releaseSubGfxSlotsWithFile(4);
 }

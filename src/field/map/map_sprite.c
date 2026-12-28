@@ -14,7 +14,7 @@
 /* Makes a main screen map sprite of map character `character` at x, y with
  * palette, animation 8, its files and shape, in the first free slot. Returns
  * its slot, or -1 when none is free. */
-s32 func_ov000_021fafac(s32 character, s32 x, s32 y, s32 palette) {
+s32 createMainMapSprite(s32 character, s32 x, s32 y, s32 palette) {
     /* match depends on: this declaration order gives the saved slot r6 and
      * the sprite pointer r5, and keeps the shifted palette in r4. */
     s32 i;
@@ -42,7 +42,7 @@ s32 func_ov000_021fafac(s32 character, s32 x, s32 y, s32 palette) {
     sprite->frameTime = 0;
     sprite->starts    = 0;
     sprite->flags |= MAP_SPRITE_IN_USE;
-    vram              = func_ov000_021fa940(character, pal);
+    vram              = loadMainMapCharacterGraphics(character, pal);
     sprite->unk40     = (vram & 0xFFFF0000) >> 16;
     sprite->vramBlock = vram;
     sprite->unk44     = 0;
@@ -119,7 +119,7 @@ s32 func_ov000_021fafac(s32 character, s32 x, s32 y, s32 palette) {
 }
 
 /* The same for the sub screen. */
-s32 func_ov000_021faccc(s32 character, s32 x, s32 y, s32 palette) {
+s32 createSubMapSprite(s32 character, s32 x, s32 y, s32 palette) {
     /* match depends on: this declaration order gives the saved slot r6 and
      * the sprite pointer r5, and keeps the shifted palette in r4. */
     s32 i;
@@ -148,7 +148,7 @@ s32 func_ov000_021faccc(s32 character, s32 x, s32 y, s32 palette) {
     sprite->starts    = 0;
     sprite->flags |= MAP_SPRITE_IN_USE;
     sprite->unk44     = 0;
-    vram              = func_ov000_021fa780(character, pal);
+    vram              = loadSubMapCharacterGraphics(character, pal);
     sprite->unk40     = (vram & 0xFFFF0000) >> 16;
     sprite->vramBlock = vram;
     sprite->graphics  = data_021ebe58[data_02107f34[sprite->character].graphics];
@@ -254,7 +254,7 @@ void endMainMapSprite(u32 index) {
     if (!(sprite->flags & MAP_SPRITE_IN_USE)) {
         return;
     }
-    func_ov000_021fa444(sprite->character);
+    releaseMapCharacterFiles(sprite->character);
     graphics = data_02107f34[sprite->character].graphics;
     if (data_021ea308[graphics] == 0 && MAIN_MAP_CHARACTER_VRAM[graphics] != 0xFFFF) {
         freeMainMapSpriteVram(MAIN_MAP_CHARACTER_VRAM[graphics]);
@@ -288,7 +288,7 @@ void endSubMapSprite(u32 index) {
     if (!(sprite->flags & MAP_SPRITE_IN_USE)) {
         return;
     }
-    func_ov000_021fa444(sprite->character);
+    releaseMapCharacterFiles(sprite->character);
     graphics = data_02107f34[sprite->character].graphics;
     if (data_021ea308[graphics] == 0 && SUB_MAP_CHARACTER_VRAM[graphics] != 0xFFFF) {
         freeSubMapSpriteVram(SUB_MAP_CHARACTER_VRAM[graphics]);
@@ -314,7 +314,7 @@ void requestEndSubMapSprite(u32 index) {
  * reserves the main screen's sprite VRAM for it once, expands its pixels, and
  * queues their transfer to that VRAM. Counts one more user and returns its
  * VRAM block. */
-s16 func_ov000_021fa940(s32 character, u16 palette) {
+s16 loadMainMapCharacterGraphics(s32 character, u16 palette) {
     char name[6];
     char path[26];
     struct VramCopy copy = {0};
@@ -327,7 +327,7 @@ s16 func_ov000_021fa940(s32 character, u16 palette) {
         data_021ea0a0[graphics] = palette;
         OS_SPrintf(name, data_ov000_022067b0, graphics);
         joinPath(path, data_ov000_022067b4, name);
-        func_02043e9c(&data_021ebe58[graphics], path);
+        loadCompressedGfxAtEnd(&data_021ebe58[graphics], path);
     }
     if (MAIN_MAP_CHARACTER_VRAM[graphics] == 0xFFFF) {
         height                            = ((struct MapGraphics *) data_021ebe58[graphics])->height;
@@ -347,7 +347,7 @@ s16 func_ov000_021fa940(s32 character, u16 palette) {
  * reserves the sub screen's sprite VRAM for it once, expands its pixels with
  * palette `palette`, and queues their transfer to that VRAM. Counts one more
  * user and returns its VRAM block. */
-s16 func_ov000_021fa780(s32 character, u16 palette) {
+s16 loadSubMapCharacterGraphics(s32 character, u16 palette) {
     char name[6];
     char path[26];
     struct VramCopy copy = {0};
@@ -361,7 +361,7 @@ s16 func_ov000_021fa780(s32 character, u16 palette) {
         data_021ea0a0[graphics] = palette;
         OS_SPrintf(name, data_ov000_022067a0, graphics);
         joinPath(path, data_ov000_022067a4, name);
-        func_02043fc4(&data_021ebe58[graphics], path);
+        loadCompressedGfxAtFront(&data_021ebe58[graphics], path);
     }
     if (SUB_MAP_CHARACTER_VRAM[graphics] == 0xFFFF) {
         /* match depends on: initializing a local destination pointer before the
@@ -400,14 +400,14 @@ void loadMapCharacterAnim(s32 character) {
     if (data_021eb4bc[anim] == NULL && data_021e9e38[anim] == 0) {
         OS_SPrintf(name, data_ov000_02206790, anim);
         joinPath(path, data_ov000_02206794, name);
-        func_02043fc4(&data_021eb4bc[anim], path);
+        loadCompressedGfxAtFront(&data_021eb4bc[anim], path);
     }
     data_021e9e38[anim]++;
 }
 
 /* Loads a map character's "%xp" palette file unless it is in, counts one more
  * user and copies its 16 colours to the sub screen's palette `palette`. */
-void func_ov000_021fa628(s32 character, u16 palette) {
+void loadMapCharacterPalette(s32 character, u16 palette) {
     char name[6];
     char path[26];
     u16 file;
@@ -417,7 +417,7 @@ void func_ov000_021fa628(s32 character, u16 palette) {
     if (data_021ed7f4[file].file == NULL && data_021ea570[file] == 0) {
         OS_SPrintf(name, data_ov000_02206780, file);
         joinPath(path, data_ov000_02206784, name);
-        size                     = func_02043fc4(&data_021ed7f4[file].file, path);
+        size                     = loadCompressedGfxAtFront(&data_021ed7f4[file].file, path);
         data_021ed7f4[file].size = size;
     }
     loadSubPalette((u16) (palette * 16 + 0xA00), 16, (s32) data_021ed7f4[file].file);
@@ -427,7 +427,7 @@ void func_ov000_021fa628(s32 character, u16 palette) {
 /* Frees a map character's files: gives back one user of its graphics, its
  * animation and its palette, and frees each file once no user is left. Then
  * frees its optional mask file. */
-void func_ov000_021fa444(s32 character) {
+void releaseMapCharacterFiles(s32 character) {
     u16 graphics;
     u16 anim;
     u16 palette;

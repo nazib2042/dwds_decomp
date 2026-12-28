@@ -15,7 +15,7 @@
 
 /* Panel 0's task: makes its window, actor view and displays, and turns to
  * the digimon picked. */
-void func_ov005_022809f4(void) {
+void tickFarmPanelTask(void) {
     struct DigimonPanel *panel;
     struct Window *window;
     struct WindowParams params;
@@ -27,18 +27,18 @@ void func_ov005_022809f4(void) {
         case 0:
             panel->unk38    = 0;
             panel->statusUp = 0;
-            panel->gfxSlot  = func_020aa220(0x3A, -1, panel->palette);
+            panel->gfxSlot  = loadMainFontFileSlot(0x3A, -1, panel->palette);
             startMenuDisplaysTask();
             panel->state = 0xC8;
             break;
         case 0xC8:
-            view             = createTask(func_ov005_0227febc, 0x10F);
+            view             = createTask(tickFarmActorViewTask, 0x10F);
             view->state      = 0;
             view->wait       = 0;
             view->mode       = panel->mode;
             view->digimon    = panel->shown;
             panel->actorTask = getTaskId(view);
-            /* match depends on the argument 0 to func_02058a24: it lets the
+            /* match depends on the argument 0 to getStatusWindowTileCount: it lets the
              * call share the x constant's r0 with the field stores. */
             switch (panel->mode) {
                 case 0:
@@ -48,7 +48,7 @@ void func_ov005_022809f4(void) {
                     params.unkA   = 0x2A;
                     params.width  = 0x20;
                     params.height = 0x13;
-                    params.unk14  = ((s32(*)(s32)) func_02058a24)(0) + 0x40 + func_02059d84();
+                    params.unk14  = ((s32(*)(s32)) getStatusWindowTileCount)(0) + 0x40 + getDigimonDetailTileCount();
                     break;
                 case 1:
                     params.x      = 0;
@@ -57,7 +57,7 @@ void func_ov005_022809f4(void) {
                     params.unkA   = 0x15;
                     params.width  = 0x11;
                     params.height = 0x12;
-                    params.unk14  = ((s32(*)(s32)) func_02058a24)(0);
+                    params.unk14  = ((s32(*)(s32)) getStatusWindowTileCount)(0);
                     break;
                 case 2:
                     break;
@@ -69,15 +69,15 @@ void func_ov005_022809f4(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            panel->window   = func_020a91c4(&params);
+            panel->window   = createWindow(&params);
             window          = getWindow(panel->window);
             digimon         = panel->shown;
-            func_020a8744(0x41F, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x3FF), 0xB, 0, 0, 0, 0, panel->window,
-                          0);
+            createWindowSprite(0x41F, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x3FF), 0xB, 0, 0, 0, 0,
+                               panel->window, 0);
             if (panel->mode == 0) {
-                func_ov005_022802ac(panel, digimon);
+                updateFarmPanelDigimonDetails(panel, digimon);
             }
-            func_ov005_022805e0(panel, digimon);
+            updateFarmPanelDigimonStatus(panel, digimon);
             panel->state = 0x12C;
             break;
         case 0x12C:
@@ -87,31 +87,31 @@ void func_ov005_022809f4(void) {
             }
             view          = findTask(panel->actorTask);
             view->digimon = digimon;
-            func_020a8a98(panel->window, -1, -1, -1, -1, 0xFFFF);
+            fillWindowMap24(panel->window, -1, -1, -1, -1, 0xFFFF);
             redrawWindow(panel->window);
-            func_ov005_022805e0(panel, digimon);
+            updateFarmPanelDigimonStatus(panel, digimon);
             if (panel->mode == 0) {
-                func_ov005_022802ac(panel, digimon);
+                updateFarmPanelDigimonDetails(panel, digimon);
             }
             panel->shown = panel->digimon;
             break;
         case 0x258:
             break;
         case 0x2BC:
-            func_020a8a98(panel->window, -1, -1, -1, -1, 0xFFFF);
-            func_ov005_022802ac(panel, NULL);
-            func_ov005_022805e0(panel, NULL);
+            fillWindowMap24(panel->window, -1, -1, -1, -1, 0xFFFF);
+            updateFarmPanelDigimonDetails(panel, NULL);
+            updateFarmPanelDigimonStatus(panel, NULL);
             panel->state = 0x258;
             break;
         case 10000:
-            func_ov005_0227fd00();
+            closeFarmDigimonPanel();
             break;
     }
 }
 
 /* Panel 0xA's task: makes its window and displays, and turns to the digimon
  * picked. */
-void func_ov005_02280704(void) {
+void tickFarmPanelBTask(void) {
     struct DigimonPanel *panel;
     struct Window *window;
     struct WindowParams params;
@@ -122,12 +122,12 @@ void func_ov005_02280704(void) {
         case 0:
             panel->unk38    = 0;
             panel->statusUp = 0;
-            panel->gfxSlot  = func_020aa1a4(0x3A, -1, panel->palette);
+            panel->gfxSlot  = loadSubFontFileSlot(0x3A, -1, panel->palette);
             startMenuDisplaysTask();
             panel->state = 0xC8;
             break;
         case 0xC8:
-            /* match depends on the argument 1 to func_02058a24: it lets the
+            /* match depends on the argument 1 to getStatusWindowTileCount: it lets the
              * call share the y constant's r0 with the field stores. */
             switch (panel->mode) {
                 case 0:
@@ -137,7 +137,7 @@ void func_ov005_02280704(void) {
                     params.unkA   = 0x2A;
                     params.width  = 0x20;
                     params.height = 0x13;
-                    params.unk14  = ((s32(*)(s32)) func_02058a24)(1) + 0x40 + func_02059d84();
+                    params.unk14  = ((s32(*)(s32)) getStatusWindowTileCount)(1) + 0x40 + getDigimonDetailTileCount();
                     break;
                 case 1:
                     params.x      = 0;
@@ -146,7 +146,7 @@ void func_ov005_02280704(void) {
                     params.unkA   = 0x15;
                     params.width  = 0x11;
                     params.height = 0x12;
-                    params.unk14  = ((s32(*)(s32)) func_02058a24)(1);
+                    params.unk14  = ((s32(*)(s32)) getStatusWindowTileCount)(1);
                     break;
                 case 2:
                     break;
@@ -158,15 +158,15 @@ void func_ov005_02280704(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            panel->window   = func_020a91c4(&params);
+            panel->window   = createWindow(&params);
             window          = getWindow(panel->window);
             digimon         = panel->shown;
-            func_020a8744(0x41F, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x3FF), 0xB, 0, 0, 0, 0, panel->window,
-                          0);
+            createWindowSprite(0x41F, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x3FF), 0xB, 0, 0, 0, 0,
+                               panel->window, 0);
             if (panel->mode == 0) {
-                func_ov005_02280098(panel, digimon);
+                updateFarmPanelBDigimonDetails(panel, digimon);
             }
-            func_ov005_022804c0(panel, digimon);
+            updateFarmPanelBDigimonStatus(panel, digimon);
             panel->state = 0x12C;
             break;
         case 0x12C:
@@ -174,31 +174,31 @@ void func_ov005_02280704(void) {
             if (digimon == panel->shown) {
                 break;
             }
-            func_020a8a98(panel->window, -1, -1, -1, -1, 0xFFFF);
+            fillWindowMap24(panel->window, -1, -1, -1, -1, 0xFFFF);
             redrawWindow(panel->window);
-            func_ov005_022804c0(panel, digimon);
+            updateFarmPanelBDigimonStatus(panel, digimon);
             if (panel->mode == 0) {
-                func_ov005_02280098(panel, digimon);
+                updateFarmPanelBDigimonDetails(panel, digimon);
             }
             panel->shown = panel->digimon;
             break;
         case 0x258:
             break;
         case 0x2BC:
-            func_020a8a98(panel->window, -1, -1, -1, -1, 0xFFFF);
-            func_ov005_02280098(panel, NULL);
-            func_ov005_022804c0(panel, NULL);
+            fillWindowMap24(panel->window, -1, -1, -1, -1, 0xFFFF);
+            updateFarmPanelBDigimonDetails(panel, NULL);
+            updateFarmPanelBDigimonStatus(panel, NULL);
             panel->state = 0x258;
             break;
         case 10000:
-            func_ov005_0227fc64();
+            closeFarmDigimonPanelB();
             break;
     }
 }
 
 /* Shows the digimon's status in the panel's window with the status display of
  * slot 0, made the first time and refreshed after; removes it for NULL. */
-void func_ov005_022805e0(struct DigimonPanel *panel, struct Digimon *digimon) {
+void updateFarmPanelDigimonStatus(struct DigimonPanel *panel, struct Digimon *digimon) {
     struct StatusParams params;
     struct Window *window;
 
@@ -208,12 +208,12 @@ void func_ov005_022805e0(struct DigimonPanel *panel, struct Digimon *digimon) {
             return;
         }
         freeStatusWindowSprites(0);
-        func_020587fc(0);
+        closeStatusWindow(0);
         panel->statusUp = 0;
         return;
     }
     if (panel->statusUp != 0) {
-        func_02058590(0, digimon);
+        updateStatusWindow(0, digimon);
         return;
     }
     if (panel->mode == 0) {
@@ -247,7 +247,7 @@ void func_ov005_022805e0(struct DigimonPanel *panel, struct Digimon *digimon) {
 }
 
 /* The same for panel 0xA, with slot 1. */
-void func_ov005_022804c0(struct DigimonPanel *panel, struct Digimon *digimon) {
+void updateFarmPanelBDigimonStatus(struct DigimonPanel *panel, struct Digimon *digimon) {
     struct StatusParams params;
     struct Window *window;
 
@@ -257,12 +257,12 @@ void func_ov005_022804c0(struct DigimonPanel *panel, struct Digimon *digimon) {
             return;
         }
         freeStatusWindowSprites(1);
-        func_020587fc(1);
+        closeStatusWindow(1);
         panel->statusUp = 0;
         return;
     }
     if (panel->statusUp != 0) {
-        func_02058590(1, digimon);
+        updateStatusWindow(1, digimon);
         return;
     }
     if (panel->mode == 0) {
@@ -297,7 +297,7 @@ void func_ov005_022804c0(struct DigimonPanel *panel, struct Digimon *digimon) {
 
 /* Shows the digimon's details in panel 0's window, made the first time and
  * refreshed after; removes them for NULL. */
-void func_ov005_022802ac(struct DigimonPanel *panel, struct Digimon *digimon) {
+void updateFarmPanelDigimonDetails(struct DigimonPanel *panel, struct Digimon *digimon) {
     struct Params02059d8c params;
     struct Window *window;
     void *text;
@@ -306,31 +306,31 @@ void func_ov005_022802ac(struct DigimonPanel *panel, struct Digimon *digimon) {
     if (digimon == NULL) {
         if (panel->unk38 != 0) {
             freeDigimonDetailSprites(0);
-            func_02059c50(0);
+            closeDigimonDetailDisplay(0);
             panel->unk38 = 0;
         }
-        func_020a869c(panel->window, 0, 0x3E7, 0x3E7);
+        setWindowSpritePosition(panel->window, 0, 0x3E7, 0x3E7);
         return;
     }
-    if ((func_020a2c9c(digimon) & 0x10) != 0) {
-        func_020a869c(panel->window, 0, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x18));
+    if ((getDigimonStatusBits(digimon) & 0x10) != 0) {
+        setWindowSpritePosition(panel->window, 0, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x18));
         if (panel->unk38 != 0) {
             freeDigimonDetailSprites(0);
-            func_02059c50(0);
+            closeDigimonDetailDisplay(0);
             panel->unk38 = 0;
         }
         loadTextBank(0x57);
-        text = func_0209d6f8(digimon->eggKind);
-        func_020a6990(panel->window, 0x11, 5, 0xC, 0xC, text, (u16) ((s32(*)(s32)) func_02058a24)(1), 2, 0x80);
+        text = getTextBankText(digimon->eggKind);
+        drawWindowText(panel->window, 0x11, 5, 0xC, 0xC, text, (u16) ((s32(*)(s32)) getStatusWindowTileCount)(1), 2, 0x80);
         freeTextBank();
         return;
     }
-    func_020a869c(panel->window, 0, 0x3E7, 0x3E7);
+    setWindowSpritePosition(panel->window, 0, 0x3E7, 0x3E7);
     if (panel->unk38 != 0) {
         setDigimonDetailDigimon(0, digimon);
         return;
     }
-    func_020a869c(panel->window, 0, 0x3E7, 0x3E7);
+    setWindowSpritePosition(panel->window, 0, 0x3E7, 0x3E7);
     params.window   = panel->window;
     params.x        = 0x11;
     params.y        = 3;
@@ -346,7 +346,7 @@ void func_ov005_022802ac(struct DigimonPanel *panel, struct Digimon *digimon) {
     params.unk14[3] = 0;
     params.unk14[4] = 0;
     params.unk20    = window->unk2;
-    params.unk22    = window->unk8 + ((s32(*)(s32)) func_02058a24)(1);
+    params.unk22    = window->unk8 + ((s32(*)(s32)) getStatusWindowTileCount)(1);
     params.unk24    = 2;
     params.unk26    = 8;
     drawDigimonDetail(0, &params);
@@ -355,7 +355,7 @@ void func_ov005_022802ac(struct DigimonPanel *panel, struct Digimon *digimon) {
 
 /* Shows the digimon's details in panel 0xA's window, made the first time and
  * refreshed after; removes them for NULL. */
-void func_ov005_02280098(struct DigimonPanel *panel, struct Digimon *digimon) {
+void updateFarmPanelBDigimonDetails(struct DigimonPanel *panel, struct Digimon *digimon) {
     struct Params02059d8c params;
     struct Window *window;
     void *text;
@@ -364,31 +364,31 @@ void func_ov005_02280098(struct DigimonPanel *panel, struct Digimon *digimon) {
     if (digimon == NULL) {
         if (panel->unk38 != 0) {
             freeDigimonDetailSprites(1);
-            func_02059c50(1);
+            closeDigimonDetailDisplay(1);
             panel->unk38 = 0;
         }
-        func_020a869c(panel->window, 0, 0x3E7, 0x3E7);
+        setWindowSpritePosition(panel->window, 0, 0x3E7, 0x3E7);
         return;
     }
-    if ((func_020a2c9c(digimon) & 0x10) != 0) {
-        func_020a869c(panel->window, 0, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x18));
+    if ((getDigimonStatusBits(digimon) & 0x10) != 0) {
+        setWindowSpritePosition(panel->window, 0, (s16) (window->x * 8 + 0x80), (s16) (window->y * 8 + 0x18));
         if (panel->unk38 != 0) {
             freeDigimonDetailSprites(1);
-            func_02059c50(1);
+            closeDigimonDetailDisplay(1);
             panel->unk38 = 0;
         }
         loadTextBank(0x57);
-        text = func_0209d6f8(digimon->eggKind);
-        func_020a6990(panel->window, 0x11, 5, 0xC, 0xC, text, (u16) ((s32(*)(s32)) func_02058a24)(1), 2, 0x80);
+        text = getTextBankText(digimon->eggKind);
+        drawWindowText(panel->window, 0x11, 5, 0xC, 0xC, text, (u16) ((s32(*)(s32)) getStatusWindowTileCount)(1), 2, 0x80);
         freeTextBank();
         return;
     }
-    func_020a869c(panel->window, 0, 0x3E7, 0x3E7);
+    setWindowSpritePosition(panel->window, 0, 0x3E7, 0x3E7);
     if (panel->unk38 != 0) {
         setDigimonDetailDigimon(1, digimon);
         return;
     }
-    func_020a869c(panel->window, 0, 0x3E7, 0x3E7);
+    setWindowSpritePosition(panel->window, 0, 0x3E7, 0x3E7);
     params.window   = panel->window;
     params.x        = 0x11;
     params.y        = 3;
@@ -404,7 +404,7 @@ void func_ov005_02280098(struct DigimonPanel *panel, struct Digimon *digimon) {
     params.unk14[3] = 0;
     params.unk14[4] = 0;
     params.unk20    = window->unk2;
-    params.unk22    = window->unk8 + ((s32(*)(s32)) func_02058a24)(1);
+    params.unk22    = window->unk8 + ((s32(*)(s32)) getStatusWindowTileCount)(1);
     params.unk24    = 2;
     params.unk26    = 9;
     drawDigimonDetail(1, &params);

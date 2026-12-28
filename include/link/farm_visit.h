@@ -19,7 +19,7 @@ struct DigiEgg;
 struct Farm;
 struct FarmGoods;
 
-/* The task of a farm visit (func_0209b11c), as the code in C reads it. */
+/* The task of a farm visit (runFarmVisit), as the code in C reads it. */
 struct FarmVisit {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -55,7 +55,7 @@ struct FarmVisit {
     /* 0x72 */ s16 check;
 };
 
-/* The task of func_0209aa2c (func_0209a694). */
+/* The task of startEggEventTask (runEggEventTask). */
 struct Task0209a694 {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -67,7 +67,7 @@ struct Task0209a694 {
     /* 0x2E */ u16 sprite2;
 };
 
-/* The task of func_0209ae94: picks a farm to visit and fades its screen in. */
+/* The task of runOtherFarmPicker: picks a farm to visit and fades its screen in. */
 struct Task0209ae94 {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -76,27 +76,27 @@ struct Task0209ae94 {
     /* 0x50 */ s32 farm;
 };
 
-struct FarmGoods *func_0209a524(s32 index);
-struct FarmGoods *func_0209a560(s32 id);
-struct Digimon *func_0209a5d8(s32 id);
-struct Farm *func_0209a628(s32 id);
-void func_0209a694(void);
-void func_0209aa2c(s16 unk20, s32 unk24);
-void func_0209aa78(s32 id);
-void func_0209abf8(void);
-void func_0209ac04(s32 id);
-void func_0209ad9c(void);
-void func_0209adfc(void);
+struct FarmGoods *getPartnerGoodsByIndex(s32 index);
+struct FarmGoods *getPartnerGoods(s32 id);
+struct Digimon *getPartnerDigimon(s32 id);
+struct Farm *getPartnerFarm(s32 id);
+void runEggEventTask(void);
+void startEggEventTask(s16 unk20, s32 unk24);
+void createVisitFarmGoodsActors(s32 id);
+void freeFarmVisitGoodsSprites(void);
+void createVisitFarmDigimonActors(s32 id);
+void endFarmVisit(void);
+void freeFarmVisitScreen(void);
 BOOL isFarmVisitRunning(void);
-s32 func_0209ae38(struct Digimon *digimon);
-s32 func_0209ae68(struct Digimon *digimon);
-void func_0209ae94(void);
-void func_0209b11c(void);
+s32 checkFarmVisitDigimon(struct Digimon *digimon);
+s32 checkFarmVisitPartner(struct Digimon *digimon);
+void runOtherFarmPicker(void);
+void runFarmVisit(void);
 struct DigiEgg *getDigiEgg(s16 kind);
 
 #else
 
-/* The task of a farm visit (func_0209b11c), as far as the callers read it. */
+/* The task of a farm visit (runFarmVisit), as far as the callers read it. */
 struct FarmVisit {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -105,7 +105,7 @@ struct FarmVisit {
     /* 0x5E */ s8 gfxSlot;
 };
 
-/* The task of func_0209a694, as far as func_0209aa2c sets it. */
+/* The task of runEggEventTask, as far as startEggEventTask sets it. */
 struct Task0209a694 {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s16 state;
@@ -114,19 +114,19 @@ struct Task0209a694 {
     /* 0x24 */ s32 unk24;
 };
 
-struct FarmGoods *func_0209a524(s32 index);
-void func_0209abf8(void);
+struct FarmGoods *getPartnerGoodsByIndex(s32 index);
+void freeFarmVisitGoodsSprites(void);
 BOOL isFarmVisitRunning(void);
-void func_0209ad9c(void);
-void func_0209adfc(void);
-void *func_0209a560();
-struct Digimon *func_0209a5d8(s32 id);
-struct Farm *func_0209a628(s32 id);
-void func_0209a694(void);
-void func_0209aa2c(s16 unk20, s32 unk24);
-s32 func_0209ae38(struct Digimon *digimon);
-s32 func_0209ae68(struct Digimon *digimon);
-void func_0209b11c(void);
+void endFarmVisit(void);
+void freeFarmVisitScreen(void);
+void *getPartnerGoods();
+struct Digimon *getPartnerDigimon(s32 id);
+struct Farm *getPartnerFarm(s32 id);
+void runEggEventTask(void);
+void startEggEventTask(s16 unk20, s32 unk24);
+s32 checkFarmVisitDigimon(struct Digimon *digimon);
+s32 checkFarmVisitPartner(struct Digimon *digimon);
+void runFarmVisit(void);
 struct DigiEgg *getDigiEgg(s16 kind);
 
 #endif

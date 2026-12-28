@@ -15,8 +15,8 @@
 
 /* Loads the graphics of table entry index into gfx and puts them on the main
  * screen's background bg. */
-void func_02042668(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
-                   s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot) {
+void loadMainBgGraphicsEntryWithSlot(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX,
+                                     s16 srcY, s16 width, s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     const char **files;
@@ -25,7 +25,7 @@ void func_02042668(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s1
     struct ScreenData *screenData;
     s32 size;
 
-    files            = func_0204871c(index);
+    files            = getBgGraphicsFiles(index);
     gfx->paletteFile = loadPaletteFile(&gfx->palette, files[0]);
     gfx->charFile    = loadCharFile(&gfx->chars, files[1]);
     gfx->screenFile  = loadScreenFile(&gfx->screen, files[2]);
@@ -54,8 +54,8 @@ void func_02042668(struct BgGraphics *gfx, s32 index, s32 bg, s32 paletteRow, s1
 }
 
 /* Puts gfx's graphics on the main screen's background bg. */
-void func_0204252c(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
-                   s16 srcWidth, s16 srcHeight) {
+void putMainBgGraphics(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
+                       s16 srcWidth, s16 srcHeight) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -98,8 +98,8 @@ void func_0204252c(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y,
 }
 
 /* Puts gfx's graphics on the sub screen's background bg. */
-void func_020423f0(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
-                   s16 srcWidth, s16 srcHeight) {
+void putSubBgGraphics(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
+                      s16 srcWidth, s16 srcHeight) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -143,8 +143,8 @@ void func_020423f0(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y,
 
 /* Puts gfx's graphics on the main screen's background bg, with charSlot the
  * slot of its characters. */
-void func_020422ac(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width, s16 height,
-                   s16 srcWidth, s16 srcHeight, s16 charSlot) {
+void putMainBgGraphicsWithSlot(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
+                               s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -212,7 +212,7 @@ void freeBgGraphics(void *graphics) {
 
 /* Sets up both screens' displays and backgrounds' controls for the
  * backgrounds a scene uses. */
-void func_02041fe4(void) {
+void setupBgScreenDisplay(void) {
     initMainVramStacks(1, 0, 1, 1, 1);
     initSubVramStacks(1, 0, 1, 1, 1);
     REG_POWCNT1 |= 0x8000;
@@ -245,11 +245,11 @@ void func_02041fe4(void) {
 }
 
 /* Starts the task of tickBgScreen's screen, after setting up the display
- * (func_02041fe4), with the graphics of its two backgrounds. */
+ * (setupBgScreenDisplay), with the graphics of its two backgrounds. */
 void startBgScreenTask(void *arg) {
     struct BgScreenTask *task;
 
-    func_02041fe4();
+    setupBgScreenDisplay();
     task              = createTask(tickBgScreen, 0x11B);
     BG_SCREEN_TASK_ID = getTaskId(task);
     BG_SCREEN_TASK    = task;

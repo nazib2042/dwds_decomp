@@ -4,11 +4,11 @@
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
 
-/* A consumable item's record of data_0210bc6c (func_020a1410). */
+/* A consumable item's record of data_0210bc6c (getConsumableItemData). */
 struct ItemRecord {
     /* 0x00 */ u8 unk0[0xE];
     /* 0x0E */ u8 effect; /* which values of the battle's flags item 02080964
-                           * returns, and what func_020809fc applies */
+                           * returns, and what applyItemToDigimon applies */
     /* 0x0F */ u8 percent; /* 0: value as it is; 1: a percentage of the max */
     /* 0x10 */ s16 value;
     /* 0x12 */ u8 unk12[2];
@@ -75,26 +75,26 @@ s32 addLinkPartyItem2(s32 id, u16 item) {
 }
 
 /* The byte with the index of a table that the link battle's setup fills. */
-u8 func_02081014(s32 index) {
+u8 getLinkBattleOption(s32 index) {
     return data_021bc1b4[index];
 }
 
 /* Sets the byte with the index of a table that the link battle's setup fills. */
-void func_02081004(s32 index, u8 value) {
+void setLinkBattleOption(s32 index, u8 value) {
     data_021bc1b4[index] = value;
 }
 
-/* Clears func_02080f1c's value and func_02080e00's counter. */
-void func_02080fe4(void) {
+/* Clears setEncounterBattleMode's value and isEveryThirdCall's counter. */
+void resetBattleEncounterState(void) {
     data_021bb8b4 = 0;
     data_021bb8b8 = 0;
 }
 
 /* Picks a random entry of the encounter record of /dat/ec/ id and gives its
- * five values to func_02080e64. Match depends on the declaration order and
+ * five values to setBattleOpponentIds. Match depends on the declaration order and
  * on getRandom's implicit int declaration (system.h is not included), which
  * truncates its result to u16. */
-void func_02080f2c(u16 id) {
+void startEncounterBattle(u16 id) {
     struct EncounterRecord *record;
     s16 i;
     struct EncounterEntry *entry;
@@ -102,30 +102,30 @@ void func_02080f2c(u16 id) {
     u16 total;
 
     data_021bb8b4 = 1;
-    record        = func_020a128c(id);
+    record        = getEncounterData(id);
     setBattleFlags(0);
-    func_02080ec4((u8) record->unk0);
-    func_02080ea4(0x10);
+    setBattleBgId((u8) record->unk0);
+    setBattleMusicId(0x10);
     roll  = getRandom(10000);
     total = 0;
     entry = &record->entries[0];
     for (i = 0; i < 8; i++, entry++) {
         total += entry->weight;
         if (roll < total) {
-            func_02080e64(entry->values[0], entry->values[1], entry->values[2], entry->values[3], entry->values[4]);
+            setBattleOpponentIds(entry->values[0], entry->values[1], entry->values[2], entry->values[3], entry->values[4]);
             return;
         }
     }
 }
 
-/* Sets the battle's encounter mode (func_02080f0c). */
-void func_02080f1c(s8 value) {
+/* Sets the battle's encounter mode (getEncounterBattleMode). */
+void setEncounterBattleMode(s8 value) {
     data_021bb8b4 = value;
 }
 
 /* Returns the battle's encounter mode: 0 for a script's battle, 1 for an encounter record's
- * (func_02080f2c). */
-u8 func_02080f0c(void) {
+ * (startEncounterBattle). */
+u8 getEncounterBattleMode(void) {
     return data_021bb8b4;
 }
 
@@ -146,28 +146,28 @@ u8 getBattleFlags(void) {
 
 /* Sets the battle background's id (data_021bb8a8), which loadBattleMap and the battle's backgrounds
  * use. */
-void func_02080ec4(u8 value) {
+void setBattleBgId(u8 value) {
     data_021bb8a8 = value;
 }
 
-/* Returns the battle background's id (data_021bb8a8) that func_02080ec4 sets. */
-u8 func_02080eb4(void) {
+/* Returns the battle background's id (data_021bb8a8) that setBattleBgId sets. */
+u8 getBattleBgId(void) {
     return data_021bb8a8;
 }
 
-/* Sets the battle's music id (data_021bb8bc), which func_02080e94 gives playBgm. */
-void func_02080ea4(s16 value) {
+/* Sets the battle's music id (data_021bb8bc), which getBattleMusicId gives playBgm. */
+void setBattleMusicId(s16 value) {
     data_021bb8bc = value;
 }
 
-/* Returns the battle's music id (data_021bb8bc) that func_02080ea4 sets. */
-s16 func_02080e94(void) {
+/* Returns the battle's music id (data_021bb8bc) that setBattleMusicId sets. */
+s16 getBattleMusicId(void) {
     return data_021bb8bc;
 }
 
-/* Sets the five values that a script command (func_0208c864) gives the next
+/* Sets the five values that a script command (cmdSetBattleParameters) gives the next
  * battle. */
-void func_02080e64(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4) {
+void setBattleOpponentIds(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4) {
     data_021bb8c0[0] = value0;
     data_021bb8c0[1] = value1;
     data_021bb8c0[2] = value2;
@@ -175,14 +175,14 @@ void func_02080e64(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4) {
     data_021bb8c0[4] = value4;
 }
 
-/* Returns the five values func_02080e64 sets (data_021bb8c0), which the battle copies into its
+/* Returns the five values setBattleOpponentIds sets (data_021bb8c0), which the battle copies into its
  * opponent ids. */
-s32 *func_02080e58(void) {
+s32 *getBattleOpponentIds(void) {
     return data_021bb8c0;
 }
 
 /* TRUE every third call. */
-s32 func_02080e00(void) {
+s32 isEveryThirdCall(void) {
     data_021bb8b8++;
     if (data_021bb8b8 % 3 == 0) {
         data_021bb8b8 = 0;
@@ -192,16 +192,16 @@ s32 func_02080e00(void) {
 }
 
 /* The skill's kind (enum SkillKind). */
-u8 func_02080de8(u32 id) {
-    struct SkillData *skill = func_020a1268(id);
+u8 getSkillKind(u32 id) {
+    struct SkillData *skill = getSkillData(id);
 
     return skill->kind;
 }
 
 /* Applies one of a recovery skill's two effects to target and returns what it
  * gave; -1 if it is not a recovery skill or uses more MP than user has. */
-s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
-    struct SkillData *skill = func_020a1268(skillId);
+s32 applyRecoverySkill(u32 skillId, struct Digimon *user, struct Digimon *target) {
+    struct SkillData *skill = getSkillData(skillId);
     s16 amount;
     s32 i;
 
@@ -249,8 +249,8 @@ s32 func_02080c64(u32 skillId, struct Digimon *user, struct Digimon *target) {
 
 /* Applies the item's effect to a Digimon: TRUE if it did, FALSE if the
  * Digimon was not the right one for it. */
-s32 func_020809fc(u32 itemId, struct Digimon *digimon) {
-    struct ItemRecord *item = func_020a1410(itemId);
+s32 applyItemToDigimon(u32 itemId, struct Digimon *digimon) {
+    struct ItemRecord *item = getConsumableItemData(itemId);
 
     if (item->effect != 4 && digimon->hp <= 0) {
         return 0;
@@ -261,13 +261,13 @@ s32 func_020809fc(u32 itemId, struct Digimon *digimon) {
         case 12:
             break;
         case 1:
-            digimon->hp += func_02080908(itemId, digimon->maxHp);
+            digimon->hp += getItemEffectValue(itemId, digimon->maxHp);
             if (digimon->maxHp < digimon->hp) {
                 digimon->hp = digimon->maxHp;
             }
             break;
         case 2:
-            digimon->mp += func_02080908(itemId, digimon->maxMp);
+            digimon->mp += getItemEffectValue(itemId, digimon->maxMp);
             if (digimon->maxMp < digimon->mp) {
                 digimon->mp = digimon->maxMp;
             }
@@ -282,7 +282,7 @@ s32 func_020809fc(u32 itemId, struct Digimon *digimon) {
             if (digimon->hp > 0) {
                 return 0;
             }
-            digimon->hp = func_02080908(itemId, digimon->maxHp);
+            digimon->hp = getItemEffectValue(itemId, digimon->maxHp);
             break;
         case 5:
             if (digimon->unk100 != 3) {
@@ -307,24 +307,24 @@ s32 func_020809fc(u32 itemId, struct Digimon *digimon) {
                 return 0;
             }
             digimon->unk100 = 0xFFFF;
-            digimon->hp += func_02080908(itemId, digimon->maxHp);
+            digimon->hp += getItemEffectValue(itemId, digimon->maxHp);
             if (digimon->maxHp < digimon->hp) {
                 digimon->hp = digimon->maxHp;
             }
             break;
         case 9:
             digimon->unk100 = 0xFFFF;
-            digimon->hp += func_02080908(itemId, digimon->maxHp);
+            digimon->hp += getItemEffectValue(itemId, digimon->maxHp);
             if (digimon->maxHp < digimon->hp) {
                 digimon->hp = digimon->maxHp;
             }
-            digimon->mp += func_02080908(itemId, digimon->maxMp);
+            digimon->mp += getItemEffectValue(itemId, digimon->maxMp);
             if (digimon->maxMp < digimon->mp) {
                 digimon->mp = digimon->maxMp;
             }
             break;
         case 11:
-            digimon->unk72 -= func_02080908(itemId, 0);
+            digimon->unk72 -= getItemEffectValue(itemId, 0);
             if (digimon->unk72 < 0) {
                 digimon->unk72 = 0;
             }
@@ -334,8 +334,8 @@ s32 func_020809fc(u32 itemId, struct Digimon *digimon) {
 }
 
 /* The battle flags of which kinds of effect the item has. */
-s32 func_02080964(u32 itemId) {
-    struct ItemRecord *item = func_020a1410(itemId);
+s32 getItemEffectFlags(u32 itemId) {
+    struct ItemRecord *item = getConsumableItemData(itemId);
     s32 flags;
 
     switch (item->effect) {
@@ -374,8 +374,8 @@ s32 func_02080964(u32 itemId) {
 }
 
 /* The item's effect value, scaled by amount when it is a percentage. */
-s16 func_02080908(u32 itemId, s32 amount) {
-    struct ItemRecord *item = func_020a1410(itemId);
+s16 getItemEffectValue(u32 itemId, s32 amount) {
+    struct ItemRecord *item = getConsumableItemData(itemId);
     s16 value;
 
     if (item->percent == 0) {
@@ -388,7 +388,7 @@ s16 func_02080908(u32 itemId, s32 amount) {
 
 /* What the ability does (enum AbilityEffect). */
 u8 getAbilityEffect(u8 id) {
-    struct Ability *ability = func_020a1250(id);
+    struct Ability *ability = getAbilityData(id);
 
     return ability->effect;
 }

@@ -11,7 +11,7 @@
 
 /* Ends a main screen actor: removes its collision, frees its resources and
  * files, gives back its graphics' VRAM and clears its record. */
-void func_020c7060(u32 index) {
+void endMainActor(u32 index) {
     struct Actor *actor;
     s16 block;
 
@@ -24,11 +24,11 @@ void func_020c7060(u32 index) {
     }
     removeMainActorCollision(actor);
     freeResources((struct Resource *) actor->updates);
-    func_020c6958(actor->kind);
+    freeMapCharacterFiles(actor->kind);
     block = actor->vramBlock - data_021e9ca8;
     func_020c201c(block);
     if (actor->extra.kind != 0xFFFF) {
-        func_020c6958(actor->extra.kind);
+        freeMapCharacterFiles(actor->extra.kind);
         block = actor->extra.vramBlock - data_021e9ca8;
         func_020c201c(block);
     }
@@ -36,7 +36,7 @@ void func_020c7060(u32 index) {
 }
 
 /* The same for a sub screen actor. */
-void func_020c6fb8(u32 index) {
+void endSubActor(u32 index) {
     struct Actor *actor;
     s16 block;
 
@@ -49,11 +49,11 @@ void func_020c6fb8(u32 index) {
     }
     removeSubActorCollision(actor);
     freeResources((struct Resource *) actor->updates);
-    func_020c6958(actor->kind);
+    freeMapCharacterFiles(actor->kind);
     block = actor->vramBlock - data_021e9cac;
     func_020c1fc8(block);
     if (actor->extra.kind != 0xFFFF) {
-        func_020c6958(actor->extra.kind);
+        freeMapCharacterFiles(actor->extra.kind);
         block = actor->extra.vramBlock - data_021e9cac;
         func_020c1fc8(block);
     }
@@ -63,7 +63,7 @@ void func_020c6fb8(u32 index) {
 /* Loads a main screen actor's "%xc" graphics file unless it is in, reserves
  * the main screen's actor VRAM for as many blocks as it needs, and counts one
  * more user of it. Returns its VRAM block. */
-s16 func_020c6ecc(s32 character, s32 palette) {
+s16 loadMainActorGraphics(s32 character, s32 palette) {
     char name[8];
     char path[24];
     u16 graphics;
@@ -76,7 +76,7 @@ s16 func_020c6ecc(s32 character, s32 palette) {
         data_021ea0a0[graphics] = palette;
         OS_SPrintf(name, data_02138318, graphics);
         joinPath(path, data_0213831c, name);
-        func_02043fc4(&data_021ebe58[graphics], path);
+        loadCompressedGfxAtFront(&data_021ebe58[graphics], path);
     }
     height = ((struct MapGraphics *) data_021ebe58[graphics])->height;
     blocks = (s16) (((s16) (height * 2) / 128) + (s16) (((s16) (height * 2) % 128) != 0));
@@ -88,7 +88,7 @@ s16 func_020c6ecc(s32 character, s32 palette) {
 }
 
 /* The same for the sub screen. */
-s16 func_020c6de0(s32 character, s32 palette) {
+s16 loadSubActorGraphics(s32 character, s32 palette) {
     char name[8];
     char path[24];
     u16 graphics;
@@ -101,11 +101,11 @@ s16 func_020c6de0(s32 character, s32 palette) {
         data_021ea0a0[graphics] = palette;
         OS_SPrintf(name, data_02138308, graphics);
         joinPath(path, data_0213830c, name);
-        func_02043fc4(&data_021ebe58[graphics], path);
+        loadCompressedGfxAtFront(&data_021ebe58[graphics], path);
     }
     height = ((struct MapGraphics *) data_021ebe58[graphics])->height;
     blocks = (s16) (((s16) (height * 2) / 128) + (s16) (((s16) (height * 2) % 128) != 0));
-    /* match depends on subtracting the negated base, as func_020c6ecc. */
+    /* match depends on subtracting the negated base, as loadMainActorGraphics. */
     vram = func_020c1fe0(blocks) - (-data_021e9cac);
     data_021ea308[graphics]++;
     return vram;
@@ -113,7 +113,7 @@ s16 func_020c6de0(s32 character, s32 palette) {
 
 /* Loads the animation file (/dat/mchr/%xa) of a map character, unless it is
  * loaded, and counts a user more. */
-void func_020c6d50(s32 character) {
+void loadActorAnim(s32 character) {
     s8 name[8];
     s8 path[0x40];
     u16 anim;
@@ -122,14 +122,14 @@ void func_020c6d50(s32 character) {
     if (data_021eb4bc[anim] == NULL && data_021e9e38[anim] == 0) {
         OS_SPrintf(name, data_021382f8, anim);
         joinPath(path, data_021382fc, name);
-        func_02043fc4(&data_021eb4bc[anim], path);
+        loadCompressedGfxAtFront(&data_021eb4bc[anim], path);
     }
     data_021e9e38[anim]++;
 }
 
 /* Loads an effect's "%xp" palette file unless it is in, counts one more user
  * and copies its 16 colours to the main screen's palette `palette`. */
-void func_020c6c88(s32 character, s32 palette) {
+void loadMainActorPalette(s32 character, s32 palette) {
     char name[8];
     char path[64];
     u16 file;
@@ -139,7 +139,7 @@ void func_020c6c88(s32 character, s32 palette) {
     if (data_021ed7f4[file].file == NULL && data_021ea570[file] == 0) {
         OS_SPrintf(name, data_021382e8, file);
         joinPath(path, data_021382ec, name);
-        size                     = func_02043fc4(&data_021ed7f4[file].file, path);
+        size                     = loadCompressedGfxAtFront(&data_021ed7f4[file].file, path);
         data_021ed7f4[file].size = size;
     }
     loadMainPalette((u16) (palette * 16 + 0xA00), 16, (s32) data_021ed7f4[file].file);
@@ -147,7 +147,7 @@ void func_020c6c88(s32 character, s32 palette) {
 }
 
 /* The same for the sub screen. */
-void func_020c6bc0(s32 character, s32 palette) {
+void loadSubActorPalette(s32 character, s32 palette) {
     char name[8];
     char path[64];
     u16 file;
@@ -157,7 +157,7 @@ void func_020c6bc0(s32 character, s32 palette) {
     if (data_021ed7f4[file].file == NULL && data_021ea570[file] == 0) {
         OS_SPrintf(name, data_021382d8, file);
         joinPath(path, data_021382dc, name);
-        size                     = func_02043fc4(&data_021ed7f4[file].file, path);
+        size                     = loadCompressedGfxAtFront(&data_021ed7f4[file].file, path);
         data_021ed7f4[file].size = size;
     }
     loadSubPalette((u16) (palette * 16 + 0xA00), 16, (s32) data_021ed7f4[file].file);
@@ -166,7 +166,7 @@ void func_020c6bc0(s32 character, s32 palette) {
 
 /* Loads the /dat/mchr/%xh file of a map character, unless it has none or it
  * is loaded. */
-void func_020c6b3c(s32 character) {
+void loadMapCharacterMask(s32 character) {
     char name[8];
     char path[24];
     u16 file;
@@ -180,13 +180,13 @@ void func_020c6b3c(s32 character) {
     }
     OS_SPrintf(name, data_021382c8, file);
     joinPath(path, data_021382cc, name);
-    func_02043fc4(&data_021eab20[file], path);
+    loadCompressedGfxAtFront(&data_021eab20[file], path);
 }
 
 /* Frees a map character's files: gives back one user of its graphics, its
  * animation and its palette, and frees each file once no user is left. Then
  * frees its optional mask file. */
-void func_020c6958(s32 character) {
+void freeMapCharacterFiles(s32 character) {
     u16 graphics;
     u16 anim;
     u16 palette;

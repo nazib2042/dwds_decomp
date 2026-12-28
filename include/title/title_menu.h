@@ -1,13 +1,13 @@
 #ifndef TITLE_TITLE_MENU_H
 #define TITLE_TITLE_MENU_H
 
-/* The window system's start (func_020aa6a0), the title menu, and the
+/* The window system's start (startWindowSystem), the title menu, and the
  * defaults windows load their graphics with. */
 
 #include "engine/data.h"
 #include "types.h"
 
-/* The title menu (func_020aab34), started by openTitleMenu under UI flag 3:
+/* The title menu (runTitleMenu), started by openTitleMenu under UI flag 3:
  * it starts a new game (initNewGame) and the name entry. */
 struct TitleMenu {
     struct Task task;
@@ -28,22 +28,22 @@ struct TitleMenu {
     /* 0x3C */ s16 unk3C;
     /* 0x3E */ s16 unk3E;
     /* 0x40 */ s16 unk40; /* getScriptGlobal's */
-    /* 0x44 */ void *unk44; /* a text from func_0209d470 or getFarmText */
+    /* 0x44 */ void *unk44; /* a text from getTableString or getFarmText */
 };
 
-/* The window system's task id (func_020aa378's). */
+/* The window system's task id (tickWindows's). */
 extern s32 data_021e33d4;
 
-void func_020aa2e4(s8 *value, s8 *value2);
-void func_020aa308(s8 value, s8 value2);
-void func_020aa340(s8 value, s8 value2);
-void func_020aa378(void);
-void func_020aa6a0(s8 value, s8 value2);
-void func_020aab34(void);
+void getSubWindowBackgrounds(s8 *value, s8 *value2);
+void setSubWindowBackgrounds(s8 value, s8 value2);
+void setMainWindowBackgrounds(s8 value, s8 value2);
+void tickWindows(void);
+void startWindowSystem(s8 value, s8 value2);
+void runTitleMenu(void);
 void closeTitleMenu(void);
-void func_020aaa34(s32 button, s16 index, struct ButtonGroup *group);
-void func_020aa968(s32 button, s16 index, struct ButtonGroup *group);
-void func_020aa894(s32 button, s16 index, struct ButtonGroup *group);
-void func_020aa7bc(s32 planes, s32 percent);
+void handleTitleMenuFirstPage(s32 button, s16 index, struct ButtonGroup *group);
+void handleTitleMenuTwoChoicePage(s32 button, s16 index, struct ButtonGroup *group);
+void handleTitleMenuThreeChoicePage(s32 button, s16 index, struct ButtonGroup *group);
+void setSubScreenBlendAlpha(s32 planes, s32 percent);
 
 #endif /* TITLE_TITLE_MENU_H */

@@ -7,7 +7,7 @@
 #include "engine/text/font.h"
 
 /* Frees a graphics slot's buffers until the slot is no longer in use. */
-void func_020a95e4(s8 index) {
+void freeGfxSlotBuffers(s8 index) {
     struct GfxSlot *slot;
 
     for (;;) {
@@ -15,16 +15,16 @@ void func_020a95e4(s8 index) {
         if (slot->flags == 0) {
             return;
         }
-        func_020a9610(index);
+        releaseFontSlot(index);
     }
 }
 
 /* Frees every graphics slot's buffers. */
-void func_020a95c0(void) {
+void freeAllGfxSlotBuffers(void) {
     s32 i;
 
     for (i = 0; i < 24; i++) {
-        func_020a95e4(i);
+        freeGfxSlotBuffers(i);
     }
 }
 
@@ -35,7 +35,7 @@ struct GfxSlot *getGfxSlot(s32 index) {
 
 /* Makes a window from params in the first free slot, loading its graphics and
  * making its tile maps. Returns the slot, or 8 when all are in use. */
-u8 func_020a91c4(struct WindowParams *params) {
+u8 createWindow(struct WindowParams *params) {
     /* match depends on the declaration order: it gives the original's
      * registers for the index and window. */
     u8 index;
@@ -88,7 +88,7 @@ u8 func_020a91c4(struct WindowParams *params) {
             window->unkA = allocSubVram((u8) window->unk3, (s16) params->unk16);
         }
         if (params->unk18 != 0xFFFF) {
-            window->unkC = func_020855f8(4, (s16) params->unk18);
+            window->unkC = allocSubVramTop(4, (s16) params->unk18);
         }
     } else {
         if (params->unk14 != 0xFFFF) {
@@ -98,13 +98,13 @@ u8 func_020a91c4(struct WindowParams *params) {
             window->unkA = allocMainVram((u8) window->unk3, (s16) params->unk16);
         }
         if (params->unk18 != 0xFFFF) {
-            window->unkC = func_02085670(4, (s16) params->unk18);
+            window->unkC = allocMainVramTop(4, (s16) params->unk18);
         }
     }
     if (params->flags & 4) {
         window->unk20 = NULL;
     } else {
-        window->unk20 = func_020a9134(params->width * params->height, params->flags);
+        window->unk20 = allocWindowMap(params->width * params->height, params->flags);
         if (params->flags & 0x2008) {
             /* match depends on multiplying height before width. */
             MIi_CpuClear16(window->unk6, window->unk20, window->height * window->width * 2);
@@ -117,14 +117,15 @@ u8 func_020a91c4(struct WindowParams *params) {
             if (slot->unk28->unk2 > 0x100) {
                 count += 2;
             }
-            func_02086318(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3,
-                          &slot->unk28->data[0], window->unk20, count, (u16) ((s16) slot->unk6 | (slot->palette << 12)));
+            copyBgTilesRectFromParams(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3,
+                                      &slot->unk28->data[0], window->unk20, count,
+                                      (u16) ((s16) slot->unk6 | (slot->palette << 12)));
         }
     }
     if (params->flags & 2) {
         window->unk24 = NULL;
     } else {
-        window->unk24 = func_020a9134(params->width * params->height, params->flags);
+        window->unk24 = allocWindowMap(params->width * params->height, params->flags);
         if (params->flags & 8) {
             slot  = getGfxSlot(window->gfxSlot);
             count = 0;
@@ -134,8 +135,9 @@ u8 func_020a91c4(struct WindowParams *params) {
             if (slot->unk28->unk2 > 0x100) {
                 count += 2;
             }
-            func_02086318(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3,
-                          &slot->unk28->data[0], window->unk24, count, (u16) ((s16) slot->unk6 | (slot->palette << 12)));
+            copyBgTilesRectFromParams(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3,
+                                      &slot->unk28->data[0], window->unk24, count,
+                                      (u16) ((s16) slot->unk6 | (slot->palette << 12)));
         } else {
             MIi_CpuClear16(window->unk4, window->unk24, window->height * window->width * 2);
         }
@@ -148,7 +150,7 @@ u8 func_020a91c4(struct WindowParams *params) {
 }
 
 /* Empties both stacks of window maps, each down to its 0x1000-byte buffer. */
-void func_020a917c(void) {
+void resetWindowMapStacks(void) {
     s32 i;
 
     i = 0;
@@ -163,7 +165,7 @@ void func_020a917c(void) {
 
 /* Takes a map of size tiles for a window from the stack that bit 0 of its
  * flags picks: returns the top of the stack and pushes the end of the map. */
-u16 *func_020a9134(s32 size, s32 flags) {
+u16 *allocWindowMap(s32 size, s32 flags) {
     u16 **maps;
     u16 *map;
     s32 i;
@@ -187,7 +189,7 @@ u16 *func_020a9134(s32 size, s32 flags) {
 }
 
 /* Removes a map from its stack and clears the maps pushed after it. */
-void func_020a90dc(void *map, u32 flags) {
+void freeWindowMap(void *map, u32 flags) {
     u16 **maps;
     s32 i;
     s32 j;
@@ -222,13 +224,13 @@ void closeWindow(u8 index) {
     }
     if (window->flags & 1) {
         if (window->unk8 != 0xFFFF) {
-            func_02085710((u8) window->unk2, window->unk8);
+            popSubVramToMark((u8) window->unk2, window->unk8);
         }
         if (window->unkA != 0xFFFF) {
-            func_02085710((u8) window->unk3, window->unkA);
+            popSubVramToMark((u8) window->unk3, window->unkA);
         }
         if (window->unkC != 0xFFFF) {
-            func_02085520(4, window->unkC);
+            popSubVramTopToMark(4, window->unkC);
         }
         for (i = 0; i < 20; i++) {
             if (window->sprites[i] != 0xFF) {
@@ -236,20 +238,20 @@ void closeWindow(u8 index) {
             }
         }
         if (window->unk20 != NULL) {
-            func_02086758((u8) window->unk3, window->x, window->y, window->width, window->height, window->unk6);
+            clearSubBgRect((u8) window->unk3, window->x, window->y, window->width, window->height, window->unk6);
         }
         if (window->unk24 != NULL) {
-            func_02086758((u8) window->unk2, window->x, window->y, window->width, window->height, window->unk4);
+            clearSubBgRect((u8) window->unk2, window->x, window->y, window->width, window->height, window->unk4);
         }
     } else {
         if (window->unk8 != 0xFFFF) {
-            func_0208577c((u8) window->unk2, window->unk8);
+            popMainVramToMark((u8) window->unk2, window->unk8);
         }
         if (window->unkA != 0xFFFF) {
-            func_0208577c((u8) window->unk3, window->unkA);
+            popMainVramToMark((u8) window->unk3, window->unkA);
         }
         if (window->unkC != 0xFFFF) {
-            func_0208558c(4, window->unkC);
+            popMainVramTopToMark(4, window->unkC);
         }
         for (i = 0; i < 20; i++) {
             if (window->sprites[i] != 0xFF) {
@@ -257,17 +259,17 @@ void closeWindow(u8 index) {
             }
         }
         if (window->unk20 != NULL) {
-            func_020867fc((u8) window->unk3, window->x, window->y, window->width, window->height, window->unk6);
+            clearMainBgRect((u8) window->unk3, window->x, window->y, window->width, window->height, window->unk6);
         }
         if (window->unk24 != NULL) {
-            func_020867fc((u8) window->unk2, window->x, window->y, window->width, window->height, window->unk4);
+            clearMainBgRect((u8) window->unk2, window->x, window->y, window->width, window->height, window->unk4);
         }
     }
     if (window->unk20 != NULL) {
-        func_020a90dc(window->unk20, window->flags);
+        freeWindowMap(window->unk20, window->flags);
     }
     if (window->unk24 != NULL) {
-        func_020a90dc(window->unk24, window->flags);
+        freeWindowMap(window->unk24, window->flags);
     }
     window->flags = 0;
 }
@@ -290,9 +292,9 @@ void *getWindow(u32 index) {
 }
 
 /* Sets a window's unk16-unk1C rectangle to (x, y) with no size, and flags
- * 0xC200: 0xC000 redraws it (redrawWindow), 0x200 is what func_020a8dcc
+ * 0xC200: 0xC000 redraws it (redrawWindow), 0x200 is what hasWindowFlag200
  * tests. */
-void func_020a8e3c(u32 index, s16 x, s16 y) {
+void setWindowRedrawRect(u32 index, s16 x, s16 y) {
     struct Window *window = getWindow(index);
 
     window->unk16 = x;
@@ -302,8 +304,8 @@ void func_020a8e3c(u32 index, s16 x, s16 y) {
     window->flags |= 0xC200;
 }
 
-/* The same as func_020a8e3c, with a size. */
-void func_020a8e04(u32 index, s16 x, s16 y, s16 width, s16 height) {
+/* The same as setWindowRedrawRect, with a size. */
+void setWindowRedrawRectWithSize(u32 index, s16 x, s16 y, s16 width, s16 height) {
     struct Window *window = getWindow(index);
 
     window->unk16 = x;
@@ -313,8 +315,8 @@ void func_020a8e04(u32 index, s16 x, s16 y, s16 width, s16 height) {
     window->flags |= 0xC200;
 }
 
-/* Returns whether a window has flag 0x200 (func_020a8e3c sets it). */
-BOOL func_020a8dcc(u32 index) {
+/* Returns whether a window has flag 0x200 (setWindowRedrawRect sets it). */
+BOOL hasWindowFlag200(u32 index) {
     struct Window *window;
 
     window = getWindow(index);

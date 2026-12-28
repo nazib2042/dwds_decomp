@@ -15,7 +15,7 @@ extern s16 ACTOR_ROUTES[8][256];
 /* The codes of a route, each followed by its arguments. */
 enum RouteCode {
     ROUTE_END              = -1,         /* back to the start, or the end of the loops */
-    ROUTE_WALK             = 0,         /* mode, x, y, s8: func_020c4668's arguments */
+    ROUTE_WALK             = 0,         /* mode, x, y, s8: setupActorWalk's arguments */
     ROUTE_WALK_1           = 1,       /* played as ROUTE_WALK */
     ROUTE_WAIT_ARRIVAL     = 2, /* until the walk ends */
     ROUTE_WAIT             = 3,         /* frames */
@@ -33,21 +33,21 @@ enum RouteCode {
 
 u8 isSubActorRouteDone(u16 id);
 u8 isMainActorRouteDone(u16 id);
-void func_020c325c(u8 direction);
-void func_020c3324(s16 frames);
-void func_020c32c0(u8 direction);
-void func_020c3388(s16 frames);
+void addSubRouteFace(u8 direction);
+void addSubRouteWait(s16 frames);
+void addMainRouteFace(u8 direction);
+void addMainRouteWait(s16 frames);
 void addSubRouteFixFacing(void);
 void addSubRouteFreeFacing(void);
 void addSubRouteWaitArrival(void);
 void addMainRouteFixFacing(void);
 void addMainRouteFreeFacing(void);
 void addMainRouteWaitArrival(void);
-void func_020c3574(u8 mode, s32 dx, s32 dy, s8 direction);
-void func_020c3704(u8 mode, s32 x, s32 y, s8 direction);
+void addMainRouteWalkBy(u8 mode, s32 dx, s32 dy, s8 direction);
+void addMainRouteWalkTo(u8 mode, s32 x, s32 y, s8 direction);
 void endSubRoute(void);
 void endMainRoute(void);
-void func_020c34a4(u8 mode, s32 dx, s32 dy, s8 direction);
-void func_020c3644(u8 mode, s32 x, s32 y, s8 direction);
+void addSubRouteWalkBy(u8 mode, s32 dx, s32 dy, s8 direction);
+void addSubRouteWalkTo(u8 mode, s32 x, s32 y, s8 direction);
 
 #endif /* FIELD_ACTORS_ROUTE_COMMANDS_H */

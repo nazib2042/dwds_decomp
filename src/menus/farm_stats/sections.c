@@ -13,7 +13,7 @@
 #include "menus/widgets/status_window.h"
 
 /* Shows the Digimon's drawDigimonDetail display in window 1. */
-void func_020cb4b4(struct StatsScreen *screen) {
+void showStatsDigimonDetail(struct StatsScreen *screen) {
     struct Params02059d8c params;
 
     params.digimon  = screen->digimon;
@@ -37,14 +37,14 @@ void func_020cb4b4(struct StatsScreen *screen) {
     drawDigimonDetail(0, &params);
 }
 
-/* Takes down func_020cb4b4's display. */
-void func_020cb494(void) {
+/* Takes down showStatsDigimonDetail's display. */
+void hideStatsDigimonDetail(void) {
     freeDigimonDetailSprites(0);
-    func_02059c50(0);
+    closeDigimonDetailDisplay(0);
 }
 
 /* Shows the Digimon's status in window 2: rows 7, 8 and 9. */
-void func_020cb3fc(struct StatsScreen *screen) {
+void drawStatsStatusWindow2(struct StatsScreen *screen) {
     struct StatusParams params;
 
     MI_CpuFill8(&params, 0, sizeof(params));
@@ -67,14 +67,14 @@ void func_020cb3fc(struct StatsScreen *screen) {
     drawStatusWindow(0, &params);
 }
 
-/* Takes down func_020cb3fc's status. */
-void func_020cb3dc(void) {
+/* Takes down drawStatsStatusWindow2's status. */
+void closeStatsStatusWindow2(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
 }
 
 /* Shows the Digimon's status in window 4: rows 0, 1 and 2. */
-void func_020cb350(struct StatsScreen *screen) {
+void drawStatsStatusWindow4(struct StatsScreen *screen) {
     struct StatusParams params;
 
     MI_CpuFill8(&params, 0, sizeof(params));
@@ -97,16 +97,16 @@ void func_020cb350(struct StatsScreen *screen) {
     drawStatusWindow(0, &params);
 }
 
-/* Takes down func_020cb350's status. */
-void func_020cb330(void) {
+/* Takes down drawStatsStatusWindow4's status. */
+void closeStatsStatusWindow4(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
 }
 
-/* Shows three displays of the Digimon: func_02054e00's in window 8, its first
+/* Shows three displays of the Digimon: openAbilityListDisplay's in window 8, its first
  * skill in window 7 once it has the level its species wants for it (none
  * before), and its status in window 2. */
-void func_020cb19c(struct StatsScreen *screen) {
+void showStatsAbilitySection(struct StatsScreen *screen) {
     struct StatusParams status;
     struct Params02056940 skill;
     struct Params02054e00 params;
@@ -131,7 +131,7 @@ void func_020cb19c(struct StatsScreen *screen) {
     params.unk22    = screen->unk60;
     params.unk24    = 2;
     params.unk26    = 0;
-    func_02054e00(0, &params);
+    openAbilityListDisplay(0, &params);
     if (params.digimon->level >= species->unk34) {
         skill.item = params.digimon->skills[0];
     } else {
@@ -149,7 +149,7 @@ void func_020cb19c(struct StatsScreen *screen) {
     skill.unk14  = screen->unk5E;
     skill.unk16  = 2;
     skill.unk18  = 1;
-    func_02056940(0, &skill);
+    openAbilityDisplay(0, &skill);
     MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = screen->digimon;
     status.window  = screen->windows[2];
@@ -170,19 +170,19 @@ void func_020cb19c(struct StatsScreen *screen) {
     drawStatusWindow(0, &status);
 }
 
-/* Takes down func_020cb19c's three displays. */
-void func_020cb15c(void) {
+/* Takes down showStatsAbilitySection's three displays. */
+void hideStatsAbilitySection(void) {
     freeStatusWindowSprites(0);
-    func_020587fc(0);
+    closeStatusWindow(0);
     freeAbilityDisplaySprites(0);
     closeAbilityDisplay(0);
-    func_02054cb8(0);
+    freeAbilityListDisplaySprites(0);
     closeAbilityListDisplay(0);
 }
 
-/* Shows func_02053200's display of the Digimon in window 6 and its first ability
+/* Shows openMoveListDisplay's display of the Digimon in window 6 and its first ability
  * in window 5. */
-void func_020cb0a4(struct StatsScreen *screen) {
+void showStatsMoveSection(struct StatsScreen *screen) {
     struct Params020539ac ability;
     struct Params02053200 params;
 
@@ -195,7 +195,7 @@ void func_020cb0a4(struct StatsScreen *screen) {
     params.unk10   = screen->unk60;
     params.unk12   = 2;
     params.unk14   = 0;
-    func_02053200(0, &params);
+    openMoveListDisplay(0, &params);
     ability.unkA   = params.digimon->abilities[0];
     ability.unkC   = params.digimon->unk2C[0];
     ability.window = screen->windows[5];
@@ -209,11 +209,11 @@ void func_020cb0a4(struct StatsScreen *screen) {
     ability.unk16  = screen->unk62;
     ability.unk18  = 2;
     ability.unk1A  = 0;
-    func_020539ac(0, &ability);
+    openMoveDisplay(0, &ability);
 }
 
-/* Takes down func_020cb0a4's two displays. */
-void func_020cb074(void) {
+/* Takes down showStatsMoveSection's two displays. */
+void hideStatsMoveSection(void) {
     freeMoveListDisplaySprite(0);
     closeMoveListDisplay(0);
     freeMoveDisplaySprite(0);
@@ -223,7 +223,7 @@ void func_020cb074(void) {
 /* Sets up the section menu: five sprites, its button group with four
  * rectangle buttons and their work, and the sprites' BG priorities, flags and
  * animations. */
-void func_020cadbc(struct StatsScreen *screen) {
+void setupSectionMenu(struct StatsScreen *screen) {
     struct ButtonGroup *group;
     s32 i;
 
@@ -247,7 +247,7 @@ void func_020cadbc(struct StatsScreen *screen) {
     setMainSpriteAnim(3, 0xC, -1);
     setMainSpriteAnim(4, 9, -1);
     setMainSpriteAnim(5, 5, -1);
-    screen->buttons = createButtonGroup(0x38, screen->unk4C, func_020ca1a8);
+    screen->buttons = createButtonGroup(0x38, screen->unk4C, handleSectionMenuButtons);
     for (i = 0; i < 4; i++) {
         addRectButton(data_021283fc[i * 4], data_021283fc[i * 4 + 1], data_021283fc[i * 4 + 2], data_021283fc[i * 4 + 3], 0,
                       screen->buttons);
@@ -258,27 +258,27 @@ void func_020cadbc(struct StatsScreen *screen) {
     group->work[2] = 2;
     group->work[3] = 3;
     group->work[4] = 4;
-    func_0203e878(1, (u16) (group->work[0] + 0x40));
-    func_0203e878(2, (u16) (group->work[1] + 0x40));
-    func_0203e878(3, (u16) (group->work[2] + 0x40));
-    func_0203e878(4, (u16) (group->work[3] + 0x40));
-    func_0203e878(5, (u16) (group->work[4] + 0x40));
+    setMainSpriteUnk1D(1, (u16) (group->work[0] + 0x40));
+    setMainSpriteUnk1D(2, (u16) (group->work[1] + 0x40));
+    setMainSpriteUnk1D(3, (u16) (group->work[2] + 0x40));
+    setMainSpriteUnk1D(4, (u16) (group->work[3] + 0x40));
+    setMainSpriteUnk1D(5, (u16) (group->work[4] + 0x40));
     group->work[5] = 0;
     group->work[6] = 0;
 }
 
-/* Moves the section menu's button group (func_020ca1a8) to its state 20, kept
+/* Moves the section menu's button group (handleSectionMenuButtons) to its state 20, kept
  * in its work[6]. */
-void func_020cad9c(struct StatsScreen *screen) {
+void startSectionMenuClose(struct StatsScreen *screen) {
     struct ButtonGroup *group;
 
     group          = findTask(screen->buttons);
     group->work[6] = 20;
 }
 
-/* Closes the section menu of func_020cadbc: frees its five sprites and ends its
+/* Closes the section menu of setupSectionMenu: frees its five sprites and ends its
  * button group. */
-void func_020cad4c(struct StatsScreen *screen) {
+void closeSectionMenu(struct StatsScreen *screen) {
     freeMainSprite(1);
     freeMainSprite(2);
     freeMainSprite(3);
@@ -291,7 +291,7 @@ void func_020cad4c(struct StatsScreen *screen) {
 }
 
 /* Whether the screen's button group is closed. */
-u8 func_020cad30(struct StatsScreen *screen) {
+u8 isSectionMenuClosed(struct StatsScreen *screen) {
     u8 closed;
 
     if (screen->buttons == -1) {

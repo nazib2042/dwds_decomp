@@ -81643,6 +81643,6 @@ const struct EventScripts EVENT_SCRIPTS = {
 };
 
 void (*data_ov003_0227b460[8])(struct ScriptThread *thread) = {
-    (void (*)(struct ScriptThread *)) func_020a472c,
+    (void (*)(struct ScriptThread *)) noop,
     (void (*)(struct ScriptThread *)) openTitleMenu,
 };

@@ -10,7 +10,7 @@
 
 /* The task that counts the play time in SAVE->playTime: state 0 starts it and
  * state 0x1f4 adds a tick a frame, up to 99:59:59. */
-void func_020a0130(void) {
+void tickPlayTimeClock(void) {
     struct PlayTimeTask *task;
 
     task = (struct PlayTimeTask *) getCurrentTask();
@@ -48,7 +48,7 @@ void setPlayTime(s32 hours, s32 minutes, s32 seconds) {
 
 /* Returns the play time and the hours, minutes and seconds into any of the
  * three pointers that is not NULL. */
-s32 func_020a001c(s32 *hours, s32 *minutes, s32 *seconds) {
+s32 getPlayTimeParts(s32 *hours, s32 *minutes, s32 *seconds) {
     s32 time = SAVE->playTime;
 
     if (seconds != NULL) {
@@ -65,14 +65,14 @@ s32 func_020a001c(s32 *hours, s32 *minutes, s32 *seconds) {
 
 /* Returns how many species count in the Digimon guide, as initNewGame
  * counted them. */
-s16 func_020a000c(void) {
+s16 countGuideSpecies(void) {
     return data_021da774;
 }
 
 /* Returns why a Digimon cannot be traded, as a bit mask: 1 for no Digimon,
  * 2 and 4 for a guest or lent Digimon, 8 for an egg, 0x10 for an egg from the
  * other DS, and 0x20 if it is in the party. */
-s32 func_0209ff8c(struct Digimon *digimon) {
+s32 getTradeBlockMask(struct Digimon *digimon) {
     u16 flags = 0;
     u16 status;
 
@@ -92,14 +92,14 @@ s32 func_0209ff8c(struct Digimon *digimon) {
     if (status & 0x10) {
         flags |= 0x10;
     }
-    if (func_020a2d60(digimon->id) >= 0) {
+    if (getDigimonPartySlot(digimon->id) >= 0) {
         flags |= 0x20;
     }
     return flags;
 }
 
 /* Counts the Digimon records with status bit 0x2 or 0x4. */
-s32 func_0209ff28(void) {
+s32 countDigimonWithStatus2Or4(void) {
     s32 count = 0;
     s32 i;
 
@@ -116,7 +116,7 @@ s32 func_0209ff28(void) {
 }
 
 /* Returns whether a Digimon record has unk10C equal to id. */
-BOOL func_0209fedc(s32 id) {
+BOOL hasDigimonRecordUnk10C(s32 id) {
     s32 i;
     struct Digimon *record = data_021db82c;
 
@@ -152,13 +152,13 @@ s16 addLinkLosses(s32 count) {
     return data_021e0af8.linkLosses;
 }
 
-/* Clears a Digimon's family tree (func_0209fdf0 on its ancestors). */
-void func_0209fe44(struct Digimon *digimon) {
-    func_0209fdf0(digimon->parents);
+/* Clears a Digimon's family tree (clearDigimonParents on its ancestors). */
+void clearDigimonFamilyTree(struct Digimon *digimon) {
+    clearDigimonParents(digimon->parents);
 }
 
 /* Clears a Digimon's parents and grandparents to empty. */
-void func_0209fdf0(struct DigimonAncestor *ancestors) {
+void clearDigimonParents(struct DigimonAncestor *ancestors) {
     ancestors[0].species      = -1;
     ancestors[0].tamerName[0] = 0xFF;
     ancestors[0].name[0]      = 0xFF;
@@ -180,13 +180,13 @@ void func_0209fdf0(struct DigimonAncestor *ancestors) {
 }
 
 /* Records an egg's two parents and four grandparents. */
-void func_0209fcb8(struct Digimon *egg, struct Digimon *parentA, u16 *tamerA, struct Digimon *parentB, u16 *tamerB) {
+void recordEggParents(struct Digimon *egg, struct Digimon *parentA, u16 *tamerA, struct Digimon *parentB, u16 *tamerB) {
     egg->parents[0].species = parentA->species;
-    func_0209fc80(egg->parents[0].tamerName, tamerA);
-    func_0209fc80(egg->parents[0].name, (u16 *) parentA->name);
+    wideTextToBytes(egg->parents[0].tamerName, tamerA);
+    wideTextToBytes(egg->parents[0].name, (u16 *) parentA->name);
     egg->parents[1].species = parentB->species;
-    func_0209fc80(egg->parents[1].tamerName, tamerB);
-    func_0209fc80(egg->parents[1].name, (u16 *) parentB->name);
+    wideTextToBytes(egg->parents[1].tamerName, tamerB);
+    wideTextToBytes(egg->parents[1].name, (u16 *) parentB->name);
     egg->grandparents[0] = parentA->parents[0];
     egg->grandparents[1] = parentA->parents[1];
     egg->grandparents[2] = parentB->parents[0];
@@ -194,7 +194,7 @@ void func_0209fcb8(struct Digimon *egg, struct Digimon *parentA, u16 *tamerA, st
 }
 
 /* Converts an 0xffff-ended 16-bit text to bytes, 0xff-ended. */
-void func_0209fc80(u8 *dest, u16 *src) {
+void wideTextToBytes(u8 *dest, u16 *src) {
     s32 i;
 
     for (i = 0;; i++) {
@@ -206,7 +206,7 @@ void func_0209fc80(u8 *dest, u16 *src) {
 }
 
 /* Converts an 0xff-ended byte string to 16-bit characters, 0xffff-ended. */
-void func_0209fc4c(u16 *dest, u8 *src) {
+void bytesToWideText(u16 *dest, u8 *src) {
     s32 i;
 
     for (i = 0;; i++) {
@@ -219,16 +219,16 @@ void func_0209fc4c(u16 *dest, u8 *src) {
 }
 
 /* Returns the name of the area of an id, from 1, through data_02127030. */
-void *func_0209fc30(s32 id) {
+void *getAreaNameById(s32 id) {
     return getAreaName(data_02127030[id - 1]);
 }
 
 /* Sets event flags from the first set quest flag, one of 301 to 360
- * (func_020a020c). */
-void func_0209fa00(void) {
-    switch (func_020a020c()) {
+ * (getFirstSetQuestIndex). */
+void updateQuestEventFlags(void) {
+    switch (getFirstSetQuestIndex()) {
         case 0x11:
-            if ((s32) func_020a04a0(0x52) >= 100) {
+            if ((s32) getSpeciesThirdCount(0x52) >= 100) {
                 setGameFlag(0x295);
                 setGameFlag(0x16C);
             } else {
@@ -237,21 +237,21 @@ void func_0209fa00(void) {
             }
             break;
         case 0x14:
-            if (func_ov005_02294d9c(getDigimonFarmId(SAVE->unk443C), 0x3C) > 0) {
+            if (countFarmDigimonWithSpecies(getDigimonFarmId(SAVE->unk443C), 0x3C) > 0) {
                 setGameFlag(0x24F);
             } else {
                 clearGameFlag(0x24F);
             }
             break;
         case 0x15:
-            if (func_ov005_02294d9c(getDigimonFarmId(SAVE->unk443C), 0x2A) > 0) {
+            if (countFarmDigimonWithSpecies(getDigimonFarmId(SAVE->unk443C), 0x2A) > 0) {
                 setGameFlag(0x250);
             } else {
                 clearGameFlag(0x250);
             }
             break;
         case 0x16:
-            if ((s32) func_020a04a0(0x57) >= 50) {
+            if ((s32) getSpeciesThirdCount(0x57) >= 50) {
                 setGameFlag(0x293);
                 setGameFlag(0x174);
             } else {
@@ -260,14 +260,14 @@ void func_0209fa00(void) {
             }
             break;
         case 0x20:
-            if ((s32) func_020a04a0(0xA7) >= 0x96) {
+            if ((s32) getSpeciesThirdCount(0xA7) >= 0x96) {
                 setGameFlag(0x28D);
             } else {
                 clearGameFlag(0x28D);
             }
             break;
         case 0x23:
-            if ((s32) func_020a04a0(0x4F) >= 100) {
+            if ((s32) getSpeciesThirdCount(0x4F) >= 100) {
                 setGameFlag(0x291);
                 setGameFlag(0x197);
             } else {
@@ -276,7 +276,7 @@ void func_0209fa00(void) {
             }
             break;
         case 0x25:
-            if ((s32) func_020a04a0(0x74) >= 100) {
+            if ((s32) getSpeciesThirdCount(0x74) >= 100) {
                 setGameFlag(0x290);
                 setGameFlag(0x19C);
             } else {
@@ -288,9 +288,9 @@ void func_0209fa00(void) {
 }
 
 /* Sets event flag 0x251 when flag 330 is the first of the quest flags
- * 301-360 set (func_020a020c). */
-void func_0209f9c4(s32 flag) {
-    if (flag - 301 != func_020a020c()) {
+ * 301-360 set (getFirstSetQuestIndex). */
+void setQuest330Flag251(s32 flag) {
+    if (flag - 301 != getFirstSetQuestIndex()) {
         return;
     }
     if (flag != 330) {
@@ -299,11 +299,11 @@ void func_0209f9c4(s32 flag) {
     setGameFlag(0x251);
 }
 
-/* Opens the screen of the experience gained (func_0209f2b0). */
-void func_0209f980(s32 unk20) {
+/* Opens the screen of the experience gained (runExperienceScreen). */
+void openExperienceScreen(s32 unk20) {
     struct ExpScreen *screen;
 
-    screen          = createTask(func_0209f2b0, 0x108);
+    screen          = createTask(runExperienceScreen, 0x108);
     data_021da770   = getTaskId(screen);
     screen->state   = 0;
     screen->digimon = (struct Digimon *) unk20;

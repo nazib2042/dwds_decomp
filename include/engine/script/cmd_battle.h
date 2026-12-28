@@ -10,22 +10,22 @@ struct ScriptThread;
 
 s32 cmdRestoreBgm(struct ScriptThread *thread);
 s32 cmdSaveBgm(struct ScriptThread *thread);
-s32 func_0208c84c(struct ScriptThread *thread);
-s32 func_0208c99c(struct ScriptThread *thread);
-s32 func_0208ca28(struct ScriptThread *thread);
-s32 func_0208ca5c(struct ScriptThread *thread);
-s32 func_0208ce0c(struct ScriptThread *thread);
-s32 func_0208ce40(struct ScriptThread *thread);
+s32 cmdHealParty(struct ScriptThread *thread);
+s32 cmdSetGlobal9And27To4(struct ScriptThread *thread);
+s32 cmdSetGlobal9And27To1(struct ScriptThread *thread);
+s32 cmdNoopFC(struct ScriptThread *thread);
+s32 cmdSetGlobal9And27To13(struct ScriptThread *thread);
+s32 cmdSetGlobal9And27To3(struct ScriptThread *thread);
 s32 cmdStartBattle(struct ScriptThread *thread);
-s32 func_0208ca64(struct ScriptThread *thread);
-s32 func_0208cdbc(struct ScriptThread *thread);
-s32 func_0208c8c8(struct ScriptThread *thread);
-s32 func_0208c864(struct ScriptThread *thread);
-void func_0208ca98(void);
-void func_0208ce74(void);
-s32 func_0208c924(struct ScriptThread *thread);
-s32 func_0208c960(struct ScriptThread *thread);
-s32 func_0208c8e4(struct ScriptThread *thread);
-s32 func_0208c904(struct ScriptThread *thread);
+s32 cmdStartTradeExchange(struct ScriptThread *thread);
+s32 cmdStartLinkBattle(struct ScriptThread *thread);
+s32 cmdSetBattleMusic(struct ScriptThread *thread);
+s32 cmdSetBattleParameters(struct ScriptThread *thread);
+void runTradeExchangeTask(void);
+void runReturnToFieldTask(void);
+s32 cmdJumpUnlessGlobal22One(struct ScriptThread *thread);
+s32 cmdJumpUnlessGlobal22Zero(struct ScriptThread *thread);
+s32 cmdSetBattleBackground(struct ScriptThread *thread);
+s32 cmdSetBattleFlags(struct ScriptThread *thread);
 
 #endif /* ENGINE_SCRIPT_CMD_BATTLE_H */

@@ -18,16 +18,16 @@
 
 /* Draws the Tamer screen's statistics: its numbers, level, friend count and
  * the labels beside them. */
-void func_ov006_0227b6f0(struct TamerScreen *screen) {
+void drawTamerStatistics(struct TamerScreen *screen) {
     struct TextWindow text;
     u16 *buffer;
 
     freeBgGraphics(&data_ov006_0229f458);
     freeBgGraphics(&data_ov006_0229f488);
-    func_02042aa8(&data_ov006_0229f458, 0x40, 1, 5);
-    func_0208577c(2, screen->unk4A);
+    loadMainBgGraphicsDefault(&data_ov006_0229f458, 0x40, 1, 5);
+    popMainVramToMark(2, screen->unk4A);
     screen->unk4A = allocMainVram(2, 1);
-    func_020a5848();
+    setTextFlag80();
 
     buffer = (u16 *) allocVramTransferData(0xE);
     formatNumber(screen->unk38 / 10, 3, buffer, 1);
@@ -41,9 +41,9 @@ void func_ov006_0227b6f0(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x180);
     text.unk20  = allocVramTransferData(0x18);
     text.flags  = 8;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 9999);
-    func_020a5d1c(0x18, 2, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 9999);
+    drawWindowImage(0x18, 2, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
@@ -61,9 +61,9 @@ void func_ov006_0227b6f0(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x180);
     text.unk20  = allocVramTransferData(0x18);
     text.flags  = 8;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 9999);
-    func_020a5d1c(0x18, 5, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 9999);
+    drawWindowImage(0x18, 5, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
@@ -80,9 +80,9 @@ void func_ov006_0227b6f0(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x180);
     text.unk20  = allocVramTransferData(0x18);
     text.flags  = 8;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 9999);
-    func_020a5d1c(0x18, 8, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 9999);
+    drawWindowImage(0x18, 8, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
@@ -98,9 +98,9 @@ void func_ov006_0227b6f0(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x100);
     text.unk20  = allocVramTransferData(0x10);
     text.flags  = 8;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 9999);
-    func_020a5d1c(0x1A, 0xB, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 9999);
+    drawWindowImage(0x1A, 0xB, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
@@ -118,9 +118,9 @@ void func_ov006_0227b6f0(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x100);
     text.unk20  = allocVramTransferData(0x10);
     text.flags  = 8;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 9999);
-    func_020a5d1c(0x1A, 0xE, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 9999);
+    drawWindowImage(0x1A, 0xE, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
@@ -137,23 +137,23 @@ void func_ov006_0227b6f0(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0xC0);
     text.unk20  = allocVramTransferData(0xC);
     text.flags  = 8;
-    func_020a6b10(&text);
-    func_020a5338(&text, buffer, 0, 9999);
-    func_020a5d1c(0x1B, 0x11, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, buffer, 0, 9999);
+    drawWindowImage(0x1B, 0x11, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Loads the backgrounds of /dat/bg/mtm_top again: entries 0x3E and 0x3F of
  * data_0213537c, for the main and the sub screen. */
-void func_ov006_0227b6a0(void) {
+void reloadTamerMainBackgrounds(void) {
     freeBgGraphics(&data_ov006_0229f458);
     freeBgGraphics(&data_ov006_0229f488);
-    func_02042aa8(&data_ov006_0229f458, 0x3E, 1, 2);
-    func_02042aa8(&data_ov006_0229f488, 0x3F, 2, 2);
+    loadMainBgGraphicsDefault(&data_ov006_0229f458, 0x3E, 1, 2);
+    loadMainBgGraphicsDefault(&data_ov006_0229f488, 0x3F, 2, 2);
 }
 
 /* Draws the play time, hours:minutes:seconds (text 0x4B), when it has changed
@@ -167,14 +167,14 @@ void drawPlayTime(struct TamerScreen *screen) {
     if (screen->playTimeChar == -1) {
         return;
     }
-    func_020a001c(&time[0], &time[1], &time[2]);
+    getPlayTimeParts(&time[0], &time[1], &time[2]);
     if (screen->hours == time[0] && screen->minutes == time[1] && screen->seconds == time[2]) {
         return;
     }
     screen->hours   = time[0];
     screen->minutes = time[1];
     screen->seconds = time[2];
-    func_020a5848();
+    setTextFlag80();
     buffer = (u16 *) allocVramTransferData(6);
     formatNumber(time[0], 2, buffer, 1);
     setTextArg(0, buffer);
@@ -184,8 +184,8 @@ void drawPlayTime(struct TamerScreen *screen) {
     buffer = (u16 *) allocVramTransferData(6);
     formatNumber(time[2], 2, buffer, 1);
     setTextArg(2, buffer);
-    format      = func_0209cd08(0x4B);
-    format      = func_0209e344(format);
+    format      = getMenuHelpText(0x4B);
+    format      = expandText(format);
     text.unk4   = 2;
     text.unkA   = screen->playTimeChar;
     text.width  = 8;
@@ -194,14 +194,14 @@ void drawPlayTime(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x200);
     text.unk20  = allocVramTransferData(0x20);
     text.flags  = 3;
-    func_020a6b10(&text);
-    func_020a5338(&text, format, 0, 9999);
-    func_020a5d1c(0x15, 0xE, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, format, 0, 9999);
+    drawWindowImage(0x15, 0xE, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Counts the friends of the Wi-Fi roster: the entries before the first that

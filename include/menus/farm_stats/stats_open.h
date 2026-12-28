@@ -14,12 +14,12 @@ struct Digimon;
 struct Shop;
 struct StatsScreen;
 
-void func_020cd800(struct Shop *shop);
-void func_020cd6b8(u16 dataIndex, struct Shop *shop);
-void func_020cd6ac(struct Shop *shop);
-void func_020cd508(struct StatsScreen *screen);
+void drawFarmGoodsShopList(struct Shop *shop);
+void drawFarmGoodsOwnedCount(u16 dataIndex, struct Shop *shop);
+void clearFarmGoodsOwnedCount(struct Shop *shop);
+void freeStatsScreenResources(struct StatsScreen *screen);
 void openStatsScreen(struct Digimon *digimon);
-void func_020cd0ec(void);
+void reopenStatsScreen(void);
 void endStatsScreen(void);
 u8 isStatsScreenClosed(void);
 

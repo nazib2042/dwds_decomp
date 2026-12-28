@@ -40,7 +40,7 @@ enum AbilityEffect {
     ABILITY_EFFECT_TIME
 };
 
-/* An ability of the table that func_020a1250 indexes by id, 177 of them, in
+/* An ability of the table that getAbilityData indexes by id, 177 of them, in
  * the order of abi_help.sdb's texts. */
 struct Ability {
     /* 0x0 */ u16 id;
@@ -61,9 +61,9 @@ s32 getDefenseBonus(s32 kind, s32 id, struct Digimon *digimon);
 s32 getAttackBonus(s32 kind, s32 id, struct Digimon *digimon);
 s32 getAbilityBonus(s32 effect, s32 amount, const s16 *abilities);
 s32 getStatusResistBonus(s32 kind, s32 id, s32 status);
-s32 func_02080008(s32 kind, s32 id, s32 status);
-s32 func_02080220(s32 kind, s32 id);
-s32 func_020802bc(s32 kind, s32 id);
+s32 getSkillElementResistBonus(s32 kind, s32 id, s32 status);
+s32 getCriticalRateBonus(s32 kind, s32 id);
+s32 getDodgeRateBonus(s32 kind, s32 id);
 s32 computeSpeedBonus(s32 kind, s32 id, struct Digimon *digimon);
 s32 computeSpiritBonus(s32 kind, s32 id, struct Digimon *digimon);
 s32 computeDefenseBonus(s32 kind, s32 id, struct Digimon *digimon);

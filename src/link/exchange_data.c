@@ -13,12 +13,12 @@
 
 /* The link exchange task's update: connects to the other DS, sends the save
  * and waits for the link session to end. */
-void func_0209c738(void) {
+void tickLocalExchangeTask(void) {
     struct ExchangeTask *task;
     s32 result;
 
     task   = (struct ExchangeTask *) getCurrentTask();
-    result = func_02071b5c();
+    result = getLinkSessionResultCode();
     if (task->wait != 0) {
         task->wait--;
         return;
@@ -31,24 +31,24 @@ void func_0209c738(void) {
             task->state = 0x1F4;
             break;
         case 0x1F4:
-            func_020722f0(2);
-            func_02071acc((s32) data_021da410, (s32) data_021da40c, 0x41AC);
+            startLinkSessionWithSavePrompt(2);
+            setLinkSessionExchangeBuffers((s32) data_021da410, (s32) data_021da40c, 0x41AC);
             task->state++;
             break;
         case 0x1F5:
             if (result == 3) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 task->wait  = 4;
                 task->state = 0x1FE;
                 return;
             }
             if (result == 2) {
-                func_02071b4c();
+                clearLinkSessionResultCode();
                 task->wait  = 4;
                 task->state = 0x208;
                 return;
             }
-            if (func_02071ba8() != 0) {
+            if (isMatchingLinkSessionReady() != 0) {
                 task->wait = 0x10;
                 task->state++;
             }
@@ -81,7 +81,7 @@ void func_0209c738(void) {
             }
             break;
         case 0x258:
-            func_0209c224();
+            startOtherFarmVisit();
             task->state++;
             break;
         case 0x259:
@@ -90,18 +90,18 @@ void func_0209c738(void) {
             }
             break;
         case 0x2710:
-            func_0209c38c();
+            finishExchangeTask();
             break;
     }
 }
 /* The exchange task's update: packs and sends the save, waits for the
  * matching to end, then visits the other farm. */
-void func_0209c438(void) {
+void tickWifiExchangeTask(void) {
     struct ExchangeTask *task;
     s32 result;
 
     task   = (struct ExchangeTask *) getCurrentTask();
-    result = func_02079364();
+    result = getWifiMatchingResult();
     if (task->wait != 0) {
         task->wait--;
         return;
@@ -119,18 +119,18 @@ void func_0209c438(void) {
             break;
         case 0x1F5:
             if (result == 3) {
-                func_02079354();
+                clearWifiMatchingResult();
                 task->wait  = 4;
                 task->state = 0x1FE;
                 return;
             }
             if (result == 2) {
-                func_02079354();
+                clearWifiMatchingResult();
                 task->wait  = 4;
                 task->state = 0x208;
                 return;
             }
-            if (func_020793c0() != 0) {
+            if (isWifiMatchingComplete() != 0) {
                 task->state++;
             }
             break;
@@ -159,7 +159,7 @@ void func_0209c438(void) {
             }
             break;
         case 0x258:
-            func_0209c224();
+            startOtherFarmVisit();
             task->state++;
             break;
         case 0x259:
@@ -168,13 +168,13 @@ void func_0209c438(void) {
             }
             break;
         case 0x2710:
-            func_0209c38c();
+            finishExchangeTask();
             break;
     }
 }
 
 /* Returns whether no exchange task runs. */
-u8 func_0209c418(void) {
+u8 isExchangeTaskIdle(void) {
     u8 done;
 
     if (data_021da414 == 0) {
@@ -186,7 +186,7 @@ u8 func_0209c418(void) {
 }
 
 /* Ends the exchange task and frees the other DS's data. */
-void func_0209c38c(void) {
+void finishExchangeTask(void) {
     struct ExchangeTask *task;
 
     task = findTask(data_021da414);
@@ -218,7 +218,7 @@ void packExchangeData(struct ExchangeData *data) {
 }
 
 /* Counts a farm visit, up to 99. */
-s16 func_0209c268(void) {
+s16 incrementFarmVisits(void) {
     data_021e0af8.visits++;
     if (data_021e0af8.visits > 99) {
         data_021e0af8.visits = 99;
@@ -226,13 +226,13 @@ s16 func_0209c268(void) {
     return data_021e0af8.visits;
 }
 
-/* Starts the visit of the other DS's farm (func_0209b11c) and counts it. */
-void func_0209c224(void) {
+/* Starts the visit of the other DS's farm (runFarmVisit) and counts it. */
+void startOtherFarmVisit(void) {
     struct FarmVisit *visit;
 
-    visit         = createTask(func_0209b11c, 0x113);
+    visit         = createTask(runFarmVisit, 0x113);
     visit->state  = 0;
     visit->wait   = 0;
     data_021da408 = getTaskId(visit);
-    func_0209c268();
+    incrementFarmVisits();
 }

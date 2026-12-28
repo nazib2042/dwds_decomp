@@ -32,30 +32,30 @@
 
 /* match depends on the void declarations of these two calls: they make the
  * compiler schedule the Tamer screen's window setup in the ROM's order. */
-void func_02042aa8(void *unk0, s32 unk1, s32 unk2, s32 unk3);
-void func_02085710();
+void loadMainBgGraphicsDefault(void *unk0, s32 unk1, s32 unk2, s32 unk3);
+void popSubVramToMark();
 
 void playSound(s16 sound);
 s16 allocMainVram();
 s16 allocSubVram();
-s32 func_0208577c();
+s32 popMainVramToMark();
 s32 setMainBgOffset();
 s32 setSubBgOffset();
-void func_02042a6c(void *unk0, s32 unk1, s32 unk2, s32 unk3);
+void loadSubBgGraphicsDefault(void *unk0, s32 unk1, s32 unk2, s32 unk3);
 s32 *allocVramTransferData(s32 size);
 
 /* Leaves the Tamer screen: removes its sprites and buttons, gives back what
  * openTamerScreen took from allocMainVram and allocSubVram, stops drawing
  * the play time and unloads font00 from both screens. */
-void func_ov006_0227cb7c(struct TamerScreen *screen) {
+void closeTamerScreen(struct TamerScreen *screen) {
     freeMainSprite(screen->unk28);
     freeMainSprite(screen->unk2C);
-    func_ov006_0227bebc(screen);
-    func_0208577c(2, screen->unk4A);
-    func_02085710(2, screen->unk4C);
+    removeTamerButtons(screen);
+    popMainVramToMark(2, screen->unk4A);
+    popSubVramToMark(2, screen->unk4C);
     screen->playTimeChar = -1;
-    func_020a98a8(2);
-    func_020a9844(2);
+    releaseMainGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(2);
 }
 
 /* Whether the Tamer screen has closed: its task clears TAMER_SCREEN
@@ -69,7 +69,7 @@ u8 isTamerScreenClosed(void) {
 void openTamerScreen(void) {
     struct TamerScreen *screen;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     data_ov006_0229f458.paletteFile = NULL;
     data_ov006_0229f458.charFile    = NULL;
     data_ov006_0229f458.screenFile  = NULL;
@@ -89,12 +89,12 @@ void openTamerScreen(void) {
     screen->state                   = 0;
     screen->buttons                 = -1;
     screen->choice                  = 0;
-    screen->unk38                   = _s32_div_f(func_020a101c() * 1000, func_020a000c());
-    screen->unk3C                   = func_020a02b0() * 1000 / 60;
-    screen->unk40                   = func_020a0570();
+    screen->unk38                   = _s32_div_f(countListedSpeciesFlags640() * 1000, countGuideSpecies());
+    screen->unk3C                   = countSetFlags1C9() * 1000 / 60;
+    screen->unk40                   = sumSpeciesSecondCounts();
     recordHighestLevel();
     screen->unk44       = getHighestLevel();
-    screen->unk46       = func_020a0428(0);
+    screen->unk46       = raiseSaveUnk4444(0);
     screen->friendCount = countRosterFriends();
     allocMainVram(2, 0x80);
     screen->unk4A        = allocMainVram(2, 1);
@@ -103,9 +103,9 @@ void openTamerScreen(void) {
     screen->minutes      = 0;
     screen->seconds      = 0;
     screen->playTimeChar = -1;
-    func_020a9c40(2, 0, 0xF);
-    func_020a9ae0(2, 1, 0xF);
-    func_ov006_0227c19c(screen);
+    loadMainFontEntry(2, 0, 0xF);
+    loadSubFontEntry(2, 1, 0xF);
+    setupTamerScreenGraphics(screen);
 }
 
 /* Runs the Tamer screen's task: its state machine. */
@@ -115,7 +115,7 @@ void tickTamerScreen(void) {
     screen = (struct TamerScreen *) getCurrentTask();
     switch (screen->state) {
         case 0:
-            func_ov006_0227befc(screen);
+            createTamerButtons(screen);
             screen->state++;
             break;
         case 1:
@@ -127,14 +127,14 @@ void tickTamerScreen(void) {
         case 0xA:
             break;
         case 0x2BC:
-            func_020a3454(9);
+            setupDisplayModeScreens(9);
             allocMainVram(2, 0x80);
             screen->unk4A = allocMainVram(2, 1);
             screen->unk4C = allocSubVram(2, 1);
-            func_020a9c40(2, 0, 0xF);
-            func_020a9ae0(2, 1, 0xF);
-            func_ov006_0227c19c(screen);
-            func_ov006_0227befc(screen);
+            loadMainFontEntry(2, 0, 0xF);
+            loadSubFontEntry(2, 1, 0xF);
+            setupTamerScreenGraphics(screen);
+            createTamerButtons(screen);
             screen->state++;
             break;
         case 0x2BD:
@@ -158,8 +158,8 @@ void tickTamerScreen(void) {
             }
             break;
         case 0xED9:
-            func_ov006_0227bebc(screen);
-            func_ov006_0227b6f0(screen);
+            removeTamerButtons(screen);
+            drawTamerStatistics(screen);
             createBackButton((s16 *) &screen->state, 0xEDB, 0x10, 0xA8, 0x30, 0x10, 2);
             screen->state++;
             break;
@@ -167,30 +167,30 @@ void tickTamerScreen(void) {
             break;
         case 0xEDB:
             playSound(3);
-            func_ov006_0227befc(screen);
-            func_ov006_0227b6a0();
+            createTamerButtons(screen);
+            reloadTamerMainBackgrounds();
             createBackButton((s16 *) &screen->state, 0x384, 0x10, 0xA8, 0x30, 0x10, 2);
             screen->state = 0xA;
             break;
         case 0x12C1:
-            func_ov006_0227cb7c(screen);
+            closeTamerScreen(screen);
             freeTamerScreenBgs(screen);
-            func_ov006_0227c088();
+            clearTamerScreenBuffers();
             screen->state++;
             break;
         case 0x12C2:
             screen->state++;
-            func_0209928c();
+            openEggGallery();
             break;
         case 0x12C3:
-            if (func_02098e7c() == 0) {
+            if (isEggGalleryOpen() == 0) {
                 screen->state = 0x2BC;
             }
             break;
         case 0xAF1:
-            func_ov006_0227cb7c(screen);
+            closeTamerScreen(screen);
             freeTamerScreenBgs(screen);
-            func_ov006_0227c088();
+            clearTamerScreenBuffers();
             screen->state++;
             break;
         case 0xAF2:
@@ -207,9 +207,9 @@ void tickTamerScreen(void) {
             screen->state++;
             break;
         case 0x385:
-            func_ov006_0227cb7c(screen);
+            closeTamerScreen(screen);
             freeTamerScreenBgs(screen);
-            func_ov006_0227c088();
+            clearTamerScreenBuffers();
             screen->state++;
             break;
         case 0x386:
@@ -222,21 +222,21 @@ void tickTamerScreen(void) {
 }
 
 /* Sets up the Tamer screen's backgrounds, palette effects and windows. */
-void func_ov006_0227c19c(struct TamerScreen *screen) {
+void setupTamerScreenGraphics(struct TamerScreen *screen) {
     struct TextWindow text;
     u16 *buffer;
     void *format;
 
-    func_02042a6c(&data_ov006_0229f428, 0xF, 0, 0);
-    func_02042aa8(&data_ov006_0229f4a0, 0xF, 0, 0);
-    screen->subPaletteEffect  = func_02083e78(2, 0xE, 6, 1, 10000);
-    screen->mainPaletteEffect = func_02083ea8(2, 0xE, 6, 1, 10000);
-    func_02042a6c(&data_ov006_0229f440, 0x3C, 1, 2);
-    func_02042aa8(&data_ov006_0229f458, 0x3E, 1, 2);
-    func_02042aa8(&data_ov006_0229f488, 0x3F, 2, 2);
-    func_02085710(2, screen->unk4C);
+    loadSubBgGraphicsDefault(&data_ov006_0229f428, 0xF, 0, 0);
+    loadMainBgGraphicsDefault(&data_ov006_0229f4a0, 0xF, 0, 0);
+    screen->subPaletteEffect  = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
+    screen->mainPaletteEffect = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
+    loadSubBgGraphicsDefault(&data_ov006_0229f440, 0x3C, 1, 2);
+    loadMainBgGraphicsDefault(&data_ov006_0229f458, 0x3E, 1, 2);
+    loadMainBgGraphicsDefault(&data_ov006_0229f488, 0x3F, 2, 2);
+    popSubVramToMark(2, screen->unk4C);
     screen->unk4C = allocSubVram(2, 1);
-    func_020a5848();
+    setTextFlag80();
 
     text.unk4   = 2;
     text.unkA   = allocSubVram(2, 0xA);
@@ -246,21 +246,21 @@ void func_ov006_0227c19c(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x140);
     text.unk20  = allocVramTransferData(0x14);
     text.flags  = 1;
-    func_020a6b10(&text);
-    func_020a5338(&text, &PLAYER_NAME, 0, 0x270F);
-    func_020a5d1c(0x17, 7, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, &PLAYER_NAME, 0, 0x270F);
+    drawWindowImage(0x17, 7, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
     }
 
     setTextArg(0, getTamerRankName(SAVE->unk3E34));
-    setTextArg(1, func_0209fc30(data_021e0bf8.eventScript));
+    setTextArg(1, getAreaNameById(data_021e0bf8.eventScript));
     buffer = (u16 *) allocVramTransferData(0xE);
     formatNumber(SAVE->unk3E38, 6, buffer, 0);
     setTextArg(2, buffer);
-    format = func_0209cd08(0x4A);
-    format = func_0209e344(format);
+    format = getMenuHelpText(0x4A);
+    format = expandText(format);
 
     text.unk4   = 2;
     text.unkA   = allocSubVram(2, 0x130);
@@ -270,14 +270,14 @@ void func_ov006_0227c19c(struct TamerScreen *screen) {
     text.unk1C  = allocVramTransferData(0x1300);
     text.unk20  = allocVramTransferData(0x130);
     text.flags  = 1;
-    func_020a6b10(&text);
-    func_020a5338(&text, format, 0, 0x270F);
-    func_020a5d1c(0xA, 0xA, &text);
+    initTextCanvas(&text);
+    printTextToCanvas(&text, format, 0, 0x270F);
+    drawWindowImage(0xA, 0xA, &text);
     if (text.width != 0 && text.height != 0) {
         freeWindowImage(&text);
         CLEAR(&text, sizeof(text));
     }
-    func_020a5830();
+    clearTextFlag80();
     screen->playTimeChar = allocSubVram(2, 0x10);
     setMainBgOffset(0, 0, 0);
     setMainBgOffset(1, 0, 0);
@@ -302,8 +302,8 @@ void freeTamerScreenBgs(struct TamerScreen *screen) {
 }
 
 /* Clears the VRAM of both screens' backgrounds and sprites, their OAM and
- * their blending: the same as func_ov006_0227fd6c. */
-void func_ov006_0227c088(void) {
+ * their blending: the same as clearItemMenuScreenBuffers. */
+void clearTamerScreenBuffers(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -323,10 +323,10 @@ void func_ov006_0227c088(void) {
 }
 
 /* Makes the Tamer screen's three buttons and their sprites. */
-void func_ov006_0227befc(struct TamerScreen *screen) {
+void createTamerButtons(struct TamerScreen *screen) {
     s32 i;
 
-    screen->buttons = createButtonGroup(0x20, screen->choice, func_ov006_0227bd1c);
+    screen->buttons = createButtonGroup(0x20, screen->choice, handleTamerButtonChoice);
     for (i = 0; i < 3; i++) {
         addRectButton(data_ov006_0229ef60[i * 4], data_ov006_0229ef60[i * 4 + 1], data_ov006_0229ef60[i * 4 + 2],
                       data_ov006_0229ef60[i * 4 + 3], 0, screen->buttons);
@@ -351,7 +351,7 @@ void func_ov006_0227befc(struct TamerScreen *screen) {
 }
 
 /* Removes the three buttons and their sprites. */
-void func_ov006_0227bebc(struct TamerScreen *screen) {
+void removeTamerButtons(struct TamerScreen *screen) {
     if (screen->buttons != -1) {
         closeButtonGroup(screen->buttons);
         screen->buttons = -1;
@@ -364,7 +364,7 @@ void func_ov006_0227bebc(struct TamerScreen *screen) {
 /* The callback of the Tamer screen's three buttons: a touch moves the
  * cursor, A or a tap leaves for state 0x708, and the sprites' animations
  * follow the choice. */
-void func_ov006_0227bd1c(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleTamerButtonChoice(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 changed;
     struct TamerScreen *screen;
     s32 taskId;

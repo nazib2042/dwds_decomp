@@ -13,7 +13,7 @@
 #include "title/title_menu.h"
 
 /* The short name of each species, 426 entries. */
-void **func_0204bef8(void) {
+void **collectSpeciesShortNames(void) {
     void **names;
     s32 i;
 
@@ -26,7 +26,7 @@ void **func_0204bef8(void) {
 
 /* Maps each species with a short name to its place among them, 426 entries;
  * the entries of species without a name are left unset. */
-s16 *func_0204be5c(void **names) {
+s16 *buildSpeciesNamePlaces(void **names) {
     s16 *places;
     s32 i;
     s32 count;
@@ -288,13 +288,13 @@ s32 isFieldMenuOpen(void) {
 }
 
 /* Opens the field menu: loads ov006 (loadOverlay(5)), sets display mode 9
- * (func_020a3454) and starts its task. */
+ * (setupDisplayModeScreens) and starts its task. */
 void startFieldMenuTask(void) {
     struct FieldMenuTask *task;
     void *work;
 
     loadOverlay(5);
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     task             = createTask(tickFieldMenu, FIELD_MENU_TASK_PRIORITY);
     task->task.onEnd = NULL;
     FIELD_MENU_TASK  = task;
@@ -307,9 +307,9 @@ void startFieldMenuTask(void) {
     task->state = 0;
     task->unk26 = 0;
     task->unk28 = 0xFF;
-    func_020aa308(2, 1);
-    func_020aa340(2, 1);
-    func_02049f18(0, 2);
+    setSubWindowBackgrounds(2, 1);
+    setMainWindowBackgrounds(2, 1);
+    loadFieldMenuWindowGfx(0, 2);
     loadFieldMenuBgs(task);
     initFieldMenuText(task);
     startMenuDisplaysTask();
@@ -320,14 +320,14 @@ void startFieldMenuTask(void) {
 void reopenFieldMenu(void) {
     struct FieldMenuTask *task;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     task        = FIELD_MENU_TASK;
     task->state = 0;
     task->unk26 = 0;
     task->unk28 = 0xFF;
-    func_020aa308(2, 1);
-    func_020aa340(2, 1);
-    func_02049f18(0, 2);
+    setSubWindowBackgrounds(2, 1);
+    setMainWindowBackgrounds(2, 1);
+    loadFieldMenuWindowGfx(0, 2);
     loadFieldMenuBgs(task);
     initFieldMenuText(task);
 }

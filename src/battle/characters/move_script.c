@@ -51,7 +51,7 @@ void runMoveScript(s32 id) {
     initMoveScripts();
     OS_SPrintf(name, data_ov001_02208cc0, id / 100);
     joinPath(path, data_ov001_02208cc4, name);
-    file                = func_0204414c(path);
+    file                = loadWholeFileAtHeapEnd(path);
     script              = (s16 *) (file + ((s32 *) file)[id % 100]);
     data_ov001_0222b218 = script;
     MOVE_SCRIPT_FILE    = file;

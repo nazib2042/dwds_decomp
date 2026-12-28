@@ -19,10 +19,10 @@
  * differently. */
 
 /* Sets up both screens' displays and backgrounds for the mode. */
-void func_020a3454(s32 mode) {
+void setupDisplayModeScreens(s32 mode) {
     switch (mode) {
         case 0:
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             closeAllWindows();
             initMainVramStacks(1, 1, 1, 1, 1);
             initSubVramStacks(1, 1, 1, 1, 1);
@@ -132,7 +132,7 @@ void func_020a3454(s32 mode) {
             break;
         case 5:
         case 11:
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             closeAllWindows();
             GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
             initMainVramStacks(1, 1, 1, 1, 1);
@@ -167,7 +167,7 @@ void func_020a3454(s32 mode) {
         case 6:
             break;
         case 7:
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             closeAllWindows();
             initMainVramStacks(1, 1, 1, 1, 1);
             initSubVramStacks(1, 0, 1, 1, 1);
@@ -200,7 +200,7 @@ void func_020a3454(s32 mode) {
             REG_BG0CNT    = (REG_BG0CNT & 0x43) | 0x4610;
             break;
         case 8:
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             closeAllWindows();
             initMainVramStacks(1, 0, 1, 1, 1);
             initSubVramStacks(1, 0, 1, 1, 1);
@@ -233,7 +233,7 @@ void func_020a3454(s32 mode) {
             REG_BG2CNT    = (REG_BG2CNT & 0x43) | 0x4610;
             break;
         case 9:
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             closeAllWindows();
             initMainVramStacks(1, 0, 1, 1, 1);
             initSubVramStacks(1, 0, 1, 1, 1);
@@ -266,7 +266,7 @@ void func_020a3454(s32 mode) {
             REG_BG3CNT    = (REG_BG3CNT & 0x43) | 0x4614;
             break;
         case 10:
-            func_020a95c0();
+            freeAllGfxSlotBuffers();
             closeAllWindows();
             initMainVramStacks(1, 0, 1, 1, 1);
             initSubVramStacks(1, 0, 1, 1, 1);
@@ -322,7 +322,7 @@ void func_020a3454(s32 mode) {
 }
 
 /* Counts the Digimon kept. */
-s32 func_020a3418(void) {
+s32 countKeptDigimon(void) {
     s32 i;
     s32 count = 0;
     struct Digimon *digimon;
@@ -345,7 +345,7 @@ s32 getDigimonPlace(s32 id) {
     if (getDigimon(id) == NULL) {
         return PLACE_NONE;
     }
-    slot  = func_020a2d60(id);
+    slot  = getDigimonPartySlot(id);
     group = getDigimonFarmId(id);
     if (slot != -1) {
         return PLACE_PARTY;
@@ -358,14 +358,14 @@ s32 getDigimonPlace(s32 id) {
 
 /* Returns where a Digimon sorts: its party slot, 100 plus the place of its
  * group, 200 elsewhere, or 9999 when there is no such Digimon. */
-s32 func_020a3360(s32 id) {
+s32 getDigimonSortPlace(s32 id) {
     s32 order;
     s32 place;
 
     if (getDigimon(id) == NULL) {
         return ORDER_NONE;
     }
-    order = func_020a2d60(id);
+    order = getDigimonPartySlot(id);
     place = getDigimonFarmPlace(id);
     if (order == -1) {
         if (place != -1) {
@@ -378,7 +378,7 @@ s32 func_020a3360(s32 id) {
 }
 
 /* Counts the Digimon kept that are of a species. */
-s32 func_020a331c(s32 species) {
+s32 countDigimonOfSpecies(s32 species) {
     s32 i;
     s32 count = 0;
     struct Digimon *digimon;
@@ -393,7 +393,7 @@ s32 func_020a331c(s32 species) {
 }
 
 /* Counts the Digimon kept with a value of unk1D. */
-s32 func_020a32d8(s32 value) {
+s32 countDigimonWithUnk1D(s32 value) {
     s32 i;
     s32 count = 0;
     struct Digimon *digimon;
@@ -408,7 +408,7 @@ s32 func_020a32d8(s32 value) {
 }
 
 /* Counts the Digimon kept with a value of unk1A. */
-s32 func_020a3294(s32 value) {
+s32 countDigimonWithUnk1A(s32 value) {
     s32 i;
     s32 count = 0;
     struct Digimon *digimon;
@@ -446,13 +446,13 @@ s32 countDigimonAtStage(u8 stage) {
 }
 
 /* Returns the key of a species (data_02111bf8): the forms of a species share
- * it, and func_020a31e8 finds the first species with a key. */
-s32 func_020a3224(s32 species) {
+ * it, and findSpeciesByKey finds the first species with a key. */
+s32 getSpeciesKey(s32 species) {
     return data_02111bfc[species][0];
 }
 
-/* Returns the first species with a key of func_020a3224, or -1. */
-s32 func_020a31e8(s32 key) {
+/* Returns the first species with a key of getSpeciesKey, or -1. */
+s32 findSpeciesByKey(s32 key) {
     s32 i;
 
     for (i = 0; i < SPECIES_COUNT; i++) {
@@ -464,17 +464,17 @@ s32 func_020a31e8(s32 key) {
 }
 
 /* Returns the number of a species in data_02111bf8, 0 for a second form. */
-s32 func_020a31d8(s32 species) {
+s32 getSpeciesFormNumber(s32 species) {
     return data_02111c00[species][0];
 }
 
 /* Returns data_02111bf8's unkC of a species. */
-s32 func_020a31c4(s32 species) {
+s32 getSpeciesUnkC(s32 species) {
     return data_02111c04[species * 8];
 }
 
 /* Returns data_02111bf8's unkE of a species. */
-u16 func_020a31b0(s32 species) {
+u16 getSpeciesUnkE(s32 species) {
     return data_02111c06[species * 8];
 }
 
@@ -503,7 +503,7 @@ s32 getSpeciesStage(s32 species) {
 
 /* Returns the stage Armor counts as, or the stage itself; 3 for Armor, 4 for
  * Mega. */
-s32 func_020a30d4(s32 stage) {
+s32 getSpeciesEffectiveStage(s32 stage) {
     switch (stage) {
         case STAGE_IN_TRAINING:
             return 0;
@@ -523,7 +523,7 @@ s32 func_020a30d4(s32 stage) {
 }
 
 /* Returns byte 3 of a species' record, or -1 for an id out of range. */
-s32 func_020a3098(s32 species) {
+s32 getSpeciesRecordByte3(s32 species) {
     struct SpeciesData *record;
 
     if (species < 0 || species >= 426) {

@@ -25,12 +25,12 @@ struct Resource {
 #define RESOURCE_FREE -1
 #define RESOURCE_END 0
 
-/* A caption's task, run by func_0204551c. */
+/* A caption's task, run by tickCaption. */
 struct CaptionTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ u16 state;
     u8 unk1E[2];
-    /* 0x20 */ s32 text; /* func_0209d954 frees it */
+    /* 0x20 */ s32 text; /* freeMainSpriteText frees it */
     /* 0x24 */ s16 y;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ s16 unk28;
@@ -42,11 +42,11 @@ struct CaptionTask {
     /* 0x36 */ s16 timer;
 };
 
-void func_02045084(void);
-void func_0204514c(void);
-s32 func_02045304(struct Resource *resource);
-void func_0204551c(void);
-s32 func_02045808(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11);
+void setupOam(void);
+void setupOamTasks(void);
+s32 tickCaptionResources(struct Resource *resource);
+void tickCaption(void);
+s32 startCaption(void *text, s16 x, s16 y, s16 unkC, s16 unk10, u8 unk11);
 void freeResource(struct Resource *resource);
 s32 findCaption(s32 id);
 u8 isCaptionClosed(s32 id);

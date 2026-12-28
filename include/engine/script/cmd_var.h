@@ -6,7 +6,7 @@
 #include "engine/data.h"
 #include "types.h"
 
-/* The task of command 0x169, run by func_020903f4. */
+/* The task of command 0x169, run by runSubScreenSaveTask. */
 struct Task020903f4 {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
@@ -18,11 +18,11 @@ struct Task020903f4 {
 };
 
 s32 cmdSetGlobal(struct ScriptThread *thread);
-void func_020903f4(void);
-s32 func_02090760(struct ScriptThread *thread);
-s32 func_020902d0(struct ScriptThread *thread);
-s32 func_0209036c(struct ScriptThread *thread);
-s32 func_020903b8(struct ScriptThread *thread);
+void runSubScreenSaveTask(void);
+s32 cmdSaveGame(struct ScriptThread *thread);
+s32 cmdJumpUnlessItemState(struct ScriptThread *thread);
+s32 cmdJumpUnlessCanAddItem(struct ScriptThread *thread);
+s32 cmdRemoveItemAndSetName(struct ScriptThread *thread);
 s32 cmdWaitForGlobal(struct ScriptThread *thread);
 s32 cmdCopyGlobalToVar(struct ScriptThread *thread);
 s32 cmdSubtractFromGlobal(struct ScriptThread *thread);

@@ -23,11 +23,11 @@ extern s8 data_021e5c98;
 extern s32 data_021e5cc0;
 
 void setReceiveBuffer(void *dest, u32 size);
-BOOL func_020b296c(void);
-BOOL func_020b2990(void);
+BOOL consumeReceivedData(void);
+BOOL takeSendCompleteFlag(void);
 void copyReceivedData(void *data, u32 size);
-void func_020b29f0(void);
-void func_020b2a04(char *dest, const u16 *src, u16 length);
+void raiseSendCompleteFlag(void);
+void convertUnicodeStringToSjis(char *dest, const u16 *src, u16 length);
 void heapFreeBlock(void *block);
 void tickFarmTask(void);
 void freeSubSpriteHandle(u16 *handle);

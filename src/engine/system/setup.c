@@ -352,7 +352,7 @@ s8 allocSubOamRotation(struct CellTransform *transform) {
 }
 
 /* Loads ov001 and opens the converter. */
-void func_02044654(void) {
+void loadBattleCharsAndOpenDigiconvert(void) {
     loadOverlay(3);
     openDigiconvert();
 }
@@ -393,9 +393,9 @@ void initSystems(void) {
         }
     } while (i < SPECIES_COUNT);
     data_021da774 = count;
-    func_02042f44();
-    func_02043c40();
-    func_0204514c();
+    emptyBgHook();
+    startGfxFilesTask();
+    setupOamTasks();
     initBgAffine();
     initSprites();
     resetExchangeGlobals();
@@ -405,7 +405,7 @@ void initSystems(void) {
     flags    = (u8 *) SYSTEM_FLAGS;
     flags[0] = 0;
     flags[1] = 0;
-    func_020c8b6c();
+    clearActors();
     initScrollBars();
     initTextLists();
     resetSaveWriter();
@@ -423,7 +423,7 @@ void loadBgPalette(s32 bg, struct NNSG2dPaletteData *palette) {
 
 /* Copies a background screen's data (gfx->screen) to the screen set up by
  * data_0210ad60[index], at offset. */
-void func_0204448c(s32 index, struct BgGraphics *gfx, s32 offset, u16 size) {
+void copyBgScreenData(s32 index, struct BgGraphics *gfx, s32 offset, u16 size) {
     struct VramCopy copy = {0};
     s32 dest;
 

@@ -29,7 +29,7 @@
 /* match depends on the induction updates' order and on incrementing row in
  * the exit path: they give the original's row and stack slots; entry is
  * declared last to take the original's register. */
-void func_020cd800(struct Shop *shop) {
+void drawFarmGoodsShopList(struct Shop *shop) {
     u16 text[20];
     s32 row;
     s32 disabled;
@@ -66,7 +66,7 @@ void func_020cd800(struct Shop *shop) {
             text[0] = 0xFFE6;
             len++;
         }
-        func_0209d2d0((u16 *) func_0209d378((s16) entry->id), &text[len]);
+        copyText((u16 *) getFarmGoodsName((s16) entry->id), &text[len]);
         while (text[len] != TEXT_END) {
             len++;
         }
@@ -75,7 +75,7 @@ void func_020cd800(struct Shop *shop) {
             len++;
             text[len] = TEXT_END;
         }
-        func_020a6808(shop->window, 3, (s16) y, 10, 2, text, (u16) tiles, 0xB, (u8) (row + 0xA), 2, 0);
+        drawWindowTextBg3(shop->window, 3, (s16) y, 10, 2, text, (u16) tiles, 0xB, (u8) (row + 0xA), 2, 0);
         len = 0;
         if (disabled == 0) {
             text[len++] = TEXT_UNKE9;
@@ -101,7 +101,7 @@ void func_020cd800(struct Shop *shop) {
             text[len++] = 0xFFE6;
         }
         text[len] = TEXT_END;
-        func_020a6808(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (row + 0xA), 2, 2);
+        drawWindowTextBg3(shop->window, 0xD, (s16) y, 7, 2, text, (u16) tiles2, 0xB, (u8) (row + 0xA), 2, 2);
         handle = row + 0x85;
         showSlotSprite(handle);
         owned = 0;
@@ -137,16 +137,16 @@ void func_020cd800(struct Shop *shop) {
     }
     text[0] = TEXT_END;
     for (; row < 6; row++) {
-        func_020a6808(shop->window, 3, (s16) (row * 2 + 1), 10, 2, text, (u16) (row * 0x14), 0xB, (u8) (row + 0xA), 2, 0);
-        func_020a6808(shop->window, 0xD, (s16) (row * 2 + 1), 7, 2, text, (u16) (row * 0xE + 0x78), 0xB, (u8) (row + 0xA), 2,
-                      2);
+        drawWindowTextBg3(shop->window, 3, (s16) (row * 2 + 1), 10, 2, text, (u16) (row * 0x14), 0xB, (u8) (row + 0xA), 2, 0);
+        drawWindowTextBg3(shop->window, 0xD, (s16) (row * 2 + 1), 7, 2, text, (u16) (row * 0xE + 0x78), 0xB, (u8) (row + 0xA),
+                          2, 2);
         hideSlotSprite(row + 0x85);
     }
 }
 
 /* Writes label 0x1B and how many of the farm goods the player owns in the
  * shop's window. */
-void func_020cd6b8(u16 dataIndex, struct Shop *shop) {
+void drawFarmGoodsOwnedCount(u16 dataIndex, struct Shop *shop) {
     u16 text[16];
     s32 count;
     s32 i;
@@ -162,25 +162,25 @@ void func_020cd6b8(u16 dataIndex, struct Shop *shop) {
             count++;
         }
     }
-    func_020a68cc(shop->window, 6, 0x11, 6, 2, func_0209ec68(0x1B), 0x11C, 0xB, 3, 2, 0);
+    drawWindowTextBg2(shop->window, 6, 0x11, 6, 2, getSystemText(0x1B), 0x11C, 0xB, 3, 2, 0);
     text[0] = TEXT_UNKE9;
     text[1] = 0x81;
     formatNumber(count, 2, &text[2], 0);
     text[4] = TEXT_UNKE9;
     text[5] = TEXT_END;
-    func_020a68cc(shop->window, 0x10, 0x11, 3, 2, text, 0x128, 0xB, 3, 2, 2);
+    drawWindowTextBg2(shop->window, 0x10, 0x11, 3, 2, text, 0x128, 0xB, 3, 2, 2);
 }
 
-/* Clears what func_020d0f30 wrote. */
-void func_020cd6ac(struct Shop *shop) {
-    func_020d0ef8(shop);
+/* Clears what drawItemStockCount wrote. */
+void clearFarmGoodsOwnedCount(struct Shop *shop) {
+    clearItemStockCount(shop);
 }
 
 /* Clears the View Stats screen: its two window images, displays, sprites,
  * backgrounds, windows and text bank. */
-void func_020cd508(struct StatsScreen *screen) {
-    func_020cb494();
-    func_020cb3dc();
+void freeStatsScreenResources(struct StatsScreen *screen) {
+    hideStatsDigimonDetail();
+    closeStatsStatusWindow2();
     if (((struct WindowImage *) screen->buffer)->width != 0 && ((struct WindowImage *) screen->buffer)->height != 0) {
         freeWindowImage(screen->buffer);
         memset(screen->buffer, 0, sizeof(struct WindowImage));
@@ -189,15 +189,15 @@ void func_020cd508(struct StatsScreen *screen) {
         freeWindowImage(&((struct WindowImage *) screen->buffer)[1]);
         memset(&((struct WindowImage *) screen->buffer)[1], 0, sizeof(struct WindowImage));
     }
-    func_020cb61c();
-    func_020cad4c(screen);
+    freeStatsScreenFonts();
+    closeSectionMenu(screen);
     freeMainSprites();
     freeSubSprites();
     removeAllMainBattleChrs();
     removeAllSubBattleChrs();
     endBattleChrs();
     freeStatsScreenBgs(screen);
-    func_020cb6fc();
+    clearStatsScreens();
     /* match depends on the ten window checks being written out separately in
      * this order: a loop gives different code. */
     if (screen->windows[0] != 0xFF) {
@@ -250,9 +250,9 @@ void func_020cd508(struct StatsScreen *screen) {
 void openStatsScreen(struct Digimon *digimon) {
     struct StatsScreen *screen;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     initSubBattleChrs(0x100);
-    screen               = createTask(func_020cbde8, 0x11A);
+    screen               = createTask(runStatsScreen, 0x11A);
     STATS_SCREEN_TASK_ID = getTaskId(screen);
     STATS_SCREEN         = screen;
     screen->task.onEnd   = endStatsScreen;
@@ -274,10 +274,10 @@ void openStatsScreen(struct Digimon *digimon) {
     screen->buttons    = -1;
     screen->unk4C      = 0;
     loadStatsScreenBgs();
-    func_020cb7ac(screen);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
-    func_020cb66c();
+    uploadStatsScreenBackgrounds(screen);
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
+    loadStatsScreenFonts();
     startMenuDisplaysTask();
     loadMainWindowFrameInSlot(1, 2);
     loadSubWindowFrameInSlot(0, 2);
@@ -285,22 +285,22 @@ void openStatsScreen(struct Digimon *digimon) {
     screen->unk24      = createSubSprite(0x3A9, 0, 0, 0xF, 0);
     screen->unk20      = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
     screen->unk28      = createMainSprite(0x222, 0xA4, 0xB0, 0xF, 0);
-    /* match depends on the argument 0 to func_02058a24: its prototype takes none. */
+    /* match depends on the argument 0 to getStatusWindowTileCount: its prototype takes none. */
     screen->unk58 = allocSubVram(2, 0x50);
     screen->unk5A = allocMainVram(2, 0x30);
-    screen->unk5C = allocSubVram(2, ((s32(*)(s32)) func_02058a24)(0));
-    screen->unk5E = allocSubVram(2, ((s32(*)(s32)) func_02058a24)(0));
-    screen->unk60 = allocMainVram(2, ((s32(*)(s32)) func_02058a24)(0));
+    screen->unk5C = allocSubVram(2, ((s32(*)(s32)) getStatusWindowTileCount)(0));
+    screen->unk5E = allocSubVram(2, ((s32(*)(s32)) getStatusWindowTileCount)(0));
+    screen->unk60 = allocMainVram(2, ((s32(*)(s32)) getStatusWindowTileCount)(0));
     screen->unk62 = allocMainVram(2, 0xAF);
     screen->unk64 = allocMainVram(2, 0x12);
 }
 
 /* Sets the View Stats screen up again after another screen: its fields,
  * backgrounds, windows, sprites and VRAM. */
-void func_020cd0ec(void) {
+void reopenStatsScreen(void) {
     struct StatsScreen *screen;
 
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     initSubBattleChrs(0x100);
     screen             = findTask(STATS_SCREEN_TASK_ID);
     screen->state      = 0;
@@ -318,22 +318,22 @@ void func_020cd0ec(void) {
     screen->buttons    = -1;
     screen->unk4C      = 0;
     loadStatsScreenBgs();
-    func_020cb7ac(screen);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
-    func_020cb66c();
+    uploadStatsScreenBackgrounds(screen);
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
+    loadStatsScreenFonts();
     loadMainWindowFrameInSlot(1, 2);
     loadSubWindowFrameInSlot(0, 2);
     screen->windows[0] = createMenuWindow(0xA, 1, 0, 0);
     screen->unk24      = createSubSprite(0x3A9, 0, 0, 0xF, 0);
     screen->unk20      = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
     screen->unk28      = createMainSprite(0x222, 0xA4, 0xB0, 0xF, 0);
-    /* match depends on the argument 0 to func_02058a24: its prototype takes none. */
+    /* match depends on the argument 0 to getStatusWindowTileCount: its prototype takes none. */
     screen->unk58 = allocSubVram(2, 0x50);
     screen->unk5A = allocMainVram(2, 0x30);
-    screen->unk5C = allocSubVram(2, ((s32(*)(s32)) func_02058a24)(0));
-    screen->unk5E = allocSubVram(2, ((s32(*)(s32)) func_02058a24)(0));
-    screen->unk60 = allocMainVram(2, ((s32(*)(s32)) func_02058a24)(0));
+    screen->unk5C = allocSubVram(2, ((s32(*)(s32)) getStatusWindowTileCount)(0));
+    screen->unk5E = allocSubVram(2, ((s32(*)(s32)) getStatusWindowTileCount)(0));
+    screen->unk60 = allocMainVram(2, ((s32(*)(s32)) getStatusWindowTileCount)(0));
     screen->unk62 = allocMainVram(2, 0xAF);
     screen->unk64 = allocMainVram(2, 0x12);
 }

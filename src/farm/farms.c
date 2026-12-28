@@ -78,7 +78,7 @@ s32 deleteFarm(s8 slot) {
     }
     for (i = 0; i < FARM_SLOT_COUNT; i++) {
         if (farm->goods[i] != 0) {
-            func_ov005_02286010(farm->goods[i]);
+            removeFarmGoodsFromFarm(farm->goods[i]);
         }
     }
     FARM_ORDER[place] = -1;
@@ -315,7 +315,7 @@ s32 addFarmDigimon(s32 slot, s32 id) {
     }
     /* getFarmId is defined with an s32 index, but the binary narrows the
      * slot to s8 as if its parameter were one. */
-    capacity = func_020b4c80(getFarmId((s8) slot));
+    capacity = getFarmDigimonCapacity(getFarmId((s8) slot));
     for (i = 0; i < capacity; i++) {
         if (farm->digimon[i] == 0) {
             break;
@@ -330,19 +330,19 @@ s32 addFarmDigimon(s32 slot, s32 id) {
     where = getDigimonPlace(id);
     if (where != 0) {
         if (where == 1) {
-            func_020a2e18(id);
+            removeDigimonFromPartyWithReserve(id);
         }
     } else {
         removeFarmDigimon(id);
     }
     farm->digimon[i] = id;
-    if (func_020b4ab8(farm->id, id, 0x20) != 0) {
+    if (setFlagsOnOtherFarmDigimon(farm->id, id, 0x20) != 0) {
         farm->unk64 = id;
     }
     digimon->flags &= 0x400;
     setDigimonFlags(id, 2);
-    func_020a09c0(id, 0);
-    func_020a0908(id, 0);
+    addDigimonUnk72(id, 0);
+    addDigimonUnk70(id, 0);
     return 1;
 }
 
@@ -381,7 +381,7 @@ s32 removeFarmDigimon(s32 id) {
         farm->digimon[i]     = next;
     }
     if (id == farm->unk64) {
-        func_020b4a58(farm->id, 0x20);
+        clearFarmDigimonFlags(farm->id, 0x20);
         farm->unk64 = 0;
     }
     return removed;
@@ -439,7 +439,7 @@ s32 deleteFarmGoods(s32 id) {
     s32 i;
     struct FarmGoods next;
 
-    func_ov005_02286010(id);
+    removeFarmGoodsFromFarm(id);
     for (i = 0; i < FARM_GOODS_COUNT; i++) {
         if (id == SAVE->playerGoods[i].id) {
             break;
@@ -575,7 +575,7 @@ s16 getFarmGoodsDataById(u32 id) {
 
 /* An effect of the goods with an id. */
 struct FarmEffect *getFarmGoodsEffect(u32 id, s32 index) {
-    return &func_ov005_02293c14(id)->effects[index];
+    return &getFarmGoodsDataForId(id)->effects[index];
 }
 
 /* The id of the goods at an index of the goods of the farm in a slot. */
@@ -616,7 +616,7 @@ s32 countFarmGoodsIcons(struct Farm *farm) {
         if (farm->goods[i] == 0) {
             continue;
         }
-        data = func_ov005_02293c14(farm->goods[i]);
+        data = getFarmGoodsDataForId(farm->goods[i]);
         if (data->icon == 0x1C1) {
             continue;
         }
@@ -640,8 +640,8 @@ struct FarmGoodsData *getFarmGoodsData(u16 dataIndex) {
 
 /* The entry of FARM_GOODS_DATA of the goods with an id, the one of the
  * stage before if they have just grown. Goods the player doesn't have are
- * looked up with func_0209a560 (probably the goods of a visited farm). */
-struct FarmGoodsData *func_ov005_02293c14(u32 id) {
+ * looked up with getPartnerGoods (probably the goods of a visited farm). */
+struct FarmGoodsData *getFarmGoodsDataForId(u32 id) {
     struct FarmGoods *goods;
 
     if (id >= -0xFFU && id <= -0xF5U) {
@@ -649,7 +649,7 @@ struct FarmGoodsData *func_ov005_02293c14(u32 id) {
     }
     goods = findFarmGoods(id);
     if (goods == NULL) {
-        goods = func_0209a560(id);
+        goods = getPartnerGoods(id);
     }
     if (goods->flags & 1) {
         return getFarmGoodsData(goods->dataIndex - 1);
@@ -657,9 +657,9 @@ struct FarmGoodsData *func_ov005_02293c14(u32 id) {
     return getFarmGoodsData(goods->dataIndex);
 }
 
-/* The entry of FARM_GOODS_DATA of the goods func_0209a560 finds. */
-struct FarmGoodsData *func_ov005_02293bf8(s32 id) {
-    struct FarmGoods *goods = func_0209a560(id);
+/* The entry of FARM_GOODS_DATA of the goods getPartnerGoods finds. */
+struct FarmGoodsData *getOtherFarmGoodsData(s32 id) {
+    struct FarmGoods *goods = getPartnerGoods(id);
 
     return getFarmGoodsData(goods->dataIndex);
 }

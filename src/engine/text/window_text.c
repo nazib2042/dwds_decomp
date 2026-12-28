@@ -19,9 +19,9 @@
 #define MAIN_SCREEN_BGS 4  /* the backgrounds below 4 are the main screen's */
 #define REG_DB_MOSAIC_BG (*(u8 *) 0x0400104C) /* the sub screen's mosaic: BG0 in the low nibble, BG1 in the high */
 
-/* The text box task of func_020a74a0: fades the sub screen's BG mosaic down
+/* The text box task of startSubTextBox: fades the sub screen's BG mosaic down
  * while opening its window, waits, then fades it back up while closing. */
-void func_020a6f10(void) {
+void runSubTextBoxTask(void) {
     struct TextBox *box;
     struct WindowParams params;
     struct Rect rect;
@@ -29,14 +29,14 @@ void func_020a6f10(void) {
     box = (struct TextBox *) getCurrentTask();
     switch (box->state) {
         case 0:
-            func_020aa308(1, 0);
-            box->gfxSlot = func_020aa1a4(0xB, -1, 0xE);
-            func_020a9ae0(1, -1, 0xF);
-            func_020a9ae0(2, -1, 0xF);
+            setSubWindowBackgrounds(1, 0);
+            box->gfxSlot = loadSubFontFileSlot(0xB, -1, 0xE);
+            loadSubFontEntry(1, -1, 0xF);
+            loadSubFontEntry(2, -1, 0xF);
             box->state++;
             break;
         case 1:
-            func_020a76fc(&rect, box->unk2E, box->unk26);
+            getMainTextSpriteRect(&rect, box->unk2E, box->unk26);
             params.flags    = 3;
             params.x        = rect.x;
             params.y        = rect.y;
@@ -51,7 +51,7 @@ void func_020a6f10(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            box->window     = func_020a91c4(&params);
+            box->window     = createWindow(&params);
             box->sprites[0] = 0xFFFF;
             box->sprites[1] = 0xFFFF;
             box->sprites[2] = 0xFFFF;
@@ -86,7 +86,7 @@ void func_020a6f10(void) {
                 freeSubSprite(box->sprites[0]);
             }
             if (box->spriteText != 0) {
-                func_0209d900(box->spriteText);
+                freeSubSpriteText(box->spriteText);
             }
             box->sprites[2] = 0xFFFF;
             box->sprites[1] = 0xFFFF;
@@ -107,8 +107,8 @@ void func_020a6f10(void) {
             REG_DB_BG0CNT &= ~0x40;
             closeWindow(box->window);
             releaseGfxSlot(box->gfxSlot);
-            func_020a9844(1);
-            func_020a9844(2);
+            releaseSubGfxSlotsWithFile(1);
+            releaseSubGfxSlotsWithFile(2);
             freeTextBank();
             endTask(box);
             data_021d8cb8 &= ~0xA;
@@ -117,8 +117,8 @@ void func_020a6f10(void) {
     }
 }
 
-/* Closes the text box of data_021e33d8 (func_020a74ec), if one is open. */
-void func_020a6e54(void) {
+/* Closes the text box of data_021e33d8 (startMainTextBox), if one is open. */
+void closeMainTextBox(void) {
     struct TextBox *box = findTask(data_021e33d8);
     s32 text;
 
@@ -136,12 +136,12 @@ void func_020a6e54(void) {
     }
     text = box->spriteText;
     if (text != 0) {
-        func_0209d954(text);
+        freeMainSpriteText(text);
     }
     closeWindow(box->window);
     releaseGfxSlot(box->gfxSlot);
-    func_020a98a8(1);
-    func_020a98a8(2);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
     freeTextBank();
     endTask(box);
     data_021d8cb8 &= ~5;
@@ -150,7 +150,7 @@ void func_020a6e54(void) {
 
 /* Sets up a text canvas: its font slot's palette, its tile allocation, its
  * pixel buffer and its map. */
-void func_020a6b10(void *picture) {
+void initTextCanvas(void *picture) {
     struct WindowImage *image = picture;
     struct GfxSlot *slot;
     s32 size;
@@ -158,9 +158,9 @@ void func_020a6b10(void *picture) {
     s32 i;
 
     if (image->flags & 1) {
-        slot = func_020a9764(image->file);
+        slot = getSubCharGfxSlot(image->file);
     } else {
-        slot = func_020a97c8(image->file);
+        slot = getMainCharGfxSlot(image->file);
     }
     image->unk16 = 0;
     image->unk18 = 0;
@@ -180,9 +180,9 @@ void func_020a6b10(void *picture) {
                 image->tiles = allocMainVram((u8) image->bg, (s16) (image->height * image->width));
             }
         } else if (image->flags & 1) {
-            image->tiles = func_020855f8((u8) image->bg, (s16) (((image->height + 1) / 2) * (image->width + 1) / 2));
+            image->tiles = allocSubVramTop((u8) image->bg, (s16) (((image->height + 1) / 2) * (image->width + 1) / 2));
         } else {
-            image->tiles = func_02085670((u8) image->bg, (s16) (((image->height + 1) / 2) * (image->width + 1) / 2));
+            image->tiles = allocMainVramTop((u8) image->bg, (s16) (((image->height + 1) / 2) * (image->width + 1) / 2));
         }
         image->flags |= WINDOW_IMAGE_TILES;
     }
@@ -218,12 +218,12 @@ void func_020a6b10(void *picture) {
 }
 
 /* Fills tiles with one color: the 4-bit color in each pixel. */
-void func_020a6ae8(void *tiles, s32 color, s32 count) {
+void fillTiles(void *tiles, s32 color, s32 count) {
     MIi_CpuClear16((u16) (color | (color << 4) | (color << 8) | (color << 12)), tiles, count << TILE_BYTES_SHIFT);
 }
 
 /* Clears a text canvas's pixels and fills its map with its tiles. */
-void func_020a6a40(void *picture) {
+void clearTextCanvas(void *picture) {
     struct WindowImage *image = picture;
     s32 i;
 
@@ -231,7 +231,7 @@ void func_020a6a40(void *picture) {
     image->unk18 = 0;
     if (image->pixels != NULL) {
         MIi_CpuClear16((u16) (image->unk8 | (image->unk8 << 4) | (image->unk8 << 8) | (image->unk8 << 12)), image->pixels,
-                      image->width * image->height << TILE_BYTES_SHIFT);
+                       image->width * image->height << TILE_BYTES_SHIFT);
     }
     if (image->map != NULL) {
         for (i = 0; i < image->width * image->height; i++) {
@@ -241,7 +241,7 @@ void func_020a6a40(void *picture) {
 }
 
 /* Draws a text into a window's background with its font slot's palette. */
-void func_020a6990(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u16 font, u16 flags) {
+void drawWindowText(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u16 font, u16 flags) {
     struct WindowImage image;
     struct Window *window;
 
@@ -257,16 +257,16 @@ void func_020a6990(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *te
     image.height = height;
     image.pixels = (void *) -1;
     image.map    = (void *) -1;
-    func_020a6b10(&image);
-    func_020a5268(&image, text, (s16) (width << 3));
-    func_020a5bbc(&image, x, y, windowIndex);
+    initTextCanvas(&image);
+    printWrappedText(&image, text, (s16) (width << 3));
+    drawWindowPictureBg2(&image, x, y, windowIndex);
     freeWindowImage(&image);
 }
 
 /* Draws a text into a window's unk2 background, with its own palette and
  * fill color. */
-void func_020a68cc(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
-                   u16 flags) {
+void drawWindowTextBg2(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color,
+                       u16 font, u16 flags) {
     struct WindowImage image;
     struct Window *window;
 
@@ -284,16 +284,16 @@ void func_020a68cc(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *te
     image.height = height;
     image.pixels = (void *) -1;
     image.map    = (void *) -1;
-    func_020a6b10(&image);
-    func_020a5268(&image, text, (s16) (width << 3));
-    func_020a5bbc(&image, x, y, windowIndex);
+    initTextCanvas(&image);
+    printWrappedText(&image, text, (s16) (width << 3));
+    drawWindowPictureBg2(&image, x, y, windowIndex);
     freeWindowImage(&image);
 }
 
 /* Draws a text into a window's unk3 background, with its own palette and
  * fill color. */
-void func_020a6808(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color, u16 font,
-                   u16 flags) {
+void drawWindowTextBg3(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *text, u16 tiles, u8 palette, u8 color,
+                       u16 font, u16 flags) {
     struct WindowImage image;
     struct Window *window;
 
@@ -311,8 +311,8 @@ void func_020a6808(u8 windowIndex, s16 x, s16 y, s32 width, s16 height, void *te
     image.height = height;
     image.pixels = (void *) -1;
     image.map    = (void *) -1;
-    func_020a6b10(&image);
-    func_020a5268(&image, text, (s16) (width << 3));
-    func_020a5c6c(&image, x, y, windowIndex);
+    initTextCanvas(&image);
+    printWrappedText(&image, text, (s16) (width << 3));
+    drawWindowPictureBg3(&image, x, y, windowIndex);
     freeWindowImage(&image);
 }

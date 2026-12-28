@@ -40,7 +40,7 @@ void tickSubMap(void) {
     if (data_021ab7a8 == NULL) {
         return;
     }
-    func_ov000_021fcb90();
+    updateSubMapScroll();
     pX0    = &data_021abc02;
     pY0    = &data_021abc0e;
     pX1    = &data_021abc06;
@@ -143,8 +143,9 @@ void tickSubMap(void) {
         }
     }
     if (data_ov000_0220d89c != NULL) {
-        func_0204306c(data_ov000_0220d89c->data, data_021abd68, SUB_MAP_STATE.layerX[0].part.whole >> 3,
-                      SUB_MAP_STATE.layerY[0].part.whole >> 3, SUB_MAP_STATE.layerWidth[0], SUB_MAP_STATE.layerHeight[0]);
+        copyWrappedMapLayerWindow(data_ov000_0220d89c->data, data_021abd68, SUB_MAP_STATE.layerX[0].part.whole >> 3,
+                                  SUB_MAP_STATE.layerY[0].part.whole >> 3, SUB_MAP_STATE.layerWidth[0],
+                                  SUB_MAP_STATE.layerHeight[0]);
         copy.src  = data_021abd68;
         copy.dest = (void *) G2S_GetBG2ScrPtr();
         copy.size = 0x1000;
@@ -154,8 +155,9 @@ void tickSubMap(void) {
     if (data_ov000_0220d8a8 != NULL) {
         void *buffer = data_021acd68;
 
-        func_0204306c(data_ov000_0220d8a8->data, buffer, SUB_MAP_STATE.layerX[1].part.whole >> 3,
-                      SUB_MAP_STATE.layerY[1].part.whole >> 3, SUB_MAP_STATE.layerWidth[1], SUB_MAP_STATE.layerHeight[1]);
+        copyWrappedMapLayerWindow(data_ov000_0220d8a8->data, buffer, SUB_MAP_STATE.layerX[1].part.whole >> 3,
+                                  SUB_MAP_STATE.layerY[1].part.whole >> 3, SUB_MAP_STATE.layerWidth[1],
+                                  SUB_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
         copy.dest = (void *) G2S_GetBG3ScrPtr();
         copy.size = 0x1000;
@@ -165,8 +167,9 @@ void tickSubMap(void) {
     if (data_ov000_0220d870 != NULL) {
         void *buffer = data_021add68;
 
-        func_0204306c(data_ov000_0220d870->data, buffer, SUB_MAP_STATE.layerX[2].part.whole >> 3,
-                      SUB_MAP_STATE.layerY[2].part.whole >> 3, SUB_MAP_STATE.layerWidth[2], SUB_MAP_STATE.layerHeight[2]);
+        copyWrappedMapLayerWindow(data_ov000_0220d870->data, buffer, SUB_MAP_STATE.layerX[2].part.whole >> 3,
+                                  SUB_MAP_STATE.layerY[2].part.whole >> 3, SUB_MAP_STATE.layerWidth[2],
+                                  SUB_MAP_STATE.layerHeight[2]);
         copy.src  = buffer;
         copy.dest = (void *) G2S_GetBG1ScrPtr();
         copy.size = 0x1000;
@@ -176,7 +179,7 @@ void tickSubMap(void) {
 }
 
 /* Starts the main screen's map's scrolling animations from data_021ab7b0. */
-void func_ov000_021fc028(void) {
+void startMainMapScrollEffects(void) {
     s16 length;
     s16 end;
     s16 step;
@@ -208,14 +211,14 @@ void func_ov000_021fc028(void) {
         switch (kind) {
             case 0:
                 if (data_021ab808[i] == -1) {
-                    data_021ab808[i] =
-                        func_02083ea8((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
+                    data_021ab808[i] = startMainPaletteFlash((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA,
+                                                             entry->unk6, step);
                 }
                 break;
             case 1:
                 if (data_021ab808[i] == -1) {
-                    data_021ab808[i] =
-                        func_02083b6c((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
+                    data_021ab808[i] = startMainPaletteFlashLike((s16) (start + (character << 4)), (s16) (length + 1),
+                                                                 entry->unkA, entry->unk6, step);
                 }
                 break;
         }
@@ -223,7 +226,7 @@ void func_ov000_021fc028(void) {
 }
 
 /* Starts the sub screen's map's scrolling animations from data_021ab7a8. */
-void func_ov000_021fbef8(void) {
+void startSubMapScrollEffects(void) {
     s16 length;
     s16 end;
     s16 step;
@@ -255,14 +258,14 @@ void func_ov000_021fbef8(void) {
         switch (kind) {
             case 0:
                 if (data_021ab848[i] == -1) {
-                    data_021ab848[i] =
-                        func_02083e78((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
+                    data_021ab848[i] = startSubPaletteFlash((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA,
+                                                            entry->unk6, step);
                 }
                 break;
             case 1:
                 if (data_021ab848[i] == -1) {
-                    data_021ab848[i] =
-                        func_02083b3c((s16) (start + (character << 4)), (s16) (length + 1), entry->unkA, entry->unk6, step);
+                    data_021ab848[i] = startSubPaletteFlashLike((s16) (start + (character << 4)), (s16) (length + 1),
+                                                                entry->unkA, entry->unk6, step);
                 }
                 break;
         }
@@ -270,8 +273,8 @@ void func_ov000_021fbef8(void) {
 }
 
 /* Frees the main screen map's eight slots of data_021ab808 (from
- * func_02083ea8) and marks them empty. */
-void func_ov000_021fbec0(void) {
+ * startMainPaletteFlash) and marks them empty. */
+void stopMainMapScrollEffects(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -282,8 +285,8 @@ void func_ov000_021fbec0(void) {
     }
 }
 
-/* The same for the sub screen's, data_021ab848 (from func_02083e78). */
-void func_ov000_021fbe88(void) {
+/* The same for the sub screen's, data_021ab848 (from startSubPaletteFlash). */
+void stopSubMapScrollEffects(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -309,14 +312,14 @@ void stopSubMap(void) {
 }
 
 /* Keeps an event script's offset (a script command's argument) at 0xD0 of
- * data_021e0bf8, for func_ov000_021fbd40. */
-void func_ov000_021fbe30(s32 offset) {
+ * data_021e0bf8, for restoreSubMapForThread. */
+void storeEventScriptOffset(s32 offset) {
     data_021e0bf8.eventScript = findEventScript(offset);
 }
 
 /* Restores the sub screen's map state from the save data and saves its
  * rectangles. */
-void func_ov000_021fbdf8(void) {
+void saveSubMapState(void) {
     memcpy((void *) ((s32) data_021e0cc8 + 0x2530), &SUB_MAP_STATE, 0x80);
     saveSubMapRects();
 }
@@ -339,13 +342,13 @@ void restoreSubMap(void) {
     memcpy(&SUB_MAP_STATE, saved, sizeof(struct MapState));
     SUB_MAP_STATE.taskId = taskId;
     restoreSubMapRects();
-    func_020c26f8();
-    func_020c26b8();
+    restoreSubActors();
+    restoreActorTrails();
 }
 
 /* Restores the sub screen's map and sends the script thread to the event
- * script kept by func_ov000_021fbe30. */
-void func_ov000_021fbd40(struct ScriptThread *thread) {
+ * script kept by storeEventScriptOffset. */
+void restoreSubMapForThread(struct ScriptThread *thread) {
     s32 offset;
 
     restoreSubMap();
@@ -354,26 +357,26 @@ void func_ov000_021fbd40(struct ScriptThread *thread) {
 }
 
 /* Clears event flag 0x3E9. */
-void func_ov000_021fbd2c(void) {
+void clearEventFlag3E9(void) {
     clearGameFlag(0x3E9);
 }
 
 /* Sets one of the 16 values at 0x50 of the main screen's map state. */
-void func_ov000_021fbd14(s32 index, s16 value) {
+void setMainMapExtraValue(s32 index, s16 value) {
     if (index < 0x10) {
         MAIN_MAP_STATE.unk50[index] = value;
     }
 }
 
 /* The same for the sub screen's. */
-void func_ov000_021fbcfc(s32 index, s16 value) {
+void setSubMapExtraValue(s32 index, s16 value) {
     if (index < 0x10) {
         SUB_MAP_STATE.unk50[index] = value;
     }
 }
 
 /* Scrolls the main screen's map to (x, y) over value frames; -1 stops it. */
-void func_ov000_021fbb2c(s16 x, s16 y, s32 value) {
+void scrollMainMapTo(s16 x, s16 y, s32 value) {
     union Fixed16 dx;
     union Fixed16 dy;
     s16 length;

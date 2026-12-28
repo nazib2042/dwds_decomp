@@ -138,25 +138,25 @@ void stepPaletteEffects(struct PaletteSet *palettes, struct PaletteEffect *effec
                         }
                         break;
                     case PALETTE_EFFECT_2:
-                        func_02083cd0(palettes, effect);
+                        rotatePaletteEffectUp(palettes, effect);
                         if (--effect->times < 1) {
                             effect->kind = PALETTE_EFFECT_NONE;
                         }
                         break;
                     case PALETTE_EFFECT_4:
-                        func_02083c0c(palettes, effect);
+                        rotatePaletteEffectDown(palettes, effect);
                         if (--effect->times < 1) {
                             effect->kind = PALETTE_EFFECT_NONE;
                         }
                         break;
                     case PALETTE_EFFECT_3:
-                        func_02083cd0(palettes, effect);
+                        rotatePaletteEffectUp(palettes, effect);
                         break;
                     case PALETTE_EFFECT_5:
-                        func_02083c0c(palettes, effect);
+                        rotatePaletteEffectDown(palettes, effect);
                         break;
                     case PALETTE_EFFECT_8:
-                        func_02083cd0(palettes, effect);
+                        rotatePaletteEffectUp(palettes, effect);
                         if (++effect->stepG >= effect->stepB) {
                             effect->kind  = PALETTE_EFFECT_10;
                             effect->stepG = 0;
@@ -166,7 +166,7 @@ void stepPaletteEffects(struct PaletteSet *palettes, struct PaletteEffect *effec
                         }
                         break;
                     case PALETTE_EFFECT_10:
-                        func_02083c0c(palettes, effect);
+                        rotatePaletteEffectDown(palettes, effect);
                         if (++effect->stepG >= effect->stepB) {
                             effect->kind  = PALETTE_EFFECT_8;
                             effect->stepG = 0;
@@ -176,14 +176,14 @@ void stepPaletteEffects(struct PaletteSet *palettes, struct PaletteEffect *effec
                         }
                         break;
                     case PALETTE_EFFECT_9:
-                        func_02083cd0(palettes, effect);
+                        rotatePaletteEffectUp(palettes, effect);
                         if (++effect->stepG >= effect->stepB) {
                             effect->kind  = PALETTE_EFFECT_11;
                             effect->stepG = 0;
                         }
                         break;
                     case PALETTE_EFFECT_11:
-                        func_02083c0c(palettes, effect);
+                        rotatePaletteEffectDown(palettes, effect);
                         if (++effect->stepG >= effect->stepB) {
                             effect->kind  = PALETTE_EFFECT_9;
                             effect->stepG = 0;

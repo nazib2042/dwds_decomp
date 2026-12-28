@@ -21,13 +21,13 @@
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
-void func_020985d0(u8 window, struct Digimon *digimon, s32 index);
+void drawFamilyTreeAncestor(u8 window, struct Digimon *digimon, s32 index);
 
 /* Opens a Digimon's family tree. */
 void openFamilyTree(struct Digimon *digimon, s8 palette, s8 palette2, u8 unk2C, u8 unk2D, u16 flags) {
     struct FamilyTree *tree;
 
-    tree           = createTask(&func_02098914, 0x113);
+    tree           = createTask(&runFamilyTree, 0x113);
     tree->state    = 0;
     tree->wait     = 0;
     tree->digimon  = digimon;
@@ -41,7 +41,7 @@ void openFamilyTree(struct Digimon *digimon, s8 palette, s8 palette2, u8 unk2C, 
 
 /* The family tree's task: sets up its graphics, windows and ancestors, then
  * waits for a button to close it. */
-void func_02098914(void) {
+void runFamilyTree(void) {
     struct FamilyTree *tree;
     struct Window *window;
     struct WindowParams params;
@@ -52,13 +52,13 @@ void func_02098914(void) {
     getPadPressed();
     switch (tree->state) {
         case 0:
-            func_020aa308(0, 1);
+            setSubWindowBackgrounds(0, 1);
             if (!(tree->flags & 1)) {
-                func_02097d8c();
+                initFamilyTreeGfx();
             }
-            tree->gfxSlots[0] = func_020aa220(0x78, -1, tree->palette);
-            tree->gfxSlots[1] = func_020aa1a4(0x78, -1, tree->palette2);
-            tree->gfxSlots[2] = func_020aa1a4(0xC, -1, (s8) ((u8) tree->palette2 + 2));
+            tree->gfxSlots[0] = loadMainFontFileSlot(0x78, -1, tree->palette);
+            tree->gfxSlots[1] = loadSubFontFileSlot(0x78, -1, tree->palette2);
+            tree->gfxSlots[2] = loadSubFontFileSlot(0xC, -1, (s8) ((u8) tree->palette2 + 2));
             tree->unk20       = 0;
             tree->selected    = -1;
             tree->unk34       = 0xFFFF;
@@ -83,7 +83,7 @@ void func_02098914(void) {
             params.unk16       = 0xFFFF;
             params.unk18       = 0xFFFF;
             params.callback    = NULL;
-            tree->windows[0]   = func_020a91c4(&params);
+            tree->windows[0]   = createWindow(&params);
             window             = getWindow(tree->windows[0]);
             window->sprites[0] = createLoopingSubSprite(0x157, (s16) (window->x * 8 + 0x20), (s16) (window->y * 8 + 0x40F),
                                                         tree->unk2C, 0, 0x40, 1, 0);
@@ -102,7 +102,7 @@ void func_02098914(void) {
             params.unk16     = 0xFFFF;
             params.unk18     = 0xFFFF;
             params.callback  = NULL;
-            tree->windows[1] = func_020a91c4(&params);
+            tree->windows[1] = createWindow(&params);
 
             params.flags     = 1;
             params.x         = 0;
@@ -118,33 +118,33 @@ void func_02098914(void) {
             params.unk16     = 0xFFFF;
             params.unk18     = 0xFFFF;
             params.callback  = NULL;
-            tree->windows[2] = func_020a91c4(&params);
+            tree->windows[2] = createWindow(&params);
             tree->state++;
             break;
         case 2:
             if (tree->flags & 1) {
-                func_02095044();
+                startSubMapFadeOut();
             }
             tree->state++;
             break;
         case 3:
-            if ((tree->flags & 1) && func_02094e64() == 1) {
+            if ((tree->flags & 1) && isMainPaletteFadeRunning() == 1) {
                 return;
             }
-            func_020a8e04(tree->windows[0], 6, 5, 2, 0);
-            func_020a8e04(tree->windows[1], 0, 0, 2, 0);
+            setWindowRedrawRectWithSize(tree->windows[0], 6, 5, 2, 0);
+            setWindowRedrawRectWithSize(tree->windows[1], 0, 0, 2, 0);
             tree->state++;
             break;
         case 4:
-            if (func_020a8dcc(tree->windows[0]) != FALSE) {
+            if (hasWindowFlag200(tree->windows[0]) != FALSE) {
                 return;
             }
-            if (func_020a8dcc(tree->windows[1]) != FALSE) {
+            if (hasWindowFlag200(tree->windows[1]) != FALSE) {
                 return;
             }
-            func_020985d0(tree->windows[0], tree->digimon, 0);
-            func_02097f0c(tree->windows[1], tree->digimon, tree->sprites, tree->unk2D);
-            tree->buttons = createButtonGroup(0x30, 0, func_02098810);
+            drawFamilyTreeAncestor(tree->windows[0], tree->digimon, 0);
+            createFamilyTreeSprites(tree->windows[1], tree->digimon, tree->sprites, tree->unk2D);
+            tree->buttons = createButtonGroup(0x30, 0, handleFamilyTreeButtons);
             for (i = 0; i < FAMILY_TREE_SPRITES; i++) {
                 if (tree->sprites[i] != 0xFFFF) {
                     tree->buttonSprites[addObjectButton(tree->sprites[i], 0, tree->buttons)] = i;
@@ -159,12 +159,12 @@ void func_02098914(void) {
             break;
         case 0x2710:
             if (tree->flags & 1) {
-                func_02094e74();
+                startSubMapFadeIn();
             }
             tree->state++;
             break;
         case 0x2711:
-            if ((tree->flags & 1) && func_02094e64() == 1) {
+            if ((tree->flags & 1) && isMainPaletteFadeRunning() == 1) {
                 return;
             }
             closeFamilyTree();
@@ -174,7 +174,7 @@ void func_02098914(void) {
 
 /* The family tree's touch buttons callback: switches the selected
  * ancestor, and leaves the tree on B or a tap. */
-void func_02098810(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleFamilyTreeButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct FamilyTree *tree;
     u16 held;
     struct Window *window;
@@ -186,11 +186,11 @@ void func_02098810(s16 touched, s16 cursor, struct ButtonGroup *group) {
     window = getWindow(tree->windows[1]);
     if (tree->selected != cursor) {
         if (tree->selected != -1) {
-            func_020c2b64(tree->sprites[tree->buttonSprites[tree->selected]]);
+            clearSubActorFlash(tree->sprites[tree->buttonSprites[tree->selected]]);
         }
-        func_020c2c74(tree->sprites[tree->buttonSprites[cursor]], 0x421);
-        func_020985d0(tree->windows[0], tree->digimon, tree->buttonSprites[cursor]);
-        func_020b17b4(&rect, tree->sprites[tree->buttonSprites[cursor]]);
+        startSubActorFlash(tree->sprites[tree->buttonSprites[cursor]], 0x421);
+        drawFamilyTreeAncestor(tree->windows[0], tree->digimon, tree->buttonSprites[cursor]);
+        getSubActorRect(&rect, tree->sprites[tree->buttonSprites[cursor]]);
         setSubSpritePos(window->sprites[12], (u16) (rect.x + rect.width / 2 + 8), (u16) rect.y);
         tree->selected = cursor;
     }
@@ -203,7 +203,7 @@ void func_02098810(s16 touched, s16 cursor, struct ButtonGroup *group) {
 /* Fills a family tree window's text and sprite with an ancestor's data:
  * index 0 is the Digimon itself, 1 to 2 its parents and 3 to 6 its
  * grandparents. */
-void func_020985d0(u8 window, struct Digimon *digimon, s32 index) {
+void drawFamilyTreeAncestor(u8 window, struct Digimon *digimon, s32 index) {
     struct Window *win;
     u16 *tamer;
     struct DigimonAncestor *ancestor;
@@ -244,8 +244,8 @@ void func_020985d0(u8 window, struct Digimon *digimon, s32 index) {
             break;
     }
     if (index != 0) {
-        func_0209fc4c(tamerName, ancestor->tamerName);
-        func_0209fc4c(name, ancestor->name);
+        bytesToWideText(tamerName, ancestor->tamerName);
+        bytesToWideText(name, ancestor->name);
         species     = (u16) ancestor->species;
         tamer       = tamerName;
         displayName = name;
@@ -260,9 +260,9 @@ void func_020985d0(u8 window, struct Digimon *digimon, s32 index) {
     }
     rect.width  = 0x14;
     rect.height = 2;
-    func_020a89f4(window, -1, rect, 0, 0);
-    func_020a6990(window, 10, 3, 5, 2, tamer, 0, 2, 0x80);
-    func_020a6990(window, 7, 5, 8, 2, displayName, 10, 1, 0);
+    drawWindowFrame20(window, -1, rect, 0, 0);
+    drawWindowText(window, 10, 3, 5, 2, tamer, 0, 2, 0x80);
+    drawWindowText(window, 7, 5, 8, 2, displayName, 10, 1, 0);
     setMainSpritePos(win->sprites[0], (u16) (win->x * 8 + 0x20), (u16) (win->y * 8 + 0x38));
-    setMainSpriteAnim(win->sprites[0], (s16) func_020a3098(species), -1);
+    setMainSpriteAnim(win->sprites[0], (s16) getSpeciesRecordByte3(species), -1);
 }

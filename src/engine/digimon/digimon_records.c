@@ -14,21 +14,21 @@
 #include "farm/farms.h"
 #include "items/inventory.h"
 
-/* The first 0x10 bytes of a name; func_020a29c4 copies them from the short
+/* The first 0x10 bytes of a name; buildDigimonRecord copies them from the short
  * name table before ending the name with 0xFFFF. */
 struct ShortName {
     u8 bytes[0x10];
 };
 
-/* The fields of a species' digivolution record (func_020a137c) that
- * func_020a2894 reads. */
+/* The fields of a species' digivolution record (loadDigivolutionData) that
+ * initDigimonHistory reads. */
 struct DigivolutionRecord {
     u8 unk0[0x54];
     /* 0x54 */ s32 prevSpecies;
 };
 
 /* Initializes the 40 Digimon records' species fields to -1. */
-void func_020a3074(struct SaveData *save) {
+void initDigimonRecords(struct SaveData *save) {
     struct Digimon *digimon = save->digimon;
     s32 i;
 
@@ -38,7 +38,7 @@ void func_020a3074(struct SaveData *save) {
 }
 
 /* Empties the equipment and item stocks and the key items. */
-void func_020a2fa0(struct SaveData *save) {
+void clearEquipmentAndItems(struct SaveData *save) {
     /* match depends on the declaration order: it gives the original's
      * registers for the loops. */
     s32 i;
@@ -66,7 +66,7 @@ void func_020a2fa0(struct SaveData *save) {
 }
 
 /* Picks one of the bits set in mask at random and returns its number. */
-u8 func_020a2f3c(s32 mask) {
+u8 pickRandomMaskBit(s32 mask) {
     u8 bits[8];
     u16 count;
     s32 i;
@@ -82,7 +82,7 @@ u8 func_020a2f3c(s32 mask) {
 }
 
 /* Empties the 10 party slots. */
-void func_020a2f14(void) {
+void clearPartySlots(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -91,14 +91,14 @@ void func_020a2f14(void) {
 }
 
 /* Puts a Digimon in a party slot. */
-void func_020a2f04(s32 slot, s32 id) {
+void setPartySlotDigimon(s32 slot, s32 id) {
     data_021db804[slot] = id;
 }
 
 /* Takes a Digimon out of the party, frees what it has equipped and, if it
  * was in the first 5 slots, moves a reserve Digimon up when fewer than 3
  * remain there. Returns its slot, or -1. */
-s32 func_020a2e18(s32 id) {
+s32 removeDigimonFromPartyWithReserve(s32 id) {
     /* match depends on the declaration order: it gives the original's
      * registers for the loops. */
     s32 *party = data_021db804;
@@ -145,7 +145,7 @@ s32 func_020a2e18(s32 id) {
 
 /* Takes a Digimon out of the party and frees what it has equipped
  * (unequipWeapon, unequipArmor, unequipAccessory). Returns its slot, or -1. */
-s32 func_020a2da8(s32 id) {
+s32 removeDigimonFromParty(s32 id) {
     s32 *party;
     s32 i;
 
@@ -166,12 +166,12 @@ s32 func_020a2da8(s32 id) {
 }
 
 /* Returns the id of the Digimon in a party slot. */
-s32 func_020a2d98(s32 slot) {
+s32 getPartyDigimonId(s32 slot) {
     return data_021db804[slot];
 }
 
 /* Returns the party slot of a Digimon, or -1. */
-s32 func_020a2d60(s32 id) {
+s32 getDigimonPartySlot(s32 id) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
@@ -186,26 +186,26 @@ s32 func_020a2d60(s32 id) {
 }
 
 /* Sets status bits (unk108) of a Digimon by its id. */
-void func_020a2d48(s32 id, u16 bits) {
-    func_020a2d34(getDigimon(id), bits);
+void setDigimonStatusBitsById(s32 id, u16 bits) {
+    setDigimonStatusBits(getDigimon(id), bits);
 }
 
 /* Sets status bits (unk108) of a Digimon. record is a void * for the callers
  * that still hold a Digimon as an s32 *. */
-void func_020a2d34(void *record, u16 bits) {
+void setDigimonStatusBits(void *record, u16 bits) {
     struct Digimon *digimon = record;
 
     digimon->unk108 |= bits;
 }
 
 /* Clears status bits (unk108) of a Digimon by its id. */
-void func_020a2d1c(s32 id, u16 bits) {
-    func_020a2cc0(getDigimon(id), bits);
+void clearDigimonStatusBitsById(s32 id, u16 bits) {
+    clearDigimonStatusBits(getDigimon(id), bits);
 }
 
 /* Clears status bits (unk108) of a Digimon, or of every Digimon kept when
  * record is NULL. */
-void func_020a2cc0(void *record, u16 bits) {
+void clearDigimonStatusBits(void *record, u16 bits) {
     struct Digimon *digimon = record;
     s32 i;
 
@@ -221,18 +221,18 @@ void func_020a2cc0(void *record, u16 bits) {
 }
 
 /* Returns the status bits (unk108) of a Digimon by its id. */
-u16 func_020a2ca8(s32 id) {
-    return func_020a2c9c(getDigimon(id));
+u16 getDigimonStatusBitsById(s32 id) {
+    return getDigimonStatusBits(getDigimon(id));
 }
 
 /* Returns the status bits (unk108) of a Digimon: 0x10 for an egg, 0x20 for
  * one of the other DS's. */
-u16 func_020a2c9c(struct Digimon *digimon) {
+u16 getDigimonStatusBits(struct Digimon *digimon) {
     return digimon->unk108;
 }
 
 /* Counts the Digimon in the party. */
-s32 func_020a2c6c(void) {
+s32 countPartyDigimon(void) {
     s32 i;
     s32 count;
 
@@ -259,11 +259,11 @@ s32 addDigimon(s32 species) {
             digimon = &records[i];
             MI_CpuFill8(digimon, 0, sizeof(struct Digimon));
             digimon->id = takeNextId();
-            func_020a29c4(species, digimon);
+            buildDigimonRecord(species, digimon);
             records[i].expToNext = getLevelUpExpById(records[i].id, records[i].level);
-            func_020a0fd8(species);
-            func_0209fdf0(digimon->parents);
-            func_020a02f4();
+            setSpeciesFlags640And7D0(species);
+            clearDigimonParents(digimon->parents);
+            recordDigimonRecordCount();
             return i;
         }
     }
@@ -272,19 +272,19 @@ s32 addDigimon(s32 species) {
 
 /* Frees a Digimon's record by its id, taking it out of the party and the farm
  * first. */
-void func_020a2b94(s32 id) {
+void freeDigimonRecord(s32 id) {
     struct Digimon *digimon = getDigimon(id);
 
     if (digimon == NULL) {
         return;
     }
-    func_020a2e18(id);
+    removeDigimonFromPartyWithReserve(id);
     removeFarmDigimon(id);
     digimon->id = 0;
 }
 
 /* Builds a new Digimon's record from its species' record. */
-void func_020a29c4(s32 species, struct Digimon *digimon) {
+void buildDigimonRecord(s32 species, struct Digimon *digimon) {
     struct SpeciesData *speciesData;
     u8 *name;
     s32 i;
@@ -299,7 +299,7 @@ void func_020a29c4(s32 species, struct Digimon *digimon) {
     digimon->unk1A                      = speciesData->unk3;
     digimon->expCurve                   = speciesData->expCurve;
     digimon->growth                     = speciesData->growth;
-    digimon->unk1D                      = func_020a2f3c(speciesData->unk26);
+    digimon->unk1D                      = pickRandomMaskBit(speciesData->unk26);
     digimon->stage                      = getSpeciesStage(species);
     digimon->abilities[0]               = speciesData->ability;
     digimon->abilities[1]               = -1;
@@ -349,12 +349,12 @@ void func_020a29c4(s32 species, struct Digimon *digimon) {
     for (i = 0; i < 9; i++) {
         ((s32 *) digimon->exp)[i] = 0;
     }
-    func_020a2894(&digimon->history, species);
+    initDigimonHistory(&digimon->history, species);
 }
 
 /* Fills a new Digimon's history: its stage's bits, the species' forms up to
  * its stage and the species' fight record's set of seen forms. */
-void func_020a2894(struct DigimonHistory *history, s32 species) {
+void initDigimonHistory(struct DigimonHistory *history, s32 species) {
     /* match depends on the declaration order: it gives the original's
      * registers for count and the record. */
     s32 count;
@@ -392,7 +392,7 @@ void func_020a2894(struct DigimonHistory *history, s32 species) {
     }
     setBit(species, (u16 *) history->unk18);
     memset(history->forms, -1, sizeof(history->forms));
-    record            = (struct DigivolutionRecord *) func_020a137c(species);
+    record            = (struct DigivolutionRecord *) loadDigivolutionData(species);
     i                 = count - 1;
     history->forms[i] = species;
     for (; i >= 1; i--) {
@@ -401,6 +401,6 @@ void func_020a2894(struct DigimonHistory *history, s32 species) {
         }
         setBit(record->prevSpecies, (u16 *) history->unk18);
         history->forms[i - 1] = record->prevSpecies;
-        record                = (struct DigivolutionRecord *) func_020a137c(record->prevSpecies);
+        record                = (struct DigivolutionRecord *) loadDigivolutionData(record->prevSpecies);
     }
 }

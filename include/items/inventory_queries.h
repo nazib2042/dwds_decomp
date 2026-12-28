@@ -18,13 +18,13 @@ enum EquipKind {
 s32 findKeyItem(s32 item);
 s32 findItemSlot(s32 item);
 s32 findFreeItemSlot(void);
-void *func_0205c728(u32 item, s32 amount);
+void *adjustItemStock(u32 item, s32 amount);
 s32 getEquippedItem(s32 owner, s32 kind);
 s32 findFreeKeyItemSlot(void);
 u16 *addKeyItem(u16 item);
 struct ItemSlot *getItemSlot(u16 item);
-s16 func_0205c164(void *list, void *items);
-s16 func_0205c474(u16 *list, struct ItemSlot *items);
+s16 listKeyItemIds(void *list, void *items);
+s16 listConsumableItemIds(u16 *list, struct ItemSlot *items);
 s16 countKeyItems(void);
 s16 countItems(void);
 s16 countAccessories(void);

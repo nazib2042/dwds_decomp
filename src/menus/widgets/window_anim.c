@@ -17,20 +17,20 @@
 /* The menu displays' task: draws every display, then runs the windows'
  * slides and close animations. */
 void tickMenuDisplays(void) {
-    func_02059028();
-    func_02057770();
+    redrawDigimonDetails();
+    redrawStatusWindows();
     drawNumberDisplays();
-    func_02055de4();
-    func_02053bf4();
-    func_020534b4();
-    func_02052f6c();
-    func_0205244c();
-    func_0205140c();
-    func_02050974();
-    func_0204fc04();
-    func_0204f5f4();
-    func_0204ed70();
-    func_0204e0c8();
+    redrawAbilityDisplay();
+    redrawAbilityListDisplay();
+    redrawMoveDisplay();
+    redrawMoveListDisplay();
+    redrawEquipmentDisplay();
+    redrawEquippedDisplay();
+    redrawItemRecordDisplay();
+    redrawBagDisplay();
+    redrawItemNameDisplay();
+    redrawKeyItemDisplay();
+    redrawItemMenuPanels();
     placeIconDisplaySprite();
     tickWindowSlides();
     tickWindowCloses();
@@ -150,7 +150,7 @@ u8 stepWindowSlide(s32 window, s16 targetX, s16 targetY, s16 stepX, s16 stepY) {
     } else {
         flags |= 2;
     }
-    func_020a8e3c(window, x, y);
+    setWindowRedrawRect(window, x, y);
     return flags == 3;
 }
 
@@ -230,12 +230,12 @@ s32 tickWindowClose(struct WindowCloseAnim *anim) {
     if (slot->unk28->unk2 > 0x100) {
         size += 2;
     }
-    func_02086318(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3, slot->unk28->data,
-                  window->unk20, size, (u16) ((s16) slot->unk6 | (slot->palette << 12)));
+    copyBgTilesRectFromParams(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3,
+                              slot->unk28->data, window->unk20, size, (u16) ((s16) slot->unk6 | (slot->palette << 12)));
     switch (anim->state) {
         case 0:
             if (anim->flags & 2) {
-                func_020a8a98(anim->window, 0, 0, window->width, window->height, 0);
+                fillWindowMap24(anim->window, 0, 0, window->width, window->height, 0);
             }
             anim->state++;
             /* fall through */
@@ -245,7 +245,7 @@ s32 tickWindowClose(struct WindowCloseAnim *anim) {
                 anim->height = 10;
                 anim->state++;
             }
-            func_0205a504(window->unk20, 0, anim->height, window->width, window->height);
+            shrinkWindowMapVertical(window->unk20, 0, anim->height, window->width, window->height);
             redrawWindow(anim->window);
             break;
         case 2:
@@ -254,8 +254,8 @@ s32 tickWindowClose(struct WindowCloseAnim *anim) {
                 anim->width = 0;
                 anim->state++;
             }
-            func_0205a504(window->unk20, 0, anim->height, window->width, window->height);
-            func_0205a744(window->unk20, 0, anim->width, window->width, window->height);
+            shrinkWindowMapVertical(window->unk20, 0, anim->height, window->width, window->height);
+            shrinkWindowMapHorizontal(window->unk20, 0, anim->width, window->width, window->height);
             redrawWindow(anim->window);
             break;
         case 3:
@@ -289,7 +289,7 @@ void tickWindowCloses(void) {
 
 /* Shrinks a window's tile map horizontally toward its middle by percent,
  * filling the outer columns with color. */
-void func_0205a744(u16 *map, u16 color, s16 percent, s16 width, s16 height) {
+void shrinkWindowMapHorizontal(u16 *map, u16 color, s16 percent, s16 width, s16 height) {
     u16 top;
     u16 bottom;
     u16 mid;
@@ -342,7 +342,7 @@ void func_0205a744(u16 *map, u16 color, s16 percent, s16 width, s16 height) {
 
 /* Shrinks a window's tile map vertically toward its middle by percent,
  * filling the outer rows with color. */
-void func_0205a504(u16 *map, u16 color, s16 percent, s16 width, s16 height) {
+void shrinkWindowMapVertical(u16 *map, u16 color, s16 percent, s16 width, s16 height) {
     u16 top;
     u16 bottom;
     u16 mid;
@@ -399,12 +399,12 @@ void func_0205a504(u16 *map, u16 color, s16 percent, s16 width, s16 height) {
 s32 loadMainWindowFrameInSlot(s8 slot, s32 value) {
     void *files;
 
-    files = func_0204871c(0x60);
+    files = getBgGraphicsFiles(0x60);
     if (MAIN_WINDOW_FRAME_SLOT != -1) {
         unloadMainWindowFrame();
     }
     MAIN_WINDOW_FRAME_SLOT = slot;
-    return func_020aa2c0(files, slot, -1, value);
+    return loadMainGfxFileOnCurrentBg(files, slot, -1, value);
 }
 
 /* Loads the window frame (file 0x60) into the given graphics slot for the
@@ -412,12 +412,12 @@ s32 loadMainWindowFrameInSlot(s8 slot, s32 value) {
 s32 loadSubWindowFrameInSlot(s8 slot, s32 value) {
     void *files;
 
-    files = func_0204871c(0x60);
+    files = getBgGraphicsFiles(0x60);
     if (SUB_WINDOW_FRAME_SLOT != -1) {
         unloadSubWindowFrame();
     }
     SUB_WINDOW_FRAME_SLOT = slot;
-    return func_020aa29c(files, slot, -1, value);
+    return loadSubGfxFileOnCurrentBg(files, slot, -1, value);
 }
 
 /* Unloads the main screen's window frame. */
@@ -425,7 +425,7 @@ void unloadMainWindowFrame(void) {
     if (MAIN_WINDOW_FRAME_SLOT == -1) {
         return;
     }
-    func_020a9610(MAIN_WINDOW_FRAME_SLOT);
+    releaseFontSlot(MAIN_WINDOW_FRAME_SLOT);
     MAIN_WINDOW_FRAME_SLOT = -1;
 }
 
@@ -434,7 +434,7 @@ void unloadSubWindowFrame(void) {
     if (SUB_WINDOW_FRAME_SLOT == -1) {
         return;
     }
-    func_020a9610(SUB_WINDOW_FRAME_SLOT);
+    releaseFontSlot(SUB_WINDOW_FRAME_SLOT);
     SUB_WINDOW_FRAME_SLOT = -1;
 }
 
@@ -469,5 +469,5 @@ u8 createMenuWindow(s32 kind, u16 flags, s16 x, s16 y) {
     params.unk16    = 0xFFFF;
     params.unk18    = 0xFFFF;
     params.callback = NULL;
-    return func_020a91c4(&params);
+    return createWindow(&params);
 }

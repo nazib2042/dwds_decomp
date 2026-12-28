@@ -6,8 +6,8 @@
 #include "types.h"
 
 void tickMainMap(void);
-void func_ov000_021fcb90(void);
-void func_ov000_021fd41c(void);
+void updateSubMapScroll(void);
+void updateMainMapScroll(void);
 
 extern s16 data_ov000_0220d860;
 extern s16 data_ov000_0220d864;

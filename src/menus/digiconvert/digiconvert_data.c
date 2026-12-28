@@ -25,7 +25,7 @@
 
 /* The rows' callback: scrolls the list with the pad and arrows, moves the
  * cursor to a tapped row or selected row button, and brightens it. */
-void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleConvertListRows(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 i;
     s32 changed;
     s32 selected;
@@ -42,7 +42,7 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             group->work[7] = 0;
         }
     }
-    if (func_0204d8fc(data_021168e0, 8) == 0) {
+    if (isTouchInRects(data_021168e0, 8) == 0) {
         if (getTouchPressed() != 0) {
             group->work[7] = 1;
         }
@@ -66,25 +66,25 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
     switch (digiconvert->scroll->unk8) {
         case 0:
-            if (digiconvert->scroll->top > 0 && (getPadRepeat() & PAD_KEY_UP) != 0 && func_0204d8fc(data_021168e0, 8) != 1) {
+            if (digiconvert->scroll->top > 0 && (getPadRepeat() & PAD_KEY_UP) != 0 && isTouchInRects(data_021168e0, 8) != 1) {
                 digiconvert->scroll->top--;
                 playSound(0);
                 setScrollBarPos(digiconvert->scrollBar, digiconvert->scroll->top);
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
         case 7:
             if (digiconvert->scroll->top < digiconvert->scroll->maxTop && (getPadRepeat() & PAD_KEY_DOWN) != 0 &&
-                func_0204d8fc(data_021168e0, 8) != 1) {
+                isTouchInRects(data_021168e0, 8) != 1) {
                 digiconvert->scroll->top++;
                 playSound(0);
                 setScrollBarPos(digiconvert->scrollBar, digiconvert->scroll->top);
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -115,8 +115,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -126,8 +126,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -137,8 +137,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -148,8 +148,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -159,8 +159,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -170,8 +170,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -181,8 +181,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -190,8 +190,8 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (digiconvert->scroll->unk8 != button) {
                 digiconvert->scroll->unk8 = button;
                 digiconvert->species = ((s16 *) digiconvert->work->list)[digiconvert->scroll->top + digiconvert->scroll->unk8];
-                func_0205d8f0();
-                func_0205ee44(digiconvert);
+                markConvertPreviewChanged();
+                updateConvertPreviewStatus(digiconvert);
                 changed = 1;
             }
             break;
@@ -209,7 +209,7 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
     if (selected == 1) {
         for (i = 0; i < 8; i++) {
-            func_020846bc((s16) (i + 0x31), 1, 0);
+            shiftMainPalette((s16) (i + 0x31), 1, 0);
         }
         markMainPalettesDirty();
         return;
@@ -219,9 +219,9 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
         group->work[6] = -4;
         for (i = 0; i < 8; i++) {
             if (digiconvert->scroll->unk8 == i) {
-                func_020846bc((s16) (i + 0x31), 1, 8);
+                shiftMainPalette((s16) (i + 0x31), 1, 8);
             } else {
-                func_020846bc((s16) (i + 0x31), 1, 0);
+                shiftMainPalette((s16) (i + 0x31), 1, 0);
             }
         }
         markMainPalettesDirty();
@@ -235,7 +235,7 @@ void func_0205dec0(s16 button, s16 cursor, struct ButtonGroup *group) {
         group->work[5] = 0x40;
         group->work[6] *= -1;
     }
-    func_020846bc((s16) (digiconvert->scroll->unk8 + 0x31), 1, group->work[5] / 8);
+    shiftMainPalette((s16) (digiconvert->scroll->unk8 + 0x31), 1, group->work[5] / 8);
     markMainPalettesDirty();
 }
 
@@ -287,7 +287,7 @@ void onDigiconvertChoice(s16 button, s16 cursor, struct ButtonGroup *group) {
             break;
     }
     if (changed == 1) {
-        func_0205f3bc(digiconvert, group->work[0] & 0xFF);
+        drawConvertPreviewRect(digiconvert, group->work[0] & 0xFF);
     }
     if ((getPadPressed() & PAD_BUTTON_A) != 0 || takeButtonGroupTap(taskId) != 0) {
         switch (group->work[0]) {
@@ -319,7 +319,7 @@ s16 countListedSpecies(void) {
 
 /* Fills the list with the listed species in id order, 0xFFFE for one whose
  * record is not shown. */
-void func_0205dc1c(u16 *list) {
+void fillConvertListById(u16 *list) {
     struct SpeciesData *data;
     s32 species;
     s32 count;
@@ -333,8 +333,8 @@ void func_0205dc1c(u16 *list) {
         if (data->listed == 0) {
             continue;
         }
-        flag640 = func_020a0f98(species);
-        flag7D0 = func_020a0f0c(species);
+        flag640 = getSpeciesFlag640(species);
+        flag7D0 = getSpeciesFlag7D0(species);
         if (flag640 != 0 || flag7D0 != 0) {
             list[count] = species;
         } else {
@@ -346,7 +346,7 @@ void func_0205dc1c(u16 *list) {
 
 /* Fills the list with the listed species in the game data's order,
  * 0xFFFE for one whose record is not shown. */
-void func_0205db84(u16 *list) {
+void fillConvertListByGameOrder(u16 *list) {
     s32 i;
     s32 count;
     s32 *order;
@@ -354,14 +354,14 @@ void func_0205db84(u16 *list) {
     s32 flag7D0;
 
     memset(list, -1, sizeof(DIGICONVERT->work->lists[0]));
-    order = func_020a1244();
+    order = getSpeciesOrderTable();
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
         if (getDigiconvertSpecies(order[i])->listed == 0) {
             continue;
         }
-        flag640 = func_020a0f98(order[i]);
-        flag7D0 = func_020a0f0c(order[i]);
+        flag640 = getSpeciesFlag640(order[i]);
+        flag7D0 = getSpeciesFlag7D0(order[i]);
         if (flag640 != 0 || flag7D0 != 0) {
             list[count] = order[i];
         } else {
@@ -372,7 +372,7 @@ void func_0205db84(u16 *list) {
 }
 
 /* Sorts the list ascending by the species' icon, 0xFFFE last. */
-void func_0205dab8(u16 *list) {
+void sortConvertListByIcon(u16 *list) {
     struct SpeciesData *data;
     struct SpeciesData *prev;
     u16 temp;
@@ -381,7 +381,7 @@ void func_0205dab8(u16 *list) {
     s16 i;
     s16 j;
 
-    func_0205dc1c(list);
+    fillConvertListById(list);
     for (i = 0; i < SPECIES_COUNT; i++) {
         for (j = SPECIES_COUNT - 1; j > i; j--) {
             species     = list[j];
@@ -407,7 +407,7 @@ void func_0205dab8(u16 *list) {
 }
 
 /* Sorts the list descending by the species' scan percentage, 0xFFFE last. */
-void func_0205d9e0(u16 *list) {
+void sortConvertListByScan(u16 *list) {
     struct SpeciesRecord *record;
     struct SpeciesRecord *prev;
     u16 temp;
@@ -416,7 +416,7 @@ void func_0205d9e0(u16 *list) {
     s16 i;
     s16 j;
 
-    func_0205dc1c(list);
+    fillConvertListById(list);
     for (i = 0; i < SPECIES_COUNT; i++) {
         for (j = SPECIES_COUNT - 1; j > i; j--) {
             species     = list[j];
@@ -430,8 +430,8 @@ void func_0205d9e0(u16 *list) {
                 list[j - 1] = temp;
                 continue;
             }
-            record = func_020a0470(species);
-            prev   = func_020a0470(prevSpecies);
+            record = getSpeciesRecord(species);
+            prev   = getSpeciesRecord(prevSpecies);
             if (record->count2 > prev->count2) {
                 temp        = list[j];
                 list[j]     = list[j - 1];
@@ -454,7 +454,7 @@ void makeScanTexts(u16 **texts, u16 *list, s32 top) {
     for (i = top, j = 0; i < end; i++, j++) {
         text = (u16 *) allocVramTransferData(0xA);
         if ((s16) list[i] >= 0) {
-            record = func_020a0470(list[i]);
+            record = getSpeciesRecord(list[i]);
             formatNumber(record->count2, 3, text, 0);
             text[3] = 0xC;
         } else {
@@ -474,7 +474,7 @@ void clearSpeciesList(u16 *list) {
 }
 
 /* Sets the Digiconvert screen's unk9E, if it is open. */
-void func_0205d8f0(void) {
+void markConvertPreviewChanged(void) {
     if (DIGICONVERT != NULL) {
         DIGICONVERT->unk9E = 1;
     }
@@ -482,14 +482,14 @@ void func_0205d8f0(void) {
 
 /* Places the preview Digimon's battle character on the sub screen and
  * updates its sprite from the preview's position. */
-void func_0205d7d4(struct Digiconvert *digiconvert) {
+void updateConvertPreview(struct Digiconvert *digiconvert) {
     struct Sprite *sprite;
     struct BattleChr *chr;
 
     sprite = getSubSprite(digiconvert->previewSprite);
     if (digiconvert->unk9E == 1 && sprite != NULL) {
         digiconvert->unk9E = 0;
-        startSubBattleChrPlaceTask(func_020a31d8(digiconvert->species), sprite->x, sprite->y, 0, 0, 0, 0, 0, 5,
+        startSubBattleChrPlaceTask(getSpeciesFormNumber(digiconvert->species), sprite->x, sprite->y, 0, 0, 0, 0, 0, 5,
                                    digiconvert->task.priority, 0);
     }
     if (sprite != NULL) {

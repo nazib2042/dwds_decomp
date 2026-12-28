@@ -20,10 +20,10 @@
 /* The bg_load.h row drawers take an s32 y, but the link code narrows its
  * row coordinates to s16 at every call; the s16 declarations keep that
  * conversion in the caller. */
-void func_02042ee0(s16 x, s16 y, s16 width, s16 height);
-void func_02042be8(s32 x, s16 y, void *text, s32 font, u16 tiles, u32 flags, s16 width);
-void func_02042ce8(s32 x, s16 y, u16 *text, s32 font, u16 tiles, u32 flags);
-void func_02042d58(s32 x, s16 y, u16 *text, s32 font, u16 tiles);
+void clearMainBgArea(s16 x, s16 y, s16 width, s16 height);
+void drawMainBgTextWidth(s32 x, s16 y, void *text, s32 font, u16 tiles, u32 flags, s16 width);
+void drawMainBgTextWithFlags(s32 x, s16 y, u16 *text, s32 font, u16 tiles, u32 flags);
+void drawMainBgText(s32 x, s16 y, u16 *text, s32 font, u16 tiles);
 
 /* The first 12 bytes of data_021e5d00, a friend's data (strongly inferred to
  * be NitroDWC's DWCFriendData). */
@@ -43,7 +43,7 @@ struct LinkPartnerRow {
     /* 0x1A */ u8 unk1A[2];
     /* 0x1C */ s32 unk1C; /* the save's unk1E0 */
     /* 0x20 */ struct FriendData friendData;
-    /* 0x2C */ s64 key; /* func_020b50f0's */
+    /* 0x2C */ s64 key; /* getWifiFriendKey's */
 };
 
 /* The link beacon's unk18 data: the session's kind and its own row. */
@@ -59,32 +59,32 @@ struct ShortText {
 
 /* Shows the messages to save for and leave the exchange, writing the
  * save and advancing the session by the answer. */
-void func_0206e160(struct LinkSession *session) {
+void stepLinkSaveAndLeavePrompt(struct LinkSession *session) {
     switch (session->step) {
         case 0:
             openFarmMessage(0x94, 1, 8, 5, 5, 4);
             session->step++;
             break;
         case 1:
-            switch (func_020ac6b8()) {
+            switch (getMessageWindowResult()) {
                 case 0:
                     openFarmMessage(0x95, 1, 8, 5, 5, 6);
                     session->step = 0xA;
                     break;
                 case 1:
-                    func_020ac6f8();
+                    closeMessageWindow();
                     session->state += 9;
                     break;
             }
             break;
         case 0xA:
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             session->step = 0xF;
             break;
         case 0xF:
             if (runSaveWriter() != 1) {
-                func_020878d4();
+                clearDisplayFlag2();
                 session->step = 0x270F;
                 break;
             }
@@ -98,7 +98,7 @@ void func_0206e160(struct LinkSession *session) {
             if ((getPadPressed() & PAD_BUTTON_A) == 0 && getTouchPressed() == 0) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             session->state++;
             session->unk3C = 1;
             break;
@@ -116,11 +116,11 @@ void func_0206e160(struct LinkSession *session) {
 /* Steps the link's battle exchange: frees the status panels and
  * sprites, sends the battle data, shows the result messages and advances the
  * session. */
-void func_0206da48(struct LinkSession *session) {
+void stepBattleLinkExchange(struct LinkSession *session) {
     struct ScreenCopy copy;
     u16 *text;
 
-    func_0206f4b4(session);
+    readSessionLinkPacket(session);
     switch (session->step) {
         case 0x2710:
             session->state += 9;
@@ -162,11 +162,11 @@ void func_0206da48(struct LinkSession *session) {
             session->step++;
             break;
         case 2:
-            if (func_020b599c() == 1 || session->unk78 != 0) {
+            if (readLinkState() == 1 || session->unk78 != 0) {
                 session->step = 0x270F;
                 break;
             }
-            if (func_020b65a0() != 0 && countLinkedConsoles() == 1) {
+            if (getPartnerLinkAid() != 0 && countLinkedConsoles() == 1) {
                 session->step = 0x270F;
                 break;
             }
@@ -195,11 +195,11 @@ void func_0206da48(struct LinkSession *session) {
             }
             break;
         case 0xA:
-            if (func_020b599c() == 1 || session->unk78 != 0) {
+            if (readLinkState() == 1 || session->unk78 != 0) {
                 session->step = 0x270F;
                 break;
             }
-            if (func_020b65a0() != 0 && countLinkedConsoles() == 1) {
+            if (getPartnerLinkAid() != 0 && countLinkedConsoles() == 1) {
                 session->step = 0x270F;
                 break;
             }
@@ -214,11 +214,11 @@ void func_0206da48(struct LinkSession *session) {
             session->step++;
             break;
         case 0xB:
-            if (func_020b599c() == 1 || session->unk78 != 0) {
+            if (readLinkState() == 1 || session->unk78 != 0) {
                 session->step = 0x270F;
                 break;
             }
-            if (func_020b65a0() != 0 && countLinkedConsoles() == 1) {
+            if (getPartnerLinkAid() != 0 && countLinkedConsoles() == 1) {
                 session->step = 0x270F;
                 break;
             }
@@ -228,11 +228,11 @@ void func_0206da48(struct LinkSession *session) {
             }
             break;
         case 0x14:
-            if (func_020b599c() == 1 || session->unk78 != 0) {
+            if (readLinkState() == 1 || session->unk78 != 0) {
                 session->step = 0x270F;
                 break;
             }
-            if (func_020b65a0() != 0 && countLinkedConsoles() == 1) {
+            if (getPartnerLinkAid() != 0 && countLinkedConsoles() == 1) {
                 session->step = 0x270F;
                 break;
             }
@@ -276,7 +276,7 @@ void func_0206da48(struct LinkSession *session) {
             if ((getPadPressed() & PAD_BUTTON_A) == 0 && getTouchPressed() == 0) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             session->step = 0x28;
             break;
         case 0x28:
@@ -289,21 +289,21 @@ void func_0206da48(struct LinkSession *session) {
             if (session->unk36++ <= 0x78) {
                 break;
             }
-            func_020ac6f8();
+            closeMessageWindow();
             session->step++;
             break;
         case 0x2A:
             session->state++;
             break;
         case 0x270F:
-            func_020ac6f8();
+            closeMessageWindow();
             session->step++;
             break;
     }
 }
 
 /* Draws the trade mode's partner row. */
-void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
+void drawTradePartnerRow(struct LinkSession *session, s32 index, s32 *state) {
     u16 *name;
     struct LinkPartnerRow *row;
     s32 bit;
@@ -315,7 +315,7 @@ void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
-        if (func_0206e4d4(name) != 0 && row->rank < 6 && row->score >= 0 && row->score <= 0xF423F) {
+        if (isShortTextTerminated(name) != 0 && row->rank < 6 && row->score >= 0 && row->score <= 0xF423F) {
             if (name[0] != data_02135764[0] || name[1] != data_02135764[1] || name[2] != data_02135764[2] ||
                 name[3] != data_02135764[3] || name[4] != data_02135764[4] || name[5] != data_02135764[5]) {
                 data_02135764[0] = name[0];
@@ -333,22 +333,22 @@ void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
                 } else {
                     y      = index * 2 + 7;
                     *state = 3;
-                    func_02042ee0(4, y, 0x18, 2);
-                    func_02042be8(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
-                    func_02042be8(0xC, y, getTamerRankName(row->rank), 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
+                    clearMainBgArea(4, y, 0x18, 2);
+                    drawMainBgTextWidth(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
+                    drawMainBgTextWidth(0xC, y, getTamerRankName(row->rank), 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
                     text = (u16 *) allocVramTransferData(0xE);
                     formatNumber(row->score, 6, text, 0);
-                    func_02042be8(0x16, y, text, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
+                    drawMainBgTextWidth(0x16, y, text, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
                 }
             }
         } else if (*state != 0) {
             *state = 0;
             session->unk4A &= ~bit;
             y = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
-            func_02042be8(4, y, data_02116968, 2, (u16) session->work->unk17A[0], 0, 5);
-            func_02042be8(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
-            func_02042be8(0x16, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
+            clearMainBgArea(4, y, 0x18, 2);
+            drawMainBgTextWidth(4, y, data_02116968, 2, (u16) session->work->unk17A[0], 0, 5);
+            drawMainBgTextWidth(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
+            drawMainBgTextWidth(0x16, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
         }
         openLinkPrompt(session);
         return;
@@ -356,15 +356,15 @@ void func_0206d5d0(struct LinkSession *session, s32 index, s32 *state) {
     if (*state != 1) {
         *state = 1;
         y      = index * 2 + 7;
-        func_02042ee0(4, y, 0x18, 2);
-        func_02042be8(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 6);
-        func_02042be8(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
-        func_02042be8(0x16, y, data_02116974, 2, (u16) (session->work->unk17A[0] + 0x1C), 8, 4);
+        clearMainBgArea(4, y, 0x18, 2);
+        drawMainBgTextWidth(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 6);
+        drawMainBgTextWidth(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
+        drawMainBgTextWidth(0x16, y, data_02116974, 2, (u16) (session->work->unk17A[0] + 0x1C), 8, 4);
     }
 }
 
 /* Draws the training mode's partner row. */
-void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
+void drawTrainingPartnerRow(struct LinkSession *session, s32 index, s32 *state) {
     u16 *name;
     struct LinkPartnerRow *row;
     s32 bit;
@@ -376,7 +376,7 @@ void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
-        if (func_0206e4d4(name) != 0 && row->rank < 6 && row->score >= 0 && row->score <= 0xF423F) {
+        if (isShortTextTerminated(name) != 0 && row->rank < 6 && row->score >= 0 && row->score <= 0xF423F) {
             if (name[0] != data_02135770[0] || name[1] != data_02135770[1] || name[2] != data_02135770[2] ||
                 name[3] != data_02135770[3] || name[4] != data_02135770[4] || name[5] != data_02135770[5]) {
                 data_02135770[0] = name[0];
@@ -394,22 +394,22 @@ void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
                 } else {
                     y      = index * 2 + 7;
                     *state = 3;
-                    func_02042ee0(4, y, 0x18, 2);
-                    func_02042be8(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
-                    func_02042be8(0xC, y, getTamerRankName(row->rank), 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
+                    clearMainBgArea(4, y, 0x18, 2);
+                    drawMainBgTextWidth(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
+                    drawMainBgTextWidth(0xC, y, getTamerRankName(row->rank), 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
                     text = (u16 *) allocVramTransferData(0xE);
                     formatNumber(row->score, 6, text, 0);
-                    func_02042be8(0x16, y, text, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
+                    drawMainBgTextWidth(0x16, y, text, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
                 }
             }
         } else if (*state != 0) {
             *state = 0;
             session->unk4A &= ~bit;
             y = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
-            func_02042be8(4, y, data_02116968, 2, (u16) session->work->unk17A[0], 0, 5);
-            func_02042be8(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
-            func_02042be8(0x16, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
+            clearMainBgArea(4, y, 0x18, 2);
+            drawMainBgTextWidth(4, y, data_02116968, 2, (u16) session->work->unk17A[0], 0, 5);
+            drawMainBgTextWidth(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
+            drawMainBgTextWidth(0x16, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
         }
         openLinkPrompt(session);
         return;
@@ -417,17 +417,17 @@ void func_0206d158(struct LinkSession *session, s32 index, s32 *state) {
     if (*state != 1) {
         *state = 1;
         y      = index * 2 + 7;
-        func_02042ee0(4, y, 0x18, 2);
-        func_02042be8(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 5);
-        func_02042be8(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
-        func_02042be8(0x16, y, data_02116974, 2, (u16) (session->work->unk17A[0] + 0x1C), 8, 4);
+        clearMainBgArea(4, y, 0x18, 2);
+        drawMainBgTextWidth(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 5);
+        drawMainBgTextWidth(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
+        drawMainBgTextWidth(0x16, y, data_02116974, 2, (u16) (session->work->unk17A[0] + 0x1C), 8, 4);
     }
 }
 
 /* Draws the matching mode's partner row. */
 /* match depends on bit being the first local declared: it fixes the
  * callee-saved registers the compiler gives the row variables. */
-void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
+void drawMatchingPartnerRow(struct LinkSession *session, s32 index, s32 *state) {
     s32 bit;
     u16 *name;
     struct LinkPartnerRow *row;
@@ -439,7 +439,7 @@ void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
-        if (func_0206e4d4(name) != 0 && row->visits >= 0 && row->visits <= 0x3E7) {
+        if (isShortTextTerminated(name) != 0 && row->visits >= 0 && row->visits <= 0x3E7) {
             if (name[0] != data_0213577c[0] || name[1] != data_0213577c[1] || name[2] != data_0213577c[2] ||
                 name[3] != data_0213577c[3] || name[4] != data_0213577c[4] || name[5] != data_0213577c[5]) {
                 data_0213577c[0] = name[0];
@@ -457,25 +457,25 @@ void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
                 } else {
                     y      = index * 2 + 7;
                     *state = 3;
-                    func_02042ee0(4, y, 0x18, 2);
-                    func_02042be8(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
+                    clearMainBgArea(4, y, 0x18, 2);
+                    drawMainBgTextWidth(4, y, name, 2, (u16) session->work->unk17A[0], 0, 5);
                     text = (u16 *) allocVramTransferData(0x40);
                     formatNumber(row->visits, 3, text, 0);
-                    *(struct PlayerName *) (text + 3) = *(struct PlayerName *) func_0209cd08(0x3B);
-                    func_02042be8(0xC, y, text, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
+                    *(struct PlayerName *) (text + 3) = *(struct PlayerName *) getMenuHelpText(0x3B);
+                    drawMainBgTextWidth(0xC, y, text, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
                     text = (u16 *) allocVramTransferData(0xE);
                     formatNumber(row->score, 6, text, 0);
-                    func_02042be8(0x16, y, text, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
+                    drawMainBgTextWidth(0x16, y, text, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
                 }
             }
         } else if (*state != 0) {
             *state = 0;
             session->unk4A &= ~bit;
             y = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
-            func_02042be8(4, y, data_02116968, 2, (u16) session->work->unk17A[0], 0, 5);
-            func_02042be8(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
-            func_02042be8(0x16, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
+            clearMainBgArea(4, y, 0x18, 2);
+            drawMainBgTextWidth(4, y, data_02116968, 2, (u16) session->work->unk17A[0], 0, 5);
+            drawMainBgTextWidth(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA), 0, 8);
+            drawMainBgTextWidth(0x16, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0x1A), 8, 4);
         }
         openLinkPrompt(session);
         return;
@@ -483,15 +483,15 @@ void func_0206ccac(struct LinkSession *session, s32 index, s32 *state) {
     if (*state != 1) {
         *state = 1;
         y      = index * 2 + 7;
-        func_02042ee0(4, y, 0x18, 2);
-        func_02042be8(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 5);
-        func_02042be8(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
-        func_02042be8(0x16, y, data_02116974, 2, (u16) (session->work->unk17A[0] + 0x1C), 8, 4);
+        clearMainBgArea(4, y, 0x18, 2);
+        drawMainBgTextWidth(4, y, data_0211695c, 2, (u16) session->work->unk17A[0], 0, 5);
+        drawMainBgTextWidth(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC), 0, 8);
+        drawMainBgTextWidth(0x16, y, data_02116974, 2, (u16) (session->work->unk17A[0] + 0x1C), 8, 4);
     }
 }
 
 /* Draws the battle mode's partner row. */
-void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
+void drawBattlePartnerRow(struct LinkSession *session, s32 index, s32 *state) {
     u16 *name;
     struct LinkPartnerRow *row;
     s32 bit;
@@ -505,7 +505,8 @@ void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
         name[5] = 0xFFFF;
-        if (func_0206e4d4(name) != 0 && row->wins >= 0 && row->wins <= 0x3E7 && row->losses >= 0 && row->losses <= 0x3E7) {
+        if (isShortTextTerminated(name) != 0 && row->wins >= 0 && row->wins <= 0x3E7 && row->losses >= 0 &&
+            row->losses <= 0x3E7) {
             if (name[0] != data_0213574c[0] || name[1] != data_0213574c[1] || name[2] != data_0213574c[2] ||
                 name[3] != data_0213574c[3] || name[4] != data_0213574c[4] || name[5] != data_0213574c[5]) {
                 data_0213574c[0] = name[0];
@@ -523,28 +524,28 @@ void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
                 } else {
                     y      = index * 2 + 7;
                     *state = 3;
-                    func_02042ee0(4, y, 0x18, 2);
-                    func_02042d58(4, y, name, 2, (u16) session->work->unk17A[0]);
+                    clearMainBgArea(4, y, 0x18, 2);
+                    drawMainBgText(4, y, name, 2, (u16) session->work->unk17A[0]);
                     text = (u16 *) allocVramTransferData(0x1C);
                     formatNumber(row->wins, 3, text + 3, 0);
                     formatNumber(row->losses, 3, text + 10, 0);
                     dst                       = (struct ShortText *) text;
-                    *(struct ShortText *) dst = *(struct ShortText *) func_0209cd08(0x39);
-                    src                       = (struct ShortText *) func_0209cd08(0x3A);
+                    *(struct ShortText *) dst = *(struct ShortText *) getMenuHelpText(0x39);
+                    src                       = (struct ShortText *) getMenuHelpText(0x3A);
                     dst                       = (struct ShortText *) ((u8 *) dst + 0xE);
                     *(struct ShortText *) dst = *(struct ShortText *) src;
                     text[6]                   = 0xB;
                     text[13]                  = 0xFFFF;
-                    func_02042d58(0xC, y, text, 2, (u16) (session->work->unk17A[0] + 0xA));
+                    drawMainBgText(0xC, y, text, 2, (u16) (session->work->unk17A[0] + 0xA));
                 }
             }
         } else if (*state != 0) {
             *state = 0;
             session->unk4A &= ~bit;
             y = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
-            func_02042d58(4, y, data_02116968, 2, (u16) session->work->unk17A[0]);
-            func_02042d58(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA));
+            clearMainBgArea(4, y, 0x18, 2);
+            drawMainBgText(4, y, data_02116968, 2, (u16) session->work->unk17A[0]);
+            drawMainBgText(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA));
         }
         openLinkPrompt(session);
         return;
@@ -552,14 +553,14 @@ void func_0206c8cc(struct LinkSession *session, s32 index, s32 *state) {
     if (*state != 1) {
         *state = 1;
         y      = index * 2 + 7;
-        func_02042ee0(4, y, 0x18, 2);
-        func_02042d58(4, y, data_0211695c, 2, (u16) session->work->unk17A[0]);
-        func_02042d58(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC));
+        clearMainBgArea(4, y, 0x18, 2);
+        drawMainBgText(4, y, data_0211695c, 2, (u16) session->work->unk17A[0]);
+        drawMainBgText(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC));
     }
 }
 
 /* Draws the Wi-Fi mode's partner row. */
-void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
+void drawWifiPartnerRow(struct LinkSession *session, s32 index, s32 *state) {
     u16 *name;
     struct LinkPartnerRow *row;
     s32 bit;
@@ -572,7 +573,7 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
     if ((session->unk4A & bit) != 0) {
         valid   = DWC_GetFriendDataType(row->friendData.bytes);
         name[5] = 0xFFFF;
-        if (func_0206e4d4(name) != 0 && valid != 0) {
+        if (isShortTextTerminated(name) != 0 && valid != 0) {
             if (name[0] != data_02135758[0] || name[1] != data_02135758[1] || name[2] != data_02135758[2] ||
                 name[3] != data_02135758[3] || name[4] != data_02135758[4] || name[5] != data_02135758[5]) {
                 data_02135758[0] = name[0];
@@ -590,20 +591,20 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
                 } else {
                     y      = index * 2 + 7;
                     *state = 3;
-                    func_02042ee0(4, y, 0x18, 2);
-                    func_02042ce8(4, y, name, 2, (u16) session->work->unk17A[0], 0);
+                    clearMainBgArea(4, y, 0x18, 2);
+                    drawMainBgTextWithFlags(4, y, name, 2, (u16) session->work->unk17A[0], 0);
                     valid = (s32) allocVramTransferData(0x1A);
-                    func_0209d168(row->key, 0xC, (u16 *) valid, 1);
-                    func_02042d58(0xC, y, (u16 *) valid, 2, (u16) (session->work->unk17A[0] + 0xA));
+                    formatNumber64(row->key, 0xC, (u16 *) valid, 1);
+                    drawMainBgText(0xC, y, (u16 *) valid, 2, (u16) (session->work->unk17A[0] + 0xA));
                 }
             }
         } else if (*state != 0) {
             *state = 0;
             session->unk4A &= ~bit;
             y = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
-            func_02042d58(4, y, data_02116968, 2, (u16) session->work->unk17A[0]);
-            func_02042d58(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA));
+            clearMainBgArea(4, y, 0x18, 2);
+            drawMainBgText(4, y, data_02116968, 2, (u16) session->work->unk17A[0]);
+            drawMainBgText(0xC, y, data_02116968, 2, (u16) (session->work->unk17A[0] + 0xA));
         }
         openLinkPrompt(session);
         return;
@@ -611,14 +612,14 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
     if (*state != 1) {
         *state = 1;
         y      = index * 2 + 7;
-        func_02042ee0(4, y, 0x18, 2);
-        func_02042d58(4, y, data_0211695c, 2, (u16) session->work->unk17A[0]);
-        func_02042d58(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC));
+        clearMainBgArea(4, y, 0x18, 2);
+        drawMainBgText(4, y, data_0211695c, 2, (u16) session->work->unk17A[0]);
+        drawMainBgText(0xC, y, data_02116984, 2, (u16) (session->work->unk17A[0] + 0xC));
     }
 }
 
 /* Draws the trade mode's row of the link's four-hole status row. */
-void func_0206c0a4(struct LinkSession *session, s32 index, s32 *state) {
+void drawTradeStatusRow(struct LinkSession *session, s32 index, s32 *state) {
     s16 positions[4];
     struct LinkBeaconData *data;
     struct LinkPartnerRow *row;
@@ -632,34 +633,34 @@ void func_0206c0a4(struct LinkSession *session, s32 index, s32 *state) {
     positions[2] = session->work->unk17A[2];
     positions[3] = session->work->unk17A[3];
     if (hasScannedParent(index) != 0) {
-        data = (struct LinkBeaconData *) func_020b5248(index);
+        data = (struct LinkBeaconData *) getScannedParentBeacon(index);
         row  = &data->row;
         bit  = 1 << index;
         session->unk48 |= bit;
         if (data->kind == session->kind) {
             *(u16 *) &row->name.text[0xA] = 0xFFFF;
-            if (func_0206e4d4((u16 *) row) != 0 && row->rank < 6 && row->score >= 0 && row->score <= 0xF423F) {
+            if (isShortTextTerminated((u16 *) row) != 0 && row->rank < 6 && row->score >= 0 && row->score <= 0xF423F) {
                 if (*state != 0) {
                     *state = 0;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042be8(4, y, row, 2, (u16) x, 0, 5);
-                    func_02042be8(0xC, y, getTamerRankName(row->rank), 2, (u16) (x + 0xA), 0, 8);
+                    drawMainBgTextWidth(4, y, row, 2, (u16) x, 0, 5);
+                    drawMainBgTextWidth(0xC, y, getTamerRankName(row->rank), 2, (u16) (x + 0xA), 0, 8);
                     text = (u16 *) allocVramTransferData(0xE);
                     formatNumber(row->score, 6, text, 0);
-                    func_02042be8(0x16, y, text, 2, (u16) (x + 0x1A), 8, 4);
+                    drawMainBgTextWidth(0x16, y, text, 2, (u16) (x + 0x1A), 8, 4);
                 }
             } else {
                 session->unk48 &= ~bit;
                 if (*state != 1) {
                     *state = 1;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042be8(4, y, data_02116968, 2, (u16) x, 0, 5);
-                    func_02042be8(0xC, y, data_02116968, 2, (u16) (x + 0xA), 0, 8);
-                    func_02042be8(0x16, y, data_02116968, 2, (u16) (x + 0x1A), 8, 4);
+                    drawMainBgTextWidth(4, y, data_02116968, 2, (u16) x, 0, 5);
+                    drawMainBgTextWidth(0xC, y, data_02116968, 2, (u16) (x + 0xA), 0, 8);
+                    drawMainBgTextWidth(0x16, y, data_02116968, 2, (u16) (x + 0x1A), 8, 4);
                 }
             }
         } else {
@@ -667,11 +668,11 @@ void func_0206c0a4(struct LinkSession *session, s32 index, s32 *state) {
             if (*state != 2) {
                 *state = 2;
                 y      = index * 2 + 7;
-                func_02042ee0(4, y, 0x18, 2);
+                clearMainBgArea(4, y, 0x18, 2);
                 x = positions[index];
-                func_02042be8(4, y, data_0211695c, 2, (u16) x, 0, 5);
-                func_02042be8(0xC, y, data_02116984, 2, (u16) (x + 0xA), 0, 8);
-                func_02042be8(0x16, y, data_02116974, 2, (u16) (x + 0x1A), 8, 4);
+                drawMainBgTextWidth(4, y, data_0211695c, 2, (u16) x, 0, 5);
+                drawMainBgTextWidth(0xC, y, data_02116984, 2, (u16) (x + 0xA), 0, 8);
+                drawMainBgTextWidth(0x16, y, data_02116974, 2, (u16) (x + 0x1A), 8, 4);
             }
         }
     } else {
@@ -679,17 +680,17 @@ void func_0206c0a4(struct LinkSession *session, s32 index, s32 *state) {
         if (*state != 3) {
             *state = 3;
             y      = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
+            clearMainBgArea(4, y, 0x18, 2);
             x = positions[index];
-            func_02042be8(4, y, data_0211695c, 2, (u16) x, 0, 5);
-            func_02042be8(0xC, y, data_02116984, 2, (u16) (x + 0xA), 0, 8);
-            func_02042be8(0x16, y, data_02116974, 2, (u16) (x + 0x1A), 8, 4);
+            drawMainBgTextWidth(4, y, data_0211695c, 2, (u16) x, 0, 5);
+            drawMainBgTextWidth(0xC, y, data_02116984, 2, (u16) (x + 0xA), 0, 8);
+            drawMainBgTextWidth(0x16, y, data_02116974, 2, (u16) (x + 0x1A), 8, 4);
         }
     }
 }
 
 /* Draws the training mode's row of the link's four-hole status row. */
-void func_0206bd24(struct LinkSession *session, s32 index, s32 *state) {
+void drawTrainingStatusRow(struct LinkSession *session, s32 index, s32 *state) {
     s16 positions[4];
     struct LinkBeaconData *data;
     struct LinkPartnerRow *row;
@@ -703,35 +704,35 @@ void func_0206bd24(struct LinkSession *session, s32 index, s32 *state) {
     positions[2] = session->work->unk17A[2];
     positions[3] = session->work->unk17A[3];
     if (hasScannedParent(index) != 0) {
-        data = (struct LinkBeaconData *) func_020b5248(index);
+        data = (struct LinkBeaconData *) getScannedParentBeacon(index);
         row  = &data->row;
         bit  = 1 << index;
         session->unk48 |= bit;
         if (data->kind == session->kind) {
             *(u16 *) &row->name.text[0xA] = 0xFFFF;
-            if (func_0206e4d4((u16 *) row) != 0 && row->unk19 <= 1) {
+            if (isShortTextTerminated((u16 *) row) != 0 && row->unk19 <= 1) {
                 if (*state != 0) {
                     *state = 0;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042ce8(4, y, (u16 *) row, 2, (u16) x, 0);
+                    drawMainBgTextWithFlags(4, y, (u16 *) row, 2, (u16) x, 0);
                     if (row->unk19 == 0) {
-                        text = func_0209cd08(0x37);
+                        text = getMenuHelpText(0x37);
                     } else {
-                        text = func_0209cd08(0x38);
+                        text = getMenuHelpText(0x38);
                     }
-                    func_02042be8(0xC, y, text, 2, (u16) (x + 0xA), 0, 0x11);
+                    drawMainBgTextWidth(0xC, y, text, 2, (u16) (x + 0xA), 0, 0x11);
                 }
             } else {
                 session->unk48 &= ~bit;
                 if (*state != 1) {
                     *state = 1;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042d58(4, y, data_02116968, 2, (u16) x);
-                    func_02042d58(0xC, y, data_02116968, 2, (u16) (x + 0xA));
+                    drawMainBgText(4, y, data_02116968, 2, (u16) x);
+                    drawMainBgText(0xC, y, data_02116968, 2, (u16) (x + 0xA));
                 }
             }
         } else {
@@ -739,10 +740,10 @@ void func_0206bd24(struct LinkSession *session, s32 index, s32 *state) {
             if (*state != 2) {
                 *state = 2;
                 y      = index * 2 + 7;
-                func_02042ee0(4, y, 0x18, 2);
+                clearMainBgArea(4, y, 0x18, 2);
                 x = positions[index];
-                func_02042d58(4, y, data_0211695c, 2, (u16) x);
-                func_02042d58(0xC, y, data_02116984, 2, (u16) (x + 0xA));
+                drawMainBgText(4, y, data_0211695c, 2, (u16) x);
+                drawMainBgText(0xC, y, data_02116984, 2, (u16) (x + 0xA));
             }
         }
     } else {
@@ -750,16 +751,16 @@ void func_0206bd24(struct LinkSession *session, s32 index, s32 *state) {
         if (*state != 3) {
             *state = 3;
             y      = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
+            clearMainBgArea(4, y, 0x18, 2);
             x = positions[index];
-            func_02042d58(4, y, data_0211695c, 2, (u16) x);
-            func_02042d58(0xC, y, data_02116984, 2, (u16) (x + 0xA));
+            drawMainBgText(4, y, data_0211695c, 2, (u16) x);
+            drawMainBgText(0xC, y, data_02116984, 2, (u16) (x + 0xA));
         }
     }
 }
 
 /* Draws the matching mode's row of the link's four-hole status row. */
-void func_0206b8a0(struct LinkSession *session, s32 index, s32 *state) {
+void drawMatchingStatusRow(struct LinkSession *session, s32 index, s32 *state) {
     s16 positions[4];
     struct LinkBeaconData *data;
     struct LinkPartnerRow *row;
@@ -773,38 +774,38 @@ void func_0206b8a0(struct LinkSession *session, s32 index, s32 *state) {
     positions[2] = session->work->unk17A[2];
     positions[3] = session->work->unk17A[3];
     if (hasScannedParent(index) != 0) {
-        data = (struct LinkBeaconData *) func_020b5248(index);
+        data = (struct LinkBeaconData *) getScannedParentBeacon(index);
         row  = &data->row;
         bit  = 1 << index;
         session->unk48 |= bit;
         if (data->kind == session->kind) {
             *(u16 *) &row->name.text[0xA] = 0xFFFF;
-            if (func_0206e4d4((u16 *) row) != 0 && row->visits >= 0 && row->visits <= 0x3E7 && row->score >= 0 &&
+            if (isShortTextTerminated((u16 *) row) != 0 && row->visits >= 0 && row->visits <= 0x3E7 && row->score >= 0 &&
                 row->score <= 0xF423F) {
                 if (*state != 0) {
                     *state = 0;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042ce8(4, y, (u16 *) row, 2, (u16) x, 0);
+                    drawMainBgTextWithFlags(4, y, (u16 *) row, 2, (u16) x, 0);
                     text = (u16 *) allocVramTransferData(0x40);
                     formatNumber(row->visits, 3, text, 0);
-                    *(struct PlayerName *) (text + 3) = *(struct PlayerName *) func_0209cd08(0x3B);
-                    func_02042d58(0xC, y, text, 2, (u16) (x + 0xA));
+                    *(struct PlayerName *) (text + 3) = *(struct PlayerName *) getMenuHelpText(0x3B);
+                    drawMainBgText(0xC, y, text, 2, (u16) (x + 0xA));
                     text = (u16 *) allocVramTransferData(0xE);
                     formatNumber(row->score, 6, text, 0);
-                    func_02042d58(0x16, y, text, 2, (u16) (x + 0x1A));
+                    drawMainBgText(0x16, y, text, 2, (u16) (x + 0x1A));
                 }
             } else {
                 session->unk48 &= ~bit;
                 if (*state != 1) {
                     *state = 1;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042d58(4, y, data_02116968, 2, (u16) x);
-                    func_02042d58(0xC, y, data_02116968, 2, (u16) (x + 0xA));
-                    func_02042d58(0x16, y, data_02116968, 2, (u16) (x + 0x1A));
+                    drawMainBgText(4, y, data_02116968, 2, (u16) x);
+                    drawMainBgText(0xC, y, data_02116968, 2, (u16) (x + 0xA));
+                    drawMainBgText(0x16, y, data_02116968, 2, (u16) (x + 0x1A));
                 }
             }
         } else {
@@ -812,11 +813,11 @@ void func_0206b8a0(struct LinkSession *session, s32 index, s32 *state) {
             if (*state != 2) {
                 *state = 2;
                 y      = index * 2 + 7;
-                func_02042ee0(4, y, 0x18, 2);
+                clearMainBgArea(4, y, 0x18, 2);
                 x = positions[index];
-                func_02042d58(4, y, data_0211695c, 2, (u16) x);
-                func_02042d58(0xC, y, data_02116984, 2, (u16) (x + 0xA));
-                func_02042d58(0x16, y, data_02116974, 2, (u16) (x + 0x1A));
+                drawMainBgText(4, y, data_0211695c, 2, (u16) x);
+                drawMainBgText(0xC, y, data_02116984, 2, (u16) (x + 0xA));
+                drawMainBgText(0x16, y, data_02116974, 2, (u16) (x + 0x1A));
             }
         }
     } else {
@@ -824,17 +825,17 @@ void func_0206b8a0(struct LinkSession *session, s32 index, s32 *state) {
         if (*state != 3) {
             *state = 3;
             y      = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
+            clearMainBgArea(4, y, 0x18, 2);
             x = positions[index];
-            func_02042d58(4, y, data_0211695c, 2, (u16) x);
-            func_02042d58(0xC, y, data_02116984, 2, (u16) (x + 0xA));
-            func_02042d58(0x16, y, data_02116974, 2, (u16) (x + 0x1A));
+            drawMainBgText(4, y, data_0211695c, 2, (u16) x);
+            drawMainBgText(0xC, y, data_02116984, 2, (u16) (x + 0xA));
+            drawMainBgText(0x16, y, data_02116974, 2, (u16) (x + 0x1A));
         }
     }
 }
 
 /* Draws the battle mode's row of the link's four-hole status row. */
-void func_0206b480(struct LinkSession *session, s32 index, s32 *state) {
+void drawBattleStatusRow(struct LinkSession *session, s32 index, s32 *state) {
     s16 positions[4];
     struct LinkBeaconData *data;
     struct LinkPartnerRow *row;
@@ -850,41 +851,41 @@ void func_0206b480(struct LinkSession *session, s32 index, s32 *state) {
     positions[2] = session->work->unk17A[2];
     positions[3] = session->work->unk17A[3];
     if (hasScannedParent(index) != 0) {
-        data = (struct LinkBeaconData *) func_020b5248(index);
+        data = (struct LinkBeaconData *) getScannedParentBeacon(index);
         row  = &data->row;
         bit  = 1 << index;
         session->unk48 |= bit;
         if (data->kind == session->kind) {
             *(u16 *) &row->name.text[0xA] = 0xFFFF;
-            if (func_0206e4d4((u16 *) row) != 0 && row->wins >= 0 && row->wins <= 0x3E7 && row->losses >= 0 &&
+            if (isShortTextTerminated((u16 *) row) != 0 && row->wins >= 0 && row->wins <= 0x3E7 && row->losses >= 0 &&
                 row->losses <= 0x3E7) {
                 if (*state != 0) {
                     *state = 0;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042d58(4, y, (u16 *) row, 2, (u16) x);
+                    drawMainBgText(4, y, (u16 *) row, 2, (u16) x);
                     text = (u16 *) allocVramTransferData(0x1C);
                     formatNumber(row->wins, 3, text + 3, 0);
                     formatNumber(row->losses, 3, text + 10, 0);
                     dst                       = (struct ShortText *) text;
-                    *(struct ShortText *) dst = *(struct ShortText *) func_0209cd08(0x39);
-                    src                       = (struct ShortText *) func_0209cd08(0x3A);
+                    *(struct ShortText *) dst = *(struct ShortText *) getMenuHelpText(0x39);
+                    src                       = (struct ShortText *) getMenuHelpText(0x3A);
                     dst                       = (struct ShortText *) ((u8 *) dst + 0xE);
                     *(struct ShortText *) dst = *(struct ShortText *) src;
                     text[6]                   = 0xB;
                     text[13]                  = 0xFFFF;
-                    func_02042d58(0xC, y, text, 2, (u16) (x + 0xA));
+                    drawMainBgText(0xC, y, text, 2, (u16) (x + 0xA));
                 }
             } else {
                 session->unk48 &= ~bit;
                 if (*state != 1) {
                     *state = 1;
                     y      = index * 2 + 7;
-                    func_02042ee0(4, y, 0x18, 2);
+                    clearMainBgArea(4, y, 0x18, 2);
                     x = positions[index];
-                    func_02042d58(4, y, data_02116968, 2, (u16) x);
-                    func_02042d58(0xC, y, data_02116968, 2, (u16) (x + 0xA));
+                    drawMainBgText(4, y, data_02116968, 2, (u16) x);
+                    drawMainBgText(0xC, y, data_02116968, 2, (u16) (x + 0xA));
                 }
             }
         } else {
@@ -892,10 +893,10 @@ void func_0206b480(struct LinkSession *session, s32 index, s32 *state) {
             if (*state != 2) {
                 *state = 2;
                 y      = index * 2 + 7;
-                func_02042ee0(4, y, 0x18, 2);
+                clearMainBgArea(4, y, 0x18, 2);
                 x = positions[index];
-                func_02042d58(4, y, data_0211695c, 2, (u16) x);
-                func_02042d58(0xC, y, data_02116984, 2, (u16) (x + 0xA));
+                drawMainBgText(4, y, data_0211695c, 2, (u16) x);
+                drawMainBgText(0xC, y, data_02116984, 2, (u16) (x + 0xA));
             }
         }
     } else {
@@ -903,10 +904,10 @@ void func_0206b480(struct LinkSession *session, s32 index, s32 *state) {
         if (*state != 3) {
             *state = 3;
             y      = index * 2 + 7;
-            func_02042ee0(4, y, 0x18, 2);
+            clearMainBgArea(4, y, 0x18, 2);
             x = positions[index];
-            func_02042d58(4, y, data_0211695c, 2, (u16) x);
-            func_02042d58(0xC, y, data_02116984, 2, (u16) (x + 0xA));
+            drawMainBgText(4, y, data_0211695c, 2, (u16) x);
+            drawMainBgText(0xC, y, data_02116984, 2, (u16) (x + 0xA));
         }
     }
 }

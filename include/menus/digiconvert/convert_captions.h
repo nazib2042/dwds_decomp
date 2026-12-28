@@ -17,7 +17,7 @@ void freeCaptionText(void);
 s32 getConvertedDigimon(void);
 void initCaptionText(s32 unk0, s16 unk1);
 void initCaptions(void);
-void *func_02045a54(s32 index, s32 species);
+void *buildConvertCaption(s32 index, s32 species);
 void tickConvert(void);
 
 #endif /* MENUS_DIGICONVERT_CONVERT_CAPTIONS_H */

@@ -7,7 +7,7 @@
 extern struct ItemMenuPanel ITEM_MENU_PANELS[PANEL_COUNT];
 
 /* The item panels of ov006's item menu (struct ItemMenuPanel), and the
- * drawing of the key items' display (func_0204ed70). */
+ * drawing of the key items' display (redrawKeyItemDisplay). */
 
 struct Params0204e910 {
     /* 0x00 */ u8 window;
@@ -67,10 +67,10 @@ struct KeyItemDisplayView {
     /* 0x400 */ s32 textList;
 };
 
-void func_0204ed70(void);
-void func_0204e910(s16 index, struct Params0204e910 *params);
+void redrawKeyItemDisplay(void);
+void openItemMenuPanel(s16 index, struct Params0204e910 *params);
 void closeItemMenuPanel(s16 index);
 void freeItemMenuPanelSprites(s16 index);
-void func_0204e710(s16 index, struct Digimon *digimon);
+void updateItemMenuPanel(s16 index, struct Digimon *digimon);
 
 #endif /* MENUS_WIDGETS_ITEM_MENU_PANEL_H */

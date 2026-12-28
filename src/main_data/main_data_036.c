@@ -44,8 +44,9 @@ u32 data_02128d7c[6] = {
     0x6b636f73u, 0x203d2120u, 0x41564e49u, 0x5f44494cu, 0x4b434f53u, 0x5445u,
 };
 const u32 data_02128454[9] = {
-    (u32) FSi_ReadFileCommand, (u32) FSi_WriteFileCommand, (u32) FSi_SeekDirCommand, (u32) FSi_ReadDirCommand, (u32) FSi_FindPathCommand,
-    (u32) FSi_GetPathCommand, (u32) FSi_OpenFileFastCommand, (u32) FSi_OpenFileDirectCommand, (u32) FSi_CloseFileCommand,
+    (u32) FSi_ReadFileCommand,     (u32) FSi_WriteFileCommand,      (u32) FSi_SeekDirCommand,
+    (u32) FSi_ReadDirCommand,      (u32) FSi_FindPathCommand,       (u32) FSi_GetPathCommand,
+    (u32) FSi_OpenFileFastCommand, (u32) FSi_OpenFileDirectCommand, (u32) FSi_CloseFileCommand,
 };
 const u32 data_02128478[16] = {
     0xdec00621u, 0x3fce98bau, 0x9de392a6u, 0x1edf246u,  0x8cce376u,  0xfa632356u, 0xdfecd4cau, 0x3478629au,

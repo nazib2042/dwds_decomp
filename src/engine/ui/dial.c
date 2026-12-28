@@ -132,7 +132,7 @@ void updateDial(struct DialTask *dial) {
         dial->unk1F = 1;
         dial->unk1E = 0;
         dial->unk3F = 0;
-        dial->value = func_02043498(dial);
+        dial->value = getNearestDialPosition(dial);
         return;
     }
     if (getTouchHeld() != 0) {
@@ -140,19 +140,18 @@ void updateDial(struct DialTask *dial) {
         y = getTouchY();
     }
     /* The fixed-point distance in 256ths is kept for the direction. */
-    length   = (s32) _fmul(256.0f,
-                                   func_0202d600((x - dial->unk2A) * (x - dial->unk2A) + (y - dial->unk2C) * (y - dial->unk2C)));
+    length = (s32) _fmul(256.0f, func_0202d600((x - dial->unk2A) * (x - dial->unk2A) + (y - dial->unk2C) * (y - dial->unk2C)));
     distance = length / 256;
     if (distance <= dial->unk30 || distance >= dial->unk2E) {
         dial->unk1E = 0;
         if (getTouchPressed() != 0) {
             dial->unk3F = 1;
         }
-        dial->value = func_02043498(dial);
+        dial->value = getNearestDialPosition(dial);
         return;
     }
     if (dial->unk3F == 1) {
-        dial->value = func_02043498(dial);
+        dial->value = getNearestDialPosition(dial);
         return;
     }
     if (dial->unk1E == 0) {
@@ -161,23 +160,23 @@ void updateDial(struct DialTask *dial) {
         dial->unk20 = x;
         dial->unk22 = y;
         dial->unk24 = length;
-        dir         = func_02043274((s16) (((y - dial->unk2C) << 16) / length), (s16) (((x - dial->unk2A) << 16) / length));
+        dir = getDirectionAngle((s16) (((y - dial->unk2C) << 16) / length), (s16) (((x - dial->unk2A) << 16) / length));
         dial->unk26 = dir;
         dial->unk28 = dial->angle;
         return;
     }
-    dir         = func_02043274((s16) (((y - dial->unk2C) << 16) / length), (s16) (((x - dial->unk2A) << 16) / length));
+    dir         = getDirectionAngle((s16) (((y - dial->unk2C) << 16) / length), (s16) (((x - dial->unk2A) << 16) / length));
     dial->angle = dial->unk28 + (dial->unk26 - dir);
     angle       = &dial->angle;
     dial->angle = (s16) dial->angle % 256;
     if (dial->angle < 0) {
         *angle += 0x100;
     }
-    dial->value = func_02043498(dial);
+    dial->value = getNearestDialPosition(dial);
 }
 
 /* Looks a dial up. */
-struct DialTask *func_02043558(s32 id) {
+struct DialTask *getDial(s32 id) {
     return findDial(id);
 }
 
@@ -193,7 +192,7 @@ s16 getDialAngle(s32 id) {
 }
 
 /* The dial position nearest the angle when it is near a position, else -1. */
-s16 func_02043498(struct DialTask *dial) {
+s16 getNearestDialPosition(struct DialTask *dial) {
     s16 step    = dial->step;
     s16 rounded = (s16) (dial->angle + step / 2) % 256;
     s32 half;
@@ -221,7 +220,7 @@ void setDialValue(s32 id, s16 value) {
 }
 
 /* Turns a dial by delta and updates its position. */
-void func_020433f4(s32 id, s32 delta) {
+void turnDial(s32 id, s32 delta) {
     struct DialTask *dial;
     s16 *angle;
 
@@ -235,7 +234,7 @@ void func_020433f4(s32 id, s32 delta) {
         *angle += 0x100;
     }
     dial->angle = (s16) dial->angle % 256;
-    dial->value = func_02043498(dial);
+    dial->value = getNearestDialPosition(dial);
 }
 
 /* The position of a dial. */
@@ -244,7 +243,7 @@ s16 getDialValue(s32 id) {
 }
 
 /* Finds the angle a normalized direction (x, y) points at, 0 to 255. */
-s16 func_02043274(s32 x, s32 y) {
+s16 getDirectionAngle(s32 x, s32 y) {
     s32 i;
 
     if (x >= 0) {
@@ -324,7 +323,7 @@ void endDialTask(s32 id) {
 
 /* Copies a 32 by 32 tile window of a map layer at (x, y), wrapping at width
  * and height, to dst and its extra column to dst + 0x400. */
-void func_0204306c(u16 *src, u16 *dst, s32 x, s32 y, u16 width, u16 height) {
+void copyWrappedMapLayerWindow(u16 *src, u16 *dst, s32 x, s32 y, u16 width, u16 height) {
     /* match depends on: this order of initialized declarations and x2 being
      * u32 give the original's spill slots and instruction order. */
     u16 *dst2 = dst + 0x400;

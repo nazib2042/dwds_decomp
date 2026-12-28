@@ -18,7 +18,7 @@
 
 /* Redraws the item menu's panels: places their sprites, then, for each
  * changed panel, redraws its numbers, name, HP and MP images. */
-void func_0204e0c8(void) {
+void redrawItemMenuPanels(void) {
     struct Window *window;
     struct WindowImage *image;
     struct ItemMenuPanelView *panel;
@@ -91,18 +91,18 @@ void func_0204e0c8(void) {
             continue;
         }
         panel->flags &= ~PANEL_CHANGED;
-        func_020a8a98(panel->window, panel->x, 0, 8, window->height, 0);
+        fillWindowMap24(panel->window, panel->x, 0, 8, window->height, 0);
         if (panel->digimon == NULL) {
             redrawWindow(panel->window);
             return;
         }
         if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
-            func_020a0b90(panel->digimon->unk1A, (u16) panel->sprite2);
+            setSubDigimonIconAnim(panel->digimon->unk1A, (u16) panel->sprite2);
         } else {
-            func_020a0bc8(panel->digimon->unk1A, (u16) panel->sprite2);
+            setMainDigimonIconAnim(panel->digimon->unk1A, (u16) panel->sprite2);
         }
-        func_020a4bf4(&panel->numbers[0], (s16) (panel->x + 4), (s16) (panel->y + 3), panel->window);
-        func_020a4bf4(&panel->numbers[1], (s16) (panel->x + 4), (s16) (panel->y + 5), panel->window);
+        drawNumberInWindow(&panel->numbers[0], (s16) (panel->x + 4), (s16) (panel->y + 3), panel->window);
+        drawNumberInWindow(&panel->numbers[1], (s16) (panel->x + 4), (s16) (panel->y + 5), panel->window);
         if (panel->images[0].width != 0 && panel->images[0].height != 0) {
             freeWindowImage(&panel->images[0]);
             memset(&panel->images[0], 0, sizeof(struct WindowImage));
@@ -117,9 +117,9 @@ void func_0204e0c8(void) {
         image->pixels = allocVramTransferData(0x200);
         image->map    = allocVramTransferData(0x20);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, name, 0, 0x270F);
-        func_020a5bbc(image, panel->x, panel->y, panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, name, 0, 0x270F);
+        drawWindowPictureBg2(image, panel->x, panel->y, panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(&panel->images[1]);
             memset(&panel->images[1], 0, sizeof(struct WindowImage));
@@ -137,9 +137,9 @@ void func_0204e0c8(void) {
         image->pixels = allocVramTransferData(0xE0);
         image->map    = allocVramTransferData(0xE);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 2), (s16) (panel->y + 4), panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 2), (s16) (panel->y + 4), panel->window);
         if (panel->images[2].width != 0 && panel->images[2].height != 0) {
             freeWindowImage(&panel->images[2]);
             memset(&panel->images[2], 0, sizeof(struct WindowImage));
@@ -157,9 +157,9 @@ void func_0204e0c8(void) {
         image->pixels = allocVramTransferData(0xE0);
         image->map    = allocVramTransferData(0xE);
         image->flags  = panel->screenFlags;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (panel->x + 2), (s16) (panel->y + 6), panel->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (panel->x + 2), (s16) (panel->y + 6), panel->window);
     }
 }
 
@@ -168,7 +168,7 @@ void func_0204e0c8(void) {
 /* match depends on shownText being a local read before the image fields and
  * on checking ICON_DISPLAY.flags while marking the display in use through
  * display->flags: they give the original's reloads and registers. */
-void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spriteKind, u16 palette, u16 *text, s16 count) {
+void openIconDisplay(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spriteKind, u16 palette, u16 *text, s16 count) {
     struct IconDisplayView *display = (struct IconDisplayView *) &ICON_DISPLAY;
     struct WindowImage *image;
     struct Window *win;
@@ -188,7 +188,7 @@ void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spr
         buffer    = (u16 *) allocVramTransferData(8);
         buffer[0] = 0x67;
         formatNumber(count, 3, buffer + 1, 0);
-        width = func_0204c77c(buffer);
+        width = findTextTerminator(buffer);
     }
     display->window      = window;
     display->y           = y;
@@ -213,7 +213,7 @@ void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spr
     display->count = count;
     memset(&display->images[0], 0, sizeof(struct WindowImage));
     memset(&display->images[1], 0, sizeof(struct WindowImage));
-    func_020a5848();
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
@@ -228,9 +228,9 @@ void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spr
     image->pixels = allocVramTransferData(0x2C0);
     image->map    = allocVramTransferData(0x2C);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, shownText, 0, 0x270F);
-    func_020a5bbc(image, display->x, display->y, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, shownText, 0, 0x270F);
+    drawWindowPictureBg2(image, display->x, display->y, display->window);
     if (count != -1) {
         if (display->images[1].width != 0 && display->images[1].height != 0) {
             freeWindowImage(&display->images[1]);
@@ -245,18 +245,18 @@ void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spr
         image->pixels = allocVramTransferData(width * 0x40);
         image->map    = allocVramTransferData(width * 4);
         image->flags  = display->screenFlags | 2;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 0xF), display->y, display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 0xF), display->y, display->window);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Sets up the icon display's text and optional count, centers it in its
  * window and draws its images. */
 /* match depends on reading display->text into shownText before the image
  * fields are filled. */
-void func_0204db64(u16 *text, s16 count) {
+void setIconDisplayText(u16 *text, s16 count) {
     struct IconDisplayView *display = (struct IconDisplayView *) &ICON_DISPLAY;
     struct WindowImage *image;
     struct Window *window;
@@ -276,12 +276,12 @@ void func_0204db64(u16 *text, s16 count) {
         buffer    = (u16 *) allocVramTransferData(8);
         buffer[0] = 0x67;
         formatNumber(count, 3, buffer + 1, 0);
-        width          = func_0204c77c(buffer);
+        width          = findTextTerminator(buffer);
         display->count = count;
     }
     window     = getWindow(display->window);
     display->x = (window->width - (width + 0xF)) / 2;
-    func_020a5848();
+    setTextFlag80();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));
@@ -296,9 +296,9 @@ void func_0204db64(u16 *text, s16 count) {
     image->pixels = allocVramTransferData(0x2C0);
     image->map    = allocVramTransferData(0x2C);
     image->flags  = display->screenFlags;
-    func_020a6b10(image);
-    func_020a5338(image, shownText, 0, 0x270F);
-    func_020a5bbc(image, display->x, display->y, display->window);
+    initTextCanvas(image);
+    printTextToCanvas(image, shownText, 0, 0x270F);
+    drawWindowPictureBg2(image, display->x, display->y, display->window);
     if (count != -1) {
         if (display->images[1].width != 0 && display->images[1].height != 0) {
             freeWindowImage(&display->images[1]);
@@ -313,11 +313,11 @@ void func_0204db64(u16 *text, s16 count) {
         image->pixels = allocVramTransferData(width * 0x40);
         image->map    = allocVramTransferData(width * 4);
         image->flags  = display->screenFlags | 2;
-        func_020a6b10(image);
-        func_020a5338(image, buffer, 0, 0x270F);
-        func_020a5bbc(image, (s16) (display->x + 0xF), display->y, display->window);
+        initTextCanvas(image);
+        printTextToCanvas(image, buffer, 0, 0x270F);
+        drawWindowPictureBg2(image, (s16) (display->x + 0xF), display->y, display->window);
     }
-    func_020a5830();
+    clearTextFlag80();
 }
 
 /* Places the icon display's sprite at its place in its window, a tile to the
@@ -359,7 +359,7 @@ void closeIconDisplay(void) {
         freeMainSprite(display->sprite);
     }
     window = getWindow(display->window);
-    func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
+    fillWindowMap24(display->window, 0, 0, window->width, window->height, 0);
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
         memset(&display->images[0], 0, sizeof(struct WindowImage));

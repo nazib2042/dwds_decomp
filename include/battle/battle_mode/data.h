@@ -92,7 +92,7 @@ enum LinkResult {
 struct BattleBg {
     /* 0x000 */ struct BgGraphics gfx;
     /* 0x018 */ u16 colors[128][2];
-    /* 0x218 */ u16 unk218; /* loadMainBgChars's result, handed to func_0208577c and func_02085710 */
+    /* 0x218 */ u16 unk218; /* loadMainBgChars's result, handed to popMainVramToMark and popSubVramToMark */
 };
 
 /* One of the seven skill entries of BattleStats: its skill id, -1 for none,
@@ -106,7 +106,7 @@ struct BattleSkillSlot {
 /* What the battle knows of a Digimon taking part in it. The four main stats
  * are each the sum of three parts; statParts continues with other stats. */
 struct BattleStats {
-    /* 0x00 */ s32 id; /* getSpeciesStage gives its stage, func_020a14e8 its enemy data */
+    /* 0x00 */ s32 id; /* getSpeciesStage gives its stage, getEnemyData its enemy data */
     /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 unk05;
     /* 0x06 */ u8 unk06[6];
@@ -172,7 +172,7 @@ struct BattleTask {
 };
 
 /* Where a text window goes and how it is set up, copied into the window by
- * copyWindowLayout before func_020a6b10 allocates it. */
+ * copyWindowLayout before initTextCanvas allocates it. */
 struct WindowLayout {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
@@ -190,7 +190,7 @@ struct BattleUnit {
     /* 0x00 */ s8 unk00; /* -1 for an empty place */
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 unk02[2];
-    /* 0x04 */ s32 unk04; /* an ally's Digimon id (getDigimon), an enemy's id for func_020a14e8 */
+    /* 0x04 */ s32 unk04; /* an ally's Digimon id (getDigimon), an enemy's id for getEnemyData */
     /* 0x08 */ struct BattleStats stats;
 };
 
@@ -327,7 +327,7 @@ struct LinkSetupTask {
     /* 0x3C */ u8 showStep;    /* of showing the Digimon under the cursor, 0 when done */
     /* 0x3D */ u8 statusShown; /* the status of the Digimon under the cursor is drawn */
     /* 0x3E */ s16 showWait;   /* frames before its picture */
-    /* 0x40 */ s32 unk40;      /* the Digimon's species, for func_020a31d8 */
+    /* 0x40 */ s32 unk40;      /* the Digimon's species, for getSpeciesFormNumber */
     /* 0x44 */ u8 cursor;
     /* 0x45 */ u8 held; /* the slot of the Digimon picked up to be moved, LINK_NOT_HELD for none */
     /* 0x46 */ u8 holding;
@@ -401,7 +401,7 @@ struct Battle {
     /* 0x4100 */ u8 unk4100[0x42C];
     /* 0x452C */ enum GXDispSelect dispSelect;
     /* 0x4530 */ u8 unk4530[2];
-    /* 0x4532 */ u8 subBg3Setup; /* 0 to 2, set by func_ov002_0224bca8 at the vblank */
+    /* 0x4532 */ u8 subBg3Setup; /* 0 to 2, set by applySubBg3Setup at the vblank */
     /* 0x4533 */ s8 unk4533;
     /* 0x4534 */ struct BlendAlpha mainBlend;
     /* 0x4544 */ struct BlendAlpha subBlend;

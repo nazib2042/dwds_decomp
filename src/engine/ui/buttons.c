@@ -1,11 +1,11 @@
 #define addRectButton addRectButton_oldproto
-#define func_020b1168 func_020b1168_oldproto
+#define removeGroupButton func_020b1168_oldproto
 #define loadOverlay loadOverlay_oldproto
 #define getSubSpriteRect getSubSpriteRect_oldproto
 #define getMainSpriteRect getMainSpriteRect_oldproto
 #include "engine/ui/buttons.h"
 #undef addRectButton
-#undef func_020b1168
+#undef removeGroupButton
 #undef loadOverlay
 #undef getSubSpriteRect
 #undef getMainSpriteRect
@@ -34,7 +34,7 @@ void loadOverlay(s32 mode);
 void getSubSpriteRect(struct Rect *rect, u32 sprite);
 void getMainSpriteRect(struct Rect *rect, u32 sprite);
 
-/* A button in the list func_020b1c98 picks from, relative to the cursor. */
+/* A button in the list moveButtonGroupCursor picks from, relative to the cursor. */
 struct ButtonChoice {
     s32 dx;
     s32 dy;
@@ -42,21 +42,21 @@ struct ButtonChoice {
     s32 valid;
 };
 
-/* What func_020b1b18 builds: a count, then the buttons' x and y. */
+/* What buildButtonGroupPositions builds: a count, then the buttons' x and y. */
 struct ButtonList {
     s16 count;
     s16 coords[BUTTON_COUNT * 2];
 };
 
-/* Sets the game up at boot (main calls it): a cleared save (func_020a4694),
- * no buttons, the UI (func_020aa6a0), the play-time task and func_02080fe4's
+/* Sets the game up at boot (main calls it): a cleared save (resetSaveNewGame),
+ * no buttons, the UI (startWindowSystem), the play-time task and resetBattleEncounterState's
  * state. */
 void initGameData(void) {
-    func_020a4694(SAVE);
+    resetSaveNewGame(SAVE);
     clearButtons();
-    func_020aa6a0(0, 1);
+    startWindowSystem(0, 1);
     startPlayTimeClock();
-    func_02080fe4();
+    resetBattleEncounterState();
 }
 
 /* A friend code to show in a text, 1122-3344-5566: a placeholder. */
@@ -169,16 +169,16 @@ void tickButtonGroup(void) {
     if (group->flags & BUTTON_GROUP_PAUSED) {
         return;
     }
-    func_020b2228(group);
+    updateButtonGroupRects(group);
     if (group->callback != NULL) {
         group->callback(group->touched, group->cursor, group);
     }
-    func_020b2328(group);
+    handleButtonGroupTouch(group);
 }
 
 /* Handles the touch screen for the group: finds the button under the touch,
  * or moves the cursor with the pad when it isn't touched. */
-void func_020b2328(struct ButtonGroup *group) {
+void handleButtonGroupTouch(struct ButtonGroup *group) {
     enum GXDispSelect disp = GX_GetDispSelect();
     s32 found              = -1;
     struct Button *button;
@@ -271,12 +271,12 @@ void func_020b2328(struct ButtonGroup *group) {
     } else {
         group->touched     = -1;
         group->touchFrames = 0;
-        func_020b1c98(group);
+        moveButtonGroupCursor(group);
     }
 }
 
 /* Updates the rectangles of the group's sprite and object buttons. */
-void func_020b2228(struct ButtonGroup *group) {
+void updateButtonGroupRects(struct ButtonGroup *group) {
     s32 i;
     struct Button *button;
     struct Rect rect;
@@ -299,9 +299,9 @@ void func_020b2228(struct ButtonGroup *group) {
             button->rect.height = rect.height;
         } else if (button->flags & BUTTON_OBJECT) {
             if (disp == GX_DISP_SELECT_MAIN_SUB) {
-                func_020b17b4(&rect, button->sprite);
+                getSubActorRect(&rect, button->sprite);
             } else {
-                func_020b1888(&rect, button->sprite);
+                getMainActorRect(&rect, button->sprite);
             }
             button->rect.x      = rect.x;
             button->rect.y      = rect.y;
@@ -313,7 +313,7 @@ void func_020b2228(struct ButtonGroup *group) {
 
 /* Moves the group's cursor to the nearest button in the direction the pad
  * points, wrapping to the other side when the group allows it. */
-void func_020b1c98(struct ButtonGroup *group) {
+void moveButtonGroupCursor(struct ButtonGroup *group) {
     struct ButtonChoice choices[BUTTON_COUNT];
     struct ButtonList *list;
     s32 cursorX;
@@ -326,7 +326,7 @@ void func_020b1c98(struct ButtonGroup *group) {
 
     /* match depends on the locals' declaration order: they get the original's registers. */
     selected = -1;
-    list     = (struct ButtonList *) func_020b1b18(group);
+    list     = (struct ButtonList *) buildButtonGroupPositions(group);
     count    = list->count;
     if (count == 0) {
         group->cursor  = 0;
@@ -499,11 +499,11 @@ void func_020b1c98(struct ButtonGroup *group) {
     }
 }
 
-/* Builds the list of the group's enabled buttons' positions for func_020b1c98:
+/* Builds the list of the group's enabled buttons' positions for moveButtonGroupCursor:
  * a count, then each button's x and y. Object buttons use their actor's
  * position relative to the map; given rectangles use their centre when
  * flagged. */
-s16 *func_020b1b18(struct ButtonGroup *group) {
+s16 *buildButtonGroupPositions(struct ButtonGroup *group) {
     s16 *buffer;
     struct Button *button;
     union Fixed16 mapX;
@@ -547,7 +547,7 @@ s32 closeButtonGroup(s32 id) {
     s32 i;
 
     for (i = 0; i < BUTTON_COUNT; i++) {
-        func_020b1168((s16) i, id);
+        removeGroupButton((s16) i, id);
     }
     endTaskById(id);
 }
@@ -626,7 +626,7 @@ void getSpriteCellRect(struct Rect *rect, struct Sprite *sprite) {
 
 /* The rectangle of the main screen actor at index, or a default one when
  * there's no actor. */
-void func_020b1888(struct Rect *rect, s32 index) {
+void getMainActorRect(struct Rect *rect, s32 index) {
     struct Actor *actor = getMainActor(index);
     struct Rect bounds;
     union Fixed16 mapX;
@@ -652,7 +652,7 @@ void func_020b1888(struct Rect *rect, s32 index) {
 
 /* The rectangle of the sub screen actor at index, or a default one when
  * there's no actor. */
-void func_020b17b4(struct Rect *rect, s32 index) {
+void getSubActorRect(struct Rect *rect, s32 index) {
     struct Actor *actor = getSubActor(index);
     struct Rect bounds;
     union Fixed16 mapX;
@@ -817,7 +817,7 @@ s32 addRectButton(s16 x, s16 y, s16 width, s16 height, u16 flags, s32 id) {
 
 /* Adds a button from the given sprite's cell's rectangle and returns its
  * index in the group. */
-s32 func_020b139c(s16 sprite, u16 flags, s32 id) {
+s32 addSpriteButton(s16 sprite, u16 flags, s32 id) {
     enum GXDispSelect dispSelect = GX_GetDispSelect();
     s32 free;
     s32 i;
@@ -856,7 +856,7 @@ s32 func_020b139c(s16 sprite, u16 flags, s32 id) {
 
 /* Sets the sprite of the group's index-th button and updates its rectangle
  * from the sprite's cell. */
-void func_020b12dc(s32 index, u16 sprite, s32 id) {
+void setGroupButtonSprite(s32 index, u16 sprite, s32 id) {
     struct ButtonGroup *group = findTask(id);
     u8 button;
     struct Rect rect;
@@ -904,7 +904,7 @@ s32 addObjectButton(s16 sprite, u16 flags, s32 id) {
 
 /* Removes the group's index-th button, or every button when index is -1,
  * and returns how many are left. */
-s32 func_020b1168(int index, int id) {
+s32 removeGroupButton(int index, int id) {
     struct ButtonGroup *group = findTask(id);
     s32 i;
     u8 button;

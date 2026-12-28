@@ -48,7 +48,7 @@
 #include "nitro/pad.h"
 #include "title/title_menu.h"
 
-/* The bits at 0x14 of an item record (func_020a1410) that pick its icons. */
+/* The bits at 0x14 of an item record (getConsumableItemData) that pick its icons. */
 struct ItemRecord {
     /* 0x00 */ u8 unk0[0xC];
     /* 0x0C */ u16 unkC;
@@ -62,7 +62,7 @@ struct ItemRecord {
     u32 unk14_1 : 3;
 };
 
-/* The work of the item menu's button groups: the icons' (func_ov006_0227d820)
+/* The work of the item menu's button groups: the icons' (handleItemIconChoice)
  * and the popups'. */
 struct ItemPopupWork {
     /* 0x0 */ struct ItemRecord *item;
@@ -76,7 +76,7 @@ struct ItemPopupWork {
 /* Leaves the item menu: frees its text, its fonts, every sprite, its
  * backgrounds, its windows and their frames (/dat/bg/m_win_2), and stops the
  * main screen's background effects. */
-void func_ov006_02281b38(struct ItemMenu *menu) {
+void destroyItemMenu(struct ItemMenu *menu) {
     if (menu->graphics->text.width != 0 && menu->graphics->text.height != 0) {
         freeWindowImage(&menu->graphics->text);
         memset(&menu->graphics->text, 0, sizeof(menu->graphics->text));
@@ -85,7 +85,7 @@ void func_ov006_02281b38(struct ItemMenu *menu) {
     freeMainSprites();
     freeSubSprites();
     freeItemMenuBgs(menu);
-    func_ov006_0227fd6c();
+    clearItemMenuScreenBuffers();
     if (menu->windows[0] != 0xFF) {
         closeWindow(menu->windows[0]);
         menu->windows[0] = 0xFF;
@@ -124,7 +124,7 @@ void openItemMenu(void) {
 
     loadOverlay(0);
     loadOverlay(3);
-    func_020a3454(0xA);
+    setupDisplayModeScreens(0xA);
     menu             = (struct ItemMenu *) createTask(tickItemMenu, 0x11A);
     ITEM_MENU        = menu;
     menu->task.onEnd = onItemMenuEnd;
@@ -160,9 +160,9 @@ void openItemMenu(void) {
     menu->itemId        = 0xFFFF;
 
     loadItemMenuBgs(menu);
-    func_ov006_0227fe1c(menu);
-    func_020aa340(2, 1);
-    func_020aa308(2, 1);
+    uploadItemMenuBackgrounds(menu);
+    setMainWindowBackgrounds(2, 1);
+    setSubWindowBackgrounds(2, 1);
     loadItemMenuFonts();
     loadMainWindowFrameInSlot(1, 2);
     loadSubWindowFrameInSlot(0, 2);
@@ -170,8 +170,8 @@ void openItemMenu(void) {
     menu->unk5C      = createSubSprite(0x424, 0, 0, 0xF, 0);
     menu->unk58      = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
     menu->unk60      = createMainSprite(0x225, 0xA4, 0xB0, 0xE, 0);
-    func_ov002_0224b80c();
-    func_ov002_0224b824();
+    initBattleUnitPanels();
+    initBattleSpriteSlots();
     startMainBgEffectTask();
     startMainFadeIn(0x10);
     startSubFadeIn(0x10);
@@ -181,7 +181,7 @@ void openItemMenu(void) {
 void onItemMenuEnd(void) {
     struct ItemMenu *menu = (struct ItemMenu *) getCurrentTask();
 
-    func_ov002_0224b800();
+    freeBattleUnitPanelTexts();
     heapFree(menu->graphics);
     heapFree(menu->list0);
     heapFree(menu->list1);
@@ -232,76 +232,76 @@ void tickItemMenu(void) {
             return;
         }
         case 3:
-            func_0205b76c(0x10, &menu->graphics->text, 2, 0, 2, 1);
+            createWideTextWindow(0x10, &menu->graphics->text, 2, 0, 2, 1);
             createBackButton((s16 *) &menu->state, 0x2332, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227f904(menu);
+            createItemChoiceButtons(menu);
             menu->state = 0xa;
             return;
         case 0x3f2:
-            func_ov006_0227f8dc(menu);
+            freeItemChoiceButtons(menu);
             closeBackButton();
             menu->state++;
             return;
         case 0x3f3:
-            func_ov006_0227f604(menu);
-            func_ov006_0227f4d8(menu);
+            buildItemList(menu);
+            pauseItemList(menu);
             menu->state++;
             return;
         case 0x3f4:
-            func_ov006_0227fb2c(menu);
-            func_ov006_0227fc08(menu);
+            openItemMenuBagDisplay(menu);
+            openItemMenuRecordDisplay(menu);
             menu->state++;
             return;
         case 0x3f5:
-            func_0205b76c(0x11, &menu->graphics->text, 2, 0, 2, 1);
+            createWideTextWindow(0x11, &menu->graphics->text, 2, 0, 2, 1);
             createBackButton((s16 *) &menu->state, 0x233c, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227f4a8(menu);
+            resumeItemList(menu);
             menu->state = 0x14;
             return;
         case 0x7da:
-            func_ov006_0227f8dc(menu);
+            freeItemChoiceButtons(menu);
             closeBackButton();
             menu->state++;
             return;
         case 0x7db:
-            func_ov006_0227d420(menu);
-            func_ov006_0227d314(menu);
+            buildKeyItemList(menu);
+            pauseKeyItemList(menu);
             menu->state++;
             return;
         case 0x7dc:
-            func_ov006_0227f9d8(menu);
-            func_ov006_0227fa90(menu);
+            openItemMenuKeyItemDisplay(menu);
+            openItemMenuNameDisplay(menu);
             menu->state++;
             return;
         case 0x7dd:
-            func_0205b76c(0x11, &menu->graphics->text, 2, 0, 2, 1);
+            createWideTextWindow(0x11, &menu->graphics->text, 2, 0, 2, 1);
             createBackButton((s16 *) &menu->state, 0x2346, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227d2e4(menu);
+            resumeKeyItemList(menu);
             menu->state = 0x1e;
             return;
         case 0x3fc:
-            func_ov006_0227f4d8(menu);
+            pauseItemList(menu);
             closeBackButton();
             menu->state++;
             return;
         case 0x3fd:
             createBackButton((s16 *) &menu->state, 0x235a, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227ec68(menu);
-            func_0205b76c(0x12, &menu->graphics->text, 2, 0, 2, 1);
+            openItemThreeChoiceMenu(menu);
+            createWideTextWindow(0x12, &menu->graphics->text, 2, 0, 2, 1);
             menu->state = 0x32;
             return;
         case 0x233c:
             playSound(3);
-            func_ov006_0227fbe8();
-            func_ov006_0227fb0c();
-            func_ov006_0227f508(menu);
+            closeItemMenuRecordDisplay();
+            closeItemMenuBagDisplay();
+            closeItemList(menu);
             menu->state++;
             return;
         case 0x2346:
             playSound(3);
-            func_ov006_0227fa70();
-            func_ov006_0227f9b8();
-            func_ov006_0227d344(menu);
+            closeItemMenuNameDisplay();
+            closeItemMenuKeyItemDisplay();
+            closeKeyItemList(menu);
             menu->state++;
             return;
         case 0x2347:
@@ -310,11 +310,11 @@ void tickItemMenu(void) {
         case 0x41a: {
             struct WindowCloseParams params;
 
-            func_ov006_0227ec34(menu);
-            func_ov006_0227f508(menu);
+            closeItemThreeChoiceMenu(menu);
+            closeItemList(menu);
             closeBackButton();
-            func_ov006_0227fb0c();
-            func_ov006_0227fbe8();
+            closeItemMenuBagDisplay();
+            closeItemMenuRecordDisplay();
             freeMainSprite(menu->choiceSprite);
             params.window = menu->windows[2];
             params.flags  = 2;
@@ -351,61 +351,61 @@ void tickItemMenu(void) {
             menu->state = 0x64;
             return;
         case 0x802:
-            func_ov006_0227ec34(menu);
+            closeItemThreeChoiceMenu(menu);
             menu->state++;
             return;
         case 0x803:
-            func_ov006_0227e9dc(menu);
+            openItemTwoChoiceDialog(menu);
             createBackButton((s16 *) &menu->state, 0xfd2, 0x10, 0xa8, 0x30, 0x10, 2);
             menu->state = 0xbea;
             return;
         case 0xfd2:
             closeBackButton();
-            func_ov006_0227e9a8(menu);
+            closeItemTwoChoiceDialog(menu);
             menu->state++;
             return;
         case 0xfd3:
             createBackButton((s16 *) &menu->state, 0x233c, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227f4a8(menu);
+            resumeItemList(menu);
             menu->state = 0x14;
             return;
         case 0x13ba:
-            func_ov006_0227fbe8();
-            func_ov006_0227fb0c();
-            func_ov006_0227f508(menu);
+            closeItemMenuRecordDisplay();
+            closeItemMenuBagDisplay();
+            closeItemList(menu);
             closeBackButton();
-            func_ov006_0227e9a8(menu);
+            closeItemTwoChoiceDialog(menu);
             menu->state++;
             return;
         case 0x13bb:
-            func_ov006_0227f604(menu);
-            func_ov006_0227f4d8(menu);
+            buildItemList(menu);
+            pauseItemList(menu);
             menu->state++;
             return;
         case 0x13bc:
-            func_ov006_0227fb2c(menu);
-            func_ov006_0227fc08(menu);
+            openItemMenuBagDisplay(menu);
+            openItemMenuRecordDisplay(menu);
             menu->state++;
             return;
         case 0x13bd:
             menu->state++;
             return;
         case 0x13be:
-            func_0205b76c(0x11, &menu->graphics->text, 2, 0, 2, 1);
+            createWideTextWindow(0x11, &menu->graphics->text, 2, 0, 2, 1);
             createBackButton((s16 *) &menu->state, 0x233c, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227f4a8(menu);
+            resumeItemList(menu);
             menu->state = 0x14;
             return;
         case 0x235a:
             playSound(3);
-            func_ov006_0227ec34(menu);
+            closeItemThreeChoiceMenu(menu);
             closeBackButton();
             menu->state++;
             return;
         case 0x235b:
-            func_0205b76c(0x11, &menu->graphics->text, 2, 0, 2, 1);
+            createWideTextWindow(0x11, &menu->graphics->text, 2, 0, 2, 1);
             createBackButton((s16 *) &menu->state, 0x233c, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227f4a8(menu);
+            resumeItemList(menu);
             menu->state = 0x14;
             return;
         case 0x64: {
@@ -414,9 +414,9 @@ void tickItemMenu(void) {
 
             menu->windows[3] = createMenuWindow(0xd, 1, -0x1f, 0xa);
             menu->windows[4] = createMenuWindow(0xc, 0, 2, -5);
-            text             = func_0209d5f4((s16) menu->itemId);
+            text             = getItemName((s16) menu->itemId);
             slot             = getItemSlot((u16) menu->itemId);
-            func_0204dd84(menu->windows[4], 2, 1, 0, 0, 0x3d2, 0xc, text, slot->count);
+            openIconDisplay(menu->windows[4], 2, 1, 0, 0, 0x3d2, 0xc, text, slot->count);
             menu->state++;
             return;
         }
@@ -445,27 +445,27 @@ void tickItemMenu(void) {
             if (done == 0 || slideDone == 0) {
                 return;
             }
-            func_0204cd98(0x100, 0, 0xb);
+            createUnitPanelSprites(0x100, 0, 0xb);
             menu->state++;
             menu->timer = 0;
             return;
         }
         case 0x67:
-            func_ov002_0224b818();
-            func_ov002_0224b830();
+            updateBattleUnitPanels();
+            updateBattleSpriteSlots();
             if (menu->timer++ < 8) {
                 return;
             }
-            func_0204c8e8(0, 0);
+            moveUnitPanelSprites(0, 0);
             createBackButton((s16 *) &menu->state, 0x2396, 0x10, 0xa8, 0x30, 0x10, 2);
-            func_ov006_0227e5c4(menu);
-            func_0205b76c(0x13, &menu->graphics->text, 2, 0, 2, 1);
+            openItemPopup(menu);
+            createWideTextWindow(0x13, &menu->graphics->text, 2, 0, 2, 1);
             menu->state = 0x6e;
             menu->timer = 0;
             return;
         case 0x6e:
-            func_ov002_0224b818();
-            func_ov002_0224b830();
+            updateBattleUnitPanels();
+            updateBattleSpriteSlots();
             return;
         case 0x2396: {
             struct WindowCloseParams params;
@@ -478,7 +478,7 @@ void tickItemMenu(void) {
             params.flags  = 2;
             startWindowClose(&params);
             freeUnitPanels();
-            func_ov006_0227e520(menu);
+            closeItemPopup(menu);
             menu->state++;
             return;
         }
@@ -507,13 +507,13 @@ void tickItemMenu(void) {
         case 0x78:
             menu->windows[1] = createMenuWindow(1, 1, 0x20, 8);
             menu->windows[2] = createMenuWindow(5, 0, -0x1f, 4);
-            func_ov006_0227f604(menu);
-            func_ov006_0227f4d8(menu);
+            buildItemList(menu);
+            pauseItemList(menu);
             menu->state++;
             return;
         case 0x79:
-            func_ov006_0227fb2c(menu);
-            func_ov006_0227fc08(menu);
+            openItemMenuBagDisplay(menu);
+            openItemMenuRecordDisplay(menu);
             menu->state++;
             return;
         case 0x7a: {
@@ -550,18 +550,18 @@ void tickItemMenu(void) {
             menu->state++;
             return;
         case 0x7d:
-            func_0205b76c(0x11, &menu->graphics->text, 2, 0, 2, 1);
-            func_ov006_0227f4a8(menu);
+            createWideTextWindow(0x11, &menu->graphics->text, 2, 0, 2, 1);
+            resumeItemList(menu);
             createBackButton((s16 *) &menu->state, 0x233c, 0x10, 0xa8, 0x30, 0x10, 2);
             menu->state = 0x14;
             return;
         case 0x2332:
             playSound(3);
-            func_ov006_0227f8dc(menu);
+            freeItemChoiceButtons(menu);
             menu->state = 0x384;
             return;
         case 0x384:
-            func_ov006_02281b38(menu);
+            destroyItemMenu(menu);
             menu->state++;
             return;
         case 0x385:
@@ -588,22 +588,22 @@ void tickItemMenu(void) {
 void loadItemMenuBgs(struct ItemMenu *menu) {
     const char **files;
 
-    files                             = func_0204871c(0xF);
+    files                             = getBgGraphicsFiles(0xF);
     menu->graphics->bg[0].paletteFile = loadPaletteFile(&menu->graphics->bg[0].palette, files[0]);
     menu->graphics->bg[0].charFile    = loadCharFile(&menu->graphics->bg[0].chars, files[1]);
     menu->graphics->bg[0].screenFile  = loadScreenFile(&menu->graphics->bg[0].screen, files[2]);
 
-    files                             = func_0204871c(0xF);
+    files                             = getBgGraphicsFiles(0xF);
     menu->graphics->bg[1].paletteFile = loadPaletteFile(&menu->graphics->bg[1].palette, files[0]);
     menu->graphics->bg[1].charFile    = loadCharFile(&menu->graphics->bg[1].chars, files[1]);
     menu->graphics->bg[1].screenFile  = loadScreenFile(&menu->graphics->bg[1].screen, files[2]);
 
-    files                             = func_0204871c(4);
+    files                             = getBgGraphicsFiles(4);
     menu->graphics->bg[2].paletteFile = loadPaletteFile(&menu->graphics->bg[2].palette, files[0]);
     menu->graphics->bg[2].charFile    = loadCharFile(&menu->graphics->bg[2].chars, files[1]);
     menu->graphics->bg[2].screenFile  = loadScreenFile(&menu->graphics->bg[2].screen, files[2]);
 
-    files                             = func_0204871c(0x63);
+    files                             = getBgGraphicsFiles(0x63);
     menu->graphics->bg[3].paletteFile = loadPaletteFile(&menu->graphics->bg[3].palette, files[0]);
     menu->graphics->bg[3].charFile    = loadCharFile(&menu->graphics->bg[3].chars, files[1]);
     menu->graphics->bg[3].screenFile  = loadScreenFile(&menu->graphics->bg[3].screen, files[2]);
@@ -665,7 +665,7 @@ void freeItemMenuBgs(struct ItemMenu *menu) {
 
 /* Loads the item menu's backgrounds: copies their characters and screens to
  * VRAM, loads their palettes and starts the palette effects. */
-void func_ov006_0227fe1c(struct ItemMenu *menu) {
+void uploadItemMenuBackgrounds(struct ItemMenu *menu) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -681,7 +681,7 @@ void func_ov006_0227fe1c(struct ItemMenu *menu) {
     palette = menu->graphics->bg[0].palette;
     size    = getPaletteSize((s32) menu->graphics->bg[0].paletteFile, palette);
     loadSubPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    menu->subPaletteEffect = func_02083e78(2, 0xE, 6, 1, 10000);
+    menu->subPaletteEffect = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData             = menu->graphics->bg[0].screen;
     screen.bg              = 0;
     screen.unk2            = 0;
@@ -705,7 +705,7 @@ void func_ov006_0227fe1c(struct ItemMenu *menu) {
     palette = menu->graphics->bg[1].palette;
     size    = getPaletteSize((s32) menu->graphics->bg[1].paletteFile, palette);
     loadMainPalette(0, (u16) (size >> 1), (s32) palette->pRawData);
-    menu->mainPaletteEffect = func_02083ea8(2, 0xE, 6, 1, 10000);
+    menu->mainPaletteEffect = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
     screenData              = menu->graphics->bg[1].screen;
     screen.bg               = 3;
     screen.unk2             = 0;
@@ -757,8 +757,8 @@ void func_ov006_0227fe1c(struct ItemMenu *menu) {
 }
 
 /* Clears the VRAM of both screens' backgrounds and sprites, their OAM and
- * their blending: the same as func_ov006_0227c088. */
-void func_ov006_0227fd6c(void) {
+ * their blending: the same as clearTamerScreenBuffers. */
+void clearItemMenuScreenBuffers(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
@@ -780,30 +780,30 @@ void func_ov006_0227fd6c(void) {
 /* Loads the fonts the item menu writes with on both screens: font_dg, font00,
  * font_s and font_s2 (1, 2, 4 and 5 of data_02127184). */
 void loadItemMenuFonts(void) {
-    func_020a9c40(1, 3, 0xF);
-    func_020a9c40(2, 5, 0xF);
-    func_020a9c40(4, 0xA, 0x10);
-    func_020a9c40(5, 0xB, 0x10);
-    func_020a9ae0(1, 2, 0xF);
-    func_020a9ae0(2, 4, 0xF);
-    func_020a9ae0(4, 6, 0xF);
-    func_020a9ae0(5, 8, 0xF);
+    loadMainFontEntry(1, 3, 0xF);
+    loadMainFontEntry(2, 5, 0xF);
+    loadMainFontEntry(4, 0xA, 0x10);
+    loadMainFontEntry(5, 0xB, 0x10);
+    loadSubFontEntry(1, 2, 0xF);
+    loadSubFontEntry(2, 4, 0xF);
+    loadSubFontEntry(4, 6, 0xF);
+    loadSubFontEntry(5, 8, 0xF);
 }
 
 /* Unloads the fonts of loadItemMenuFonts. */
 void unloadItemMenuFonts(void) {
-    func_020a98a8(1);
-    func_020a98a8(2);
-    func_020a98a8(4);
-    func_020a98a8(5);
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
+    releaseMainGfxSlotsWithFile(1);
+    releaseMainGfxSlotsWithFile(2);
+    releaseMainGfxSlotsWithFile(4);
+    releaseMainGfxSlotsWithFile(5);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
 }
 
 /* Opens the item record display of the first list's cursor item in window 1. */
-void func_ov006_0227fc08(struct ItemMenu *menu) {
+void openItemMenuRecordDisplay(struct ItemMenu *menu) {
     struct Params02050ffc params;
 
     params.window = menu->windows[1];
@@ -819,18 +819,18 @@ void func_ov006_0227fc08(struct ItemMenu *menu) {
     params.unk14  = 0x51;
     params.unk16  = 2;
     params.unk18  = 1;
-    func_02050ffc(0, &params);
+    openItemRecordDisplay(0, &params);
 }
 
-/* Closes the display that func_ov006_0227fc08 opens. */
-void func_ov006_0227fbe8(void) {
+/* Closes the display that openItemMenuRecordDisplay opens. */
+void closeItemMenuRecordDisplay(void) {
     freeItemRecordDisplaySprites(0);
     closeItemRecordDisplay(0);
 }
 
 /* Opens the bag display in window 2 and remembers its list and the first
  * list's cursor item. */
-void func_ov006_0227fb2c(struct ItemMenu *menu) {
+void openItemMenuBagDisplay(struct ItemMenu *menu) {
     struct {
         u8 window;
         s16 x;
@@ -866,19 +866,19 @@ void func_ov006_0227fb2c(struct ItemMenu *menu) {
     params.unk1A  = 2;
     params.unk1C  = 0;
     params.unk1E  = menu->list0->scroll;
-    func_020503d0(0, &params);
-    menu->list0Items = (s16 *) func_020501f4(0);
+    openBagDisplay(0, &params);
+    menu->list0Items = (s16 *) getBagDisplayItems(0);
     menu->itemId     = menu->list0Items[menu->list0->scroll + menu->list0->cursor];
 }
 
-/* Closes the displays that func_ov006_0227fb2c opens. */
-void func_ov006_0227fb0c(void) {
+/* Closes the displays that openItemMenuBagDisplay opens. */
+void closeItemMenuBagDisplay(void) {
     freeBagDisplaySprites(0);
     closeBagDisplay(0);
 }
 
 /* Opens the item name display of the second list's cursor item in window 1. */
-void func_ov006_0227fa90(struct ItemMenu *menu) {
+void openItemMenuNameDisplay(struct ItemMenu *menu) {
     struct {
         u8 window;
         s16 x;
@@ -900,18 +900,18 @@ void func_ov006_0227fa90(struct ItemMenu *menu) {
     params.unkC   = 0x51;
     params.unkE   = 2;
     params.unk10  = 1;
-    func_0204f9d8(0, &params);
+    openItemNameDisplay(0, &params);
 }
 
-/* Closes the display that func_ov006_0227fa90 opens. */
-void func_ov006_0227fa70(void) {
+/* Closes the display that openItemMenuNameDisplay opens. */
+void closeItemMenuNameDisplay(void) {
     freeItemNameDisplaySprite(0);
     closeItemNameDisplay(0);
 }
 
 /* Opens the key item display in window 2 and remembers its list and the
  * first list's cursor item as the key item. */
-void func_ov006_0227f9d8(struct ItemMenu *menu) {
+void openItemMenuKeyItemDisplay(struct ItemMenu *menu) {
     struct {
         u8 window;
         s16 x;
@@ -935,23 +935,23 @@ void func_ov006_0227f9d8(struct ItemMenu *menu) {
     params.unkE   = 2;
     params.unk10  = 0;
     params.unk12  = menu->list1->scroll;
-    func_0204f200(0, &params);
+    openKeyItemDisplay(0, &params);
     menu->list1Items = (s16 *) getKeyItemDisplayList(0);
     menu->unk9A      = menu->list1Items[menu->list0->scroll + menu->list0->cursor] + 0x1AD;
 }
 
-/* Closes the displays that func_ov006_0227f9d8 opens. */
-void func_ov006_0227f9b8(void) {
+/* Closes the displays that openItemMenuKeyItemDisplay opens. */
+void closeItemMenuKeyItemDisplay(void) {
     freeKeyItemDisplaySprites(0);
     closeKeyItemDisplay(0);
 }
 
 /* Makes the touch buttons of the two choices and shows the cursor on the one
  * chosen. */
-void func_ov006_0227f904(struct ItemMenu *menu) {
+void createItemChoiceButtons(struct ItemMenu *menu) {
     s32 i;
 
-    menu->choiceButtons = createButtonGroup(0x30, menu->choice, func_ov006_0227f7e4);
+    menu->choiceButtons = createButtonGroup(0x30, menu->choice, handleItemChoiceButtons);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229ef88[i * 4], data_ov006_0229ef88[i * 4 + 1], data_ov006_0229ef88[i * 4 + 2],
                       data_ov006_0229ef88[i * 4 + 3], 0, menu->choiceButtons);
@@ -960,7 +960,7 @@ void func_ov006_0227f904(struct ItemMenu *menu) {
 }
 
 /* Removes the touch buttons of the two choices. */
-void func_ov006_0227f8dc(struct ItemMenu *menu) {
+void freeItemChoiceButtons(struct ItemMenu *menu) {
     if (menu->choiceButtons != -1) {
         closeButtonGroup(menu->choiceButtons);
         menu->choiceButtons = -1;
@@ -970,7 +970,7 @@ void func_ov006_0227f8dc(struct ItemMenu *menu) {
 /* The two choices' callback: a touch moves the cursor, and A or a touch
  * released on a button goes on to the list of the choice, the menu's state
  * 0x3F2 for the first and 0x7DA for the second. */
-void func_ov006_0227f7e4(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleItemChoiceButtons(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 changed;
     struct ItemMenu *menu = ITEM_MENU;
     s32 id                = getTaskId(group);
@@ -1014,7 +1014,7 @@ void func_ov006_0227f7e4(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Fills list0 with the items (countItems), makes its scroll bar and its swipe
  * arrows when there are more than 6, and gives it a button for each row. */
-void func_ov006_0227f604(struct ItemMenu *menu) {
+void buildItemList(struct ItemMenu *menu) {
     struct {
         s16 value;
         s16 rows;
@@ -1036,7 +1036,7 @@ void func_ov006_0227f604(struct ItemMenu *menu) {
         menu->list0->rows      = 6;
         menu->list0->maxScroll = menu->list0->count - 6;
         menu->scrollBarSprite  = createMainSprite(0x3A1, 0, 0, 0xC, 0);
-        func_ov006_0227ef78(menu);
+        createItemListArrows(menu);
         params.value    = menu->list0->scroll;
         params.rows     = 6;
         params.count    = menu->list0->count;
@@ -1055,7 +1055,7 @@ void func_ov006_0227f604(struct ItemMenu *menu) {
     if (menu->list0->scroll > menu->list0->maxScroll) {
         menu->list0->scroll = menu->list0->maxScroll;
     }
-    menu->list0Buttons = createButtonGroup(0x30, menu->list0->cursor, func_ov006_0227f098);
+    menu->list0Buttons = createButtonGroup(0x30, menu->list0->cursor, handleItemArrowInput);
     for (i = 0; i < menu->list0->rows; i++) {
         addRectButton(data_ov006_0229f020[i * 4], data_ov006_0229f020[i * 4 + 1], data_ov006_0229f020[i * 4 + 2],
                       data_ov006_0229f020[i * 4 + 3], 0, menu->list0Buttons);
@@ -1063,12 +1063,12 @@ void func_ov006_0227f604(struct ItemMenu *menu) {
     if (menu->list0->count <= 0) {
         return;
     }
-    func_020846bc((s16) (menu->list0->cursor + 0x31), 1, 8);
+    shiftMainPalette((s16) (menu->list0->cursor + 0x31), 1, 8);
 }
 
 /* Closes list0: its scroll bar and arrows, the light of its rows (colors 0x31
  * to 0x36), the text of window 2 and two parts of window 1, and its buttons. */
-void func_ov006_0227f508(struct ItemMenu *menu) {
+void closeItemList(struct ItemMenu *menu) {
     struct Window *window;
 
     if (menu->scrollBar != -1) {
@@ -1076,14 +1076,14 @@ void func_ov006_0227f508(struct ItemMenu *menu) {
         menu->scrollBar = -1;
         freeMainSprite(menu->scrollBarSprite);
         menu->scrollBarSprite = -1;
-        func_ov006_0227ef34(menu);
+        freeItemListArrows(menu);
     }
-    func_020846bc(0x31, 6, 0);
+    shiftMainPalette(0x31, 6, 0);
     window = getWindow(menu->windows[2]);
-    func_020a8a98(menu->windows[2], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[2], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[2]);
-    func_020a8a98(menu->windows[1], 3, 1, 9, 2, 0);
-    func_020a8a98(menu->windows[1], 1, 7, 13, 8, 0);
+    fillWindowMap24(menu->windows[1], 3, 1, 9, 2, 0);
+    fillWindowMap24(menu->windows[1], 1, 7, 13, 8, 0);
     redrawWindow(menu->windows[1]);
     if (menu->list0Buttons != -1) {
         closeButtonGroup(menu->list0Buttons);
@@ -1092,7 +1092,7 @@ void func_ov006_0227f508(struct ItemMenu *menu) {
 }
 
 /* Pauses list0's buttons, its scroll bar and its arrows. */
-void func_ov006_0227f4d8(struct ItemMenu *menu) {
+void pauseItemList(struct ItemMenu *menu) {
     pauseButtonGroup(menu->list0Buttons);
     if (menu->scrollBar == -1) {
         return;
@@ -1102,7 +1102,7 @@ void func_ov006_0227f4d8(struct ItemMenu *menu) {
 }
 
 /* Resumes list0's buttons, its scroll bar and its arrows. */
-void func_ov006_0227f4a8(struct ItemMenu *menu) {
+void resumeItemList(struct ItemMenu *menu) {
     resumeButtonGroup(menu->list0Buttons);
     if (menu->scrollBar == -1) {
         return;
@@ -1113,7 +1113,7 @@ void func_ov006_0227f4a8(struct ItemMenu *menu) {
 
 /* The arrows' callback: scrolls list0 by the d-pad and the scroll bar, follows
  * its cursor and starts the item's use on a tap. */
-void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleItemArrowInput(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 id;
     s32 changed;
     struct ItemMenu *menu = ITEM_MENU;
@@ -1127,7 +1127,7 @@ void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list0->cursor) {
             case 0:
                 if (menu->list0->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f020, menu->list0->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f020, menu->list0->rows) != 1) {
                     menu->list0->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -1136,7 +1136,7 @@ void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list0->scroll < menu->list0->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229f020, menu->list0->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229f020, menu->list0->rows) != 1) {
                     menu->list0->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list0->scroll);
@@ -1221,15 +1221,15 @@ void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
             break;
     }
     if (menu->list0->prevScroll != menu->list0->scroll) {
-        func_02050218(0, 0, menu->list0->scroll);
+        relistBagDisplayItems(0, 0, menu->list0->scroll);
         changed                 = 1;
         menu->list0->prevScroll = menu->list0->scroll;
     }
     if (changed == 1) {
-        func_02050edc(0, menu->list0Items[menu->list0->scroll + menu->list0->cursor]);
+        setItemRecordDisplayItem(0, menu->list0Items[menu->list0->scroll + menu->list0->cursor]);
         menu->itemId = menu->list0Items[menu->list0->scroll + menu->list0->cursor];
-        func_020846bc(0x31, 6, 0);
-        func_020846bc((s16) (menu->list0->cursor + 0x31), 1, 8);
+        shiftMainPalette(0x31, 6, 0);
+        shiftMainPalette((s16) (menu->list0->cursor + 0x31), 1, 8);
     }
     if (!(getPadPressed() & 1) && takeButtonGroupTap(id) == 0) {
         return;
@@ -1243,17 +1243,17 @@ void func_ov006_0227f098(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Makes the arrows that scroll list0, and their touch buttons: hidden until
  * their callback shows them. */
-void func_ov006_0227ef78(struct ItemMenu *menu) {
+void createItemListArrows(struct ItemMenu *menu) {
     s32 i;
     struct ButtonGroup *group;
 
     menu->upArrow = createMainSprite(0x3A7, 0x78, 0x20, 0xD, 0);
     addMainSpriteFlags(menu->upArrow, 0x10);
-    func_0203e878(menu->upArrow, 0x3F);
+    setMainSpriteUnk1D(menu->upArrow, 0x3F);
     menu->downArrow = createMainSprite(0x3A8, 0x78, 0x88, 0xD, 0);
     addMainSpriteFlags(menu->downArrow, 0x10);
-    func_0203e878(menu->downArrow, 0x3F);
-    menu->arrowButtons = createButtonGroup(0x30, 0, func_ov006_0227ed84);
+    setMainSpriteUnk1D(menu->downArrow, 0x3F);
+    menu->arrowButtons = createButtonGroup(0x30, 0, handleItemHoldArrows);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229efa8[i * 4], data_ov006_0229efa8[i * 4 + 1], data_ov006_0229efa8[i * 4 + 2],
                       data_ov006_0229efa8[i * 4 + 3], 0, menu->arrowButtons);
@@ -1264,7 +1264,7 @@ void func_ov006_0227ef78(struct ItemMenu *menu) {
 }
 
 /* Removes list0's arrows and their buttons. */
-void func_ov006_0227ef34(struct ItemMenu *menu) {
+void freeItemListArrows(struct ItemMenu *menu) {
     freeMainSprite(menu->upArrow);
     menu->upArrow = -1;
     freeMainSprite(menu->downArrow);
@@ -1279,10 +1279,10 @@ void func_ov006_0227ef34(struct ItemMenu *menu) {
  * frames, then 8 frames sooner each time, down to every 4 frames (the group's
  * work[0] counts the frames, work[1] is the wait). An arrow is hidden while the
  * list can't scroll its way. */
-void func_ov006_0227ed84(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleItemHoldArrows(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct ItemMenu *menu = ITEM_MENU;
 
-    if (func_0204d8fc((s16 *) data_ov006_0229efa8, 2) == 0) {
+    if (isTouchInRects((s16 *) data_ov006_0229efa8, 2) == 0) {
         return;
     }
     getTaskId(group);
@@ -1335,13 +1335,13 @@ void func_ov006_0227ed84(s16 button, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Opens the menu of three options beside the row of list0's cursor. */
-void func_ov006_0227ec68(struct ItemMenu *menu) {
+void openItemThreeChoiceMenu(struct ItemMenu *menu) {
     s32 i;
 
     menu->popupSprite = createMainSprite(0x3CE, 0x30, (s16) ((menu->list0->cursor * 2 + 5) * 8), 0xA, 0);
-    func_0203e878(menu->popupSprite, 0x3F);
+    setMainSpriteUnk1D(menu->popupSprite, 0x3F);
     menu->popup->cursor = menu->popup->prevCursor = 0;
-    menu->popupButtons                            = createButtonGroup(0x10, 0, func_ov006_0227eac4);
+    menu->popupButtons                            = createButtonGroup(0x10, 0, handleItemThreeChoiceMenu);
     for (i = 0; i < 3; i++) {
         addRectButton((s16) (data_ov006_0229efb8[i * 4] + 0x30),
                       (s16) (data_ov006_0229efb8[i * 4 + 1] + (menu->list0->cursor * 2 + 5) * 8 + 0x10),
@@ -1350,7 +1350,7 @@ void func_ov006_0227ec68(struct ItemMenu *menu) {
 }
 
 /* Closes the menu of three options. */
-void func_ov006_0227ec34(struct ItemMenu *menu) {
+void closeItemThreeChoiceMenu(struct ItemMenu *menu) {
     freeMainSprite(menu->popupSprite);
     menu->popupSprite = -1;
     if (menu->popupButtons != -1) {
@@ -1362,7 +1362,7 @@ void func_ov006_0227ec34(struct ItemMenu *menu) {
 /* The menu of three options' callback: a touch moves the cursor, and A or a
  * touch released on a button goes on to the choice, the menu's state 0x41A,
  * 0x802 or 0x235A. */
-void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleItemThreeChoiceMenu(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 changed;
     s32 id;
     struct ItemMenu *menu = ITEM_MENU;
@@ -1402,7 +1402,7 @@ void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
     switch (menu->popup->cursor) {
         case 0: {
-            struct ItemRecord *item = (struct ItemRecord *) func_020a1410((u16) menu->itemId);
+            struct ItemRecord *item = (struct ItemRecord *) getConsumableItemData((u16) menu->itemId);
 
             if (item == NULL) {
                 return;
@@ -1424,26 +1424,26 @@ void func_ov006_0227eac4(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
 }
 
-/* Opens a dialog of two choices, answered through func_ov006_0227e804. */
-void func_ov006_0227e9dc(struct ItemMenu *menu) {
+/* Opens a dialog of two choices, answered through handleItemTwoChoiceDialog. */
+void openItemTwoChoiceDialog(struct ItemMenu *menu) {
     s32 i;
     struct ButtonGroup *group;
 
     menu->dialogSprite = createMainSprite(0x3DE, 0, 0, 0xA, 0);
-    func_0203e878(menu->dialogSprite, 0x3F);
+    setMainSpriteUnk1D(menu->dialogSprite, 0x3F);
     menu->popup->cursor = menu->popup->prevCursor = 0;
-    menu->popupButtons                            = createButtonGroup(0x10, 0, func_ov006_0227e804);
+    menu->popupButtons                            = createButtonGroup(0x10, 0, handleItemTwoChoiceDialog);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229ef78[i * 4], data_ov006_0229ef78[i * 4 + 1], data_ov006_0229ef78[i * 4 + 2],
                       data_ov006_0229ef78[i * 4 + 3], 0, menu->popupButtons);
     }
     group = findTask(menu->popupButtons);
-    /* func_ov006_0227e804 keeps its step in the first byte of the work. */
+    /* handleItemTwoChoiceDialog keeps its step in the first byte of the work. */
     *(u8 *) group->work = 0;
 }
 
 /* Closes the dialog of two choices. */
-void func_ov006_0227e9a8(struct ItemMenu *menu) {
+void closeItemTwoChoiceDialog(struct ItemMenu *menu) {
     freeMainSprite(menu->dialogSprite);
     menu->dialogSprite = -1;
     if (menu->popupButtons != -1) {
@@ -1456,7 +1456,7 @@ void func_ov006_0227e9a8(struct ItemMenu *menu) {
  * dialog sprite, and on A or a tap answers through the choices' step in the
  * group's work: 0xFD2 for the first, 0xA after taking the item for the second,
  * then 0x13BA once the second step is confirmed. */
-void func_ov006_0227e804(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleItemTwoChoiceDialog(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 changed;
     s32 id;
     u8 *work              = (u8 *) group->work;
@@ -1496,7 +1496,7 @@ void func_ov006_0227e804(s16 button, s16 cursor, struct ButtonGroup *group) {
                     menu->state = 0xFD2;
                     return;
                 case 1:
-                    func_0205c728((u16) menu->itemId, -99);
+                    adjustItemStock((u16) menu->itemId, -99);
                     closeBackButton();
                     *work = 0xA;
                     return;
@@ -1516,20 +1516,20 @@ void func_ov006_0227e804(s16 button, s16 cursor, struct ButtonGroup *group) {
     }
 }
 
-/* Opens the menu of eight options by the item's icons (func_ov006_0227d780),
+/* Opens the menu of eight options by the item's icons (queueItemIconGraphics),
  * sets the sub screen's blending and the item's icons, and sets up the three
  * item panels from the unit panel slots picked by the item's flags. */
-void func_ov006_0227e5c4(struct ItemMenu *menu) {
+void openItemPopup(struct ItemMenu *menu) {
     struct Params0204e910 params;
     struct ButtonGroup *group;
     struct ItemPopupWork *work;
     u32 panels[3];
     s32 i;
 
-    func_ov006_0227d780();
+    queueItemIconGraphics();
     menu->unk38->prevCursor = 2;
     menu->unk38->cursor     = menu->unk38->prevCursor;
-    menu->unk50             = createButtonGroup(0x30, menu->unk38->cursor, func_ov006_0227d820);
+    menu->unk50             = createButtonGroup(0x30, menu->unk38->cursor, handleItemIconChoice);
     for (i = 0; i < 8; i++) {
         addRectButton(data_ov006_0229f050[i * 4], data_ov006_0229f050[i * 4 + 1], data_ov006_0229f050[i * 4 + 2],
                       data_ov006_0229f050[i * 4 + 3], 0, menu->unk50);
@@ -1538,13 +1538,13 @@ void func_ov006_0227e5c4(struct ItemMenu *menu) {
     work        = (struct ItemPopupWork *) group->work;
     work->step  = 0;
     work->unkA  = 0;
-    work->item  = func_020a1410((u16) menu->itemId);
+    work->item  = getConsumableItemData((u16) menu->itemId);
     work->slot  = getItemSlot(menu->itemId);
     work->flags = (((struct ItemRecord *) work->item)->flag4 << 4) | (((struct ItemRecord *) work->item)->flag3 << 3) |
                   (((struct ItemRecord *) work->item)->flag2 << 2) | (((struct ItemRecord *) work->item)->flag1 << 1) |
                   ((struct ItemRecord *) work->item)->flag0;
     G2_SetBlendAlpha(1, 0x1E, 0xA, 0xC);
-    func_ov006_0227d600(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2, work->flags & 0x1, 0);
+    drawItemMenuIconFlags(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2, work->flags & 0x1, 0);
     params.window      = menu->windows[3];
     params.y           = 1;
     params.unkC        = 1;
@@ -1552,27 +1552,27 @@ void func_ov006_0227e5c4(struct ItemMenu *menu) {
     params.unk12       = 2;
     params.unkE        = 2;
     params.unk10       = 7;
-    func_0204c818(panels, work->flags, 0);
+    collectUnitPanelSlots(panels, work->flags, 0);
     params.digimon = getDigimon(panels[0]);
     params.x       = 1;
     params.unk14   = 0x50;
-    func_0204e910(0, &params);
+    openItemMenuPanel(0, &params);
     params.digimon = getDigimon(panels[1]);
     params.x       = 0xB;
     params.unk14   = 0x7C;
-    func_0204e910(1, &params);
+    openItemMenuPanel(1, &params);
     params.digimon = getDigimon(panels[2]);
     params.x       = 0x15;
     params.unk14   = 0xA8;
-    func_0204e910(2, &params);
+    openItemMenuPanel(2, &params);
 }
 
 /* Clears the icons of both sets, closes the three displays of ITEM_MENU_PANELS
  * and the one of ICON_DISPLAY (closeIconDisplay), and removes the unk50
  * buttons. */
-void func_ov006_0227e520(struct ItemMenu *menu) {
-    func_ov006_0227d600(0, 0, 0, 0, 0, 0);
-    func_ov006_0227d600(0, 0, 0, 0, 0, 1);
+void closeItemPopup(struct ItemMenu *menu) {
+    drawItemMenuIconFlags(0, 0, 0, 0, 0, 0);
+    drawItemMenuIconFlags(0, 0, 0, 0, 0, 1);
     freeItemMenuPanelSprites(0);
     freeItemMenuPanelSprites(1);
     freeItemMenuPanelSprites(2);
@@ -1589,7 +1589,7 @@ void func_ov006_0227e520(struct ItemMenu *menu) {
 /* The item icons' callback: moves the cursor over the eight icon buttons,
  * then, on A or a tap, applies the item to the shown Digimon when any can
  * take it and waits for the move script to finish. */
-void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleItemIconChoice(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 changed;
     s32 taskId;
     s32 count;
@@ -1767,21 +1767,21 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (changed == 1) {
                 G2_SetBlendAlpha(1, 0x1E, 0xA, 0xC);
                 if (menu->unk38->cursor < 5) {
-                    func_ov006_0227d600(0, 0, 0, 0, 0, 1);
-                    func_ov006_0227d600(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
-                                        work->flags & 0x1, 0);
-                    func_0204c818(menu->graphics->panels, work->flags, 0);
-                    func_0204e710(0, getDigimon(menu->graphics->panels[0]));
-                    func_0204e710(1, getDigimon(menu->graphics->panels[1]));
-                    func_0204e710(2, getDigimon(menu->graphics->panels[2]));
+                    drawItemMenuIconFlags(0, 0, 0, 0, 0, 1);
+                    drawItemMenuIconFlags(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
+                                          work->flags & 0x1, 0);
+                    collectUnitPanelSlots(menu->graphics->panels, work->flags, 0);
+                    updateItemMenuPanel(0, getDigimon(menu->graphics->panels[0]));
+                    updateItemMenuPanel(1, getDigimon(menu->graphics->panels[1]));
+                    updateItemMenuPanel(2, getDigimon(menu->graphics->panels[2]));
                 } else {
-                    func_ov006_0227d600(0, 0, 0, 0, 0, 0);
-                    func_ov006_0227d600(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
-                                        work->flags & 0x1, 1);
-                    func_0204c818(menu->graphics->panels, work->flags, 1);
-                    func_0204e710(0, getDigimon(menu->graphics->panels[0]));
-                    func_0204e710(1, getDigimon(menu->graphics->panels[1]));
-                    func_0204e710(2, getDigimon(menu->graphics->panels[2]));
+                    drawItemMenuIconFlags(0, 0, 0, 0, 0, 0);
+                    drawItemMenuIconFlags(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
+                                          work->flags & 0x1, 1);
+                    collectUnitPanelSlots(menu->graphics->panels, work->flags, 1);
+                    updateItemMenuPanel(0, getDigimon(menu->graphics->panels[0]));
+                    updateItemMenuPanel(1, getDigimon(menu->graphics->panels[1]));
+                    updateItemMenuPanel(2, getDigimon(menu->graphics->panels[2]));
                 }
                 setMainSpriteAnim(menu->popupSprite, menu->unk38->cursor, -1);
             }
@@ -1792,7 +1792,7 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
                 return;
             }
             if (menu->unk38->cursor < 5) {
-                func_0204c818(menu->graphics->panels, work->flags, 0);
+                collectUnitPanelSlots(menu->graphics->panels, work->flags, 0);
                 for (i = 0; i < 3; i++) {
                     used[i]               = 0;
                     menu->graphics->hp[i] = -1;
@@ -1801,11 +1801,11 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
                         digimon               = getDigimon(menu->graphics->panels[i]);
                         menu->graphics->hp[i] = (s16) digimon->hp;
                         menu->graphics->mp[i] = digimon->mp;
-                        used[i]               = func_020809fc(menu->itemId, digimon);
+                        used[i]               = applyItemToDigimon(menu->itemId, digimon);
                     }
                 }
             } else {
-                func_0204c818(menu->graphics->panels, work->flags, 1);
+                collectUnitPanelSlots(menu->graphics->panels, work->flags, 1);
                 for (i = 0; i < 3; i++) {
                     used[i]               = 0;
                     menu->graphics->hp[i] = -1;
@@ -1814,24 +1814,24 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
                         digimon               = getDigimon(menu->graphics->panels[i]);
                         menu->graphics->hp[i] = (s16) digimon->hp;
                         menu->graphics->mp[i] = digimon->mp;
-                        used[i]               = func_020809fc(menu->itemId, digimon);
+                        used[i]               = applyItemToDigimon(menu->itemId, digimon);
                     }
                 }
             }
             if (used[0] != 0 || used[1] != 0 || used[2] != 0) {
                 closeBackButton();
                 work->unkC = 1;
-                if (func_0205c728(menu->itemId, -1) == NULL) {
+                if (adjustItemStock(menu->itemId, -1) == NULL) {
                     work->unkC = 0;
                 }
-                text = func_0209d5f4((s16) menu->itemId);
+                text = getItemName((s16) menu->itemId);
                 if (work->unkC == 1) {
-                    func_0204db64(text, work->slot->count);
+                    setIconDisplayText(text, work->slot->count);
                 } else {
-                    func_0204db64(text, 0);
+                    setIconDisplayText(text, 0);
                 }
-                func_ov006_0227d600(0, 0, 0, 0, 0, 0);
-                func_ov006_0227d600(0, 0, 0, 0, 0, 1);
+                drawItemMenuIconFlags(0, 0, 0, 0, 0, 0);
+                drawItemMenuIconFlags(0, 0, 0, 0, 0, 1);
                 if (menu->unk38->cursor < 5) {
                     setEffectTileOffset((s16) (menu->unk38->cursor * 6 - 0xC), -0xC);
                 } else {
@@ -1848,15 +1848,15 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
             if (menu->unk38->cursor < 5) {
                 for (i = 0; i < 3; i++) {
                     if (menu->graphics->panels[i] != 0) {
-                        func_0204e710((s16) i, getDigimon(menu->graphics->panels[i]));
-                        func_0204ca8c((u16) i, menu->graphics->hp[i], menu->graphics->mp[i]);
+                        updateItemMenuPanel((s16) i, getDigimon(menu->graphics->panels[i]));
+                        setupUnitPanelFromSlot((u16) i, menu->graphics->hp[i], menu->graphics->mp[i]);
                     }
                 }
             } else {
                 for (i = 0; i < 3; i++) {
                     if (menu->graphics->panels[i] != 0) {
-                        func_0204e710((s16) i, getDigimon(menu->graphics->panels[i]));
-                        func_0204ca8c((u16) (i + 3), menu->graphics->hp[i], menu->graphics->mp[i]);
+                        updateItemMenuPanel((s16) i, getDigimon(menu->graphics->panels[i]));
+                        setupUnitPanelFromSlot((u16) (i + 3), menu->graphics->hp[i], menu->graphics->mp[i]);
                     }
                 }
             }
@@ -1874,11 +1874,11 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
             setButtonGroupCursor(menu->unk38->cursor, taskId);
             G2_SetBlendAlpha(1, 0x1E, 0xA, 0xC);
             if (menu->unk38->cursor < 5) {
-                func_ov006_0227d600(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
-                                    work->flags & 0x1, 0);
+                drawItemMenuIconFlags(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
+                                      work->flags & 0x1, 0);
             } else {
-                func_ov006_0227d600(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
-                                    work->flags & 0x1, 1);
+                drawItemMenuIconFlags(work->flags & 0x10, work->flags & 0x8, work->flags & 0x4, work->flags & 0x2,
+                                      work->flags & 0x1, 1);
             }
             if (work->unkC == 0) {
                 menu->state = 0x2396;
@@ -1890,9 +1890,9 @@ void func_ov006_0227d820(s16 button, s16 cursor, struct ButtonGroup *group) {
 }
 
 /* Queues the copy of background 3's characters to background 0's VRAM, past
- * 0x3000, and loads its palette: the same as func_ov006_02281f70, for the item
+ * 0x3000, and loads its palette: the same as queueDigimonMenuIconGraphics, for the item
  * menu. */
-void func_ov006_0227d780(void) {
+void queueItemIconGraphics(void) {
     struct ItemMenu *menu = ITEM_MENU;
     struct VramCopy copy  = {0};
     struct CharacterData *chars;
@@ -1913,9 +1913,9 @@ void func_ov006_0227d780(void) {
 
 /* Draws, on background 0, the icons of 6 by 8 tiles whose flag is set and
  * clears the others: five of them in mode 0, else only flag1 to flag3 at the
- * three places after those five. The same as func_ov006_02281dd8, for the item
+ * three places after those five. The same as drawDigimonMenuIconFlags, for the item
  * menu. */
-void func_ov006_0227d600(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode) {
+void drawItemMenuIconFlags(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mode) {
     u8 flags[5]            = {flag0, flag1, flag2, flag3, flag4};
     struct ItemMenu *menu  = ITEM_MENU;
     struct ScreenCopy copy = {0};
@@ -1964,7 +1964,7 @@ void func_ov006_0227d600(u8 flag0, u8 flag1, u8 flag2, u8 flag3, u8 flag4, u8 mo
 /* Fills list1 with the key items (countKeyItems), makes its scroll bar and its
  * swipe arrows when there are more than 6, and gives it a button for each
  * row. */
-void func_ov006_0227d420(struct ItemMenu *menu) {
+void buildKeyItemList(struct ItemMenu *menu) {
     struct {
         s16 value;
         s16 rows;
@@ -1986,7 +1986,7 @@ void func_ov006_0227d420(struct ItemMenu *menu) {
         menu->list1->rows      = 6;
         menu->list1->maxScroll = menu->list1->count - 6;
         menu->scrollBarSprite  = createMainSprite(0x3A1, 0, 0, 0xC, 0);
-        func_ov006_0227cdc4(menu);
+        createKeyItemArrows(menu);
         params.value    = menu->list1->scroll;
         params.rows     = 6;
         params.count    = menu->list1->count;
@@ -2005,7 +2005,7 @@ void func_ov006_0227d420(struct ItemMenu *menu) {
     if (menu->list1->scroll > menu->list1->maxScroll) {
         menu->list1->scroll = menu->list1->maxScroll;
     }
-    menu->list1Buttons = createButtonGroup(0x30, menu->list1->cursor, func_ov006_0227cee4);
+    menu->list1Buttons = createButtonGroup(0x30, menu->list1->cursor, handleKeyItemArrowInput);
     for (i = 0; i < menu->list1->rows; i++) {
         addRectButton(data_ov006_0229eff0[i * 4], data_ov006_0229eff0[i * 4 + 1], data_ov006_0229eff0[i * 4 + 2],
                       data_ov006_0229eff0[i * 4 + 3], 0, menu->list1Buttons);
@@ -2013,12 +2013,12 @@ void func_ov006_0227d420(struct ItemMenu *menu) {
     if (menu->list1->count <= 0) {
         return;
     }
-    func_020846bc((s16) (menu->list1->cursor + 0x31), 1, 8);
+    shiftMainPalette((s16) (menu->list1->cursor + 0x31), 1, 8);
 }
 
 /* Closes list1: its scroll bar and arrows, the light of its rows (colors 0x31
  * to 0x36), the text of windows 1 and 2, and its buttons. */
-void func_ov006_0227d344(struct ItemMenu *menu) {
+void closeKeyItemList(struct ItemMenu *menu) {
     struct Window *window;
 
     if (menu->scrollBar != -1) {
@@ -2026,14 +2026,14 @@ void func_ov006_0227d344(struct ItemMenu *menu) {
         menu->scrollBar = -1;
         freeMainSprite(menu->scrollBarSprite);
         menu->scrollBarSprite = -1;
-        func_ov006_0227cd80(menu);
+        freeKeyItemArrows(menu);
     }
-    func_020846bc(0x31, 6, 0);
+    shiftMainPalette(0x31, 6, 0);
     window = getWindow(menu->windows[2]);
-    func_020a8a98(menu->windows[2], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[2], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[2]);
     window = getWindow(menu->windows[1]);
-    func_020a8a98(menu->windows[1], 0, 0, window->width, window->height, 0);
+    fillWindowMap24(menu->windows[1], 0, 0, window->width, window->height, 0);
     redrawWindow(menu->windows[1]);
     if (menu->list1Buttons != -1) {
         closeButtonGroup(menu->list1Buttons);
@@ -2042,7 +2042,7 @@ void func_ov006_0227d344(struct ItemMenu *menu) {
 }
 
 /* Pauses list1's buttons, its scroll bar and its arrows. */
-void func_ov006_0227d314(struct ItemMenu *menu) {
+void pauseKeyItemList(struct ItemMenu *menu) {
     pauseButtonGroup(menu->list1Buttons);
     if (menu->scrollBar == -1) {
         return;
@@ -2052,7 +2052,7 @@ void func_ov006_0227d314(struct ItemMenu *menu) {
 }
 
 /* Resumes list1's buttons, its scroll bar and its arrows. */
-void func_ov006_0227d2e4(struct ItemMenu *menu) {
+void resumeKeyItemList(struct ItemMenu *menu) {
     resumeButtonGroup(menu->list1Buttons);
     if (menu->scrollBar == -1) {
         return;
@@ -2063,7 +2063,7 @@ void func_ov006_0227d2e4(struct ItemMenu *menu) {
 
 /* The arrows' callback: scrolls list1 by the d-pad and the scroll bar, and
  * follows its cursor. */
-void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleKeyItemArrowInput(s16 button, s16 cursor, struct ButtonGroup *group) {
     s32 id;
     s32 changed;
     struct ItemMenu *menu = ITEM_MENU;
@@ -2077,7 +2077,7 @@ void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
         switch (menu->list1->cursor) {
             case 0:
                 if (menu->list1->scroll > 0 && (getPadRepeat() & 0x40) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229eff0, menu->list1->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229eff0, menu->list1->rows) != 1) {
                     menu->list1->scroll--;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -2086,7 +2086,7 @@ void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
                 break;
             case 5:
                 if (menu->list1->scroll < menu->list1->maxScroll && (getPadRepeat() & 0x80) != 0 &&
-                    func_0204d8fc((s16 *) data_ov006_0229eff0, menu->list1->rows) != 1) {
+                    isTouchInRects((s16 *) data_ov006_0229eff0, menu->list1->rows) != 1) {
                     menu->list1->scroll++;
                     playSound(changed);
                     setScrollBarPos(menu->scrollBar, menu->list1->scroll);
@@ -2176,10 +2176,10 @@ void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
         menu->list1->prevScroll = menu->list1->scroll;
     }
     if (changed == 1) {
-        func_0204f8c8(0, menu->list1Items[menu->list1->scroll + menu->list1->cursor] + 0x1AD);
+        setItemNameDisplayItem(0, menu->list1Items[menu->list1->scroll + menu->list1->cursor] + 0x1AD);
         menu->unk9A = menu->list1Items[menu->list1->scroll + menu->list1->cursor] + 0x1AD;
-        func_020846bc(0x31, 6, 0);
-        func_020846bc((s16) (menu->list1->cursor + 0x31), 1, 8);
+        shiftMainPalette(0x31, 6, 0);
+        shiftMainPalette((s16) (menu->list1->cursor + 0x31), 1, 8);
     }
     if (getPadPressed() & 1) {
         return;
@@ -2189,17 +2189,17 @@ void func_ov006_0227cee4(s16 button, s16 cursor, struct ButtonGroup *group) {
 
 /* Makes the arrows that scroll list1, and their touch buttons: hidden until
  * their callback shows them. */
-void func_ov006_0227cdc4(struct ItemMenu *menu) {
+void createKeyItemArrows(struct ItemMenu *menu) {
     s32 i;
     struct ButtonGroup *group;
 
     menu->upArrow = createMainSprite(0x3A7, 0x78, 0x20, 0xD, 0);
     addMainSpriteFlags(menu->upArrow, 0x10);
-    func_0203e878(menu->upArrow, 0x3F);
+    setMainSpriteUnk1D(menu->upArrow, 0x3F);
     menu->downArrow = createMainSprite(0x3A8, 0x78, 0x88, 0xD, 0);
     addMainSpriteFlags(menu->downArrow, 0x10);
-    func_0203e878(menu->downArrow, 0x3F);
-    menu->arrowButtons = createButtonGroup(0x30, 0, func_ov006_0227cbd0);
+    setMainSpriteUnk1D(menu->downArrow, 0x3F);
+    menu->arrowButtons = createButtonGroup(0x30, 0, handleKeyItemHoldArrows);
     for (i = 0; i < 2; i++) {
         addRectButton(data_ov006_0229ef98[i * 4], data_ov006_0229ef98[i * 4 + 1], data_ov006_0229ef98[i * 4 + 2],
                       data_ov006_0229ef98[i * 4 + 3], 0, menu->arrowButtons);
@@ -2210,7 +2210,7 @@ void func_ov006_0227cdc4(struct ItemMenu *menu) {
 }
 
 /* Removes list1's arrows and their buttons. */
-void func_ov006_0227cd80(struct ItemMenu *menu) {
+void freeKeyItemArrows(struct ItemMenu *menu) {
     freeMainSprite(menu->upArrow);
     menu->upArrow = -1;
     freeMainSprite(menu->downArrow);
@@ -2225,10 +2225,10 @@ void func_ov006_0227cd80(struct ItemMenu *menu) {
  * frames, then 8 frames sooner each time, down to every 4 frames (the group's
  * work[0] counts the frames, work[1] is the wait). An arrow is hidden while the
  * list can't scroll its way. */
-void func_ov006_0227cbd0(s16 button, s16 cursor, struct ButtonGroup *group) {
+void handleKeyItemHoldArrows(s16 button, s16 cursor, struct ButtonGroup *group) {
     struct ItemMenu *menu = ITEM_MENU;
 
-    if (func_0204d8fc((s16 *) data_ov006_0229ef98, 2) == 0) {
+    if (isTouchInRects((s16 *) data_ov006_0229ef98, 2) == 0) {
         return;
     }
     getTaskId(group);

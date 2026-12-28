@@ -5,6 +5,6 @@
 
 #include "types.h"
 
-s32 func_020c7ed8();
+s32 createSubActorInFreeSlot();
 
 #endif /* FIELD_ACTORS_ACTOR_CREATE_SUB_H */

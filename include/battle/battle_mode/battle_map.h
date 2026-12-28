@@ -9,9 +9,9 @@
 
 void startMapScrollTask(void);
 void loadBattleMap(s32 map, s16 x, s16 y);
-void func_ov002_0222c318(void);
-void func_ov002_0222be1c(s32 map);
-void func_ov002_0222bac8(void);
+void startBattleMapScroll(void);
+void loadBattleMapData(s32 map);
+void uploadBattleMapGraphics(void);
 
 extern const struct BattleMapFiles *data_ov002_022587b0[]; /* the layers' "%sa..." files */
 extern const struct BattleMapFiles *data_ov002_022588c4[]; /* the second layers' "%sb..." files */

@@ -10,7 +10,7 @@
 
 /* Starts a sub screen actor's mode 0x50: loads its character files and
  * switches it to ACTOR_STATE_ANIMATE. */
-void func_020c4bd4(u32 index) {
+void startSubActorAnimate(u32 index) {
     struct Actor *actor = getSubActor(index);
 
     actor->flags &= ~ACTOR_MODE;
@@ -18,7 +18,7 @@ void func_020c4bd4(u32 index) {
     actor->graphics  = data_021ebe58[data_02107f34[actor->kind].graphics];
     actor->animFile  = data_021eb4bc[data_02107f36[actor->kind][0]];
     actor->animFrame = actor->animFile->frames;
-    func_ov000_021fff38(index);
+    setSubActorCollision(index);
     actor->state             = ACTOR_STATE_ANIMATE;
     actor->work.follow.actor = actor;
 }
@@ -26,7 +26,7 @@ void func_020c4bd4(u32 index) {
 /* The handler of ACTOR_STATE_ANIMATE: the actor only steps its animation. */
 void tickActorAnimate(struct Actor *actor) {
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;
@@ -186,11 +186,11 @@ void tickActorWander(struct Actor *actor) {
             }
         }
         if (!(actor->flags & ACTOR_FIXED_FACING)) {
-            func_020c5fe4(actor);
+            stepActorMovement(actor);
         }
     }
     if (!(actor->flags & ACTOR_PAUSED_ANIMATION)) {
-        actor->animFrame = func_020c6734(actor->animFile, actor->animation, &actor->frameTime);
+        actor->animFrame = getActorAnimationFrame(actor->animFile, actor->animation, &actor->frameTime);
         actor->cell      = actor->animFrame->cell;
     }
     actor->halfWidth  = actor->animFrame->width >> 1;
@@ -199,7 +199,7 @@ void tickActorWander(struct Actor *actor) {
 
 /* Sets a walk up from actor's place to (x, y). In mode 1 the walk goes in a
  * straight line, computed here; its steps are along the axes. */
-void func_020c4668(struct ActorWalk *walk, struct Actor *actor, s32 mode, s16 x, s16 y, s8 speed) {
+void setupActorWalk(struct ActorWalk *walk, struct Actor *actor, s32 mode, s16 x, s16 y, s8 speed) {
     /* match depends on the three local Fixed16s being zeroed and on computing
      * the distance from the ends rather than from their whole parts: they
      * give the original's zero stores and kept differences. */
@@ -244,7 +244,7 @@ void func_020c4668(struct ActorWalk *walk, struct Actor *actor, s32 mode, s16 x,
 }
 
 /* Makes the main screen's actor at id walk to (x, y). */
-void func_020c45f0(u16 id, s32 mode, s16 x, s16 y, s8 speed) {
+void walkMainActorTo(u16 id, s32 mode, s16 x, s16 y, s8 speed) {
     struct Actor *actor;
     struct ActorWalk *walk;
     s32 state;
@@ -263,7 +263,7 @@ void func_020c45f0(u16 id, s32 mode, s16 x, s16 y, s8 speed) {
         walk->prevState = state;
     }
     actor->state = ACTOR_STATE_WALK;
-    func_020c4668(walk, actor, mode, x, y, speed);
+    setupActorWalk(walk, actor, mode, x, y, speed);
 }
 
 /* Makes the sub screen's actor walk to (x, y) (ACTOR_STATE_WALK). A leader
@@ -287,11 +287,11 @@ void walkSubActorTo(u16 id, s32 mode, s16 x, s16 y, s8 speed) {
         walk->prevState = state;
     }
     actor->state = ACTOR_STATE_WALK;
-    func_020c4668(walk, actor, mode, x, y, speed);
+    setupActorWalk(walk, actor, mode, x, y, speed);
 }
 
 /* Makes the main screen's actor at id walk by (dx, dy). */
-void func_020c44e4(u16 id, s32 mode, s16 dx, s16 dy, s8 speed) {
+void walkMainActorBy(u16 id, s32 mode, s16 dx, s16 dy, s8 speed) {
     struct Actor *actor;
     struct ActorWalk *walk;
     s32 state;
@@ -310,11 +310,11 @@ void func_020c44e4(u16 id, s32 mode, s16 dx, s16 dy, s8 speed) {
         walk->prevState = state;
     }
     actor->state = ACTOR_STATE_WALK;
-    func_020c4668(walk, actor, mode, actor->x + dx, actor->y + dy, speed);
+    setupActorWalk(walk, actor, mode, actor->x + dx, actor->y + dy, speed);
 }
 
 /* Makes the sub screen's actor at id walk by (dx, dy). */
-void func_020c4450(u16 id, s32 mode, s16 dx, s16 dy, s8 speed) {
+void walkSubActorBy(u16 id, s32 mode, s16 dx, s16 dy, s8 speed) {
     struct Actor *actor;
     struct ActorWalk *walk;
     s32 state;
@@ -333,5 +333,5 @@ void func_020c4450(u16 id, s32 mode, s16 dx, s16 dy, s8 speed) {
         walk->prevState = state;
     }
     actor->state = ACTOR_STATE_WALK;
-    func_020c4668(walk, actor, mode, actor->x + dx, actor->y + dy, speed);
+    setupActorWalk(walk, actor, mode, actor->x + dx, actor->y + dy, speed);
 }

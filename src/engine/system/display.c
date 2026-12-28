@@ -27,14 +27,14 @@ union BgControl16 {
  * layers, the palettes and the layers' priorities. */
 void initDisplay(void) {
     DISPLAY_FLAGS = 0;
-    func_020878d4();
-    func_02087884();
+    clearDisplayFlag2();
+    setDisplayFlag4();
     resetBgPriorities();
     clearTouch();
     createTask(&tickTouch, 2);
-    ((struct StateTask *) createTask(&func_020879c4, 0xF00D))->state = 0;
+    ((struct StateTask *) createTask(&tickVBlank, 0xF00D))->state = 0;
     clearVramTransfers();
-    func_02085c84();
+    clearBgOffsets();
     initPalettes();
     setMainBgPriorities(0, 1, 2, 3);
     setSubBgPriorities(0, 1, 2, 3);
@@ -45,7 +45,7 @@ void initDisplay(void) {
 /* The VBlank task: while its state is 0, uploads the palettes, runs the
  * queued VRAM transfers and applies the BG offsets, then calls and clears the
  * VBlank callbacks. Returns a random number. */
-s32 func_020879c4(void) {
+s32 tickVBlank(void) {
     struct StateTask *task = (struct StateTask *) getCurrentTask();
 
     if (task->state == 0) {
@@ -73,12 +73,12 @@ void resetBgPriorities(void) {
 }
 
 /* Sets display flag 2. */
-void func_020878ec(void) {
+void setDisplayFlag2(void) {
     DISPLAY_FLAGS |= DISPLAY_FLAG_2;
 }
 
 /* Clears display flag 2. */
-void func_020878d4(void) {
+void clearDisplayFlag2(void) {
     DISPLAY_FLAGS &= ~DISPLAY_FLAG_2;
 }
 
@@ -96,12 +96,12 @@ s32 isSoftReset(void) {
 }
 
 /* Sets display flag 4. */
-void func_02087884(void) {
+void setDisplayFlag4(void) {
     DISPLAY_FLAGS |= DISPLAY_FLAG_4;
 }
 
 /* Clears display flag 4. */
-void func_0208786c(void) {
+void clearDisplayFlag4(void) {
     DISPLAY_FLAGS &= ~DISPLAY_FLAG_4;
 }
 
@@ -551,11 +551,11 @@ struct BgData *copySubBgScreenAndFlush(u8 *params) {
 }
 
 /* Loads the palette, character and screen files of entry index of
- * func_0204871c's table into gfx, a struct BgGraphics, and unpacks them. */
-void func_02086df4(s32 index, s32 *gfx) {
+ * getBgGraphicsFiles's table into gfx, a struct BgGraphics, and unpacks them. */
+void loadBgGraphicsEntry(s32 index, s32 *gfx) {
     s32 *files;
 
-    files  = func_0204871c(index);
+    files  = getBgGraphicsFiles(index);
     gfx[0] = loadTempPaletteFile(gfx + 3, files[0]);
     gfx[1] = loadTempCharFile(gfx + 4, files[1]);
     gfx[2] = loadTempScreenFile(gfx + 5, files[2]);

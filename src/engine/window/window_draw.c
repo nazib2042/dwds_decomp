@@ -8,11 +8,11 @@
 #include "engine/window/dialogue_window.h"
 #include "engine/window/window.h"
 
-void func_020a8004(void);
-void func_020860c0(struct Rect rect, s16 tileWidth, void *data, s16 x, s16 y, s16 width, void *map, s32 size, u16 attr);
-void func_020a8888(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y, void *map);
+void runChoiceDialogTask(void);
+void copyBgTilesRect(struct Rect rect, s16 tileWidth, void *data, s16 x, s16 y, s16 width, void *map, s32 size, u16 attr);
+void drawWindowFrame(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y, void *map);
 
-/* The task func_020a85a0 starts, func_020a8004's. */
+/* The task openChoiceDialog starts, runChoiceDialogTask's. */
 struct ChoiceDialogTask {
     /* 0x00 */ struct Task task;
     /* 0x1C */ s32 state;
@@ -23,8 +23,8 @@ struct ChoiceDialogTask {
     /* 0x34 */ void *text2;
 };
 
-/* The same as func_020a8e3c, at (x, y) from the window's own place. */
-void func_020a8d80(u32 index, s32 x, s32 y) {
+/* The same as setWindowRedrawRect, at (x, y) from the window's own place. */
+void setWindowRelativeRedrawRect(u32 index, s32 x, s32 y) {
     struct Window *window;
 
     window        = getWindow(index);
@@ -36,7 +36,7 @@ void func_020a8d80(u32 index, s32 x, s32 y) {
 }
 
 /* Copies a rectangle from tiles into the window's unk20 map. */
-void func_020a8ce0(u32 window, s16 x, s16 y, s16 width, s16 height, void *tiles) {
+void copyTilesToWindowMap20(u32 window, s16 x, s16 y, s16 width, s16 height, void *tiles) {
     struct Window *win;
     s32 row;
     s32 col;
@@ -53,7 +53,7 @@ void func_020a8ce0(u32 window, s16 x, s16 y, s16 width, s16 height, void *tiles)
 }
 
 /* Copies a rectangle from tiles into the window's unk24 map. */
-void func_020a8c40(u32 window, s16 x, s16 y, s16 width, s16 height, void *tiles) {
+void copyTilesToWindowMap24(u32 window, s16 x, s16 y, s16 width, s16 height, void *tiles) {
     struct Window *win;
     s32 row;
     s32 col;
@@ -70,7 +70,7 @@ void func_020a8c40(u32 window, s16 x, s16 y, s16 width, s16 height, void *tiles)
 }
 
 /* Fills a rectangle of the window's unk20 map. */
-void func_020a8b6c(u32 window, s16 x, s16 y, s16 width, s16 height, u16 color) {
+void fillWindowMap20(u32 window, s16 x, s16 y, s16 width, s16 height, u16 color) {
     struct Window *win;
     s32 row;
     s32 col;
@@ -102,7 +102,7 @@ void func_020a8b6c(u32 window, s16 x, s16 y, s16 width, s16 height, u16 color) {
 }
 
 /* Fills a rectangle of the window's unk24 map. */
-void func_020a8a98(u32 window, s16 x, s16 y, s16 width, s16 height, u16 color) {
+void fillWindowMap24(u32 window, s16 x, s16 y, s16 width, s16 height, u16 color) {
     struct Window *win;
     s32 row;
     s32 col;
@@ -146,23 +146,23 @@ void redrawWindow(u32 index) {
 }
 
 /* Draws a rectangle of the window's unk20 map from a frame. */
-void func_020a89f4(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y) {
+void drawWindowFrame20(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y) {
     struct Window *win;
 
     win = getWindow(window);
-    func_020a8888(window, gfxSlot, rect, x, y, win->unk20);
+    drawWindowFrame(window, gfxSlot, rect, x, y, win->unk20);
 }
 
 /* Draws a rectangle of the window's unk24 map from a frame. */
-void func_020a8974(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y) {
+void drawWindowFrame24(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y) {
     struct Window *win;
 
     win = getWindow(window);
-    func_020a8888(window, gfxSlot, rect, x, y, win->unk24);
+    drawWindowFrame(window, gfxSlot, rect, x, y, win->unk24);
 }
 
 /* Draws a window's graphics frame into one of its maps. */
-void func_020a8888(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y, void *map) {
+void drawWindowFrame(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y, void *map) {
     struct Window *win;
     struct GfxSlot *slot;
     struct GfxSlotFrame *frame;
@@ -181,13 +181,13 @@ void func_020a8888(u8 window, s32 gfxSlot, struct Rect rect, s16 x, s16 y, void 
     if (frame->unk2 > 0x100) {
         size += 2;
     }
-    func_020860c0(rect, (s16) (frame->unk0 >> 3), frame->data, x, y, win->width, map, size,
-                  (u16) ((s16) slot->unk6 | (slot->palette << 12)));
+    copyBgTilesRect(rect, (s16) (frame->unk0 >> 3), frame->data, x, y, win->width, map, size,
+                    (u16) ((s16) slot->unk6 | (slot->palette << 12)));
 }
 
 /* Creates a sprite of a window's screen in one of its slots, or the first
  * free slot when slot is -1; returns the slot. */
-s32 func_020a8744(s32 kind, s32 x, s32 y, s32 palette, u16 arg, s32 unk1D, u16 priority, s16 anim, u8 window, s32 slot) {
+s32 createWindowSprite(s32 kind, s32 x, s32 y, s32 palette, u16 arg, s32 unk1D, u16 priority, s16 anim, u8 window, s32 slot) {
     struct Window *win;
     u8 *spriteSlot;
     s32 i;
@@ -216,12 +216,12 @@ s32 func_020a8744(s32 kind, s32 x, s32 y, s32 palette, u16 arg, s32 unk1D, u16 p
     if (win->flags & 1) {
         sprite = createSubSprite(kind, x, y, palette, arg);
         setSubSpriteBgPriority(sprite, priority);
-        func_0203e848(sprite, (u16) unk1D);
+        setSubSpriteUnk1D(sprite, (u16) unk1D);
         setSubSpriteAnim(sprite, anim, -1);
     } else {
         sprite = createMainSprite(kind, x, y, palette, arg);
         setMainSpriteBgPriority(sprite, priority);
-        func_0203e878(sprite, (u16) unk1D);
+        setMainSpriteUnk1D(sprite, (u16) unk1D);
         setMainSpriteAnim(sprite, anim, -1);
     }
     *spriteSlot = sprite;
@@ -229,7 +229,7 @@ s32 func_020a8744(s32 kind, s32 x, s32 y, s32 palette, u16 arg, s32 unk1D, u16 p
 }
 
 /* Frees one of a window's sprites, on the screen of the window. */
-void func_020a8704(u32 index, s32 slot) {
+void freeWindowSprite(u32 index, s32 slot) {
     struct Window *window;
     u8 sprite;
 
@@ -246,7 +246,7 @@ void func_020a8704(u32 index, s32 slot) {
 }
 
 /* Places one of a window's sprites at (x, y). */
-void func_020a869c(u32 index, s32 slot, s32 x, s32 y) {
+void setWindowSpritePosition(u32 index, s32 slot, s32 x, s32 y) {
     struct Window *window;
     u8 sprite;
 
@@ -263,7 +263,7 @@ void func_020a869c(u32 index, s32 slot, s32 x, s32 y) {
 }
 
 /* Sets the animation of one of a window's sprites. */
-void func_020a8638(u32 index, s32 slot, s16 anim) {
+void setWindowSpriteAnim(u32 index, s32 slot, s16 anim) {
     struct Window *window;
     u8 sprite;
 
@@ -280,19 +280,19 @@ void func_020a8638(u32 index, s32 slot, s16 anim) {
 }
 
 /* Returns data_021e33d0 - 1, or -1 while data_021e33d8 is set. */
-s32 func_020a8610(void) {
+s32 getChoiceDialogResult(void) {
     if (data_021e33d8 != 0) {
         return -1;
     }
     return data_021e33d0 - 1;
 }
 
-/* Opens the choice dialog of func_020a8004. */
-s32 func_020a85a0(u16 kind, void *text, void *text2) {
+/* Opens the choice dialog of runChoiceDialogTask. */
+s32 openChoiceDialog(u16 kind, void *text, void *text2) {
     struct ChoiceDialogTask *task;
     s32 id;
 
-    task          = createTask(&func_020a8004, 0x11D);
+    task          = createTask(&runChoiceDialogTask, 0x11D);
     task->state   = 0;
     task->wait    = 0;
     task->kind    = kind;

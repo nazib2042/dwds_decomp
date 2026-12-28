@@ -16,8 +16,8 @@ extern u16 data_021afd68[];
 extern u16 data_021b0d68[];
 extern u16 data_021b1d68[];
 
-void func_ov000_021fdee0(void);
-void func_ov000_021fe23c(void);
+void uploadSubMapLayers(void);
+void uploadMainMapLayers(void);
 void freeSubMap(void);
 void freeMainMap(void);
 

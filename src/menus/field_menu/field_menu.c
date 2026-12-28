@@ -31,9 +31,9 @@
 #include "nitro/mmap.h"
 
 /* Breaks the field menu down and frees its work and state blocks. */
-void func_0204b5bc(struct FieldMenuTask *task) {
+void destroyFieldMenu(struct FieldMenuTask *task) {
     closePanels();
-    func_02049edc();
+    unloadFieldMenuWindowGfx();
     if (task->unk28 != 0xFF) {
         closeWindow(task->unk28);
         task->unk28 = 0xFF;
@@ -69,9 +69,9 @@ void func_0204b5bc(struct FieldMenuTask *task) {
 }
 
 /* Breaks the field menu down and clears both screens' VRAM. */
-void func_0204b474(struct FieldMenuTask *task) {
+void hideFieldMenu(struct FieldMenuTask *task) {
     closePanels();
-    func_02049edc();
+    unloadFieldMenuWindowGfx();
     if (task->unk28 != 0xFF) {
         closeWindow(task->unk28);
         task->unk28 = 0xFF;
@@ -123,12 +123,12 @@ void tickFieldMenu(void) {
     switch (task->state) {
         case 0:
             playBgm(0x19);
-            func_0204a8e0(task);
-            task->unk28 = func_02049de8(0, 1, 0, 0);
-            func_02049fc4(task);
+            uploadFieldMenuBackgrounds(task);
+            task->unk28 = createFieldMenuWindow(0, 1, 0, 0);
+            openFieldMenuPanels(task);
             task->work->unk4C = createMainSprite(0x1F7, 0x10, 0xA8, 0xF, 0);
             task->work->unk50 = createMainSprite(0x21B, 0xA4, 0xB0, 0xE, 0);
-            func_0204a680(task);
+            createFieldMenuEntrySprites(task);
             fadeInMainPalette(0, 0x100, 0, 0, 4);
             fadeInMainPalette(0x900, 0x100, 0, 0, 4);
             fadeInMainPalette(0xA00, 0x7FD, 0, 0, 4);
@@ -141,12 +141,12 @@ void tickFieldMenu(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            task->unk30 = func_02083e78(2, 0xE, 6, 1, 10000);
-            task->unk34 = func_02083ea8(2, 0xE, 6, 1, 10000);
+            task->unk30 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
+            task->unk34 = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
             task->state++;
             break;
         case 2:
-            func_0204a5d8(task);
+            createFieldMenuEntryButtons(task);
             createBackButton((s16 *) &task->state, 0x2332, 0x10, 0xA8, 0x30, 0x10, 2);
             task->state = 0xA;
             break;
@@ -165,7 +165,7 @@ void tickFieldMenu(void) {
             task->state++;
             break;
         case 0x3F4:
-            func_0204b474(task);
+            hideFieldMenu(task);
             task->state = 0x14;
             return;
         case 0x2332:
@@ -184,7 +184,7 @@ void tickFieldMenu(void) {
                     openQuestScreen();
                     break;
                 case 3:
-                    func_020b4f50();
+                    startFarmMenuScreen();
                     break;
                 case 4:
                     openTamerScreen();
@@ -213,7 +213,7 @@ void tickFieldMenu(void) {
                     }
                     break;
                 case 3:
-                    if (func_020b4b64() == 1) {
+                    if (isFarmTaskInactive() == 1) {
                         loadOverlay(OVERLAY_MODE_DIGIMON_MENU);
                         task->state++;
                     }
@@ -247,7 +247,7 @@ void tickFieldMenu(void) {
             task->state++;
             break;
         case 0x386:
-            func_0204b5bc(task);
+            destroyFieldMenu(task);
             task->state++;
             return;
         case 0x387:
@@ -255,8 +255,8 @@ void tickFieldMenu(void) {
             FIELD_MENU_TASK = NULL;
             return;
     }
-    func_020490d0();
-    func_020489b8();
+    redrawPartyPanels();
+    redrawPanels();
 }
 
 /* Loads the menu's two backgrounds, 0xF ("m_bg02") and 4. */
@@ -264,11 +264,11 @@ void loadFieldMenuBgs(struct FieldMenuTask *task) {
     const char **paths;
     const char **paths2;
 
-    paths                       = func_0204871c(0xF);
+    paths                       = getBgGraphicsFiles(0xF);
     task->work->bg.paletteFile  = loadPaletteFile(&task->work->bg.palette, paths[0]);
     task->work->bg.charFile     = loadCharFile(&task->work->bg.chars, paths[1]);
     task->work->bg.screenFile   = loadScreenFile(&task->work->bg.screen, paths[2]);
-    paths2                      = func_0204871c(4);
+    paths2                      = getBgGraphicsFiles(4);
     task->work->bg2.paletteFile = loadPaletteFile(&task->work->bg2.palette, paths2[0]);
     task->work->bg2.charFile    = loadCharFile(&task->work->bg2.chars, paths2[1]);
     task->work->bg2.screenFile  = loadScreenFile(&task->work->bg2.screen, paths2[2]);
@@ -315,7 +315,7 @@ void freeFieldMenuBgs(struct FieldMenuTask *task) {
 
 /* Puts the menu's two backgrounds on both screens and clears the backgrounds'
  * offsets. */
-void func_0204a8e0(struct FieldMenuTask *task) {
+void uploadFieldMenuBackgrounds(struct FieldMenuTask *task) {
     struct VramCopy copy     = {0};
     struct ScreenCopy screen = {0};
     struct CharacterData *chars;
@@ -424,27 +424,27 @@ void clearBgAndSpriteVram(struct FieldMenuTask *task) {
 }
 
 /* Sets up the menu's text slots: 1, 2, 4 and 5 of the main screen and 2 of
- * the sub screen (func_020a9ae0, func_020a9c40). */
+ * the sub screen (loadSubFontEntry, loadMainFontEntry). */
 void initFieldMenuText(struct FieldMenuTask *task) {
-    func_020a9ae0(1, 2, 0xF);
-    func_020a9ae0(2, 3, 0xF);
-    func_020a9ae0(4, 4, 0xF);
-    func_020a9ae0(5, 5, 0xF);
-    func_020a9c40(2, 6, 0xF);
+    loadSubFontEntry(1, 2, 0xF);
+    loadSubFontEntry(2, 3, 0xF);
+    loadSubFontEntry(4, 4, 0xF);
+    loadSubFontEntry(5, 5, 0xF);
+    loadMainFontEntry(2, 6, 0xF);
 }
 
 /* Frees them. */
 void freeFieldMenuText(struct FieldMenuTask *task) {
-    func_020a9844(1);
-    func_020a9844(2);
-    func_020a9844(4);
-    func_020a9844(5);
-    func_020a98a8(2);
+    releaseSubGfxSlotsWithFile(1);
+    releaseSubGfxSlotsWithFile(2);
+    releaseSubGfxSlotsWithFile(4);
+    releaseSubGfxSlotsWithFile(5);
+    releaseMainGfxSlotsWithFile(2);
 }
 
 /* Creates the six entries' sprites, the kind 0x3E7 sprite and the entries'
  * background priority. */
-void func_0204a680(struct FieldMenuTask *task) {
+void createFieldMenuEntrySprites(struct FieldMenuTask *task) {
     task->work->sprites[0] = createMainSprite(0x214, 0x30, 0x28, 0, 0);
     task->work->sprites[1] = createMainSprite(0x216, 0x80, 0x28, 0, 0);
     task->work->sprites[2] = createMainSprite(0x218, 0xD0, 0x28, 0, 0);
@@ -456,20 +456,20 @@ void func_0204a680(struct FieldMenuTask *task) {
 }
 
 /* Makes the entries' touch buttons and shows the selected entry. */
-void func_0204a5d8(struct FieldMenuTask *task) {
+void createFieldMenuEntryButtons(struct FieldMenuTask *task) {
     s32 i;
 
-    task->unk2C = createButtonGroup(6, ((s16 *) task->unk20)[4], func_0204a4d4);
+    task->unk2C = createButtonGroup(6, ((s16 *) task->unk20)[4], handleFieldMenuEntryButtons);
     for (i = 0; i < 6; i++) {
-        func_020b139c((s16) task->work->sprites[i], 0, task->unk2C);
+        addSpriteButton((s16) task->work->sprites[i], 0, task->unk2C);
     }
     setMainSpriteAnim(task->work->sprites[((s16 *) task->unk20)[4]], 1, -1);
-    func_0204880c(task, 6, 0x10, 2, 1, 4);
+    drawFieldMenuEntryName(task, 6, 0x10, 2, 1, 4);
 }
 
 /* The entries' button callback: moves the selection, redraws the entries'
  * name and, on a tap or A, fades the menu out and opens the entry. */
-void func_0204a4d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void handleFieldMenuEntryButtons(s16 touched, s16 cursor, struct ButtonGroup *group) {
     s32 id;
     struct FieldMenuTask *task = FIELD_MENU_TASK;
     s32 changed                = 0;
@@ -487,7 +487,7 @@ void func_0204a4d4(s16 touched, s16 cursor, struct ButtonGroup *group) {
             setMainSpriteAnim(task->work->sprites[i], 0, -1);
         }
         setMainSpriteAnim(task->work->sprites[((s16 *) task->unk20)[4]], 1, -1);
-        func_0204880c(task, 6, 0x10, 2, 1, 4);
+        drawFieldMenuEntryName(task, 6, 0x10, 2, 1, 4);
     }
     if (takeButtonGroupTap(id) != 0 || (getPadPressed() & 1) != 0) {
         playSound(1);

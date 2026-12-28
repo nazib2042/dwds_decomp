@@ -3,8 +3,8 @@
 
 #include "types.h"
 
-/* func_02057770, not decompiled: the status window's drawing. */
+/* redrawStatusWindows, not decompiled: the status window's drawing. */
 
-void func_02057770(void);
+void redrawStatusWindows(void);
 
 #endif /* MENUS_WIDGETS_STATUS_WINDOW_DRAW_H */

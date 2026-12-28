@@ -36,15 +36,15 @@
 
 /* The shared headers do not declare these yet. */
 extern u16 BIT_MASKS[];
-s32 func_ov005_02288340(s32 id);
+s32 getDigimonFarmValue(s32 id);
 
 /* Exact source prototypes for the window-image helpers; text_object.h is not
- * included here and its func_020a6118 declaration takes an s16 value, while
+ * included here and its setWindowImageUnk8 declaration takes an s16 value, while
  * its callers pass the zero-extended u16. */
-void func_020a6118(void *picture, u16 value);
-void func_020a5c6c(void *picture, s16 x, s16 y, u32 index);
+void setWindowImageUnk8(void *picture, u16 value);
+void drawWindowPictureBg3(void *picture, s16 x, s16 y, u32 index);
 
-/* An entry of the temporary sort buffers func_020b0b9c and func_020b0d34:
+/* An entry of the temporary sort buffers sortDigimonListByKey and sortDigimonListByText:
  * an id and the key or text it sorts by. */
 struct SortEntry {
     /* 0x00 */ u16 id;
@@ -131,7 +131,7 @@ BOOL stepCurve(struct Curve *curve) {
 
 /* Sorts the entries by their text, ascending for order 0 and descending for
  * order 1. */
-void func_020b0d34(void *entries, s32 count, s32 order) {
+void sortDigimonListByText(void *entries, s32 count, s32 order) {
     struct SortEntry *entry = entries;
     struct SortEntry temp;
     s32 j;
@@ -141,7 +141,7 @@ void func_020b0d34(void *entries, s32 count, s32 order) {
         case 0:
             for (i = 0; i < count - 1; i++) {
                 for (j = count - 1; j > i; j--) {
-                    if (func_020b0ccc(entry[j - 1].value.text, entry[j].value.text)) {
+                    if (digimonListTextAfter(entry[j - 1].value.text, entry[j].value.text)) {
                         temp         = entry[j];
                         entry[j]     = entry[j - 1];
                         entry[j - 1] = temp;
@@ -152,7 +152,7 @@ void func_020b0d34(void *entries, s32 count, s32 order) {
         case 1:
             for (i = 0; i < count - 1; i++) {
                 for (j = count - 1; j > i; j--) {
-                    if (!func_020b0ccc(entry[j - 1].value.text, entry[j].value.text)) {
+                    if (!digimonListTextAfter(entry[j - 1].value.text, entry[j].value.text)) {
                         temp         = entry[j];
                         entry[j]     = entry[j - 1];
                         entry[j - 1] = temp;
@@ -164,7 +164,7 @@ void func_020b0d34(void *entries, s32 count, s32 order) {
 }
 
 /* Whether the 0xFFFF-ended text a sorts after b. */
-BOOL func_020b0ccc(u16 *a, u16 *b) {
+BOOL digimonListTextAfter(u16 *a, u16 *b) {
     s32 i;
     BOOL result;
 
@@ -184,7 +184,7 @@ BOOL func_020b0ccc(u16 *a, u16 *b) {
 
 /* Sorts the entries by their keys, ascending for order 0 and descending for
  * order 1. */
-void func_020b0b9c(void *entries, s32 count, s32 order) {
+void sortDigimonListByKey(void *entries, s32 count, s32 order) {
     struct SortEntry *entry = entries;
     struct SortEntry temp;
     s32 j;
@@ -251,7 +251,7 @@ BOOL isRectTapped(s16 x, s16 y, s16 width, s16 height) {
 }
 
 /* Tests a tap on the window, but drops the result. */
-void func_020b0a78(u32 index) {
+void testDigimonListWindowTap(u32 index) {
     struct Window *window = getWindow(index);
 
     isRectTapped(window->x * 8, window->y * 8, window->width * 8, window->height * 8);
@@ -406,7 +406,7 @@ void tickDigimonList(void) {
             list->tabPages[i + 1] = -2;
             list->tabPages[0]     = -1;
             list->tabCount        = i + 2;
-            list->gfxSlot         = func_020aa1a4(0x55, -1, list->palette);
+            list->gfxSlot         = loadSubFontFileSlot(0x55, -1, list->palette);
 
             params.flags = 3;
             params.x     = 1;
@@ -426,7 +426,7 @@ void tickDigimonList(void) {
             params.unk16    = 0x110;
             params.unk18    = 6;
             params.callback = NULL;
-            list->window    = func_020a91c4(&params);
+            list->window    = createWindow(&params);
             window          = getWindow(list->window);
 
             params.flags = 3;
@@ -447,7 +447,7 @@ void tickDigimonList(void) {
             params.unk16    = 0x12;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            list->unk4D     = func_020a91c4(&params);
+            list->unk4D     = createWindow(&params);
             window2         = getWindow(list->unk4D);
             list->unk54     = window2->unk3;
             priority        = list->unk54;
@@ -507,13 +507,13 @@ void tickDigimonList(void) {
                 data_ov005_022a1e00.map    = (void *) -1;
                 data_ov005_022a1e00.unk24  = 0x7E;
                 data_ov005_022a1e00.unk26  = priority;
-                func_020a6b10(&data_ov005_022a1e00);
+                initTextCanvas(&data_ov005_022a1e00);
                 formatNumber(list->count, 2, text, 0);
                 text[2] = 0xB;
                 formatNumber(list->maxCount, 2, text + 3, 0);
-                func_020a5304(&data_ov005_022a1e00, text);
-                func_020a5a2c(&data_ov005_022a1e00, (s16) ((window->x + window->width - 4) * 8),
-                              (s16) ((window->y + window->height) * 8));
+                printExpandedText(&data_ov005_022a1e00, text);
+                drawTextCanvasSprites(&data_ov005_022a1e00, (s16) ((window->x + window->width - 4) * 8),
+                                      (s16) ((window->y + window->height) * 8));
                 list->unk8C = 0;
             }
 
@@ -521,11 +521,11 @@ void tickDigimonList(void) {
                 list->unk66[i] = createSubSprite(0x157, (s16) ((window->x + 0xB) * 8 + 0x100),
                                                  (s16) ((window->y + 3 + i * 2) * 8), (u16) (list->unk53 + 3), 0);
                 setSubSpriteBgPriority(list->unk66[i], priority);
-                func_0203e848(list->unk66[i], 0x7F);
+                setSubSpriteUnk1D(list->unk66[i], 0x7F);
                 list->unk72[i] = createSubSprite(0x1E6, (s16) ((window->x + 0xB) * 8 + 0x100),
                                                  (s16) ((window->y + 3 + i * 2) * 8), (u16) (list->unk53 + 3), 0);
                 setSubSpriteBgPriority(list->unk72[i], priority);
-                func_0203e848(list->unk72[i], 0x7F);
+                setSubSpriteUnk1D(list->unk72[i], 0x7F);
             }
             sortDigimonList((u8) list->sort, list);
             drawDigimonList(list);
@@ -536,16 +536,16 @@ void tickDigimonList(void) {
         case 200:
             window = getWindow(list->window);
             getWindow(list->unk4D);
-            data_021e5cac = createButtonGroup(1, list->cursor, func_020af298);
+            data_021e5cac = createButtonGroup(1, list->cursor, digimonListButtonCallback);
             for (i = 0; i < 6 && i < list->count; i++) {
                 list->rowButtons[i] =
                     addRectButton((s16) (window->x * 8), (s16) ((window->y + i * 2 + 1) * 8), 0xE0, 0x10, 0, data_021e5cac);
             }
             if (list->count != 0) {
                 list->cursorBlink[0] =
-                    func_020839c8((s16) (list->cursor + (list->palette + 1) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
+                    startSubPaletteBlink((s16) (list->cursor + (list->palette + 1) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
                 list->cursorBlink[1] =
-                    func_020839c8((s16) (list->cursor + (list->palette + 2) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
+                    startSubPaletteBlink((s16) (list->cursor + (list->palette + 2) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
             }
             list->unk8C = 1;
             list->state = 300;
@@ -587,20 +587,20 @@ void tickDigimonList(void) {
         return;
     }
     if (list->tabPages[list->page] == -2) {
-        func_020a58c0(&data_ov005_022a1e00, 0x3E7, 0x3E7);
+        repositionTextCanvasSprites(&data_ov005_022a1e00, 0x3E7, 0x3E7);
     } else {
-        func_020a58c0(&data_ov005_022a1e00, (s16) ((window->x + window->width - 4) * 8),
-                      (s16) ((window->y + window->height) * 8));
+        repositionTextCanvasSprites(&data_ov005_022a1e00, (s16) ((window->x + window->width - 4) * 8),
+                                    (s16) ((window->y + window->height) * 8));
     }
 }
 
 /* Empty; closeDigimonList calls it as it closes the list. */
-void func_020afc1c(void) {}
+void emptyDigimonListCleanup(void) {}
 
 /* Hands the Digimon's id to whichever of UI kinds 0 and 7 is open. */
-void func_020afbdc(s32 id) {
+void submitDigimonListId(s32 id) {
     if (getUiFlag(0) != 0) {
-        func_ov005_0227fe6c(id);
+        showDigimonInFarmPanelById(id);
         return;
     }
     if (getUiFlag(7) != 0) {
@@ -610,7 +610,7 @@ void func_020afbdc(s32 id) {
 
 /* The Digimon list's button group callback: sorts and pages the list, moves
  * the cursor and scroll bar, and records the chosen id or a cancel. */
-void func_020af298(s16 touched, s16 cursor, struct ButtonGroup *group) {
+void digimonListButtonCallback(s16 touched, s16 cursor, struct ButtonGroup *group) {
     struct DigimonList *list;
     struct Window *window;
     struct Window *window2;
@@ -661,7 +661,7 @@ void func_020af298(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 break;
             default:
                 list->count    = getDigimonListIds(tabPage + 1, list->ids);
-                list->maxCount = func_020b4c80(getFarmIdAt((s8) tabPage));
+                list->maxCount = getFarmDigimonCapacity(getFarmIdAt((s8) tabPage));
                 break;
         }
         setSubSpriteAnim(window2->sprites[2], 0, -1);
@@ -693,7 +693,7 @@ void func_020af298(s16 touched, s16 cursor, struct ButtonGroup *group) {
                 break;
             default:
                 list->count    = getDigimonListIds(tabPage + 1, list->ids);
-                list->maxCount = func_020b4c80(getFarmIdAt((s8) tabPage));
+                list->maxCount = getFarmDigimonCapacity(getFarmIdAt((s8) tabPage));
                 break;
         }
         setSubSpriteAnim(window2->sprites[2], 0, -1);
@@ -794,7 +794,7 @@ void func_020af298(s16 touched, s16 cursor, struct ButtonGroup *group) {
             blinkDigimonListCursor(list);
         }
         drawDigimonList(list);
-        func_020afbdc(list->ids[list->scroll + list->cursor]);
+        submitDigimonListId(list->ids[list->scroll + list->cursor]);
         list->flags &= ~0x2000;
     }
 
@@ -836,8 +836,10 @@ void blinkDigimonListCursor(struct DigimonList *list) {
     if (list->count == 0) {
         return;
     }
-    list->cursorBlink[0] = func_020839c8((s16) (list->cursor + (list->palette + 1) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
-    list->cursorBlink[1] = func_020839c8((s16) (list->cursor + (list->palette + 2) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
+    list->cursorBlink[0] =
+        startSubPaletteBlink((s16) (list->cursor + (list->palette + 1) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
+    list->cursorBlink[1] =
+        startSubPaletteBlink((s16) (list->cursor + (list->palette + 2) * 16 + 10), 1, 0x7FFF, 0x50, 1, 2, 10000);
 }
 
 /* Goes on to the next of the 4 orders. */
@@ -878,7 +880,7 @@ void drawDigimonList(struct DigimonList *list) {
     rect.y      = 0;
     rect.width  = 0x1F;
     rect.height = 0xE;
-    func_020a89f4(list->window, (s8) list->gfxSlot, rect, 0, 0);
+    drawWindowFrame20(list->window, (s8) list->gfxSlot, rect, 0, 0);
     for (i = 0; i < 6; i++) {
         setSubSpritePos(list->unk72[i], (u16) ((window->x + 0xB) * 8 + 0x100), (u16) ((window->y + 3 + i * 2) * 8));
         setSubSpritePos(list->unk66[i], (u16) ((window->x + 0xB) * 8 + 0x100), (u16) ((window->y + 3 + i * 2) * 8));
@@ -893,14 +895,14 @@ void drawDigimonList(struct DigimonList *list) {
         image.height = 2;
         image.pixels = (void *) -1;
         image.map    = (void *) -1;
-        func_020a6b10(&image);
-        func_020a6110(&image, (u16) (list->palette + 1));
-        func_020a6118(&image, i + 0xA);
-        func_020a6a40(&image);
-        func_020a5304(&image, digimon->name);
-        func_020a5c6c(&image, 2, 1 + i * 2, list->window);
+        initTextCanvas(&image);
+        setWindowImageUnk6(&image, (u16) (list->palette + 1));
+        setWindowImageUnk8(&image, i + 0xA);
+        clearTextCanvas(&image);
+        printExpandedText(&image, digimon->name);
+        drawWindowPictureBg3(&image, 2, 1 + i * 2, list->window);
 
-        status = func_020a2c9c(digimon);
+        status = getDigimonStatusBits(digimon);
         if (status & 2) {
             anim = 0xF;
         } else if (status & 4) {
@@ -919,18 +921,18 @@ void drawDigimonList(struct DigimonList *list) {
                     createLoopingMainSprite(0x1E6, (s16) ((window->x + 0xB) * 8), (s16) ((window->y + 3 + i * 2) * 8),
                                             (u16) (list->unk53 + 3), 0, 0x7F, 1, 0);
             }
-            func_020a60bc(&image, 5);
+            setWindowImageFile(&image, 5);
             image.tiles  = window->unkA + i * 0x2C + 0x14;
             image.width  = 2;
             image.height = 1;
             image.pixels = allocVramTransferData(image.width * image.height * 0x20);
             image.map    = allocVramTransferData(image.width * image.height * 2);
-            func_020a6110(&image, (u16) (list->palette + 1));
-            func_020a6118(&image, i + 0xA);
-            func_020a6a40(&image);
+            setWindowImageUnk6(&image, (u16) (list->palette + 1));
+            setWindowImageUnk8(&image, i + 0xA);
+            clearTextCanvas(&image);
             formatNumber(digimon->level, 2, text, 0);
-            func_020a5304(&image, text);
-            func_020a5c6c(&image, 0xE, 2 + i * 2, list->window);
+            printExpandedText(&image, text);
+            drawWindowPictureBg3(&image, 0xE, 2 + i * 2, list->window);
         }
 
         if (tabPage < 0) {
@@ -950,25 +952,25 @@ void drawDigimonList(struct DigimonList *list) {
             if (location == NULL) {
                 location = getFarmText(0x26);
             }
-            func_020a60bc(&image, 2);
+            setWindowImageFile(&image, 2);
             image.flags |= 0x8;
             image.tiles  = window->unkA + i * 0x2C + 0x18;
             image.width  = 9;
             image.height = 2;
             image.pixels = allocVramTransferData(image.width * image.height * 0x20);
             image.map    = allocVramTransferData(image.width * image.height * 2);
-            func_020a6110(&image, (u16) (list->palette + 2));
-            func_020a6118(&image, i + 0xA);
-            func_020a6a40(&image);
-            func_020a5304(&image, location);
-            func_020a5c6c(&image, 0x12, 1 + i * 2, list->window);
+            setWindowImageUnk6(&image, (u16) (list->palette + 2));
+            setWindowImageUnk8(&image, i + 0xA);
+            clearTextCanvas(&image);
+            printExpandedText(&image, location);
+            drawWindowPictureBg3(&image, 0x12, 1 + i * 2, list->window);
         } else {
             if (getDigimonFarmId(digimon->id) == 0) {
                 farmValue = 0;
             } else {
-                farmValue = func_ov005_02288340(digimon->id);
+                farmValue = getDigimonFarmValue(digimon->id);
             }
-            func_020a60bc(&image, 2);
+            setWindowImageFile(&image, 2);
             if (farmValue > 100) {
                 image.flags |= 0x4008;
             } else if (farmValue < 100) {
@@ -981,13 +983,13 @@ void drawDigimonList(struct DigimonList *list) {
             image.height = 2;
             image.pixels = allocVramTransferData(image.width * image.height * 0x20);
             image.map    = allocVramTransferData(image.width * image.height * 2);
-            func_020a6110(&image, (u16) (list->palette + 2));
-            func_020a6118(&image, i + 0xA);
-            func_020a6a40(&image);
+            setWindowImageUnk6(&image, (u16) (list->palette + 2));
+            setWindowImageUnk8(&image, i + 0xA);
+            clearTextCanvas(&image);
             formatNumber(farmValue, 3, text, 0);
-            func_0209d2d0(getFarmText(0x1E), text + 3);
-            func_020a5304(&image, text);
-            func_020a5c6c(&image, 0x14, 1 + i * 2, list->window);
+            copyText(getFarmText(0x1E), text + 3);
+            printExpandedText(&image, text);
+            drawWindowPictureBg3(&image, 0x14, 1 + i * 2, list->window);
         }
         freeWindowImage(&image);
     }
@@ -999,19 +1001,19 @@ void drawDigimonList(struct DigimonList *list) {
     }
     switch (tabPage) {
         case -1:
-            func_020a6808(list->unk4D, 0x12, 1, 9, 2, getFarmText(0x27), 0, (u8) list->palette, 3, 2, 4);
+            drawWindowTextBg3(list->unk4D, 0x12, 1, 9, 2, getFarmText(0x27), 0, (u8) list->palette, 3, 2, 4);
             setSubSpritePos(window->sprites[5], 0x3E7, 0x3E7);
             x = (s16) ((window->x + window->width - 4) * 8);
             y = (s16) ((window->y + window->height) * 8);
             break;
         case -2:
-            func_020a6808(list->unk4D, 0x12, 1, 9, 2, getFarmText(0x26), 0, (u8) list->palette, 3, 2, 4);
+            drawWindowTextBg3(list->unk4D, 0x12, 1, 9, 2, getFarmText(0x26), 0, (u8) list->palette, 3, 2, 4);
             setSubSpritePos(window->sprites[5], 0x3E7, 0x3E7);
             x = 0x3E7;
             y = 0x3E7;
             break;
         default:
-            func_020a6808(list->unk4D, 0x12, 1, 9, 2, getFarmName(tabPage), 0, (u8) list->palette, 3, 2, 4);
+            drawWindowTextBg3(list->unk4D, 0x12, 1, 9, 2, getFarmName(tabPage), 0, (u8) list->palette, 3, 2, 4);
             setSubSpritePos(window->sprites[5], (u16) ((window->x + 0x11) * 8), (u16) ((window->y + 1) * 8));
             x = (s16) ((window->x + window->width - 4) * 8);
             y = (s16) ((window->y + window->height) * 8);
@@ -1020,12 +1022,12 @@ void drawDigimonList(struct DigimonList *list) {
     setSubSpriteAnim(window->sprites[1], list->sort, -1);
     data_ov005_022a1e00.pixels = allocVramTransferData(data_ov005_022a1e00.width * data_ov005_022a1e00.height * 0x20);
     data_ov005_022a1e00.map    = allocVramTransferData(data_ov005_022a1e00.width * data_ov005_022a1e00.height * 2);
-    func_020a6a40(&data_ov005_022a1e00);
+    clearTextCanvas(&data_ov005_022a1e00);
     formatNumber(list->count, 2, text, 0);
     text[2] = 0xB;
     formatNumber(list->maxCount, 2, text + 3, 0);
-    func_020a5304(&data_ov005_022a1e00, text);
-    func_020a5a2c(&data_ov005_022a1e00, x, y);
+    printExpandedText(&data_ov005_022a1e00, text);
+    drawTextCanvasSprites(&data_ov005_022a1e00, x, y);
 }
 
 /* The ids of the page, in order: the free Digimon (-1), all (0) or a group
@@ -1044,7 +1046,7 @@ s32 getDigimonListIds(s16 page, s32 *ids) {
         case -1:
             for (i = 0; i < 40; i++) {
                 digimon = getDigimonAt(i);
-                if (digimon->id != 0 && func_020a2d60(digimon->id) == -1 && func_ov005_02294be4(i) == NULL) {
+                if (digimon->id != 0 && getDigimonPartySlot(digimon->id) == -1 && findFarmOfDigimonAt(i) == NULL) {
                     ids[count++] = digimon->id;
                 }
             }
@@ -1081,7 +1083,7 @@ u32 createLoopingSubSprite(s32 kind, s32 x, s32 y, s32 unk3, u16 unk4, s16 unk1D
     }
     sprite = createMainSprite(kind, x, y, unk3, unk4);
     setMainSpriteBgPriority(sprite, unk1C);
-    func_0203e878(sprite, (u16) unk1D);
+    setMainSpriteUnk1D(sprite, (u16) unk1D);
     setMainSpriteAnim(sprite, anim, -1);
     return sprite;
 }
@@ -1095,7 +1097,7 @@ s32 createLoopingMainSprite(s32 kind, s32 x, s32 y, s32 unk3, u16 unk4, s16 unk1
     }
     sprite = createSubSprite(kind, x, y, unk3, unk4);
     setSubSpriteBgPriority(sprite, unk1C);
-    func_0203e848(sprite, (u16) unk1D);
+    setSubSpriteUnk1D(sprite, (u16) unk1D);
     setSubSpriteAnim(sprite, anim, -1);
     return sprite;
 }
@@ -1129,16 +1131,16 @@ void sortDigimonList(s32 sort, struct DigimonList *list) {
                 }
                 text[i * 0x10 + k] = 0xFFFF;
             }
-            func_020b0d34(a, list->count, 0);
+            sortDigimonListByText(a, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 b[i].id        = a[i].id;
                 b[i].value.key = ((struct Digimon *) getDigimon(ids[b[i].id]))->level;
             }
-            func_020b0b9c(b, list->count, 1);
+            sortDigimonListByKey(b, list->count, 1);
             for (i = 0; i < list->count; i++) {
-                b[i].value.key = func_020a3360(ids[b[i].id]);
+                b[i].value.key = getDigimonSortPlace(ids[b[i].id]);
             }
-            func_020b0b9c(b, list->count, 0);
+            sortDigimonListByKey(b, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 list->ids[i] = ids[b[i].id];
             }
@@ -1154,16 +1156,16 @@ void sortDigimonList(s32 sort, struct DigimonList *list) {
                 }
                 text[i * 0x10 + k] = 0xFFFF;
             }
-            func_020b0d34(a, list->count, 0);
+            sortDigimonListByText(a, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 b[i].id        = a[i].id;
-                b[i].value.key = func_020a3360(ids[b[i].id]);
+                b[i].value.key = getDigimonSortPlace(ids[b[i].id]);
             }
-            func_020b0b9c(b, list->count, 0);
+            sortDigimonListByKey(b, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 b[i].value.key = ((struct Digimon *) getDigimon(ids[b[i].id]))->level;
             }
-            func_020b0b9c(b, list->count, 1);
+            sortDigimonListByKey(b, list->count, 1);
             for (i = 0; i < list->count; i++) {
                 list->ids[i] = ids[b[i].id];
             }
@@ -1179,20 +1181,20 @@ void sortDigimonList(s32 sort, struct DigimonList *list) {
                 }
                 text[i * 0x10 + k] = 0xFFFF;
             }
-            func_020b0d34(a, list->count, 0);
+            sortDigimonListByText(a, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 b[i].id        = a[i].id;
-                b[i].value.key = func_020a3360(ids[b[i].id]);
+                b[i].value.key = getDigimonSortPlace(ids[b[i].id]);
             }
-            func_020b0b9c(b, list->count, 0);
+            sortDigimonListByKey(b, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 b[i].value.key = ((struct Digimon *) getDigimon(ids[b[i].id]))->level;
             }
-            func_020b0b9c(b, list->count, 1);
+            sortDigimonListByKey(b, list->count, 1);
             for (i = 0; i < list->count; i++) {
                 b[i].value.key = ((struct Digimon *) getDigimon(ids[b[i].id]))->unk1A;
             }
-            func_020b0b9c(b, list->count, 0);
+            sortDigimonListByKey(b, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 list->ids[i] = ids[b[i].id];
             }
@@ -1202,11 +1204,11 @@ void sortDigimonList(s32 sort, struct DigimonList *list) {
                 b[i].id        = i;
                 b[i].value.key = ((struct Digimon *) getDigimon(ids[b[i].id]))->level;
             }
-            func_020b0b9c(b, list->count, 1);
+            sortDigimonListByKey(b, list->count, 1);
             for (i = 0; i < list->count; i++) {
-                b[i].value.key = func_020a3360(ids[b[i].id]);
+                b[i].value.key = getDigimonSortPlace(ids[b[i].id]);
             }
-            func_020b0b9c(b, list->count, 0);
+            sortDigimonListByKey(b, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 a[i].id         = b[i].id;
                 digimon         = getDigimon(ids[a[i].id]);
@@ -1217,7 +1219,7 @@ void sortDigimonList(s32 sort, struct DigimonList *list) {
                 }
                 text[i * 0x10 + k] = 0xFFFF;
             }
-            func_020b0d34(a, list->count, 0);
+            sortDigimonListByText(a, list->count, 0);
             for (i = 0; i < list->count; i++) {
                 list->ids[i] = ids[a[i].id];
             }
@@ -1254,8 +1256,8 @@ void closeDigimonList(void) {
     }
     closeWindowAndClear(&list->window);
     closeWindowAndClear(&list->unk4D);
-    func_020afc1c();
-    func_020a9610((s8) list->gfxSlot);
+    emptyDigimonListCleanup();
+    releaseFontSlot((s8) list->gfxSlot);
     heapFree(list->ids);
     freeTextBank();
     endTask(list);
@@ -1292,7 +1294,7 @@ s16 getDigimonListScroll(void) {
 }
 
 /* The id of the Digimon under the cursor, or 0 when there is none. */
-s32 func_020adc68(void) {
+s32 getCursorDigimonId(void) {
     struct DigimonList *list;
 
     if (getUiFlag(2) == 0) {
@@ -1329,7 +1331,7 @@ s16 getDigimonListSort(void) {
 
 /* The list's tabPages entry for its page, plus one, or -1 when no list is
  * open. */
-s16 func_020adb8c(void) {
+s16 getDigimonListTabPage(void) {
     struct DigimonList *list;
 
     if (getUiFlag(2) == 0) {
@@ -1399,11 +1401,11 @@ void refreshDigimonList(void) {
     sortDigimonList((u8) list->sort, list);
     drawDigimonList(list);
     blinkDigimonListCursor(list);
-    func_020afbdc(list->ids[list->scroll + list->cursor]);
+    submitDigimonListId(list->ids[list->scroll + list->cursor]);
 }
 
 /* Resumes the list at the tab's page, from its top. */
-void func_020ad8a0(void) {
+void resumeDigimonListPage(void) {
     struct DigimonList *list;
     struct Window *window;
     s32 page;
@@ -1433,7 +1435,7 @@ void func_020ad8a0(void) {
     sortDigimonList((u8) list->sort, list);
     drawDigimonList(list);
     blinkDigimonListCursor(list);
-    func_020afbdc(list->ids[list->scroll + list->cursor]);
+    submitDigimonListId(list->ids[list->scroll + list->cursor]);
     resumeButtonGroup(data_021e5cac);
     list->state = 300;
 }
@@ -1492,8 +1494,8 @@ void tickMenu(void) {
             } else {
                 palette = menu->palette;
             }
-            menu->gfxSlot = func_020a9da0(0x54, -1, palette);
-            func_020a9ae0(2, -1, 0xF);
+            menu->gfxSlot = loadSubFontFileBgA(0x54, -1, palette);
+            loadSubFontEntry(2, -1, 0xF);
             params.flags    = 0xD;
             params.x        = menu->unk5A;
             params.y        = menu->unk5B + 0x14;
@@ -1508,15 +1510,15 @@ void tickMenu(void) {
             params.unk16    = 0xFFFF;
             params.unk18    = 0xFFFF;
             params.callback = NULL;
-            menu->window    = func_020a91c4(&params);
+            menu->window    = createWindow(&params);
             window          = getWindow(menu->window);
-            func_020a68cc(menu->window, 2, 1, (s16) (window->width - 3), (s16) (window->height - 2), getFarmText(layout->text),
-                          0, (u8) menu->palette, 3, 2, 0);
-            func_020a8e04(menu->window, menu->unk5A, menu->unk5B, 0, 2);
+            drawWindowTextBg2(menu->window, 2, 1, (s16) (window->width - 3), (s16) (window->height - 2),
+                              getFarmText(layout->text), 0, (u8) menu->palette, 3, 2, 0);
+            setWindowRedrawRectWithSize(menu->window, menu->unk5A, menu->unk5B, 0, 2);
             menu->state = 200;
             break;
         case 200:
-            if (func_020a8dcc(menu->window) != 0) {
+            if (hasWindowFlag200(menu->window) != 0) {
                 break;
             }
             window = getWindow(menu->window);
@@ -1613,8 +1615,8 @@ void setMenuChoices(s32 index, s32 cursor) {
     if (cursor > last) {
         menu->cursor = last;
     }
-    func_020a68cc(menu->window, 2, 1, (s16) (window->width - 3), (s16) (window->height - 2), getFarmText(layout->text), 0,
-                  (u8) menu->palette, 3, 2, 0);
+    drawWindowTextBg2(menu->window, 2, 1, (s16) (window->width - 3), (s16) (window->height - 2), getFarmText(layout->text), 0,
+                      (u8) menu->palette, 3, 2, 0);
 }
 
 /* Closes the menu. */
@@ -1627,14 +1629,14 @@ void closeMenu(void) {
     menu = findTask(MENU_TASK_ID);
     closeButtonGroup(menu->buttons);
     closeWindowAndClear(&menu->window);
-    func_020a9610((s8) menu->gfxSlot);
-    func_020a9844(2);
+    releaseFontSlot((s8) menu->gfxSlot);
+    releaseSubGfxSlotsWithFile(2);
     endTask(menu);
     clearUiFlag(3);
 }
 
 /* openFarmMessage with no cursor, and flag 0x100. */
-void func_020ad1bc(u16 textId, s8 palette, s8 unk3D, u16 flags) {
+void openFarmMessageNoCursor(u16 textId, s8 palette, s8 unk3D, u16 flags) {
     openFarmMessage(textId, 0, 0, palette, unk3D, (u16) (flags | 0x100));
 }
 
@@ -1648,10 +1650,10 @@ void openMessage(void *text, s16 cursor, s8 palette, s8 unk3D, u16 flags) {
     struct Menu *menu;
 
     if (getUiFlag(1) != 0) {
-        func_020ac2ec(text, cursor, flags);
+        showMessageWindowText(text, cursor, flags);
         return;
     }
-    menu          = createTask(func_020ac884, 0x10A);
+    menu          = createTask(runMessageWindowTask, 0x10A);
     menu->state   = 0;
     menu->wait    = 0;
     menu->unk20   = 0xFFFF;

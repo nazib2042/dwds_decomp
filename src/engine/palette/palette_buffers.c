@@ -6,20 +6,20 @@
 #include "engine/system/system.h"
 #include "menus/name_entry/name_entry.h"
 
-/* Starts a main screen palette flash (func_02083d9c) and returns its effect
+/* Starts a main screen palette flash (startPaletteFlash) and returns its effect
  * index. */
-s32 func_02083ea8(s32 start, s32 count, s32 interval, s32 step, s16 times) {
-    return func_02083d9c(start, count, (s8) interval, step, times, MAIN_PALETTE_EFFECTS);
+s32 startMainPaletteFlash(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return startPaletteFlash(start, count, (s8) interval, step, times, MAIN_PALETTE_EFFECTS);
 }
 
 /* The same for the sub screen. */
-s32 func_02083e78(s32 start, s32 count, s32 interval, s32 step, s16 times) {
-    return func_02083d9c(start, count, (s8) interval, step, times, SUB_PALETTE_EFFECTS);
+s32 startSubPaletteFlash(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return startPaletteFlash(start, count, (s8) interval, step, times, SUB_PALETTE_EFFECTS);
 }
 
 /* Starts effect kind 2, 3, 4 or 5 of fit times on the palettes' first free
  * effect and returns its index. */
-s32 func_02083d9c(s32 start, s32 count, s32 interval, s32 step, s32 times, struct PaletteEffect *effects) {
+s32 startPaletteFlash(s32 start, s32 count, s32 interval, s32 step, s32 times, struct PaletteEffect *effects) {
     s32 index;
 
     index = countPaletteEffects(effects);
@@ -52,7 +52,7 @@ s32 func_02083d9c(s32 start, s32 count, s32 interval, s32 step, s32 times, struc
 
 /* Rotates the effect's colors within its range by the effect's stepR, toward
  * higher indexes. */
-void func_02083cd0(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+void rotatePaletteEffectUp(struct PaletteSet *palettes, struct PaletteEffect *effect) {
     u16 colors[PALETTE_EFFECT_COUNT];
     u16 target[PALETTE_EFFECT_COUNT];
     u16 base[PALETTE_EFFECT_COUNT];
@@ -77,7 +77,7 @@ void func_02083cd0(struct PaletteSet *palettes, struct PaletteEffect *effect) {
 }
 
 /* The same toward lower indexes. */
-void func_02083c0c(struct PaletteSet *palettes, struct PaletteEffect *effect) {
+void rotatePaletteEffectDown(struct PaletteSet *palettes, struct PaletteEffect *effect) {
     u16 colors[PALETTE_EFFECT_COUNT];
     u16 target[PALETTE_EFFECT_COUNT];
     u16 base[PALETTE_EFFECT_COUNT];
@@ -126,20 +126,20 @@ void stopPaletteEffectsButFades(s32 index, struct PaletteEffect *effects) {
     effects[index].kind = PALETTE_EFFECT_NONE;
 }
 
-/* Starts a main screen palette flash-like effect (func_02083a50) and returns
+/* Starts a main screen palette flash-like effect (startPaletteFlashLike) and returns
  * its effect index. */
-s32 func_02083b6c(s32 start, s32 count, s32 interval, s32 step, s16 times) {
-    return func_02083a50(start, count, (s8) interval, step, times, MAIN_PALETTE_EFFECTS);
+s32 startMainPaletteFlashLike(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return startPaletteFlashLike(start, count, (s8) interval, step, times, MAIN_PALETTE_EFFECTS);
 }
 
 /* The same for the sub screen. */
-s32 func_02083b3c(s32 start, s32 count, s32 interval, s32 step, s16 times) {
-    return func_02083a50(start, count, (s8) interval, step, times, SUB_PALETTE_EFFECTS);
+s32 startSubPaletteFlashLike(s32 start, s32 count, s32 interval, s32 step, s16 times) {
+    return startPaletteFlashLike(start, count, (s8) interval, step, times, SUB_PALETTE_EFFECTS);
 }
 
 /* Starts effect kind 8, 9, 10 or 11 of fit times on the palettes' first free
  * effect and returns its index. */
-s32 func_02083a50(s32 start, s32 count, s32 interval, s32 step, s32 times, struct PaletteEffect *effects) {
+s32 startPaletteFlashLike(s32 start, s32 count, s32 interval, s32 step, s32 times, struct PaletteEffect *effects) {
     s32 index;
     s32 duration;
 
@@ -176,7 +176,7 @@ void startMainPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 inte
 }
 
 /* Starts a sub screen palette blink and returns its effect index. */
-s32 func_020839c8(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times) {
+s32 startSubPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval, s16 step, s16 times) {
     return startPaletteBlink(start, count, color, amount, interval, step, times, SUB_PALETTES, SUB_PALETTE_EFFECTS);
 }
 
@@ -199,7 +199,7 @@ s32 startPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval,
         clampedStep = 1;
     }
     MIi_CpuCopy16(base, target, count * 2);
-    func_0208448c(color, count, (s16) ((s16) amount * 31 / 100), target);
+    blendColorsToward(color, count, (s16) ((s16) amount * 31 / 100), target);
     if (times == PALETTE_FOREVER) {
         effects[index].kind = PALETTE_BLINK_FOREVER;
     } else {
@@ -294,16 +294,16 @@ u16 *getSubPaletteBase(s32 index) {
 }
 
 /* Starts the task that runs the name entry for a script, as script command
- * func_0208909c does. */
-void func_02083754(void) {
-    struct StateTask *task = createTask(func_0208365c, 0x117);
+ * cmdStartNameEntryFlow does. */
+void startNameEntryScriptTask(void) {
+    struct StateTask *task = createTask(runNameEntryScriptTask, 0x117);
 
     task->state = 0;
     task->wait  = 0;
 }
 
 /* Whether the name entry was set up with 2 as its second value. */
-s32 func_02083738(void) {
+s32 isNameEntryArg2Two(void) {
     if ((u8) data_021bc6a0 == 2) {
         return 1;
     }
@@ -312,7 +312,7 @@ s32 func_02083738(void) {
 
 /* The name entry script task: waits out each step's delay, then advances
  * through the name entry task's setup, wait for input, result and close. */
-void func_0208365c(void) {
+void runNameEntryScriptTask(void) {
     struct StateTask *task = (struct StateTask *) getCurrentTask();
 
     if (task->wait > 0) {
@@ -321,7 +321,7 @@ void func_0208365c(void) {
     }
     switch (task->state) {
         case 0:
-            func_0208364c(0);
+            setNameEntryScriptValue(0);
             task->wait = 0x20;
             task->state++;
             return;
@@ -329,7 +329,7 @@ void func_0208365c(void) {
             task->state++;
             return;
         case 2:
-            func_020833ec();
+            startNameEntryTask();
             task->state++;
             return;
         case 3:
@@ -347,18 +347,18 @@ void func_0208365c(void) {
     }
 }
 
-/* Keeps a value from the name entry's script task (func_0208365c). */
-void func_0208364c(s8 value) {
+/* Keeps a value from the name entry's script task (runNameEntryScriptTask). */
+void setNameEntryScriptValue(s8 value) {
     data_021bc69c = value;
 }
 
-/* The flag func_02083628 sets. */
-u8 func_0208363c(void) {
+/* The flag setNameEntryFlag sets. */
+u8 getNameEntryFlag(void) {
     return data_021bc6a4;
 }
 
 /* Sets a flag the scripts set before every name entry. */
-void func_02083628(void) {
+void setNameEntryFlag(void) {
     data_021bc6a4 = 1;
 }
 
@@ -387,18 +387,18 @@ void setNameEntry(s8 mode, s8 arg1, s8 maxLength, void *name) {
     NAME_ENTRY_NAME       = name;
 }
 
-/* The first of the two values func_0208357c keeps. */
-u8 func_020835a8(void) {
+/* The first of the two values setNameEntryValues keeps. */
+u8 getNameEntryFirstValue(void) {
     return data_021bc6a8;
 }
 
-/* The second of the two values func_0208357c keeps. */
-u8 func_02083598(void) {
+/* The second of the two values setNameEntryValues keeps. */
+u8 getNameEntrySecondValue(void) {
     return data_021bc6ac;
 }
 
 /* Keeps two values for the name entry; the scripts pass 8 and 0. */
-void func_0208357c(s8 arg0, s8 arg1) {
+void setNameEntryValues(s8 arg0, s8 arg1) {
     data_021bc6a8 = arg0;
     data_021bc6ac = arg1;
 }
@@ -415,19 +415,19 @@ void setNameEntryDigimon(s32 id) {
 
 /* Starts the name entry's task, copying the name it edits or setting up its
  * own buffer, and clears its state. */
-void func_020833ec(void) {
-    struct NameEntry *entry = createTask(func_0208337c, 0x117);
+void startNameEntryTask(void) {
+    struct NameEntry *entry = createTask(tickNameEntry, 0x117);
     s32 i;
 
     entry->unk2A = 0;
     entry->unk21 = getNameEntryMode();
-    if (func_0208363c() == 0) {
+    if (getNameEntryFlag() == 0) {
         entry->unk1C = 0;
     } else {
         entry->unk1C = 1;
     }
-    entry->unk22     = func_020835a8();
-    entry->unk23[0]  = func_02083598();
+    entry->unk22     = getNameEntryFirstValue();
+    entry->unk23[0]  = getNameEntrySecondValue();
     entry->maxLength = getNameEntryMaxLength();
     entry->name      = getNameEntryName();
     if (entry->name == NULL) {

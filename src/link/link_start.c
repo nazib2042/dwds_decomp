@@ -21,7 +21,7 @@
 #include "link/wifi_friend_roster.h"
 #include "link/wifi_friend_roster_data.h"
 
-/* The friend data func_020b51c4 returns, copied into a link session's block. */
+/* The friend data createWifiExchangeToken returns, copied into a link session's block. */
 struct FriendData {
     u8 bytes[12];
 };
@@ -69,8 +69,8 @@ void runProgram104(void) {
 
     switch (task->state) {
         case 0:
-            func_02042a6c(task->work, 0xF, 3, 0);
-            func_02042aa8(&task->work->bgs[1], 0xF, 3, 0);
+            loadSubBgGraphicsDefault(task->work, 0xF, 3, 0);
+            loadMainBgGraphicsDefault(&task->work->bgs[1], 0xF, 3, 0);
             fadeInMainPalette(0, 0x100, 0, 0, 4);
             fadeInMainPalette(0x900, 0x100, 0, 0, 4);
             fadeInMainPalette(0xA00, 0x7FD, 0, 0, 4);
@@ -83,25 +83,25 @@ void runProgram104(void) {
             if (isMainPaletteEffectRunning(-1) == 1) {
                 return;
             }
-            task->unk24 = func_02083e78(2, 0xE, 6, 1, 10000);
-            task->unk28 = func_02083ea8(2, 0xE, 6, 1, 10000);
+            task->unk24 = startSubPaletteFlash(2, 0xE, 6, 1, 10000);
+            task->unk28 = startMainPaletteFlash(2, 0xE, 6, 1, 10000);
             task->state++;
             break;
         case 2:
             setNameEntry(3, 1, 0xC, &task->work->unk30);
-            func_02083628();
-            func_0208357c(2, 1);
+            setNameEntryFlag();
+            setNameEntryValues(2, 1);
             task->state++;
             break;
         case 3:
-            func_02083754();
+            startNameEntryScriptTask();
             task->state++;
             break;
         case 4:
             task->state = 0xA;
             break;
         case 10:
-            if (func_02083738() != 0) {
+            if (isNameEntryArg2Two() != 0) {
                 task->state++;
             }
             break;
@@ -109,7 +109,7 @@ void runProgram104(void) {
             task->state++;
             break;
         case 12:
-            func_020a9ae0(2, 1, 0xF);
+            loadSubFontEntry(2, 1, 0xF);
             task->state++;
             break;
         case 13:
@@ -122,14 +122,14 @@ void runProgram104(void) {
                 return;
             }
             runSaveWriter();
-            func_0206267c();
+            requestSaveWriter1And3();
             task->state++;
             task->unk22 = 0;
             break;
         case 15:
             result = runSaveWriter();
             if (result == 0 || result == -1) {
-                func_020ac6f8();
+                closeMessageWindow();
                 task->state = 0x2332;
                 break;
             }
@@ -141,14 +141,14 @@ void runProgram104(void) {
             break;
         case 16:
             if ((getPadPressed() & 1) != 0 || getTouchPressed() != 0) {
-                func_020ac6f8();
+                closeMessageWindow();
                 task->state++;
             }
             break;
         /* match depends on case 17 and 0x2334 staying separate: the original
          * emits the same cleanup twice. */
         case 17:
-            func_020a98a8(2);
+            releaseMainGfxSlotsWithFile(2);
             task->state = 0x384;
             break;
         case 0x2332:
@@ -158,7 +158,7 @@ void runProgram104(void) {
         case 0x2333:
             break;
         case 0x2334:
-            func_020a98a8(2);
+            releaseMainGfxSlotsWithFile(2);
             task->state = 0x384;
             return;
         case 0x384:
@@ -186,7 +186,7 @@ void runProgram104(void) {
 /* Reads up to 12 halfword digits from a name's text as a base-10 number, ten
  * to the eleventh power per place: each digit is stored as 1 to 10, and a
  * 0xFFFF or an out-of-range code ends the number. */
-s64 func_020727c8(u16 *name) {
+s64 parseFriendCodeText(u16 *name) {
     u64 total = 0;
     u64 place = 100000000000ULL;
     s32 i;
@@ -211,34 +211,34 @@ s64 func_020727c8(u16 *name) {
     return total;
 }
 
-/* Gives the save's Wi-Fi user data the 64-bit key from func_020727c8, and
- * returns what func_020b50ac says of it. */
-s32 func_0207279c(u16 *name) {
+/* Gives the save's Wi-Fi user data the 64-bit key from parseFriendCodeText, and
+ * returns what addWifiFriendByKey says of it. */
+s32 registerFriendFromCodeText(u16 *name) {
     s64 key;
 
-    key = func_020727c8(name);
-    return func_020b50ac((s32) data_021db618, (s32) key, (s32) (key >> 32));
+    key = parseFriendCodeText(name);
+    return addWifiFriendByKey((s32) data_021db618, (s32) key, (s32) (key >> 32));
 }
 
 /* Clears the friend roster's text rows from index on after a friend is
  * deleted: it marks the first row empty and carries the rows' first five
  * halfwords on, ending each with 0xFFFF. */
-void func_02072718(s32 index) {
+void removeFriendRosterRow(s32 index) {
     s32 i;
 
     ((struct FriendTextRow *) data_021db718)[index].text[0] = 0xFFFF;
     for (i = index; i < 15; i++) {
         MI_CpuCopy8(&((struct FriendTextRow *) data_021db718)[i + 1], &((struct FriendTextRow *) data_021db718)[i],
-                      sizeof(u16) * 5);
+                    sizeof(u16) * 5);
         ((struct SaveFriendRows *) &data_021db5f8)->rows[i].text[5] = 0xFFFF;
     }
     /* Row 15's first halfword, at save offset 0x120 + 15 * 12. */
     ((u16 *) &data_021db5f8)[0xEA] = 0xFFFF;
 }
 
-/* Calls func_020b59a8. */
-void func_0207270c(s32 mode, s32 unk) {
-    func_020b59a8(mode, unk);
+/* Calls runLinkStateMachine. */
+void dispatchLinkMode(s32 mode, s32 unk) {
+    runLinkStateMachine(mode, unk);
 }
 
 /* Resets the link session's globals and its icon sprites' slots. */
@@ -249,15 +249,15 @@ void resetLinkGlobals(void) {
     MAIN_LINK_ICON       = -1;
 }
 
-/* Starts a link session (func_02071f18's twin with a different starting
+/* Starts a link session (startLinkSessionWithoutSavePrompt's twin with a different starting
  * screen): makes its task, allocates its blocks and sets up its state. */
-void func_020722f0(s32 mode) {
+void startLinkSessionWithSavePrompt(s32 mode) {
     struct LinkSession *session;
     u8 *block;
 
     closeDebugPrint();
     stopDebugPrint();
-    func_020a3454(9);
+    setupDisplayModeScreens(9);
     session              = (struct LinkSession *) createTask(runLinkSession, 0x103);
     session->task.onEnd  = onLinkSessionEnd;
     LINK_SESSION_TASK_ID = getTaskId(session);
@@ -279,7 +279,7 @@ void func_020722f0(s32 mode) {
     session->step    = 0;
     session->unk34   = 0x14;
     session->unk36   = 0;
-    func_02071b28(1);
+    setLinkSessionResultCode(1);
     session->unk40 = 0;
     session->unk48 = 0;
     session->unk4A = 0;
@@ -324,6 +324,6 @@ void func_020722f0(s32 mode) {
     session->unk60[2]                            = 0;
     session->unk6C                               = 0;
     session->unk70                               = 0;
-    *(struct FriendData *) session->unk20->unk20 = *(struct FriendData *) func_020b51c4(data_021db618);
-    session->work->unk168                        = func_020b50f0(data_021db618);
+    *(struct FriendData *) session->unk20->unk20 = *(struct FriendData *) createWifiExchangeToken(data_021db618);
+    session->work->unk168                        = getWifiFriendKey(data_021db618);
 }
