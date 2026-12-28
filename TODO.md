@@ -7,7 +7,9 @@ cut into files and grouped by the part of the game it runs
 stay delinked from the original, and the work on them is only to find their
 objects and name their functions.
 
-The counts below are from 2026-10-09.
+The counts below are from 2026-12-28. Items 12-14 are partial: the inventory
+and the work done so far are recorded, but 22 function-bearing ARM9 gap objects
+and 236 unnamed library functions remain.
 
 ## Code
 
@@ -29,11 +31,15 @@ The counts below are from 2026-10-09.
   give: `unk4` the species, `unk1E` the stage, which is also the food it
   eats a day (its row of `FOOD_PER_STAGE`), `unk22` the abilities,
   `unk48`-`unk4E` attack, defense, spirit and speed, `unk54` the skills.
-  Make the rename with `tools/rename.py`'s table form, apart from any match.
+  These were context-specific field renames, not a single global word
+  replacement: the same old tokens remain on unrelated structs, so
+  `tools/rename.py` cannot replay them and no table is stored; the diff
+  retains the mapping.
 - [x] Give every function a short comment saying what it does in the game;
   about 60 have none yet.
-- [x] Give the 28 headers that have none a comment at the top saying what
-  the module is.
+- [ ] Give the 28 headers that have none a comment at the top saying what
+  the module is: descriptions have been added, but some sit after the
+  first declarations or macros and still need moving above them.
 - [x] Split the globals of the `data.h` headers (`include/engine/data.h` and
   one per overlay folder) into the headers of the files that own them, with
   the data split.
@@ -55,26 +61,34 @@ The counts below are from 2026-10-09.
 
 ## Libraries
 
-- [x] Find the libraries' objects: their blocks of code are known only
+- [ ] Find the libraries' objects: their blocks of code are known only
   roughly, from how their functions return (see the README). The delinks
-  now split 327 objects across ARM9, overlay 4 and the ITCM; the remaining
-  unidentified blocks stay delinked as dsd gap objects (see the README
-  inventory).
-- [x] Find which libraries are linked in: NitroSDK 3.0 (the file system is
+  now split 327 objects across ARM9, overlay 4 and the ITCM; 22
+  function-bearing ARM9 gap objects still hold 194 library functions and
+  stay delinked as dsd gap objects (see the README inventory).
+- [ ] Find which libraries are linked in: NitroSDK 3.0 (the file system is
   at `0x020D96EC`), NitroSystem, the Wi-Fi libraries (WiFi SDK 1.0, DWC
   1.0, the GameSpy sources; overlay 4 is DWC), the runtime and its
-  soft-float routines at `0x0202BAB0`. Name their functions from the SDK's.
-  The object and function inventory, with the unresolved gaps, is in the
-  README; the renames are in `tools/rename_tables/library.txt`.
+  soft-float routines at `0x0202BAB0`. The object and function inventory,
+  with the unresolved gaps, is in the README, and the renames are in
+  `tools/rename_tables/library.txt`. Of the 3,721 library functions in
+  those blocks, 3,485 are named and 236 (73 in assigned objects and 163 in
+  the gaps) still keep `func_*`; their names remain to be identified.
 
 ## Toolchain
 
-- [x] The libraries' functions end with `ldm sp!, {..., lr}; bx lr`, as
+- [ ] The libraries' functions end with `ldm sp!, {..., lr}; bx lr`, as
   1.2/sp2p3 and earlier releases build them, where 1.2/sp3 and later pop
   into `pc`. It tells their code from the game's when finding their
-  objects; the object splits in the delinks use it.
-- [x] Check 1.2/sp3 against 1.2/sp4: sp4 matches all 3,665 game functions;
-  1.2/sp3 matched 3,573 and missed 92, so sp4 is kept.
+  objects and the existing splits use it, but the return pattern alone
+  does not settle the remaining object boundaries; check it with local
+  calls, relocations, data references and known SDK code.
+- [x] Check 1.2/sp3 against 1.2/sp4: sp4 matches all 3,665 game functions.
+  An earlier sp3 comparison recorded 3,573 matches and 92 misses; a later
+  audit run against a later revision reported 3,575 matches and 90 misses,
+  but its output is not kept in the repository and the reason for the
+  change was not isolated. The figures are therefore labelled by run
+  rather than treated as one snapshot; sp4 is kept.
 - [x] dsd's analysis doesn't see the soft-float routines' extra entry
   points (calls into the middle of `func_0202bab0`, `func_0202cfd8`,
   `func_0202dbd8`, `func_0202e00c`, and the fall-through into
