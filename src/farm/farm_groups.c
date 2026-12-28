@@ -88,7 +88,7 @@ void clearDigimonItems(void) {
 /* Gives an item to a Digimon in the first free DigimonItem slot: kind 2 when
  * the item is in data_ov005_022950c0's -1-ended table; does nothing when
  * isDigimonItemAllowed refuses the item. */
-void addDigimonItem(s32 owner, s32 digimon, s16 item, s8 kind) {
+void addDigimonItem(s32 owner, s32 digimon, s16 item, u8 kind) {
     struct DigimonItem *entry;
     s32 i;
 

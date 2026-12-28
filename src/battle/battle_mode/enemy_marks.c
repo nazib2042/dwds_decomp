@@ -1,18 +1,14 @@
 #include "battle/battle_mode/enemy_marks.h"
+#include "battle/battle_mode/battle_bg.h"
 #include "battle/battle_mode/battle_end.h"
 #include "battle/battle_mode/data.h"
-#include "battle/characters/chr_draw.h"
-#include "battle/sprite_slots.h"
-#include "battle/unit_panels.h"
-#include "engine/save/game_state.h"
-#define getUnitPanelUnit getUnitPanelUnit_s32
 #include "battle/battle_mode/turn_order.h"
-#undef getUnitPanelUnit
-#include "battle/battle_mode/battle_bg.h"
 #include "battle/battle_state.h"
 #include "battle/characters/chr.h"
+#include "battle/characters/chr_draw.h"
 #include "battle/characters/data.h"
 #include "battle/exp_level_up.h"
+#include "battle/sprite_slots.h"
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
 #include "engine/bg/bg_layers.h"
@@ -22,6 +18,7 @@
 #include "engine/libs.h"
 #include "engine/palette/palette_fade.h"
 #include "engine/palette/palette_upload.h"
+#include "engine/save/game_state.h"
 #include "engine/sprite/sprite.h"
 #include "engine/system/display.h"
 #include "engine/system/display_modes.h"
@@ -37,9 +34,6 @@
 #include "engine/window/window_draw.h"
 #include "nitro/g2d.h"
 #include "nitro/pad.h"
-
-s8 getUnitPanelUnit(u8 index);
-void setBattlePanelPalette(u8 index, u16 palette, u16 unk12);
 
 /* match depends on these byte-view copies and the held stack address: they
  * reproduce the original's two word-sized palette copies and keep a layout
@@ -138,7 +132,6 @@ extern s16 data_ov002_02259b8c[];
  * one-argument setItemRangeColors and setSkillRangeColors u32, and
  * getSkillData's index u32, while the calls here need s32 returns, two
  * arguments, and u16 conversions. */
-#define setBattlePanelPalette func_ov002_022466d4_hdr
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_special_actions.h"
 #include "battle/battle_mode/map_scroll.h"
@@ -147,7 +140,6 @@ extern s16 data_ov002_02259b8c[];
 #include "engine/text/font.h"
 #include "engine/ui/digimon_list.h"
 #include "menus/widgets/text_list.h"
-#undef setBattlePanelPalette
 
 void *getBgGraphicsFiles(s32 index);
 

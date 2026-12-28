@@ -12,7 +12,7 @@ struct TextWindow;
 struct Turn;
 struct WindowLayout;
 
-s8 getUnitPanelUnit(s32 index);
+s8 getUnitPanelUnit(u8 index);
 void copyWindowLayout(struct WindowLayout *layout, struct TextWindow *window);
 void disableBattleSubBlend(void);
 void disableBattleMainBlend(void);
@@ -22,7 +22,7 @@ void setBattleMainBlend(s32 plane1, s32 plane2, s32 ev1, s32 ev2);
 void setBattleSubBg3Setup(s8 value, s8 subBg3Setup);
 void setBattleDispSelect(enum GXDispSelect sel);
 void refreshUnitPanel(s32 index);
-BOOL queueDelayedSound(s16 value, s16 frames);
+BOOL queueDelayedSound(s16 value, u16 frames);
 void updateDelayedSounds(void);
 void setUnitPanelUnit(s32 index, s8 unit);
 void setFirstUnitPanelUnit(s8 unit);

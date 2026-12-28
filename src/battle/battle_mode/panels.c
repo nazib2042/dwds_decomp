@@ -4,10 +4,7 @@
 #include "battle/battle_mode/battle_bg.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/map_scroll.h"
-
-#define queueDelayedSound func_ov002_02247b34_s16
 #include "battle/battle_mode/turn_order.h"
-#undef queueDelayedSound
 #include "battle/battle_state.h"
 #include "battle/characters/chr.h"
 #include "battle/characters/chr_draw.h"
@@ -58,10 +55,6 @@ void fillBattleRewardEnemyRates(struct Battle *battle);
 u8 fillBattleUnitFromSource(u8 unit);
 void initBattleUnitStats(u8 unit);
 void setupBattleScene(struct BattleTask *task);
-
-/* match depends on the u16 frames parameter: turn_order.h declares it s16,
- * which would sign-extend the callers' anonymous u16 frame counts instead. */
-BOOL queueDelayedSound(s16 value, u16 frames);
 
 /* Not declared in the headers yet. */
 u16 showSpriteNumber(s16 value, s16 x, s16 y, s32 halfWidth);
@@ -419,7 +412,7 @@ void moveFirstBattlePanel(s32 closeAfterMove, union Fixed16 dx, union Fixed16 dy
 
 /* Moves one of the panels after the first by dx, dy, closing or holding its
  * text back after the move for mode 1. */
-void moveBattlePanel(s32 closeAfterMove, s32 index, union Fixed16 dx, union Fixed16 dy, u16 frames, u16 delay) {
+void moveBattlePanel(s32 closeAfterMove, u8 index, union Fixed16 dx, union Fixed16 dy, u16 frames, u16 delay) {
     struct UnitPanel *panel = &data_ov002_0225a9e8[index];
 
     panel->velocity.x.value = dx.value;
@@ -433,7 +426,7 @@ void moveBattlePanel(s32 closeAfterMove, s32 index, union Fixed16 dx, union Fixe
 }
 
 /* Whether the panel has stopped moving. */
-BOOL isBattlePanelStill(s32 index) {
+BOOL isBattlePanelStill(u8 index) {
     if (!(data_ov002_0225a9e8[index].flags & 2)) {
         return TRUE;
     }
@@ -441,7 +434,7 @@ BOOL isBattlePanelStill(s32 index) {
 }
 
 /* Sets the palette of one of the panels after the first. */
-void setBattlePanelPalette(s32 index, u16 palette, u16 unk12) {
+void setBattlePanelPalette(u8 index, u16 palette, u16 unk12) {
     struct UnitPanel *panel = &data_ov002_0225a9e8[index];
 
     setSlotSpritePalette(panel->sprites[0], palette, unk12);
@@ -452,7 +445,7 @@ void setBattlePanelPalette(s32 index, u16 palette, u16 unk12) {
  * numbers rolling toward the new values and updates the status icon. match
  * depends on the declaration order of the locals: it gives the original's
  * registers. */
-void updateUnitPanelStatus(s8 unit, s32 value) {
+void updateUnitPanelStatus(s8 unit, u8 value) {
     struct BattleUnit *battleUnit;
     struct BattleStats *stats;
     struct UnitStatus *status;
@@ -516,7 +509,7 @@ void updateUnitPanelStatus(s8 unit, s32 value) {
 /* Changes a unit's HP by value, clamps it to its maximum, refreshes its MP
  * fields and status, and sets its numbers rolling. match depends on the
  * declaration order of the locals: it gives the original's registers. */
-void changeUnitPanelHp(s8 unit, s32 flag, s32 value) {
+void changeUnitPanelHp(s8 unit, u8 flag, s32 value) {
     struct BattleUnit *battleUnit;
     struct BattleStats *stats;
     struct UnitStatus *status;
@@ -589,7 +582,7 @@ void changeUnitPanelHp(s8 unit, s32 flag, s32 value) {
 /* Changes a unit's MP by value, clamps it to its maximum, refreshes its
  * status, and sets its numbers rolling. match depends on the declaration order
  * of the locals: it gives the original's registers. */
-void changeUnitPanelMp(s8 unit, s32 flag, s32 value) {
+void changeUnitPanelMp(s8 unit, u8 flag, s32 value) {
     struct BattleUnit *battleUnit;
     struct BattleStats *stats;
     struct UnitStatus *status;

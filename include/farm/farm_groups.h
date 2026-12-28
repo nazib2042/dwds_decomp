@@ -27,11 +27,7 @@ void resetFarmDayState(void);
 struct Farm *getFarm(s32 slot);
 void setFarmDayOverFlag(void);
 s32 isDigimonItemAllowed(s16 item);
-#ifdef FARM_SCREEN_SOURCE
 void addDigimonItem(s32 owner, s32 digimon, s16 item, u8 kind);
-#else
-void addDigimonItem(s32 owner, s32 digimon, s16 item, s8 kind);
-#endif
 void *getFarmText(s32 index);
 void closeWindowAndClear(u8 *window);
 void startFarmCommandTask(s32 id, s16 unk50);

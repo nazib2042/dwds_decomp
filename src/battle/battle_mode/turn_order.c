@@ -41,12 +41,6 @@
  * int, as sprite_slots.h's s16 declaration would sign-extend them instead. */
 s32 queueSlotSprite(u16 spriteId, s16 x, s16 y, u16 palette, u16 unk12, s32 handle);
 
-/* The panels' helpers in panels.c, not declared in panels.h yet. */
-void clearBattlePanelSprites(void);
-void initBattlePanelDisplay(void);
-void updateUnitPanelStatus(s8 unit, s32 unk);
-void setupBattlePanel(u8 index, s16 x, s16 y);
-
 /* The stat bonuses' declarations in ability_bonus.h take a Digimon pointer
  * these callers leave out; the functions look it up by kind. */
 s32 getAttackBonus();
@@ -1692,7 +1686,7 @@ void updateDelayedSounds(void) {
 
 /* Queues a value for playSound in so many frames; FALSE when the queue is
  * full. */
-BOOL queueDelayedSound(s16 value, s16 frames) {
+BOOL queueDelayedSound(s16 value, u16 frames) {
     s32 i;
     struct DelayedValue *delayed;
 
@@ -1950,7 +1944,7 @@ void setFirstUnitPanelUnit(s8 unit) {
 }
 
 /* The unit in one of the panels after the first. */
-s8 getUnitPanelUnit(s32 index) {
+s8 getUnitPanelUnit(u8 index) {
     struct UnitPanel *panel = &data_ov002_0225a9e8[index];
 
     return panel->unit;

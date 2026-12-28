@@ -5,25 +5,8 @@
 #include "battle/battle_mode/enemy_marks.h"
 #include "battle/battle_mode/map_scroll.h"
 #include "battle/battle_mode/movie.h"
-/* match depends on the u8 index/flag parameters: the original callers widen
- * the panel or unit indices to bytes, which the header's s32 declarations
- * would not do. */
-#define changeUnitPanelMp func_ov002_02246128_u8
-#define changeUnitPanelHp func_ov002_02246314_u8
-#define updateUnitPanelStatus func_ov002_02246520_u8
-#define moveBattlePanel func_ov002_02246720_s32
-#define isBattlePanelStill func_ov002_022466fc_s32
 #include "battle/battle_mode/panels.h"
-#undef changeUnitPanelMp
-#undef changeUnitPanelHp
-#undef updateUnitPanelStatus
-#undef moveBattlePanel
-#undef isBattlePanelStill
-#define queueDelayedSound func_ov002_02247b34_s16
-#define getUnitPanelUnit getUnitPanelUnit_s32
 #include "battle/battle_mode/turn_order.h"
-#undef queueDelayedSound
-#undef getUnitPanelUnit
 #include "battle/battle_state.h"
 #include "battle/characters/bg_effect_files.h"
 /* match depends on the u16 sequence parameters: chr.h declares them s16,
@@ -75,22 +58,8 @@
 #include "field/map/map_character.h"
 #include "nitro/pad.h"
 
-/* The parts of the battle's screen effects and the panel and screen helpers
- * that are not declared in their headers yet. */
-void handleRangeMarkButtons(s32 state);
-void drawRangeMarks(u8 units, u8 slots);
-void clearBattlePanelSprites(void);
-void initBattlePanelDisplay(void);
-void changeUnitPanelMp(s8 unit, u8 flag, s32 value);
-void changeUnitPanelHp(s8 unit, u8 flag, s32 value);
-void updateUnitPanelStatus(s8 unit, u8 value);
-s32 tickRangeMarkWindows(void);
-void moveBattlePanel(s32 closeAfterMove, u8 index, union Fixed16 dx, union Fixed16 dy, u16 frames, u16 delay);
-BOOL isBattlePanelStill(u8 index);
-s8 getUnitPanelUnit(u8 index);
-void moveFirstBattlePanel(s32 textAfterMove, union Fixed16 dx, union Fixed16 dy, u16 frames, u16 delay);
-void setupBattlePanel(u8 index, s16 x, s16 y);
-void setupFirstBattlePanel(s16 x, s16 y);
+/* The parts of the battle's screen effects and unit helpers that are not
+ * declared in their headers yet. */
 void showBattleMessage(u8 kind, u16 id);
 u16 showSpriteNumber(s16 value, s16 x, s16 y, s32 halfWidth);
 void setupBattleEndUnitSprites(void);
@@ -98,10 +67,6 @@ void setupBattleEndSubBgs(void);
 void cleanupBattleSubScreen(void);
 void addBattleUnitMp(struct Battle *battle, s8 unit, s16 value);
 void addBattleUnitHp(struct Battle *battle, s8 unit, s16 value);
-
-/* match depends on the u16 frames parameter: turn_order.h declares it s16,
- * which would sign-extend the callers' anonymous u16 frame counts instead. */
-BOOL queueDelayedSound(s16 value, u16 frames);
 
 /* The battle's background scroll state at Battle.unk6A52, which data.h has
  * only as bytes: the main and sub screens' four scroll entries, the auto
