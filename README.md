@@ -139,11 +139,11 @@ On Windows `configure.py` runs the compilers directly, without wibo.
 
 - **Compiler:** Metrowerks CodeWarrior for NINTENDO DS, `mwccarm` 1.2/sp4
   (build 2.0.0.87, April 2006) at `-O4,p`, for the game's code. 1.2/sp4
-  matches all 3,665 game functions. An earlier sp3 comparison recorded
-  3,573 matches and 92 misses; a later audit run reported 3,575 matches
-  and 90 misses on a later revision, without keeping its output in the
-  repository, and the change was not isolated. sp4 is kept. The 2.0
-  releases don't match. The libraries
+  matches all 3,665 game functions. A fresh sp3 comparison on the current
+  sources in a clean WSL checkout matched 3,575 and missed 90; an earlier
+  saved comparison recorded 3,573 matches and 92 misses, and the reason for
+  the difference was not isolated. sp4 is kept. The 2.0 releases don't
+  match. The libraries
   at the start and end of the ARM9 program, overlay 4 and the ITCM come from
   an older 1.2 release (sp2p3 or earlier): they end their functions with
   `ldm sp!, {..., lr}; bx lr` where 1.2/sp3 and later pop into `pc`. These

@@ -91,11 +91,10 @@ can share one declaration.
   does not settle the remaining object boundaries; check it with local
   calls, relocations, data references and known SDK code.
 - [x] Check 1.2/sp3 against 1.2/sp4: sp4 matches all 3,665 game functions.
-  An earlier sp3 comparison recorded 3,573 matches and 92 misses; a later
-  audit run against a later revision reported 3,575 matches and 90 misses,
-  but its output is not kept in the repository and the reason for the
-  change was not isolated. The figures are therefore labelled by run
-  rather than treated as one snapshot; sp4 is kept.
+  A fresh sp3 comparison on the current sources in a clean WSL checkout
+  matched 3,575 and missed 90; an earlier saved comparison recorded 3,573
+  matches and 92 misses, and the reason for the difference was not
+  isolated. sp4 is kept.
 - [x] dsd's analysis doesn't see the soft-float routines' extra entry
   points (calls into the middle of `func_0202bab0`, `func_0202cfd8`,
   `func_0202dbd8`, `func_0202e00c`, and the fall-through into
