@@ -44,5 +44,5 @@ Each file's header has the same path under `include/`.
 | `ending/` | main | the staff roll |
 
 Overlay 3 is the event scripts' data, with no code; its header is
-`include/field/event_scripts/data.h`. Overlay 4 is the Wi-Fi library (DWC)
+`include/field/event_scripts/event_scripts.h`. Overlay 4 is the Wi-Fi library (DWC)
 and stays delinked from the original, like the other libraries.

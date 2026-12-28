@@ -34,7 +34,7 @@ The counts below are from 2026-10-09.
   about 60 have none yet.
 - [x] Give the 28 headers that have none a comment at the top saying what
   the module is.
-- [ ] Split the globals of the `data.h` headers (`include/engine/data.h` and
+- [x] Split the globals of the `data.h` headers (`include/engine/data.h` and
   one per overlay folder) into the headers of the files that own them, with
   the data split.
 
@@ -44,13 +44,14 @@ The counts below are from 2026-10-09.
   three in `menus/digimon/` (overlay 6), the four in `field/map/` (overlay
   0) and the three in `battle/battle_mode/` (overlay 2), moved with
   `tools/move_sources.py`.
-- [ ] Check the cuts of the game's code into files: they follow the local
+- [x] Check the cuts of the game's code into files: they follow the local
   calls and the `.data` references (the `.rodata` of the game isn't in the
   order of its functions, so it says little). Merge, move or rename the
   files as the code shows what each object is, and give them their
   `.rodata`, `.data` and `.bss`.
-- [ ] Split overlay 3, the event scripts' data
-  (`include/field/event_scripts/data.h` holds it as one array).
+- [x] Split overlay 3, the event scripts' data
+  (`include/field/event_scripts/event_scripts.h` holds its offset table and
+  bytecode).
 
 ## Libraries
 
