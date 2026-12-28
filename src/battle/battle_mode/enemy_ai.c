@@ -1,4 +1,3 @@
-#define BATTLE_BATTLE_MODE_ENEMY_AI_SOURCE
 #include "battle/battle_mode/enemy_ai.h"
 #include "battle/battle_mode/battle_special_actions.h"
 #include "battle/battle_mode/data.h"

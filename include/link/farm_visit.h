@@ -12,12 +12,13 @@ extern struct ExchangeData *data_021da40c;
 extern struct DigiEgg DIGI_EGGS[48];
 extern s16 data_02136c7c[]; /* the farm visit's event scripts */
 
+struct FarmGoods;
+
 #ifdef LINK_FARM_VISIT_SOURCE
 
 struct Digimon;
 struct DigiEgg;
 struct Farm;
-struct FarmGoods;
 
 /* The task of a farm visit (runFarmVisit), as the code in C reads it. */
 struct FarmVisit {
@@ -77,7 +78,6 @@ struct Task0209ae94 {
 };
 
 struct FarmGoods *getPartnerGoodsByIndex(s32 index);
-struct FarmGoods *getPartnerGoods(s32 id);
 struct Digimon *getPartnerDigimon(s32 id);
 struct Farm *getPartnerFarm(s32 id);
 void runEggEventTask(void);
@@ -119,7 +119,6 @@ void freeFarmVisitGoodsSprites(void);
 BOOL isFarmVisitRunning(void);
 void endFarmVisit(void);
 void freeFarmVisitScreen(void);
-void *getPartnerGoods();
 struct Digimon *getPartnerDigimon(s32 id);
 struct Farm *getPartnerFarm(s32 id);
 void runEggEventTask(void);
@@ -130,5 +129,7 @@ void runFarmVisit(void);
 struct DigiEgg *getDigiEgg(s16 kind);
 
 #endif
+
+struct FarmGoods *getPartnerGoods(s32 id);
 
 #endif /* LINK_FARM_VISIT_H */

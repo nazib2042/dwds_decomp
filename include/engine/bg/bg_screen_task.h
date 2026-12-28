@@ -29,14 +29,13 @@ void putSubBgGraphics(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16
                       s16 srcWidth, s16 srcHeight);
 void putMainBgGraphicsWithSlot(struct BgGraphics *gfx, s32 bg, s32 paletteRow, s16 x, s16 y, s16 srcX, s16 srcY, s16 width,
                                s16 height, s16 srcWidth, s16 srcHeight, s16 charSlot);
-void setupBgScreenDisplay(void);
 #else
 s32 loadMainBgGraphicsEntryWithSlot();
 s32 putMainBgGraphicsWithSlot();
 s32 putSubBgGraphics();
 s32 putMainBgGraphics();
-void setupBgScreenDisplay();
 #endif
+void setupBgScreenDisplay(void);
 void startBgScreenTask(void *arg);
 
 #endif /* ENGINE_BG_BG_SCREEN_TASK_H */

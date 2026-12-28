@@ -34,11 +34,7 @@ s32 freeSubLinkIcon(void);
 void updateLocalLinkIcons(void);
 void showSubLinkIcon(s32 palette, u16 unk12);
 void closeLinkList(struct LinkSession *session);
-#ifdef LINK_SCREEN_SOURCE
 void onLinkListButton(s16 touched, s16 cursor, struct ButtonGroup *group);
-#else
-void onLinkListButton();
-#endif
 void openLinkList(struct LinkSession *session);
 
 #endif /* LINK_LINK_SCREEN_H */
