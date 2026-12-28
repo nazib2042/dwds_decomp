@@ -1116,7 +1116,7 @@ void sortDigimonList(s32 sort, struct DigimonList *list) {
     a    = (struct SortEntry *) allocVramTransferData(0x140);
     b    = (struct SortEntry *) allocVramTransferData(0x140);
     ids  = allocVramTransferData(0xA0);
-    func_02030f78(ids, list->ids, 0xA0);
+    memcpy(ids, list->ids, 0xA0);
     switch (sort) {
         case 0:
             for (i = 0; i < list->count; i++) {

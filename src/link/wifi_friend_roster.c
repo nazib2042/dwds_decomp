@@ -84,7 +84,7 @@ void runFriendRosterMenu(void) {
             func_020a5d1c(5, 0x15, message);
             if (menu->message.width != 0 && menu->message.height != 0) {
                 freeWindowImage(&menu->message);
-                func_02030f18(&menu->message, 0, sizeof(struct TextWindow));
+                memset(&menu->message, 0, sizeof(struct TextWindow));
             }
             openFriendRosterList(0, 0, 3, 2, 1);
             menu->state = (u16) menu->state + 1;
@@ -231,17 +231,17 @@ void clearWifiMenuScreens(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2_BlendNone();
     G2S_BlendNone();
 }
@@ -279,7 +279,7 @@ void openFriendRosterList(s16 top, s16 cursor, s16 c, s16 d, u16 e) {
     list->cursor               = cursor;
     list->unk2C                = -1;
     list->result               = 0;
-    func_02030f18(&list->window, 0, sizeof(struct TextWindow));
+    memset(&list->window, 0, sizeof(struct TextWindow));
     list->unk78 = c;
     list->unk7A = d;
     list->unk7C = e;
@@ -313,7 +313,7 @@ void func_0207459c(void) {
     }
     if (list->window.width != 0 && list->window.height != 0) {
         freeWindowImage(&list->window);
-        func_02030f18(&list->window, 0, sizeof(struct TextWindow));
+        memset(&list->window, 0, sizeof(struct TextWindow));
     }
     closeScrollBar(list->unk48);
     freeMainSprite(list->unk34);

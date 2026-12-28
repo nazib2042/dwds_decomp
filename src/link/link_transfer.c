@@ -67,7 +67,7 @@ void tickLinkTransfer(void) {
         packet->type   = (u8) transfer->type;
         packet->offset = (u16) transfer->offset;
         packet->size   = (u8) transfer->chunkSize;
-        func_02030f78(packet->data, (void *) transfer->data, transfer->chunkSize);
+        memcpy(packet->data, (void *) transfer->data, transfer->chunkSize);
         transfer->data += transfer->chunkSize;
         transfer->offset += transfer->chunkSize;
         if (transfer->chunk + 1 == transfer->chunkCount) {
@@ -83,5 +83,5 @@ void tickLinkTransfer(void) {
     packet->type   = 0;
     packet->offset = 0;
     packet->size   = 0;
-    func_02030f18(packet->data, 0, LINK_CHUNK_SIZE);
+    memset(packet->data, 0, LINK_CHUNK_SIZE);
 }

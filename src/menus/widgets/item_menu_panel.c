@@ -89,7 +89,7 @@ void func_0204ed70(void) {
     func_020a5848();
     if (display->image.width != 0 && display->image.height != 0) {
         freeWindowImage(&display->image);
-        func_02030f18(&display->image, 0, sizeof(struct WindowImage));
+        memset(&display->image, 0, sizeof(struct WindowImage));
     }
     text          = func_0209cd08(0x16);
     width         = func_0204c77c(text);
@@ -129,9 +129,9 @@ void func_0204e910(s16 index, struct Params0204e910 *params) {
     panel->numberY       = params->unk14;
     panel->screenFlags   = params->screenFlags;
     panel->unk22         = 0x26;
-    func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
-    func_02030f18(&panel->images[2], 0, sizeof(struct WindowImage));
+    memset(&panel->images[0], 0, sizeof(struct WindowImage));
+    memset(&panel->images[1], 0, sizeof(struct WindowImage));
+    memset(&panel->images[2], 0, sizeof(struct WindowImage));
     if (panel->window != 0xFF) {
         window = getWindow(panel->window);
         if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -205,17 +205,17 @@ void closeItemMenuPanel(s16 index) {
     }
     if (panel->images[0].width != 0 && panel->images[0].height != 0) {
         freeWindowImage(&panel->images[0]);
-        func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
+        memset(&panel->images[0], 0, sizeof(struct WindowImage));
     }
     if (panel->images[1].width != 0 && panel->images[1].height != 0) {
         freeWindowImage(&panel->images[1]);
-        func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+        memset(&panel->images[1], 0, sizeof(struct WindowImage));
     }
     if (panel->images[2].width != 0 && panel->images[2].height != 0) {
         freeWindowImage(&panel->images[2]);
-        func_02030f18(&panel->images[2], 0, sizeof(struct WindowImage));
+        memset(&panel->images[2], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(panel, 0, sizeof(struct ItemMenuPanel));
+    memset(panel, 0, sizeof(struct ItemMenuPanel));
 }
 
 /* Frees an item panel's sprites. */

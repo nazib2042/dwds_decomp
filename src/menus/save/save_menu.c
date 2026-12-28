@@ -50,7 +50,7 @@ void freeSaveMenu(struct SaveMenu *menu) {
     work = menu->work;
     if (work->message.width != 0 && work->message.height != 0) {
         freeWindowImage(&work->message);
-        func_02030f18(&menu->work->message, 0, sizeof(struct TextWindow));
+        memset(&menu->work->message, 0, sizeof(struct TextWindow));
     }
     func_02062b28();
     block = menu->work;
@@ -85,7 +85,7 @@ void runSaveMenu(void) {
     if ((menu->unk58 == 0 || menu->unk58 == -1) && SAVE_MENU_UNMAPPED(menu)->state == 0x3F3) {
         func_0208786c();
         func_020878d4();
-        func_020e2310(0, &PLAY_TIME, 8);
+        MIi_CpuClear32(0, &PLAY_TIME, 8);
         PLAY_TIME.area                  = 0xFFFF;
         SAVE_MENU_UNMAPPED(menu)->state = 0x270F;
     }

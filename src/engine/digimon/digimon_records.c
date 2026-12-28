@@ -257,7 +257,7 @@ s32 addDigimon(s32 species) {
     for (i = 0; i < 40; i++) {
         if (records[i].id == 0) {
             digimon = &records[i];
-            func_020e23c0(digimon, 0, sizeof(struct Digimon));
+            MI_CpuFill8(digimon, 0, sizeof(struct Digimon));
             digimon->id = takeNextId();
             func_020a29c4(species, digimon);
             records[i].expToNext = getLevelUpExpById(records[i].id, records[i].level);
@@ -391,7 +391,7 @@ void func_020a2894(struct DigimonHistory *history, s32 species) {
             break;
     }
     setBit(species, (u16 *) history->unk18);
-    func_02030f18(history->forms, -1, sizeof(history->forms));
+    memset(history->forms, -1, sizeof(history->forms));
     record            = (struct DigivolutionRecord *) func_020a137c(species);
     i                 = count - 1;
     history->forms[i] = species;

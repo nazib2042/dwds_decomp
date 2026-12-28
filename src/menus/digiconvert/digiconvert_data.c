@@ -326,7 +326,7 @@ void func_0205dc1c(u16 *list) {
     s32 flag640;
     s32 flag7D0;
 
-    func_02030f18(list, -1, sizeof(DIGICONVERT->work->lists[0]));
+    memset(list, -1, sizeof(DIGICONVERT->work->lists[0]));
     count = 0;
     for (species = 0; species < SPECIES_COUNT; species++) {
         data = getDigiconvertSpecies(species);
@@ -353,7 +353,7 @@ void func_0205db84(u16 *list) {
     s32 flag640;
     s32 flag7D0;
 
-    func_02030f18(list, -1, sizeof(DIGICONVERT->work->lists[0]));
+    memset(list, -1, sizeof(DIGICONVERT->work->lists[0]));
     order = func_020a1244();
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
@@ -470,7 +470,7 @@ void makeScanTexts(u16 **texts, u16 *list, s32 top) {
 
 /* Fills a list with 0xFFFF. */
 void clearSpeciesList(u16 *list) {
-    func_02030f18(list, -1, sizeof(DIGICONVERT->work->lists[0]));
+    memset(list, -1, sizeof(DIGICONVERT->work->lists[0]));
 }
 
 /* Sets the Digiconvert screen's unk9E, if it is open. */
@@ -524,6 +524,6 @@ void loadDigiconvertSpecies(struct Digiconvert *digiconvert) {
     s32 i;
 
     for (i = 0; i < SPECIES_COUNT; i++) {
-        func_020e2454(loadSpeciesData(i), &digiconvert->work->species[i], sizeof(struct SpeciesData));
+        MI_CpuCopy8(loadSpeciesData(i), &digiconvert->work->species[i], sizeof(struct SpeciesData));
     }
 }

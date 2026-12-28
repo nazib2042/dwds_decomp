@@ -190,7 +190,7 @@ struct ItemData *getItemData(u16 id) {
         }
         entry++;
     }
-    func_02030f78(&entry->data, func_020a142c(id), sizeof(struct ItemData));
+    memcpy(&entry->data, func_020a142c(id), sizeof(struct ItemData));
     entry->id = id;
     return &entry->data;
 }

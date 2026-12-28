@@ -205,13 +205,13 @@ void drawPlayTime(struct TamerScreen *screen) {
 }
 
 /* Counts the friends of the Wi-Fi roster: the entries before the first that
- * func_020ff5cc finds empty. */
+ * DWC_GetFriendDataType finds empty. */
 s16 countRosterFriends(void) {
     struct WifiData *wifi = (struct WifiData *) data_021db618;
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (func_020ff5cc(wifi->friends[i]) == 0) {
+        if (DWC_GetFriendDataType(wifi->friends[i]) == 0) {
             return i;
         }
     }

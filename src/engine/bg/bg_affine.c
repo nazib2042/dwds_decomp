@@ -27,7 +27,7 @@ void func_0204880c(struct FieldMenuTask *task, s32 x, s32 y, s32 bg, u16 tiles, 
 
     if (task->work->text.width != 0 && task->work->text.height != 0) {
         freeWindowImage(&task->work->text);
-        func_02030f18(&task->work->text, 0, sizeof(struct TextWindow));
+        memset(&task->work->text, 0, sizeof(struct TextWindow));
     }
     copy.bg        = bg;
     copy.unk2      = 0;
@@ -165,7 +165,7 @@ void flushMainBgAffine(void) {
         matrix[1]                 = MAIN_BG_AFFINE[0].matrix[1] * 0x10;
         matrix[2]                 = MAIN_BG_AFFINE[0].matrix[2] * 0x10;
         matrix[3]                 = MAIN_BG_AFFINE[0].matrix[3] * 0x10;
-        func_020db8e8(REG_BG2PA_ADDR, matrix, MAIN_BG_AFFINE[0].centerX, MAIN_BG_AFFINE[0].centerY, MAIN_BG_AFFINE[0].x,
+        G2x_SetBGyAffine_(REG_BG2PA_ADDR, matrix, MAIN_BG_AFFINE[0].centerX, MAIN_BG_AFFINE[0].centerY, MAIN_BG_AFFINE[0].x,
                       MAIN_BG_AFFINE[0].y);
     }
     if (MAIN_BG_AFFINE_CHANGED[1] != FALSE) {
@@ -174,7 +174,7 @@ void flushMainBgAffine(void) {
         matrix[1]                 = MAIN_BG_AFFINE[1].matrix[1] * 0x10;
         matrix[2]                 = MAIN_BG_AFFINE[1].matrix[2] * 0x10;
         matrix[3]                 = MAIN_BG_AFFINE[1].matrix[3] * 0x10;
-        func_020db8e8(REG_BG3PA_ADDR, matrix, MAIN_BG_AFFINE[1].centerX, MAIN_BG_AFFINE[1].centerY, MAIN_BG_AFFINE[1].x,
+        G2x_SetBGyAffine_(REG_BG3PA_ADDR, matrix, MAIN_BG_AFFINE[1].centerX, MAIN_BG_AFFINE[1].centerY, MAIN_BG_AFFINE[1].x,
                       MAIN_BG_AFFINE[1].y);
     }
 }
@@ -195,7 +195,7 @@ void flushSubBgAffine(void) {
         matrix[1]                = SUB_BG_AFFINE[0].matrix[1] * 0x10;
         matrix[2]                = SUB_BG_AFFINE[0].matrix[2] * 0x10;
         matrix[3]                = SUB_BG_AFFINE[0].matrix[3] * 0x10;
-        func_020db8e8(REG_DB_BG3PA_ADDR, matrix, SUB_BG_AFFINE[0].centerX, SUB_BG_AFFINE[0].centerY, SUB_BG_AFFINE[0].x,
+        G2x_SetBGyAffine_(REG_DB_BG3PA_ADDR, matrix, SUB_BG_AFFINE[0].centerX, SUB_BG_AFFINE[0].centerY, SUB_BG_AFFINE[0].x,
                       SUB_BG_AFFINE[0].y);
     }
     if (SUB_BG_AFFINE_CHANGED[1] != FALSE) {
@@ -204,7 +204,7 @@ void flushSubBgAffine(void) {
         matrix[1]                = SUB_BG_AFFINE[1].matrix[1] * 0x10;
         matrix[2]                = SUB_BG_AFFINE[1].matrix[2] * 0x10;
         matrix[3]                = SUB_BG_AFFINE[1].matrix[3] * 0x10;
-        func_020db8e8(REG_DB_BG3PA_ADDR, matrix, SUB_BG_AFFINE[1].centerX, SUB_BG_AFFINE[1].centerY, SUB_BG_AFFINE[1].x,
+        G2x_SetBGyAffine_(REG_DB_BG3PA_ADDR, matrix, SUB_BG_AFFINE[1].centerX, SUB_BG_AFFINE[1].centerY, SUB_BG_AFFINE[1].x,
                       SUB_BG_AFFINE[1].y);
     }
 }

@@ -161,7 +161,7 @@ void func_020c2d0c(s32 index, u16 step) {
     addResource((struct Resource *) actor->updates, (s32) updateMainActorFlash, &added, (void **) &flash,
                 sizeof(struct ActorFlash), NULL);
     flash->actor = actor;
-    func_02030f78(flash->palette, actor->unk98->file, sizeof(flash->palette));
+    memcpy(flash->palette, actor->unk98->file, sizeof(flash->palette));
     flash->step   = step;
     flash->offset = step;
     flash->level  = 0;
@@ -179,7 +179,7 @@ void func_020c2c74(s32 index, u16 step) {
     addResource((struct Resource *) actor->updates, (s32) updateSubActorFlash, &added, (void **) &flash,
                 sizeof(struct ActorFlash), NULL);
     flash->actor = actor;
-    func_02030f78(flash->palette, actor->unk98->file, sizeof(flash->palette));
+    memcpy(flash->palette, actor->unk98->file, sizeof(flash->palette));
     flash->step   = step;
     flash->offset = step;
     flash->level  = 0;
@@ -236,7 +236,7 @@ void func_020c2b64(s32 index) {
 void updateMainActorFlash(s32 param, struct ActorFlash *flash) {
     struct Actor *actor = flash->actor;
 
-    func_02030f78(flash->colors, flash->palette, sizeof(flash->colors));
+    memcpy(flash->colors, flash->palette, sizeof(flash->colors));
     if (flash->delta > 0) {
         func_02043da0(&flash->offset, 0, 0, flash->step);
         func_02043da0(flash->colors, 0, 15, flash->offset);
@@ -257,7 +257,7 @@ void updateMainActorFlash(s32 param, struct ActorFlash *flash) {
 void updateSubActorFlash(s32 param, struct ActorFlash *flash) {
     struct Actor *actor = flash->actor;
 
-    func_02030f78(flash->colors, flash->palette, sizeof(flash->colors));
+    memcpy(flash->colors, flash->palette, sizeof(flash->colors));
     if (flash->delta > 0) {
         func_02043da0(&flash->offset, 0, 0, flash->step);
         func_02043da0(flash->colors, 0, 15, flash->offset);
@@ -286,7 +286,7 @@ void func_020c28a4(void) {
     actor = SUB_ACTORS;
     for (i = 0; i < ACTOR_COUNT; i++, actor++, saved++) {
         if (!(actor->flags & ACTOR_ACTIVE)) {
-            func_02030f18(saved, -1, sizeof(struct SavedActor));
+            memset(saved, -1, sizeof(struct SavedActor));
             continue;
         }
         saved->x                                  = actor->x;
@@ -301,6 +301,6 @@ void func_020c28a4(void) {
         saved->palette                            = actor->palette;
         *(struct ActorStateBlock *) &saved->state = *(struct ActorStateBlock *) &actor->state;
     }
-    func_02030f78((void *) ((s32) base + 0x1200), &FOLLOW_TRAIL, 0x32c);
-    func_02030f78((void *) ((s32) base + 0x152c), ACTOR_ROUTES, 0x1000);
+    memcpy((void *) ((s32) base + 0x1200), &FOLLOW_TRAIL, 0x32c);
+    memcpy((void *) ((s32) base + 0x152c), ACTOR_ROUTES, 0x1000);
 }

@@ -97,7 +97,7 @@ void func_020490d0(void) {
         func_020a4bf4(&panel->numbers[1], (s16) (panel->x + 0xD), (s16) (panel->y + 2), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(&panel->images[1]);
-            func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+            memset(&panel->images[1], 0, sizeof(struct WindowImage));
         }
         buffer = (u16 *) allocVramTransferData(6);
         formatNumber(panel->digimon->level, 2, buffer, 0);
@@ -115,7 +115,7 @@ void func_020490d0(void) {
         func_020a5bbc(image, (s16) (panel->x + 0x10), (s16) (panel->y + 1), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(image);
-            func_02030f18(image, 0, sizeof(struct WindowImage));
+            memset(image, 0, sizeof(struct WindowImage));
         }
         name          = panel->digimon->name;
         image         = &panel->images[1];
@@ -132,7 +132,7 @@ void func_020490d0(void) {
         func_020a5bbc(image, (s16) (panel->x + 4), panel->y, panel->window);
         if (panel->images[2].width != 0 && panel->images[2].height != 0) {
             freeWindowImage(&panel->images[2]);
-            func_02030f18(&panel->images[2], 0, sizeof(struct WindowImage));
+            memset(&panel->images[2], 0, sizeof(struct WindowImage));
         }
         buffer = (u16 *) allocVramTransferData(0xE);
         formatNumber(panel->digimon->hp, 4, buffer, 0);
@@ -152,7 +152,7 @@ void func_020490d0(void) {
         func_020a5bbc(image, (s16) (panel->x + 4), (s16) (panel->y + 3), panel->window);
         if (panel->images[3].width != 0 && panel->images[3].height != 0) {
             freeWindowImage(&panel->images[3]);
-            func_02030f18(&panel->images[3], 0, sizeof(struct WindowImage));
+            memset(&panel->images[3], 0, sizeof(struct WindowImage));
         }
         buffer = (u16 *) allocVramTransferData(0xE);
         formatNumber(panel->digimon->mp, 4, buffer, 0);
@@ -196,8 +196,8 @@ void func_02048eb4(s32 index, struct Params02048eb4 *params) {
     panel->tiles         = params->unk14;
     panel->screenFlags   = params->screenFlags;
     panel->unk1C         = 0x29;
-    func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+    memset(&panel->images[0], 0, sizeof(struct WindowImage));
+    memset(&panel->images[1], 0, sizeof(struct WindowImage));
     window = getWindow(panel->window);
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
         panel->sprite = createSubSprite(0x3C9, (s16) ((window->x + panel->x) * 8), (s16) ((window->y + (panel->y + 1)) * 8),
@@ -240,13 +240,13 @@ void closePanel(s16 index) {
     redrawWindow(panel->window);
     if (panel->images[0].width != 0 && panel->images[0].height != 0) {
         freeWindowImage(&panel->images[0]);
-        func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
+        memset(&panel->images[0], 0, sizeof(struct WindowImage));
     }
     if (panel->images[1].width != 0 && panel->images[1].height != 0) {
         freeWindowImage(&panel->images[1]);
-        func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+        memset(&panel->images[1], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(panel, 0, sizeof(struct Panel));
+    memset(panel, 0, sizeof(struct Panel));
 }
 
 /* Frees a panel's sprite. */
@@ -328,7 +328,7 @@ void func_020489b8(void) {
         func_020a4bf4(&panel->number, (s16) (panel->x + 2), (s16) (panel->y + 2), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(&panel->images[1]);
-            func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+            memset(&panel->images[1], 0, sizeof(struct WindowImage));
         }
         buffer = (u16 *) allocVramTransferData(6);
         formatNumber(panel->digimon->level, 2, buffer, 0);
@@ -346,7 +346,7 @@ void func_020489b8(void) {
         func_020a5bbc(image, (s16) (panel->x + 8), (s16) (panel->y + 2), panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(image);
-            func_02030f18(image, 0, sizeof(struct WindowImage));
+            memset(image, 0, sizeof(struct WindowImage));
         }
         name          = panel->digimon->name;
         image         = &panel->images[1];

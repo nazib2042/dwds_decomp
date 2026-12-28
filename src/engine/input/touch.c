@@ -20,7 +20,7 @@ void tickTouch(void) {
 
     while (TP_RequestRawSampling(&raw) != 0) {
     }
-    func_020e70a8(&point, &raw);
+    TP_GetCalibratedPoint(&point, &raw);
 
     if (point.touch != 0) {
         switch (point.validity) {
@@ -181,7 +181,7 @@ void updateTouch(struct Touch *touch, u16 touching) {
 
 /* Clears the touch state. */
 void clearTouch(void) {
-    func_020e23c0(&TOUCH, 0, sizeof(struct Touch));
+    MI_CpuFill8(&TOUCH, 0, sizeof(struct Touch));
 }
 
 /* Switches the touch state's updates off (nonzero) or on. */

@@ -114,7 +114,7 @@ BOOL func_020a6128(void *canvas, u16 c) {
     rowTile     = image->unk18 / 8;
     for (row = 0; row < glyphHeight; row++) {
         func_020a6ae8(tiles, (u16) image->unk8, tilesPerRow);
-        func_020e22f4(&frame[row * glyphWidth * TILE_HALFWORDS + 1], tiles, glyphWidth * 0x20);
+        MIi_CpuCopy16(&frame[row * glyphWidth * TILE_HALFWORDS + 1], tiles, glyphWidth * 0x20);
         if (font == 2 || font == 3) {
             if (((*flags) & 0x40) != 0 || (image->flags & 0x40) != 0) {
                 func_020a6724(tiles, glyphWidth, 1, 10);
@@ -148,7 +148,7 @@ BOOL func_020a6128(void *canvas, u16 c) {
         func_020a5f10(tiles, tilesPerRow, image->unk16 % 8, (u16) image->unk8);
         func_020a5fe0((u16 *) image->pixels + (image->width * (rowTile + row) + col) * TILE_HALFWORDS, tiles,
                       (u16) image->unk8, tilesPerRow);
-        func_020e22f4(tiles, (u16 *) image->pixels + (image->width * (rowTile + row) + col) * TILE_HALFWORDS,
+        MIi_CpuCopy16(tiles, (u16 *) image->pixels + (image->width * (rowTile + row) + col) * TILE_HALFWORDS,
                       tilesPerRow * 0x20);
     }
     if (image->flags & 2) {

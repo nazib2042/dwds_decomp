@@ -60,7 +60,7 @@ u16 *func_0209d168(u64 value, s32 digits, u16 *buffer, s32 flags) {
     i       = digits;
     started = FALSE;
     do {
-        digit = (u16) func_0202dbd8(value, powers.values[i]);
+        digit = (u16) _ll_udiv(value, powers.values[i]);
         if (digit != 0) {
             if (!started) {
                 started = TRUE;

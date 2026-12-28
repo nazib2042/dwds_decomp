@@ -22,7 +22,7 @@ void func_020674bc(struct Exchange *exchange, s32 unk) {
 
     switch (exchange->subState) {
         case 0:
-            func_02030f18(exchange->unk2C, 0, sizeof(struct Digimon));
+            memset(exchange->unk2C, 0, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->species = -1;
             if (isLinkTransferBusy() != 0) {
                 return;
@@ -135,7 +135,7 @@ void func_020670bc(struct Exchange *exchange, s32 unk) {
 
     switch (exchange->subState) {
         case 0:
-            func_02030f18(exchange->unk2C, 0, sizeof(struct Digimon));
+            memset(exchange->unk2C, 0, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->species = -1;
             if (isLinkTransferBusy() != 0) {
                 return;
@@ -248,7 +248,7 @@ void func_02066d94(struct Exchange *exchange, s32 unk) {
 
     switch (exchange->subState) {
         case 0:
-            func_02030f18(exchange->unk2C, 0, sizeof(struct Digimon));
+            memset(exchange->unk2C, 0, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->species = -1;
             if (isLinkTransferBusy() != 0) {
                 return;
@@ -343,7 +343,7 @@ void func_02066794(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             digimon = (struct Digimon *) getDigimon(exchange->unk48);
-            func_02030f78(exchange->unk2C, digimon, sizeof(struct Digimon));
+            memcpy(exchange->unk2C, digimon, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id     = 0;
             ((struct Digimon *) exchange->unk2C)->homeId = digimon->id;
             func_0206872c(exchange);
@@ -512,7 +512,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
             digimon = (struct Digimon *) getDigimon(exchange->unk48);
-            func_02030f78(exchange->unk2C, digimon, sizeof(struct Digimon));
+            memcpy(exchange->unk2C, digimon, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id     = 0;
             ((struct Digimon *) exchange->unk2C)->homeId = digimon->id;
             func_0206872c(exchange);
@@ -673,7 +673,7 @@ void func_020661c4(struct Exchange *exchange, s32 unk) {
 void func_02065bac(struct Exchange *exchange, s32 unk) {
     switch (exchange->subState) {
         case 0:
-            func_02030f78(exchange->unk2C, getDigimon(exchange->unk48), sizeof(struct Digimon));
+            memcpy(exchange->unk2C, getDigimon(exchange->unk48), sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id = 0;
             func_0206872c(exchange);
             func_ov005_02280d24(exchange->unk48, 10, 0);
@@ -798,9 +798,9 @@ void func_02065bac(struct Exchange *exchange, s32 unk) {
                 exchange->subState = 9999;
                 break;
             }
-            func_02030f78(exchange->unk34, getDigimon(((struct Digimon *) exchange->unk28)->homeId), sizeof(struct Digimon));
+            memcpy(exchange->unk34, getDigimon(((struct Digimon *) exchange->unk28)->homeId), sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk34)->id = 0;
-            func_02030f78(exchange->unk38, exchange->unk28, sizeof(struct Digimon));
+            memcpy(exchange->unk38, exchange->unk28, sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk38)->id = 0;
             receiveTrainedDigimon((struct Digimon *) getDigimon(exchange->unk48), (struct Digimon *) exchange->unk28);
             exchange->state += 2;
@@ -990,7 +990,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             if (isLinkSessionEnded() == 0) {
                 return;
             }
-            func_02030f78(&data_021db5f8, exchange->unk40, 0x7DC0);
+            memcpy(&data_021db5f8, exchange->unk40, 0x7DC0);
             exchange->subState++;
             return;
         case 73:
@@ -1038,7 +1038,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             if (isLinkSessionEnded() == 0) {
                 return;
             }
-            func_02030f78(&data_021db5f8, exchange->unk40, 0x7DC0);
+            memcpy(&data_021db5f8, exchange->unk40, 0x7DC0);
             exchange->subState++;
             return;
         case 90:
@@ -1079,7 +1079,7 @@ void func_02065220(struct Exchange *exchange, s32 unk) {
             if (isLinkSessionEnded() == 0) {
                 return;
             }
-            func_02030f78(&data_021db5f8, exchange->unk40, 0x7DC0);
+            memcpy(&data_021db5f8, exchange->unk40, 0x7DC0);
             exchange->subState++;
             return;
         case 94:

@@ -107,7 +107,7 @@ u8 func_020a91c4(struct WindowParams *params) {
         window->unk20 = func_020a9134(params->width * params->height, params->flags);
         if (params->flags & 0x2008) {
             /* match depends on multiplying height before width. */
-            func_020e22dc(window->unk6, window->unk20, window->height * window->width * 2);
+            MIi_CpuClear16(window->unk6, window->unk20, window->height * window->width * 2);
         } else {
             slot  = getGfxSlot(window->gfxSlot);
             count = 0;
@@ -137,7 +137,7 @@ u8 func_020a91c4(struct WindowParams *params) {
             func_02086318(window->unk2A, window->unk2C, window->width, window->height, slot->unk28->unk0 >> 3,
                           &slot->unk28->data[0], window->unk24, count, (u16) ((s16) slot->unk6 | (slot->palette << 12)));
         } else {
-            func_020e22dc(window->unk4, window->unk24, window->height * window->width * 2);
+            MIi_CpuClear16(window->unk4, window->unk24, window->height * window->width * 2);
         }
     }
     for (i = 0; i < 20; i++) {

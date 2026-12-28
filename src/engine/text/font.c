@@ -449,7 +449,7 @@ void *func_020a97c8(s32 file) {
         }
     }
     if (i == 24) {
-        func_020e6250();
+        OS_Terminate();
     }
     return slot;
 }
@@ -467,7 +467,7 @@ void *func_020a9764(s32 file) {
         }
     }
     if (i == 24) {
-        func_020e6250();
+        OS_Terminate();
     }
     return slot;
 }

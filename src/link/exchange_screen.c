@@ -344,7 +344,7 @@ void openSaveMenu(void) {
     SAVE_MENU         = menu;
     menu->task.onEnd  = onSaveMenuEnd;
     menu->work        = heapAlloc(sizeof(struct SaveMenuWork), 4);
-    func_02030f18(menu->work, 0, sizeof(struct SaveMenuWork));
+    memset(menu->work, 0, sizeof(struct SaveMenuWork));
     menu->choice = heapAlloc(4, 4);
     CLEAR(menu->choice, 4);
     menu->state    = 0;

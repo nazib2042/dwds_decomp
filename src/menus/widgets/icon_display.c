@@ -105,7 +105,7 @@ void func_0204e0c8(void) {
         func_020a4bf4(&panel->numbers[1], (s16) (panel->x + 4), (s16) (panel->y + 5), panel->window);
         if (panel->images[0].width != 0 && panel->images[0].height != 0) {
             freeWindowImage(&panel->images[0]);
-            func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
+            memset(&panel->images[0], 0, sizeof(struct WindowImage));
         }
         name          = panel->digimon->name;
         image         = &panel->images[0];
@@ -122,7 +122,7 @@ void func_0204e0c8(void) {
         func_020a5bbc(image, panel->x, panel->y, panel->window);
         if (panel->images[1].width != 0 && panel->images[1].height != 0) {
             freeWindowImage(&panel->images[1]);
-            func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+            memset(&panel->images[1], 0, sizeof(struct WindowImage));
         }
         buffer = (u16 *) allocVramTransferData(0x14);
         formatNumber(panel->digimon->hp, 4, buffer, 0);
@@ -142,7 +142,7 @@ void func_0204e0c8(void) {
         func_020a5bbc(image, (s16) (panel->x + 2), (s16) (panel->y + 4), panel->window);
         if (panel->images[2].width != 0 && panel->images[2].height != 0) {
             freeWindowImage(&panel->images[2]);
-            func_02030f18(&panel->images[2], 0, sizeof(struct WindowImage));
+            memset(&panel->images[2], 0, sizeof(struct WindowImage));
         }
         buffer = (u16 *) allocVramTransferData(0x14);
         formatNumber(panel->digimon->mp, 4, buffer, 0);
@@ -211,12 +211,12 @@ void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spr
     }
     display->text  = text;
     display->count = count;
-    func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+    memset(&display->images[0], 0, sizeof(struct WindowImage));
+    memset(&display->images[1], 0, sizeof(struct WindowImage));
     func_020a5848();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     image         = &display->images[0];
     shownText     = display->text;
@@ -234,7 +234,7 @@ void func_0204dd84(u8 window, s16 bg, s16 y, u16 screenFlags, s16 tiles, u16 spr
     if (count != -1) {
         if (display->images[1].width != 0 && display->images[1].height != 0) {
             freeWindowImage(&display->images[1]);
-            func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+            memset(&display->images[1], 0, sizeof(struct WindowImage));
         }
         image         = &display->images[1];
         image->bg     = display->bg;
@@ -284,7 +284,7 @@ void func_0204db64(u16 *text, s16 count) {
     func_020a5848();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     image         = &display->images[0];
     shownText     = display->text;
@@ -302,7 +302,7 @@ void func_0204db64(u16 *text, s16 count) {
     if (count != -1) {
         if (display->images[1].width != 0 && display->images[1].height != 0) {
             freeWindowImage(&display->images[1]);
-            func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+            memset(&display->images[1], 0, sizeof(struct WindowImage));
         }
         image         = &display->images[1];
         image->bg     = display->bg;
@@ -362,11 +362,11 @@ void closeIconDisplay(void) {
     func_020a8a98(display->window, 0, 0, window->width, window->height, 0);
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     if (display->unkE != -1 && display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(display, 0, sizeof(struct IconDisplay));
+    memset(display, 0, sizeof(struct IconDisplay));
 }

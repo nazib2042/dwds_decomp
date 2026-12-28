@@ -19,48 +19,48 @@
 /* Starts reading size bytes of the EEPROM at offset into buffer; 4 if the
  * backup is no EEPROM. */
 s32 readEeprom(s32 offset, s32 buffer, s32 size) {
-    if ((u8) func_020ec31c() != CARD_BACKUP_EEPROM) {
+    if ((u8) CARD_GetCurrentBackupType() != CARD_BACKUP_EEPROM) {
         return 4;
     }
     getCardLockId();
-    func_020ebbe4();
-    func_020ec330(offset, buffer, size, 0, 0, 1, CARD_REQ_READ_BACKUP, 1, CARD_REQUEST_MODE_RECV);
+    CARD_LockBackup();
+    CARDi_RequestStreamCommand(offset, buffer, size, 0, 0, 1, CARD_REQ_READ_BACKUP, 1, CARD_REQUEST_MODE_RECV);
     return 0;
 }
 
 /* Starts writing size bytes of buffer to the EEPROM at offset; 4 if the
  * backup is no EEPROM. */
 s32 writeEeprom(s32 offset, s32 buffer, s32 size) {
-    if ((u8) func_020ec31c() != CARD_BACKUP_EEPROM) {
+    if ((u8) CARD_GetCurrentBackupType() != CARD_BACKUP_EEPROM) {
         return 4;
     }
     getCardLockId();
-    func_020ebbe4();
-    func_020ec330(buffer, offset, size, 0, 0, 1, CARD_REQ_PROGRAM_BACKUP, 10, CARD_REQUEST_MODE_SEND_VERIFY);
+    CARD_LockBackup();
+    CARDi_RequestStreamCommand(buffer, offset, size, 0, 0, 1, CARD_REQ_PROGRAM_BACKUP, 10, CARD_REQUEST_MODE_SEND_VERIFY);
     return 0;
 }
 
 /* Starts reading size bytes of the flash memory at offset into buffer; 5 if
  * the backup is no flash memory. */
 s32 readFlash(s32 offset, s32 buffer, s32 size) {
-    if ((u8) func_020ec31c() != CARD_BACKUP_FLASH) {
+    if ((u8) CARD_GetCurrentBackupType() != CARD_BACKUP_FLASH) {
         return 5;
     }
     getCardLockId();
-    func_020ebbe4();
-    func_020ec330(offset, buffer, size, 0, 0, 1, CARD_REQ_READ_BACKUP, 1, CARD_REQUEST_MODE_RECV);
+    CARD_LockBackup();
+    CARDi_RequestStreamCommand(offset, buffer, size, 0, 0, 1, CARD_REQ_READ_BACKUP, 1, CARD_REQUEST_MODE_RECV);
     return 0;
 }
 
 /* Starts writing size bytes of buffer to the flash memory at offset; 5 if
  * the backup is no flash memory. */
 s32 writeFlash(s32 offset, s32 buffer, s32 size) {
-    if ((u8) func_020ec31c() != CARD_BACKUP_FLASH) {
+    if ((u8) CARD_GetCurrentBackupType() != CARD_BACKUP_FLASH) {
         return 5;
     }
     getCardLockId();
-    func_020ebbe4();
-    func_020ec330(buffer, offset, size, 0, 0, 1, CARD_REQ_WRITE_BACKUP, 10, CARD_REQUEST_MODE_SEND_VERIFY);
+    CARD_LockBackup();
+    CARDi_RequestStreamCommand(buffer, offset, size, 0, 0, 1, CARD_REQ_WRITE_BACKUP, 10, CARD_REQUEST_MODE_SEND_VERIFY);
     return 0;
 }
 
@@ -69,13 +69,13 @@ s32 writeFlash(s32 offset, s32 buffer, s32 size) {
 void writeSaveSignature(s32 save, u8 *signature) {
     s32 length;
 
-    length = func_020348e4(signature);
-    func_020e23c0(save + 0x10, 0, 8);
+    length = strlen(signature);
+    MI_CpuFill8(save + 0x10, 0, 8);
     if ((u32) length > 7U) {
-        func_020347b8(save + 0x10, signature, 7);
+        strncpy(save + 0x10, signature, 7);
         return;
     }
-    func_0203481c(save + 0x10, signature);
+    strcpy(save + 0x10, signature);
 }
 
 /* Opens the backup of the given type and save block: starts the card, checks
@@ -84,21 +84,21 @@ s32 func_0207c290(s32 type, s32 *save) {
     s32 result;
 
     CARD_BACKUP.unk2C = *(struct CardBackupHeader *) &save[4];
-    if (func_020ebc48() == 0) {
-        func_020ec5f8();
+    if (CARD_IsAvailable() == 0) {
+        CARD_Init();
     }
     if (takeCardLock() == 0) {
         CARD_BACKUP.state  = -1;
         CARD_BACKUP.result = 1;
         return 0;
     }
-    func_020ebbe4((u16) CARD_BACKUP.lockId);
+    CARD_LockBackup((u16) CARD_BACKUP.lockId);
     CARD_BACKUP.unkC = type;
-    result           = func_020ec1ac(type);
+    result           = CARD_IdentifyBackup(type);
     if (result == 0) {
         CARD_BACKUP.state  = -1;
         CARD_BACKUP.result = 2;
-        CARD_BACKUP.unk8   = func_020ebc34();
+        CARD_BACKUP.unk8   = CARD_GetResultCode();
     } else {
         CARD_BACKUP.state  = 1;
         CARD_BACKUP.result = 0;
@@ -122,7 +122,7 @@ s32 func_0207c290(s32 type, s32 *save) {
                 break;
         }
     }
-    func_020ebbd4((u16) CARD_BACKUP.lockId);
+    CARD_UnlockBackup((u16) CARD_BACKUP.lockId);
     return result;
 }
 
@@ -146,12 +146,12 @@ void func_0207c22c(void) {
     }
 }
 
-/* The backup's page size (func_020ec2f4), once it is ready. */
+/* The backup's page size (CARD_GetBackupSectorSize), once it is ready. */
 s32 getBackupPageSize(void) {
     if (CARD_BACKUP.state != 1) {
         return 0;
     }
-    return func_020ec2f4();
+    return CARD_GetBackupSectorSize();
 }
 
 /* Sets the backup's buffer and chunk stride, checks them against the card's
@@ -165,8 +165,8 @@ s32 func_0207c0f0(u32 buffer, u32 stride) {
     if (CARD_BACKUP.state != 1) {
         return 0;
     }
-    total    = func_020ec308();
-    pageSize = func_020ec2f4();
+    total    = CARD_GetBackupTotalSize();
+    pageSize = CARD_GetBackupSectorSize();
     if ((buffer & 3) != 0) {
         CARD_BACKUP.state  = -1;
         CARD_BACKUP.result = 3;
@@ -246,7 +246,7 @@ s32 func_0207bff4(void *dst, s32 size) {
     CARD_BACKUP.state = 3;
     CARD_BACKUP.unk4C = 2;
     CARD_BACKUP.unk50 = 0;
-    func_020e2310(0, (void *) CARD_BACKUP.buffer, CARD_BACKUP.stride);
+    MIi_CpuClear32(0, (void *) CARD_BACKUP.buffer, CARD_BACKUP.stride);
     return 1;
 }
 
@@ -261,8 +261,8 @@ s32 func_0207bf8c(void *src, s32 size) {
     CARD_BACKUP.unk28 = size;
     CARD_BACKUP.unk4C = 7;
     CARD_BACKUP.unk50 = 0;
-    func_020e2310(0, (void *) CARD_BACKUP.buffer, CARD_BACKUP.stride);
-    func_020e2324(CARD_BACKUP.unk24, CARD_BACKUP.buffer, size);
+    MIi_CpuClear32(0, (void *) CARD_BACKUP.buffer, CARD_BACKUP.stride);
+    MIi_CpuCopy32(CARD_BACKUP.unk24, CARD_BACKUP.buffer, size);
     return 1;
 }
 
@@ -275,7 +275,7 @@ s32 func_0207bf40(void) {
     CARD_BACKUP.state = 4;
     CARD_BACKUP.unk4C = 10;
     CARD_BACKUP.unk50 = 0;
-    func_020e2310(-1, (void *) CARD_BACKUP.buffer, CARD_BACKUP.stride);
+    MIi_CpuClear32(-1, (void *) CARD_BACKUP.buffer, CARD_BACKUP.stride);
     return 1;
 }
 
@@ -307,13 +307,13 @@ void func_0207bec8(void) {
     CARD_BACKUP.unk50   = 0;
 }
 
-/* Takes a new lock id for the card (func_020e2d7c); 0 if there is none to
+/* Takes a new lock id for the card (OS_GetLockID); 0 if there is none to
  * take. */
 s32 takeCardLock(void) {
     s32 lockId;
 
     releaseCardLock();
-    lockId = func_020e2d7c();
+    lockId = OS_GetLockID();
     if (lockId == -3) {
         CARD_BACKUP.lockId = 0;
         return 0;
@@ -325,7 +325,7 @@ s32 takeCardLock(void) {
 /* Gives back the card's lock id, if it has one. */
 void releaseCardLock(void) {
     if ((CARD_BACKUP.lockId != -3) && (CARD_BACKUP.lockId != 0)) {
-        func_020e2dd4((u16) CARD_BACKUP.lockId);
+        OS_ReleaseLockID((u16) CARD_BACKUP.lockId);
     }
     CARD_BACKUP.lockId = 0;
 }
@@ -335,14 +335,14 @@ u16 getCardLockId(void) {
     return (u16) CARD_BACKUP.lockId;
 }
 
-/* Whether the card's request is done (func_020ec1a0); if so, keeps func_020ebc34's and unlocks the card. */
+/* Whether the card's request is done (CARD_TryWaitBackupAsync); if so, keeps CARD_GetResultCode's and unlocks the card. */
 s32 func_0207bdf4(void) {
     s32 done;
 
-    done = func_020ec1a0();
+    done = CARD_TryWaitBackupAsync();
     if (done != 0) {
-        CARD_BACKUP.unk8 = func_020ebc34();
-        func_020ebbd4((u16) CARD_BACKUP.lockId);
+        CARD_BACKUP.unk8 = CARD_GetResultCode();
+        CARD_UnlockBackup((u16) CARD_BACKUP.lockId);
     }
     return done;
 }
@@ -450,9 +450,9 @@ void func_0207bae0(void) {
                 for (i = 0; i < 4; i++) {
                     buffer[i] = 0;
                 }
-                func_020d6e58(CARD_BACKUP.sha1Context);
-                func_020d6d64(CARD_BACKUP.sha1Context, CARD_BACKUP.buffer, CARD_BACKUP.unk28);
-                func_020d6ca0(buffer, CARD_BACKUP.sha1Context);
+                DGT_Hash1Reset(CARD_BACKUP.sha1Context);
+                DGT_Hash1SetSource(CARD_BACKUP.sha1Context, CARD_BACKUP.buffer, CARD_BACKUP.unk28);
+                DGT_Hash1GetDigest_R(buffer, CARD_BACKUP.sha1Context);
                 for (i = 0; i < 4; i++) {
                     if (buffer[i] != CARD_BACKUP.sha1Digest.words[i]) {
                         match = 1;
@@ -463,7 +463,7 @@ void func_0207bae0(void) {
                     CARD_BACKUP.state  = -1;
                     CARD_BACKUP.result = 7;
                 } else {
-                    func_020e2324(CARD_BACKUP.buffer, CARD_BACKUP.unk24, CARD_BACKUP.unk28);
+                    MIi_CpuCopy32(CARD_BACKUP.buffer, CARD_BACKUP.unk24, CARD_BACKUP.unk28);
                     CARD_BACKUP.state  = 2;
                     CARD_BACKUP.result = 0;
                 }
@@ -525,9 +525,9 @@ void func_0207b8f0(void) {
             for (i = 0; i < 4; i++) {
                 buffer[i] = 0;
             }
-            func_020d6e58(CARD_BACKUP.sha1Context);
-            func_020d6d64(CARD_BACKUP.sha1Context, CARD_BACKUP.buffer, CARD_BACKUP.unk28);
-            func_020d6ca0(buffer, CARD_BACKUP.sha1Context);
+            DGT_Hash1Reset(CARD_BACKUP.sha1Context);
+            DGT_Hash1SetSource(CARD_BACKUP.sha1Context, CARD_BACKUP.buffer, CARD_BACKUP.unk28);
+            DGT_Hash1GetDigest_R(buffer, CARD_BACKUP.sha1Context);
             result             = CARD_BACKUP.write(offset, CARD_BACKUP.buffer, CARD_BACKUP.stride);
             CARD_BACKUP.result = result;
             if (result != 0) {

@@ -273,7 +273,7 @@ void freeDigiconvertLists(struct Digiconvert *digiconvert) {
 void func_0205eeac(struct Digiconvert *digiconvert) {
     struct StatusParams status;
 
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     if (digiconvert->species >= 0) {
         func_020a29c4(digiconvert->species, (struct Digimon *) &digiconvert->work->unk13FC);
         digiconvert->work->unk13FC[0x1B] = 0xFF;

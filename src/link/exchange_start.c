@@ -86,17 +86,17 @@ void func_0206b0fc(struct LinkSession *session, s32 index, s32 *state) {
 s32 func_0206b020(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData) {
     s32 i;
 
-    if (func_020ff4ec() == 0) {
+    if (DWC_CheckFriendKey() == 0) {
         for (i = 0; i < 16; i++) {
-            if (func_020ff144(wifi->friends[i]) != 0 && func_020fec48(friendData, wifi->friends[i]) != 0) {
+            if (DWC_IsValidFriendData(wifi->friends[i]) != 0 && DWC_IsEqualFriendData(friendData, wifi->friends[i]) != 0) {
                 return i;
             }
         }
         return -1;
     }
-    func_020fee20(data_021b77dc, unk1, unk2);
+    DWC_CreateFriendKeyToken(data_021b77dc, unk1, unk2);
     for (i = 0; i < 16; i++) {
-        if (func_020ff144(wifi->friends[i]) != 0 && func_020fec48(data_021b77dc, wifi->friends[i]) != 0) {
+        if (DWC_IsValidFriendData(wifi->friends[i]) != 0 && DWC_IsEqualFriendData(data_021b77dc, wifi->friends[i]) != 0) {
             return i;
         }
     }
@@ -110,7 +110,7 @@ void func_0206afe4(struct WifiData *wifi, s32 unk1, s32 unk2, s32 friendData, vo
 
     index = func_0206b020(wifi, unk1, unk2, friendData);
     if (index != -1) {
-        func_020e2454(dest, data_021db718[index], sizeof(data_021db718[0]));
+        MI_CpuCopy8(dest, data_021db718[index], sizeof(data_021db718[0]));
     }
 }
 
@@ -133,7 +133,7 @@ void startTradeExchange(void) {
     EXCHANGE_TASK_ID     = getTaskId(exchange);
     EXCHANGE_ACTIVE      = (s32) exchange;
     exchange->work       = heapAlloc(sizeof(struct ExchangeWork), 4);
-    func_02030f18(exchange->work, 0, sizeof(struct ExchangeWork));
+    memset(exchange->work, 0, sizeof(struct ExchangeWork));
     exchange->work->panels.nameSprites[0]  = -1;
     exchange->work->panels.nameSprites[1]  = -1;
     exchange->work->panels.levelSprites[0] = -1;
@@ -153,17 +153,17 @@ void startTradeExchange(void) {
     block[2]                               = 0;
     block[3]                               = 0;
     exchange->unk28                        = heapAlloc(sizeof(struct Digimon), 4);
-    func_02030f18(exchange->unk28, 0, sizeof(struct Digimon));
+    memset(exchange->unk28, 0, sizeof(struct Digimon));
     ((struct Digimon *) exchange->unk28)->species = -1;
     exchange->unk2C                               = heapAlloc(sizeof(struct Digimon), 4);
-    func_02030f18(exchange->unk2C, -1, sizeof(struct Digimon));
+    memset(exchange->unk2C, -1, sizeof(struct Digimon));
     ((struct Digimon *) exchange->unk2C)->species = -1;
     exchange->unk30                               = exchange->unk2C;
     exchange->unk34                               = heapAlloc(sizeof(struct Digimon), 4);
-    func_02030f18(exchange->unk34, 0, sizeof(struct Digimon));
+    memset(exchange->unk34, 0, sizeof(struct Digimon));
     ((struct Digimon *) exchange->unk34)->species = -1;
     exchange->unk38                               = heapAlloc(sizeof(struct Digimon), 4);
-    func_02030f18(exchange->unk38, 0, sizeof(struct Digimon));
+    memset(exchange->unk38, 0, sizeof(struct Digimon));
     ((struct Digimon *) exchange->unk38)->species = -1;
     exchange->unk4C                               = heapAlloc(4, 4);
     block                                         = (u8 *) exchange->unk4C;
@@ -184,7 +184,7 @@ void startTradeExchange(void) {
     block[2]                                      = 0;
     block[3]                                      = 0;
     exchange->unk40                               = heapAlloc(0x7DC0, 4);
-    func_02030f18(exchange->unk40, 0, 0x7DC0);
+    memset(exchange->unk40, 0, 0x7DC0);
     exchange->state      = 0;
     exchange->wait       = 0;
     exchange->packetType = 0;

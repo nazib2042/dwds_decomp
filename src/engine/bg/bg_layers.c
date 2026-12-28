@@ -44,32 +44,32 @@ struct BgData *copySubBgScreen(u8 *params) {
 /* The main screen's BG layer index, as its point address. */
 s32 getMainBgScreen(s32 index) {
     if (index == 0) {
-        return func_020db82c();
+        return G2_GetBG0ScrPtr();
     }
     if (index == 1) {
-        return func_020db7d8();
+        return G2_GetBG1ScrPtr();
     }
     if (index == 2) {
-        return func_020db72c();
+        return G2_GetBG2ScrPtr();
     }
     if (index == 3) {
-        return func_020db620();
+        return G2_GetBG3ScrPtr();
     }
 }
 
 /* The sub screen's BG layer index, as its point address. */
 s32 getSubBgScreen(s32 index) {
     if (index == 0) {
-        return func_020db80c();
+        return G2S_GetBG0ScrPtr();
     }
     if (index == 1) {
-        return func_020db7b8();
+        return G2S_GetBG1ScrPtr();
     }
     if (index == 2) {
-        return func_020db6ac();
+        return G2S_GetBG2ScrPtr();
     }
     if (index == 3) {
-        return func_020db5a0();
+        return G2S_GetBG3ScrPtr();
     }
 }
 
@@ -230,7 +230,7 @@ void func_020867fc(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
         return;
     }
     copy = (struct BgData *) allocVramTransferData(rect.width * rect.height * 2);
-    func_020e22dc(data, copy, rect.width * rect.height * 2);
+    MIi_CpuClear16(data, copy, rect.width * rect.height * 2);
     func_02086608(bg, rect.x, rect.y, rect.width, rect.height, (s32) copy);
 }
 
@@ -250,7 +250,7 @@ void func_02086758(s32 bg, s16 x, s16 y, s16 width, s16 height, u16 data) {
         return;
     }
     copy = (struct BgData *) allocVramTransferData(rect.width * rect.height * 2);
-    func_020e22dc(data, copy, rect.width * rect.height * 2);
+    MIi_CpuClear16(data, copy, rect.width * rect.height * 2);
     func_020865b4(bg, rect.x, rect.y, rect.width, rect.height, (s32) copy);
 }
 
@@ -333,7 +333,7 @@ void func_0208644c(s16 x, s16 y, s16 width, s16 height, u16 *src, s32 screen, s3
             queueVramTransfer(&copy);
         }
     }
-    func_020e4f58(src, width * height);
+    DC_FlushRange(src, width * height);
 }
 
 /* Writes a rectangle of source tiles into a buffer of width by height tiles,
@@ -450,7 +450,7 @@ struct BgData *loadMainBgAndFlush(void *params) {
 
     data = loadMainBg(params);
     if (data != NULL) {
-        func_020e4f58(data->data, data->unk0 * data->unk2);
+        DC_FlushRange(data->data, data->unk0 * data->unk2);
     }
     return data;
 }
@@ -461,7 +461,7 @@ struct BgData *loadSubBgAndFlush(void *params) {
 
     data = loadSubBg(params);
     if (data != NULL) {
-        func_020e4f58(data->data, data->unk0 * data->unk2);
+        DC_FlushRange(data->data, data->unk0 * data->unk2);
     }
     return data;
 }
@@ -782,12 +782,12 @@ s16 func_02085670(s32 index, s16 size) {
 
     count = ++MAIN_VRAM_TOP_STACKS[index].count;
     if (count > 0x40) {
-        func_020e6250();
+        OS_Terminate();
     }
     if (count < 0x3F) {
         ((s16 *) &MAIN_VRAM_TOP_STACKS[index])[count + 1] = ((s16 *) &MAIN_VRAM_TOP_STACKS[index])[count] - size;
         if (((s16 *) &MAIN_VRAM_TOP_STACKS[index])[count + 1] < 0) {
-            func_020e6250();
+            OS_Terminate();
         }
     }
     return ((s16 *) &MAIN_VRAM_TOP_STACKS[index])[count + 1];
@@ -799,12 +799,12 @@ s16 func_020855f8(s32 index, s16 size) {
 
     count = ++SUB_VRAM_TOP_STACKS[index].count;
     if (count > 0x40) {
-        func_020e6250();
+        OS_Terminate();
     }
     if (count < 0x3F) {
         ((s16 *) &SUB_VRAM_TOP_STACKS[index])[count + 1] = ((s16 *) &SUB_VRAM_TOP_STACKS[index])[count] - size;
         if (((s16 *) &SUB_VRAM_TOP_STACKS[index])[count + 1] < 0) {
-            func_020e6250();
+            OS_Terminate();
         }
     }
     return ((s16 *) &SUB_VRAM_TOP_STACKS[index])[count + 1];
@@ -847,9 +847,9 @@ void startSoundTask(void) {
     struct SoundTask *task;
 
     task = createTask(runSoundTask, 0xF000);
-    func_020bcc74(&task->bgmHandle);
-    func_020bcc74(&task->soundHandle);
-    func_020bcc74(&task->groupSoundHandle);
+    NNS_SndHandleInit(&task->bgmHandle);
+    NNS_SndHandleInit(&task->soundHandle);
+    NNS_SndHandleInit(&task->groupSoundHandle);
     SOUND_TASK_ID    = task->task.id;
     task->state      = SOUND_TASK_RUN;
     task->bgm        = SOUND_NONE;
@@ -863,13 +863,13 @@ void startSoundTask(void) {
     task->baseLevel  = -1;
     task->bgmLevel   = -1;
     task->soundLevel = -1;
-    func_020bea90(0, SOUND_HEAP);
-    func_020bea58(0, SOUND_HEAP);
-    task->baseLevel = func_020bddc8(SOUND_HEAP);
+    NNS_SndArcLoadSeqArc(0, SOUND_HEAP);
+    NNS_SndArcLoadBank(0, SOUND_HEAP);
+    task->baseLevel = NNS_SndHeapSaveState(SOUND_HEAP);
 }
 
 /* The sound task's per-frame update: starts and stops what the requests ask
- * for, waits out BGM fades, and passes unk38 to func_020bcc80. */
+ * for, waits out BGM fades, and passes unk38 to NNS_SndPlayerPauseAll. */
 void runSoundTask(void) {
     struct SoundTask *task = (struct SoundTask *) getCurrentTask();
 
@@ -884,10 +884,10 @@ void runSoundTask(void) {
             }
             task->bgm   = SOUND_NONE;
             task->state = SOUND_TASK_RUN;
-            func_020bdcdc(SOUND_HEAP, task->bgmLevel - 1);
+            NNS_SndHeapLoadState(SOUND_HEAP, task->bgmLevel - 1);
             break;
         case SOUND_TASK_SET_UNK38:
-            func_020bcc80(task->unk38);
+            NNS_SndPlayerPauseAll(task->unk38);
             if (task->unk38 == 1) {
                 task->unk38 = 0;
             } else {
@@ -905,7 +905,7 @@ void updateBgm(struct SoundTask *task) {
 
     switch (task->nextBgm) {
         case SOUND_STOP:
-            func_020bcce4(&task->bgmHandle, task->fadeFrames);
+            NNS_SndPlayerStopSeq(&task->bgmHandle, task->fadeFrames);
             task->fadeTimer = task->fadeFrames;
             task->state     = SOUND_TASK_FADE_OUT;
             task->nextBgm   = SOUND_NONE;
@@ -916,14 +916,14 @@ void updateBgm(struct SoundTask *task) {
             seq   = BGM_SEQS[task->nextBgm].seq;
             group = BGM_SEQS[task->nextBgm].group;
             if (task->bgm == SOUND_NONE) {
-                func_020bea58(group, SOUND_HEAP);
-                func_020beac8(seq, SOUND_HEAP);
-                func_020bed74(&task->bgmHandle, seq);
-                task->bgmLevel = func_020bddc8(SOUND_HEAP);
+                NNS_SndArcLoadBank(group, SOUND_HEAP);
+                NNS_SndArcLoadSeq(seq, SOUND_HEAP);
+                NNS_SndArcPlayerStartSeq(&task->bgmHandle, seq);
+                task->bgmLevel = NNS_SndHeapSaveState(SOUND_HEAP);
                 task->bgm      = task->nextBgm;
                 task->nextBgm  = SOUND_NONE;
             } else {
-                func_020bcce4(&task->bgmHandle, task->fadeFrames);
+                NNS_SndPlayerStopSeq(&task->bgmHandle, task->fadeFrames);
                 task->fadeTimer = task->fadeFrames;
                 task->state     = SOUND_TASK_FADE_OUT;
             }
@@ -940,9 +940,9 @@ void updateSound(struct SoundTask *task) {
     switch (task->nextSound) {
         case SOUND_STOP:
             if (SOUND_GROUPS[task->sound] == 0) {
-                func_020bcce4(&task->soundHandle, 1);
+                NNS_SndPlayerStopSeq(&task->soundHandle, 1);
             } else {
-                func_020bcce4(&task->groupSoundHandle, 1);
+                NNS_SndPlayerStopSeq(&task->groupSoundHandle, 1);
             }
             task->sound     = SOUND_NONE;
             task->nextSound = SOUND_NONE;
@@ -951,10 +951,10 @@ void updateSound(struct SoundTask *task) {
             break;
         default:
             if (SOUND_GROUPS[task->nextSound] == 0) {
-                func_020becdc(&task->soundHandle, 0, task->nextSound);
+                NNS_SndArcPlayerStartSeqArc(&task->soundHandle, 0, task->nextSound);
             } else {
                 loadSoundGroup(SOUND_GROUPS[task->nextSound]);
-                func_020becdc(&task->groupSoundHandle, 0, task->nextSound);
+                NNS_SndArcPlayerStartSeqArc(&task->groupSoundHandle, 0, task->nextSound);
             }
             task->sound     = task->nextSound;
             task->nextSound = SOUND_NONE;
@@ -988,7 +988,7 @@ void stopBgm(void) {
     unloadSoundGroup();
 }
 
-/* Has the sound task pass 1 to func_020bcc80. */
+/* Has the sound task pass 1 to NNS_SndPlayerPauseAll. */
 void func_02085160(void) {
     struct SoundTask *task;
 
@@ -997,7 +997,7 @@ void func_02085160(void) {
     task->unk38 = 1;
 }
 
-/* Has the sound task pass 0 to func_020bcc80. */
+/* Has the sound task pass 0 to NNS_SndPlayerPauseAll. */
 void func_02085130(void) {
     struct SoundTask *task;
 
@@ -1034,9 +1034,9 @@ void loadSoundGroup(s16 group) {
     if (loaded != SOUND_NONE) {
         unloadSoundGroup();
     }
-    func_020bea90(0, SOUND_HEAP);
-    func_020bea58(group, SOUND_HEAP);
-    task->soundLevel = func_020bddc8(SOUND_HEAP);
+    NNS_SndArcLoadSeqArc(0, SOUND_HEAP);
+    NNS_SndArcLoadBank(group, SOUND_HEAP);
+    task->soundLevel = NNS_SndHeapSaveState(SOUND_HEAP);
     task->soundGroup = group;
 }
 
@@ -1048,7 +1048,7 @@ void unloadSoundGroup(void) {
     if (task->soundGroup == SOUND_NONE) {
         return;
     }
-    func_020bdcdc(SOUND_HEAP, task->soundLevel - 1);
+    NNS_SndHeapLoadState(SOUND_HEAP, task->soundLevel - 1);
     task->soundGroup = SOUND_NONE;
     task->soundLevel = -1;
 }

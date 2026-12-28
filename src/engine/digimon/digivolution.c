@@ -91,7 +91,7 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
     history->forms[slot] = species;
     speciesData          = loadSpeciesData(species);
     next                 = (struct Digimon *) allocVramTransferData(sizeof(struct Digimon));
-    func_02030f78(next, digimon, sizeof(struct Digimon));
+    memcpy(next, digimon, sizeof(struct Digimon));
     next->species                = species;
     next->unk1A                  = speciesData->unk3;
     next->expCurve               = speciesData->expCurve;
@@ -185,7 +185,7 @@ BOOL func_020a23e4(struct Digimon *digimon, s32 species, s16 *ability) {
         next->maxLevel = digimon->maxLevel;
     }
     next->expToNext = getLevelUpExp(next, next->level);
-    func_02030f78(digimon, next, sizeof(struct Digimon));
+    memcpy(digimon, next, sizeof(struct Digimon));
     return added;
 }
 
@@ -244,7 +244,7 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
     }
     speciesData = loadSpeciesData(species);
     next        = (struct Digimon *) allocVramTransferData(sizeof(struct Digimon));
-    func_02030f78(next, digimon, sizeof(struct Digimon));
+    memcpy(next, digimon, sizeof(struct Digimon));
     next->species                = species;
     next->unk1A                  = speciesData->unk3;
     next->expCurve               = speciesData->expCurve;
@@ -348,7 +348,7 @@ BOOL func_020a1f30(struct Digimon *digimon, s32 species, s16 *ability) {
         next->maxLevel = 99;
     }
     next->expToNext = getLevelUpExp(next, next->level);
-    func_02030f78(digimon, next, sizeof(struct Digimon));
+    memcpy(digimon, next, sizeof(struct Digimon));
     return added;
 }
 

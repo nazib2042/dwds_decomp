@@ -300,7 +300,7 @@ void startFieldMenuTask(void) {
     FIELD_MENU_TASK  = task;
     work             = heapAlloc(sizeof(struct FieldMenuWork), 4);
     task->work       = work;
-    func_02030f18(task->work, 0, sizeof(struct FieldMenuWork));
+    memset(task->work, 0, sizeof(struct FieldMenuWork));
     work        = heapAlloc(FIELD_MENU_UNK20_SIZE, 4);
     task->unk20 = work;
     CLEAR(task->unk20, FIELD_MENU_UNK20_SIZE);

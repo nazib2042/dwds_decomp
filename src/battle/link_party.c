@@ -322,7 +322,7 @@ struct Digimon *findLinkPartyDigimon(s32 id) {
 
 /* Sets the link partner's Digimon with the index. */
 void setLinkPartyDigimon(s8 index, const struct Digimon *digimon) {
-    func_02030f78(&LINK_PARTY_DIGIMON[index], digimon, sizeof(struct Digimon));
+    memcpy(&LINK_PARTY_DIGIMON[index], digimon, sizeof(struct Digimon));
 }
 
 /* The item the link partner's Digimon with the id equips in its first slot. */

@@ -15,7 +15,7 @@
 void func_020c8b6c(void) {
     s32 i;
 
-    func_02030f18(ACTOR_ROUTES, -1, sizeof(ACTOR_ROUTES));
+    memset(ACTOR_ROUTES, -1, sizeof(ACTOR_ROUTES));
     CLEAR(MAIN_ACTORS, sizeof(MAIN_ACTORS));
     for (i = 0; i < ACTOR_COUNT; i++) {
         data_021e9d78[i] = &MAIN_ACTORS[i];
@@ -25,12 +25,12 @@ void func_020c8b6c(void) {
         data_021e9cb8[i] = &SUB_ACTORS[i];
     }
     CLEAR(data_021ebe58, sizeof(data_021ebe58));
-    func_02030f18(data_021ea308, 0, sizeof(data_021ea308));
-    func_02030f18(data_021ea0a0, 0xFF, sizeof(data_021ea0a0));
+    memset(data_021ea308, 0, sizeof(data_021ea308));
+    memset(data_021ea0a0, 0xFF, sizeof(data_021ea0a0));
     CLEAR(data_021eb4bc, sizeof(data_021eb4bc));
-    func_02030f18(data_021e9e38, 0, sizeof(data_021e9e38));
+    memset(data_021e9e38, 0, sizeof(data_021e9e38));
     CLEAR(data_021ed7f4, sizeof(data_021ed7f4));
-    func_02030f18(data_021ea570, 0, sizeof(data_021ea570));
+    memset(data_021ea570, 0, sizeof(data_021ea570));
     CLEAR(data_021eab20, sizeof(data_021eab20));
     data_021e9cb0 = -1;
     data_021e9cb4 = -1;

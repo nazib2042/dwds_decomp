@@ -65,11 +65,11 @@ void drawDigimonDetail(s16 index, struct Params02059d8c *params) {
     display->unkDC       = params->unk24;
     display->screenFlags = params->unk26;
     display->unkE0       = 0x58;
-    func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[4], 0, sizeof(struct WindowImage));
+    memset(&display->images[0], 0, sizeof(struct WindowImage));
+    memset(&display->images[1], 0, sizeof(struct WindowImage));
+    memset(&display->images[2], 0, sizeof(struct WindowImage));
+    memset(&display->images[3], 0, sizeof(struct WindowImage));
+    memset(&display->images[4], 0, sizeof(struct WindowImage));
     window = getWindow(display->window);
     if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
         display->sprites[0] = createSubSprite(0x3c0, (s16) ((window->x + display->x) * 8),
@@ -140,25 +140,25 @@ void func_02059c50(s16 index) {
     }
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
-        func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+        memset(&display->images[2], 0, sizeof(struct WindowImage));
     }
     if (display->images[3].width != 0 && display->images[3].height != 0) {
         freeWindowImage(&display->images[3]);
-        func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
+        memset(&display->images[3], 0, sizeof(struct WindowImage));
     }
     if (display->images[4].width != 0 && display->images[4].height != 0) {
         freeWindowImage(&display->images[4]);
-        func_02030f18(&display->images[4], 0, sizeof(struct WindowImage));
+        memset(&display->images[4], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(display, 0, sizeof(struct DigimonDetail));
+    memset(display, 0, sizeof(struct DigimonDetail));
 }
 
 /* Frees a details display's sprites. */

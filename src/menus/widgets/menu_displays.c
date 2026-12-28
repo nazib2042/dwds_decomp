@@ -35,7 +35,7 @@ void func_0205b76c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 fon
 
     if (window->width != 0 && window->height != 0) {
         freeWindowImage(window);
-        func_02030f18(window, 0, sizeof(struct TextWindow));
+        memset(window, 0, sizeof(struct TextWindow));
     }
     copy.bg        = bg;
     copy.unk2      = 0;
@@ -77,7 +77,7 @@ void func_0205b62c(s32 text, struct TextWindow *window, u8 bg, s16 unkA, u16 fon
 
     if (window->width != 0 && window->height != 0) {
         freeWindowImage(window);
-        func_02030f18(window, 0, sizeof(struct TextWindow));
+        memset(window, 0, sizeof(struct TextWindow));
     }
     copy.bg        = bg;
     copy.unk2      = 0;
@@ -185,11 +185,11 @@ void startMenuDisplaysTask(void) {
     if (MENU_DISPLAYS_TASK != NULL) {
         return;
     }
-    func_02030f18(WINDOW_SLIDES, -1, sizeof(WINDOW_SLIDES));
+    memset(WINDOW_SLIDES, -1, sizeof(WINDOW_SLIDES));
     for (i = 0; i < 8; i++) {
         WINDOW_SLIDES[i].flags = 0;
     }
-    func_02030f18(WINDOW_CLOSES, -1, sizeof(WINDOW_CLOSES));
+    memset(WINDOW_CLOSES, -1, sizeof(WINDOW_CLOSES));
     for (i = 0; i < 8; i++) {
         WINDOW_CLOSES[i].flags = 0;
     }

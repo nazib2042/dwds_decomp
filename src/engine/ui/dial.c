@@ -140,7 +140,7 @@ void updateDial(struct DialTask *dial) {
         y = getTouchY();
     }
     /* The fixed-point distance in 256ths is kept for the direction. */
-    length   = (s32) func_0202d120(256.0f,
+    length   = (s32) _fmul(256.0f,
                                    func_0202d600((x - dial->unk2A) * (x - dial->unk2A) + (y - dial->unk2C) * (y - dial->unk2C)));
     distance = length / 256;
     if (distance <= dial->unk30 || distance >= dial->unk2E) {

@@ -92,7 +92,7 @@ struct BtchrCellBank {
 };
 
 /* One of the cell animations in data_ov001_0220bfec, 0x54 bytes each; its
- * cell at 0x2C is the CellData func_020ba338 selects. */
+ * cell at 0x2C is the CellData NNS_G2dTickCellAnimation selects. */
 struct BtchrCellAnim {
     /* 0x00 */ u8 unk0[0x2C];
     /* 0x2C */ struct CellData *cell;

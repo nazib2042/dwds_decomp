@@ -183,11 +183,11 @@ void func_020cd508(struct StatsScreen *screen) {
     func_020cb3dc();
     if (((struct WindowImage *) screen->buffer)->width != 0 && ((struct WindowImage *) screen->buffer)->height != 0) {
         freeWindowImage(screen->buffer);
-        func_02030f18(screen->buffer, 0, sizeof(struct WindowImage));
+        memset(screen->buffer, 0, sizeof(struct WindowImage));
     }
     if (((struct WindowImage *) screen->buffer)[1].width != 0 && ((struct WindowImage *) screen->buffer)[1].height != 0) {
         freeWindowImage(&((struct WindowImage *) screen->buffer)[1]);
-        func_02030f18(&((struct WindowImage *) screen->buffer)[1], 0, sizeof(struct WindowImage));
+        memset(&((struct WindowImage *) screen->buffer)[1], 0, sizeof(struct WindowImage));
     }
     func_020cb61c();
     func_020cad4c(screen);
@@ -257,7 +257,7 @@ void openStatsScreen(struct Digimon *digimon) {
     STATS_SCREEN         = screen;
     screen->task.onEnd   = endStatsScreen;
     screen->buffer       = heapAlloc(0x50, 4);
-    func_02030f18(screen->buffer, 0, 0x50);
+    memset(screen->buffer, 0, 0x50);
     screen->state      = 0;
     screen->flags      = 0;
     screen->digimon    = digimon;

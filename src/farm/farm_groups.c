@@ -17,17 +17,17 @@
 #include "farm/goods_placing.h"
 
 /* Deletes a friend from the roster and moves the later ones down.
- * func_020f0d60 deletes one and clears it (strongly inferred to be
+ * DWC_DeleteBuddyFriendData deletes one and clears it (strongly inferred to be
  * DWC_DeleteBuddyFriendData). */
 void deleteFriend(struct WifiData *wifi, s32 index) {
     u8 *entry = wifi->friends[index];
 
-    func_020f0d60(entry);
+    DWC_DeleteBuddyFriendData(entry);
     for (; index < 15; index++) {
-        func_020e2454(wifi->friends[index + 1], entry, sizeof(wifi->friends[0]));
+        MI_CpuCopy8(wifi->friends[index + 1], entry, sizeof(wifi->friends[0]));
         entry += sizeof(wifi->friends[0]);
     }
-    func_020f0d60(wifi->friends[15]);
+    DWC_DeleteBuddyFriendData(wifi->friends[15]);
 }
 
 /* Closes the window whose index *window holds, if any. */

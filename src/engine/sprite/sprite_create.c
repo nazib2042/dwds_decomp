@@ -172,7 +172,7 @@ void freeMainSprite(u32 index) {
         chars->mainDirty[set] = FALSE;
         reslotMainSpriteChars(slot);
     }
-    func_02030f18(sprite, 0, sizeof(struct Sprite));
+    memset(sprite, 0, sizeof(struct Sprite));
 }
 
 /* The same for a sub screen sprite. */
@@ -204,7 +204,7 @@ void freeSubSprite(u32 index) {
         chars->subDirty[set] = FALSE;
         reslotSubSpriteChars(slot);
     }
-    func_02030f18(sprite, 0, sizeof(struct Sprite));
+    memset(sprite, 0, sizeof(struct Sprite));
 }
 
 /* Once the characters at slot of the main screen's sprite VRAM are freed

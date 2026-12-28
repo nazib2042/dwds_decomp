@@ -309,25 +309,25 @@ void func_0204514c(void) {
     data_021b3d74        = 0x7F;
     MAIN_OAM_AFFINE_NEXT = 0x1F;
     CLEAR(MAIN_OAM, sizeof(MAIN_OAM));
-    func_02030f18(MAIN_OAM_AFFINE, 0, sizeof(MAIN_OAM_AFFINE));
-    func_020e22dc(0xFF, MAIN_OAM_KEYS, sizeof(MAIN_OAM_KEYS));
+    memset(MAIN_OAM_AFFINE, 0, sizeof(MAIN_OAM_AFFINE));
+    MIi_CpuClear16(0xFF, MAIN_OAM_KEYS, sizeof(MAIN_OAM_KEYS));
     data_021b3d6c       = 0x7F;
     SUB_OAM_AFFINE_NEXT = 0x1F;
     CLEAR(SUB_OAM, sizeof(SUB_OAM));
-    func_02030f18(SUB_OAM_AFFINE, 0, sizeof(SUB_OAM_AFFINE));
-    func_020e22dc(0xFF, SUB_OAM_KEYS, sizeof(SUB_OAM_KEYS));
+    memset(SUB_OAM_AFFINE, 0, sizeof(SUB_OAM_AFFINE));
+    MIi_CpuClear16(0xFF, SUB_OAM_KEYS, sizeof(SUB_OAM_KEYS));
 }
 
 /* Sets up both screens' OAM shadows, keys and affine parameters. */
 void func_02045084(void) {
-    func_020e2310(0xC0, MAIN_OAM, sizeof(MAIN_OAM));
-    func_020e22dc(0xFF, MAIN_OAM_KEYS, sizeof(MAIN_OAM_KEYS));
-    func_02030f18(MAIN_OAM_AFFINE, 0, sizeof(MAIN_OAM_AFFINE));
+    MIi_CpuClear32(0xC0, MAIN_OAM, sizeof(MAIN_OAM));
+    MIi_CpuClear16(0xFF, MAIN_OAM_KEYS, sizeof(MAIN_OAM_KEYS));
+    memset(MAIN_OAM_AFFINE, 0, sizeof(MAIN_OAM_AFFINE));
     data_021b3d74        = 0x7F;
     MAIN_OAM_AFFINE_NEXT = 0x1F;
-    func_020e2310(0xC0, SUB_OAM, sizeof(SUB_OAM));
-    func_020e22dc(0xFF, SUB_OAM_KEYS, sizeof(SUB_OAM_KEYS));
-    func_02030f18(SUB_OAM_AFFINE, 0, sizeof(SUB_OAM_AFFINE));
+    MIi_CpuClear32(0xC0, SUB_OAM, sizeof(SUB_OAM));
+    MIi_CpuClear16(0xFF, SUB_OAM_KEYS, sizeof(SUB_OAM_KEYS));
+    memset(SUB_OAM_AFFINE, 0, sizeof(SUB_OAM_AFFINE));
     data_021b3d6c       = 0x7F;
     SUB_OAM_AFFINE_NEXT = 0x1F;
 }

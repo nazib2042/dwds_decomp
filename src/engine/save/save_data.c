@@ -109,18 +109,18 @@ void clearSaveMenuScreens(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -189,7 +189,7 @@ void func_02062908(struct SaveMenu *menu, s32 index) {
     func_0204c77c(message);
     if (menu->work->message.width != 0 && menu->work->message.height != 0) {
         freeWindowImage(&menu->work->message);
-        func_02030f18(&menu->work->message, 0, sizeof(struct TextWindow));
+        memset(&menu->work->message, 0, sizeof(struct TextWindow));
     }
     text         = &menu->work->message;
     text->unk4   = 2;
@@ -268,7 +268,7 @@ void runSaveTask(void) {
                 } else if (result == -1) {
                     SAVE_TASK_RESULT = -1;
                 }
-                func_020e2310(0, &PLAY_TIME, 8);
+                MIi_CpuClear32(0, &PLAY_TIME, 8);
                 PLAY_TIME.area = 0xFFFF;
                 task->state    = 0x384;
                 break;

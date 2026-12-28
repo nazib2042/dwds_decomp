@@ -288,15 +288,15 @@ void func_ov000_021ffa10(s32 index) {
 }
 
 /* Clears the main screen: its BG and OBJ VRAM and its OAM, then calls the
- * library's func_020da508-func_020da564 and turns its blending off. */
+ * library's GX_ResetBankForOBJExtPltt-GX_ResetBankForBG and turns its blending off. */
 void clearMainScreenAndBlending(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     REG_BLDCNT = 0;
 }
 
@@ -305,9 +305,9 @@ void clearSubScreenAndBlending(void) {
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     REG_DB_BLDCNT = 0;
 }

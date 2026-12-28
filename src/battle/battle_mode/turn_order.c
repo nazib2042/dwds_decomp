@@ -837,7 +837,7 @@ void func_ov002_02249a2c(void) {
                 loadBattleBgGraphics(0x31, &bg->gfx);
             }
             transfer.src  = ((struct CharacterData *) bg->gfx.chars)->data;
-            transfer.dest = (void *) func_020db3a8();
+            transfer.dest = (void *) G2S_GetBG3CharPtr();
             transfer.size = ((struct CharacterData *) bg->gfx.chars)->size;
             queueVramTransfer(&transfer);
             bg->unk218 = 0;

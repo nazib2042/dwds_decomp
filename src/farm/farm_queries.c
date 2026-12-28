@@ -239,7 +239,7 @@ u16 *getFarmName(s32 place) {
  * it through TEMP_FARM. */
 s32 makeTempFarm(s8 kind, struct Farm *farm) {
     TEMP_FARM = (s32) farm;
-    func_02030f18(farm, 0, sizeof(struct Farm));
+    memset(farm, 0, sizeof(struct Farm));
     farm->id   = -2;
     farm->unk4 = 0;
     setFarmName(-2, getFarmText(0x1F));

@@ -92,11 +92,11 @@ void drawMainSprites(void) {
         sprite->unk2C++;
         x    = sprite->x;
         y    = sprite->y;
-        anim = func_020b9908(sprite->unk4C, sprite->anim);
+        anim = NNS_G2dGetAnimSequenceByIdx(sprite->unk4C, sprite->anim);
         if (anim == NULL) {
-            anim = func_020b9908(sprite->unk4C, 0);
+            anim = NNS_G2dGetAnimSequenceByIdx(sprite->unk4C, 0);
         }
-        func_020ba360(sprite->cellAnim, anim);
+        NNS_G2dSetCellAnimationSequence(sprite->cellAnim, anim);
         if (sprite->unk4C->count <= sprite->anim) {
             sprite->anim = sprite->unk4C->count - 1;
         }
@@ -115,7 +115,7 @@ void drawMainSprites(void) {
             }
             sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
         }
-        func_020ba338(sprite->cellAnim, sprite->unk2E);
+        NNS_G2dTickCellAnimation(sprite->cellAnim, sprite->unk2E);
         cell = sprite->cellAnim->cell;
         for (j = cell->numOAMAttrs - 1; j >= 0; j--) {
             struct CellOamAttr *oam = &cell->oamAttrs[(u16) j];
@@ -267,11 +267,11 @@ void drawSubSprites(void) {
         sprite->unk2C++;
         x    = sprite->x;
         y    = sprite->y;
-        anim = func_020b9908(sprite->unk4C, sprite->anim);
+        anim = NNS_G2dGetAnimSequenceByIdx(sprite->unk4C, sprite->anim);
         if (anim == NULL) {
-            anim = func_020b9908(sprite->unk4C, 0);
+            anim = NNS_G2dGetAnimSequenceByIdx(sprite->unk4C, 0);
         }
-        func_020ba360(sprite->cellAnim, anim);
+        NNS_G2dSetCellAnimationSequence(sprite->cellAnim, anim);
         if (sprite->unk4C->count <= sprite->anim) {
             sprite->anim = sprite->unk4C->count - 1;
         }
@@ -290,7 +290,7 @@ void drawSubSprites(void) {
             }
             sprite->unk2E = func_0203f768(sprite->unk4C, sprite->anim, sprite->unk2C, &frame);
         }
-        func_020ba338(sprite->cellAnim, sprite->unk2E);
+        NNS_G2dTickCellAnimation(sprite->cellAnim, sprite->unk2E);
         cell = sprite->cellAnim->cell;
         for (j = cell->numOAMAttrs - 1; j >= 0; j--) {
             struct CellOamAttr *oam = &cell->oamAttrs[(u16) j];
@@ -500,10 +500,10 @@ s32 isMainSpriteAnimDone(u32 index) {
 s32 readMovieFile(void *dest, const char *path) {
     s32 length;
 
-    func_020d93bc(&MOVIE_FILE);
-    if (func_020d906c(&MOVIE_FILE, path) != 0) {
+    FS_InitFile(&MOVIE_FILE);
+    if (FS_OpenFile(&MOVIE_FILE, path) != 0) {
         length = FS_GetLength(&MOVIE_FILE);
-        if (length != func_020d8ef8(&MOVIE_FILE, dest, length)) {
+        if (length != FS_ReadFileAsync(&MOVIE_FILE, dest, length)) {
             return FALSE;
         }
     }

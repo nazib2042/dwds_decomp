@@ -102,7 +102,7 @@ s32 runSaveWriter(void) {
                 if (result != 1) {
                     return result;
                 }
-                func_02030f78(writer->buffer, &data_021db5f8, SAVE_SIZE);
+                memcpy(writer->buffer, &data_021db5f8, SAVE_SIZE);
                 if (isBackupDone() == 0 || func_0207bf8c(&data_021db5f8, SAVE_SIZE) == 0) {
                     writer->state = 9999;
                     return 1;
@@ -360,7 +360,7 @@ void openDigiconvert(void) {
     DIGICONVERT             = digiconvert;
     digiconvert->task.onEnd = onDigiconvertEnd;
     digiconvert->work       = heapAlloc(sizeof(struct DigiconvertWork), 4);
-    func_02030f18(digiconvert->work, 0, sizeof(struct DigiconvertWork));
+    memset(digiconvert->work, 0, sizeof(struct DigiconvertWork));
     loadDigiconvertSpecies(digiconvert);
     digiconvert->work->list = digiconvert->work->lists[3];
     func_0205dc1c(digiconvert->work->lists[0]);

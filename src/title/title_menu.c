@@ -537,7 +537,7 @@ void closeTitleMenu(void) {
 
 /* Blends planes of the sub screen over the others, percent of the way. */
 void func_020aa7bc(s32 planes, s32 percent) {
-    func_020db8cc(REG_DB_BLDCNT, planes, (u16) (~planes & 0x3F), percent * 31 / 100, (100 - percent) * 31 / 100);
+    G2x_SetBlendAlpha_(REG_DB_BLDCNT, planes, (u16) (~planes & 0x3F), percent * 31 / 100, (100 - percent) * 31 / 100);
 }
 
 /* Starts the window system: creates the task that runs func_020aa378,
@@ -568,7 +568,7 @@ void func_020aa6a0(s8 value, s8 value2) {
     data_021e33e0 = 0;
     data_021e33cc = 0;
     data_021e33c8 = 0;
-    func_020e23c0(UI_FLAGS, 0, 0x14);
+    MI_CpuFill8(UI_FLAGS, 0, 0x14);
 }
 
 /* Steps the eight windows a frame: moves the ones sliding, draws their

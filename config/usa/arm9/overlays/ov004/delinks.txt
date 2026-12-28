@@ -3,3 +3,249 @@
     .ctor       start:0x02254f8c end:0x02254f8c kind:rodata align:4
     .data       start:0x02254fa0 end:0x022563e0 kind:data align:32
     .bss        start:0x022563e0 end:0x02258ae0 kind:bss align:32
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__aoss.c:
+    .text       start:0x0222b240 end:0x0222d82c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__aosslink.c:
+    .text       start:0x0222d82c end:0x0222deb8
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__apc.c:
+    .text       start:0x0222deb8 end:0x0222e6dc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__atermset.c:
+    .text       start:0x0222e6dc end:0x022324c4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__anime.c:
+    .text       start:0x022324c4 end:0x022326fc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__button.c:
+    .text       start:0x022326fc end:0x02232e04
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__comment.c:
+    .text       start:0x02232e04 end:0x02232f48
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__common.c:
+    .text       start:0x02232f48 end:0x0223320c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__focus.c:
+    .text       start:0x0223320c end:0x02233450
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__headline.c:
+    .text       start:0x02233450 end:0x022335e4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__icon.c:
+    .text       start:0x022335e4 end:0x022337ec
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__keyboard.c:
+    .text       start:0x022337ec end:0x02235764
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__keyboard10.c:
+    .text       start:0x02235764 end:0x02236f3c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__libaoss.c:
+    .text       start:0x02236f3c end:0x0223714c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__main.c:
+    .text       start:0x0223714c end:0x02237788
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__message.c:
+    .text       start:0x02237788 end:0x022378dc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__move.c:
+    .text       start:0x022378dc end:0x02237d90
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__rakuraku.c:
+    .text       start:0x02237d90 end:0x02237f68
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneend.c:
+    .text       start:0x02237f68 end:0x02238040
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneinit.c:
+    .text       start:0x02238040 end:0x02238318
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenemenu.c:
+    .text       start:0x02238318 end:0x022389d4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneopterase.c:
+    .text       start:0x022389d4 end:0x02238ed8
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneopterase1.c:
+    .text       start:0x02238ed8 end:0x022391d4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptinfo.c:
+    .text       start:0x022391d4 end:0x02239748
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmenu.c:
+    .text       start:0x02239748 end:0x02239fb4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovcomm.c:
+    .text       start:0x02239fb4 end:0x0223a2c8
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovcompl.c:
+    .text       start:0x0223a2c8 end:0x0223a59c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovconfi_27.c:
+    .text       start:0x0223a59c end:0x0223a894
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovconfi_28.c:
+    .text       start:0x0223a894 end:0x0223acc8
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovdisco.c:
+    .text       start:0x0223acc8 end:0x0223af48
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovfailu.c:
+    .text       start:0x0223af48 end:0x0223b3a8
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovuser.c:
+    .text       start:0x0223b3a8 end:0x0223b870
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneoptmovwait.c:
+    .text       start:0x0223b870 end:0x0223bd78
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetaossbutt.c:
+    .text       start:0x0223bd78 end:0x0223c458
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetaosscomp.c:
+    .text       start:0x0223c458 end:0x0223c6dc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetaplist.c:
+    .text       start:0x0223c6dc end:0x0223dfd4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetedit32.c:
+    .text       start:0x0223dfd4 end:0x0223ec6c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneseteditaddr.c:
+    .text       start:0x0223ec6c end:0x0223fb00
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sceneseterror.c:
+    .text       start:0x0223fb00 end:0x02240290
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetlist.c:
+    .text       start:0x02240290 end:0x02242c04
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetlistsave.c:
+    .text       start:0x02242c04 end:0x02242eb0
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetrakubutt_41.c:
+    .text       start:0x02242eb0 end:0x022433f4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetrakubutt_42.c:
+    .text       start:0x022433f4 end:0x02243978
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetrakucomp.c:
+    .text       start:0x02243978 end:0x02243c14
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetrakuread.c:
+    .text       start:0x02243c14 end:0x022441dc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetsearch.c:
+    .text       start:0x022441dc end:0x022447ec
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetselectap.c:
+    .text       start:0x022447ec end:0x02245700
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetselectwa.c:
+    .text       start:0x02245700 end:0x02245ffc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesettest.c:
+    .text       start:0x02245ffc end:0x022464a4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesettestcomp.c:
+    .text       start:0x022464a4 end:0x022467c0
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesettestconf.c:
+    .text       start:0x022467c0 end:0x02246a90
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetusbcompl.c:
+    .text       start:0x02246a90 end:0x02246d30
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetusbready_52.c:
+    .text       start:0x02246d30 end:0x022471ac
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scenesetusbready_53.c:
+    .text       start:0x022471ac end:0x0224791c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__screen.c:
+    .text       start:0x0224791c end:0x02247b68
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__scrollbar.c:
+    .text       start:0x02247b68 end:0x022482ec
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__search.c:
+    .text       start:0x022482ec end:0x0224888c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__setting.c:
+    .text       start:0x0224888c end:0x022494c8
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sound.c:
+    .text       start:0x022494c8 end:0x0224962c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__step.c:
+    .text       start:0x0224962c end:0x0224a238
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__usbap.c:
+    .text       start:0x0224a238 end:0x0224aa44
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__window.c:
+    .text       start:0x0224aa44 end:0x0224b670
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__dwc_mov_mbp.c:
+    .text       start:0x0224b670 end:0x0224c43c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__dwc_mov_wh.c:
+    .text       start:0x0224c43c end:0x0224da04
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__dwc_moveid.c:
+    .text       start:0x0224da04 end:0x0224eb44
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__archive.c:
+    .text       start:0x0224eb44 end:0x0224f01c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__cell.c:
+    .text       start:0x0224f01c end:0x0224f694
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__cellinfo.c:
+    .text       start:0x0224f694 end:0x0224f818
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__deque.c:
+    .text       start:0x0224f818 end:0x0224f978
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__effect.c:
+    .text       start:0x0224f978 end:0x0224fce4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__font.c:
+    .text       start:0x0224fce4 end:0x02250484
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__foundation.c:
+    .text       start:0x02250484 end:0x022504dc
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__graphics.c:
+    .text       start:0x022504dc end:0x02250868
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__heap.c:
+    .text       start:0x02250868 end:0x02250a00
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__input.c:
+    .text       start:0x02250a00 end:0x0225110c
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__interrupt.c:
+    .text       start:0x0225110c end:0x02251210
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__list.c:
+    .text       start:0x02251210 end:0x02251310
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__obj.c:
+    .text       start:0x02251310 end:0x022514e4
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__objvram.c:
+    .text       start:0x022514e4 end:0x02251774
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__str.c:
+    .text       start:0x02251774 end:0x022517a0
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__sub.c:
+    .text       start:0x022517a0 end:0x02251a88
+
+library/NitroDWC/util/prebuilt/libdwcutil/NitroDWC__util__prebuilt__libdwcutil__task.c:
+    .text       start:0x02251a88 end:0x02251e2c

@@ -30,10 +30,10 @@ void openNumberDisplay(s16 index, struct NumberDisplayParams *params) {
     display->unk12     = params->unk12;
     display->unk14     = params->unk14;
     display->unk16     = 50;
-    func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
+    memset(&display->images[0], 0, sizeof(struct WindowImage));
+    memset(&display->images[1], 0, sizeof(struct WindowImage));
+    memset(&display->images[2], 0, sizeof(struct WindowImage));
+    memset(&display->images[3], 0, sizeof(struct WindowImage));
 }
 
 /* Frees a number display's images and empties it. */
@@ -45,21 +45,21 @@ void closeNumberDisplay(s16 index) {
     }
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
-        func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+        memset(&display->images[2], 0, sizeof(struct WindowImage));
     }
     if (display->images[3].width != 0 && display->images[3].height != 0) {
         freeWindowImage(&display->images[3]);
-        func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
+        memset(&display->images[3], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(display, 0, sizeof(struct NumberDisplay));
+    memset(display, 0, sizeof(struct NumberDisplay));
 }
 
 /* Sets a number display's numbers and has it drawn again. */
@@ -96,7 +96,7 @@ void drawNumberDisplays(void) {
 
         if (display->images[0].width != 0 && display->images[0].height != 0) {
             freeWindowImage(&display->images[0]);
-            func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+            memset(&display->images[0], 0, sizeof(struct WindowImage));
         }
         value = display->values[0];
         if (value != 0) {
@@ -136,7 +136,7 @@ void drawNumberDisplays(void) {
 
         if (display->images[1].width != 0 && display->images[1].height != 0) {
             freeWindowImage(&display->images[1]);
-            func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+            memset(&display->images[1], 0, sizeof(struct WindowImage));
         }
         value = display->values[1];
         if (value != 0) {
@@ -176,7 +176,7 @@ void drawNumberDisplays(void) {
 
         if (display->images[2].width != 0 && display->images[2].height != 0) {
             freeWindowImage(&display->images[2]);
-            func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+            memset(&display->images[2], 0, sizeof(struct WindowImage));
         }
         value = display->values[2];
         if (value != 0) {
@@ -216,7 +216,7 @@ void drawNumberDisplays(void) {
 
         if (display->images[3].width != 0 && display->images[3].height != 0) {
             freeWindowImage(&display->images[3]);
-            func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
+            memset(&display->images[3], 0, sizeof(struct WindowImage));
         }
         value = display->values[3];
         if (value != 0) {

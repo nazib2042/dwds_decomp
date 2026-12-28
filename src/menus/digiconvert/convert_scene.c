@@ -45,7 +45,7 @@ void startConvertTask(s32 species) {
     CONVERT_TASK      = task;
     CONVERTED_DIGIMON = 0;
     task->work        = heapAlloc(sizeof(struct ConvertWork), 4);
-    func_02030f18(task->work, 0, sizeof(struct ConvertWork));
+    memset(task->work, 0, sizeof(struct ConvertWork));
     task->state      = 0;
     task->unk22      = 0;
     task->unk24      = 0;
@@ -162,7 +162,7 @@ void func_02046f90(struct ConvertTask *task) {
 
     chars     = task->work->bg.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db3a8();
+    copy.dest = (void *) G2S_GetBG3CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = task->work->bg.palette;
@@ -246,7 +246,7 @@ void func_02046dc4(struct ConvertTask *task) {
     detail.unk24                 = 2;
     detail.unk26                 = 9;
     drawDigimonDetail(0, &detail);
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = &task->work->digimon;
     status.window  = task->windows[1];
     status.x       = 1;
@@ -274,7 +274,7 @@ void createConvertedDigimon(struct ConvertTask *task) {
     func_020a1c70(&task->work->digimon, task->species);
     digimon           = getDigimonAt(addDigimon(task->species));
     CONVERTED_DIGIMON = digimon->id;
-    func_020e2454(&task->work->digimon, digimon, sizeof(struct Digimon));
+    MI_CpuCopy8(&task->work->digimon, digimon, sizeof(struct Digimon));
     digimon->id = CONVERTED_DIGIMON;
     func_020a0fd8(task->species);
     setDigimonDetailDigimon(0, &task->work->digimon);

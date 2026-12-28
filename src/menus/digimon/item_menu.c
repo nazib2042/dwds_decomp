@@ -79,7 +79,7 @@ struct ItemPopupWork {
 void func_ov006_02281b38(struct ItemMenu *menu) {
     if (menu->graphics->text.width != 0 && menu->graphics->text.height != 0) {
         freeWindowImage(&menu->graphics->text);
-        func_02030f18(&menu->graphics->text, 0, sizeof(menu->graphics->text));
+        memset(&menu->graphics->text, 0, sizeof(menu->graphics->text));
     }
     unloadItemMenuFonts();
     freeMainSprites();
@@ -139,7 +139,7 @@ void openItemMenu(void) {
     menu->unk38 = heapAlloc(sizeof(struct ScrollList), 4);
     CLEAR(menu->unk38, sizeof(struct ScrollList));
     menu->graphics = heapAlloc(sizeof(struct ItemMenuGraphics), 4);
-    func_02030f18(menu->graphics, 0, sizeof(struct ItemMenuGraphics));
+    memset(menu->graphics, 0, sizeof(struct ItemMenuGraphics));
 
     menu->state         = 0;
     menu->unk20         = 0;
@@ -675,7 +675,7 @@ void func_ov006_0227fe1c(struct ItemMenu *menu) {
 
     chars     = menu->graphics->bg[0].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db54c();
+    copy.dest = (void *) G2S_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = menu->graphics->bg[0].palette;
@@ -699,7 +699,7 @@ void func_ov006_0227fe1c(struct ItemMenu *menu) {
 
     chars     = menu->graphics->bg[1].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db3f8();
+    copy.dest = (void *) G2_GetBG3CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = menu->graphics->bg[1].palette;
@@ -723,7 +723,7 @@ void func_ov006_0227fe1c(struct ItemMenu *menu) {
 
     chars     = menu->graphics->bg[2].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.dest = (void *) (G2_GetBG2CharPtr() + 0x7000);
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = menu->graphics->bg[2].palette;
@@ -762,18 +762,18 @@ void func_ov006_0227fd6c(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -1900,7 +1900,7 @@ void func_ov006_0227d780(void) {
 
     chars     = menu->graphics->bg[3].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db56c() + 0x3000);
+    copy.dest = (void *) (G2_GetBG0CharPtr() + 0x3000);
     copy.size = chars->size;
     if (copy.size >= 0x1000) {
         copy.size = 0x1000;

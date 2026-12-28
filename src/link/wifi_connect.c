@@ -134,11 +134,11 @@ void runWifiConnect(void) {
             loadOverlay(6);
             func_020b59a8(7, 0);
             func_020b59a8(2, 0);
-            func_020e2b38(1);
-            func_020d9fb0(1);
+            OS_EnableIrqMask(1);
+            GX_VBlankIntr(1);
             (void) *(vu16 *) REG_IME_ADDR; /* reads the old REG_IME before setting it */
             *(vu16 *) REG_IME_ADDR = 1;
-            func_020e5df0();
+            OS_EnableInterrupts();
             func_020878ec();
             softReset();
             connect->state++;
@@ -182,11 +182,11 @@ void freeWifiLinkIcon(void) {
     }
 }
 
-/* Shows the link level (0 to 3) of func_020f9b1c on the signal icons. */
+/* Shows the link level (0 to 3) of DWC_GetLinkLevel on the signal icons. */
 void updateWifiLinkIcons(void) {
     s32 level;
 
-    switch (func_020f9b1c()) {
+    switch (DWC_GetLinkLevel()) {
         default:
         case 0:
             level = 0;
@@ -218,7 +218,7 @@ s32 findRosterFriend(struct WifiData *wifi, s32 friendData) {
         return -1;
     }
     for (entry = (s32) wifi->friends, index = 0; index < WIFI_FRIEND_COUNT; index++, entry += sizeof(wifi->friends[0])) {
-        if (func_020ff144(entry) != 0 && func_020fec48(friendData, entry) != 0) {
+        if (DWC_IsValidFriendData(entry) != 0 && DWC_IsEqualFriendData(friendData, entry) != 0) {
             return index;
         }
     }
@@ -231,7 +231,7 @@ void copyRosterFriendRow(struct WifiData *wifi, s32 friendData, void *dest) {
 
     index = findRosterFriend(wifi, friendData);
     if (index != -1) {
-        func_020e2454(dest, data_021db718[index], sizeof(data_021db718[0]));
+        MI_CpuCopy8(dest, data_021db718[index], sizeof(data_021db718[0]));
     }
 }
 
@@ -255,7 +255,7 @@ void startFriendRosterMenu(void) {
     WIFI_MENU         = menu;
     work              = heapAlloc(sizeof(struct WifiMenuWork), 4);
     menu->work        = work;
-    func_02030f18(menu->work, 0, sizeof(struct WifiMenuWork));
+    memset(menu->work, 0, sizeof(struct WifiMenuWork));
     menu->state = 0;
     menu->unk26 = 0;
     menu->unk28 = 0;
@@ -286,7 +286,7 @@ void freeFriendRosterMenu(void) {
     func_0208577c((u8) menu->message.unk4, menu->message.unkA);
     if (menu->message.width != 0 && menu->message.height != 0) {
         freeWindowImage(&menu->message);
-        func_02030f18(&menu->message, 0, sizeof(struct TextWindow));
+        memset(&menu->message, 0, sizeof(struct TextWindow));
     }
     if (menu->buttons != -1) {
         closeButtonGroup(menu->buttons);

@@ -4,6 +4,739 @@
     .data       start:0x021285e0 end:0x0213a540 kind:data align:32
     .bss        start:0x0213a540 end:0x021f9be0 kind:bss align:32
 
+library/NitroSDK/init/src/NitroSDK__init__src__crt0.c:
+    .text       start:0x02000920 end:0x02000b4c
+
+library/NitroWiFi/cps/src/NitroWiFi__cps__src__network.c:
+    .text       start:0x02000d2c end:0x02006450
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_startup.c:
+    .text       start:0x02006450 end:0x02006714
+
+library/NitroSDK/soc/src/NitroSDK__soc__src__socl_command.c:
+    .text       start:0x02006714 end:0x020067cc
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_command.c:
+    .text       start:0x020067cc end:0x02006ab4
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_create.c:
+    .text       start:0x02006ab4 end:0x02006e54
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_listen_accept.c:
+    .text       start:0x02006e54 end:0x02007164
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_bind.c:
+    .text       start:0x02007164 end:0x020073f0
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_read.c:
+    .text       start:0x020073f0 end:0x02007d04
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_write_1.c:
+    .text       start:0x02007d04 end:0x02007e64
+
+library/NitroSDK/soc/src/NitroSDK__soc__src__socl_write.c:
+    .text       start:0x02007e64 end:0x02007fa4
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_write_2.c:
+    .text       start:0x02007fa4 end:0x0200843c
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_shutdown.c:
+    .text       start:0x0200843c end:0x02008560
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_close.c:
+    .text       start:0x02008560 end:0x02008934
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_cleanup.c:
+    .text       start:0x02008934 end:0x02008b18
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_resolve.c:
+    .text       start:0x02008b18 end:0x02008ce0
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_poll.c:
+    .text       start:0x02008ce0 end:0x02008e0c
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_misc.c:
+    .text       start:0x02008e0c end:0x02008e18
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__socl_list.c:
+    .text       start:0x02008e18 end:0x02008f4c
+
+library/NitroWiFi/soc/src/NitroWiFi__soc__src__soc.c:
+    .text       start:0x02008f4c end:0x020098a0
+
+library/NitroWiFi/ssl/prebuilt/libssl/NitroWiFi__ssl__prebuilt__libssl__ssl.c:
+    .text       start:0x020098a0 end:0x0200d0f8
+
+library/NitroWiFi/ssl/prebuilt/libssl/NitroWiFi__ssl__prebuilt__libssl__md5.c:
+    .text       start:0x0200d0f8 end:0x0200d688
+
+library/NitroWiFi/ssl/prebuilt/libssl/NitroWiFi__ssl__prebuilt__libssl__biginteger.c:
+    .text       start:0x0200d688 end:0x0200f078
+
+library/NitroWiFi/stubs/md5/src/NitroWiFi__stubs__md5__src__dummy_md5.c:
+    .text       start:0x0200f078 end:0x0200f09c
+
+library/NitroWiFi/wcm/src/NitroWiFi__wcm__src__system.c:
+    .text       start:0x0200f09c end:0x02011604
+
+library/NitroWiFi/wcm/src/NitroWiFi__wcm__src__aplist.c:
+    .text       start:0x02011604 end:0x02011b88
+
+library/NitroWiFi/wcm/src/NitroWiFi__wcm__src__cpsif.c:
+    .text       start:0x02011b88 end:0x02012024
+
+library/NitroWiFi/wcm/src/NitroWiFi__wcm__src__util.c:
+    .text       start:0x02012024 end:0x020121f8
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gp.c:
+    .text       start:0x020121f8 end:0x0201304c
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpi.c:
+    .text       start:0x0201304c end:0x0201386c
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiBuddy.c:
+    .text       start:0x0201386c end:0x02014860
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiBuffer.c:
+    .text       start:0x02014860 end:0x02015340
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiCallback.c:
+    .text       start:0x02015340 end:0x020157d8
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiConnect.c:
+    .text       start:0x020157d8 end:0x02016f60
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiInfo.c:
+    .text       start:0x02016f60 end:0x02018f88
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiOperation.c:
+    .text       start:0x02018f88 end:0x02019604
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiPeer.c:
+    .text       start:0x02019604 end:0x0201a950
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiProfile.c:
+    .text       start:0x0201a950 end:0x0201af2c
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiSearch.c:
+    .text       start:0x0201af2c end:0x0201d3ac
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiTransfer.c:
+    .text       start:0x0201d3ac end:0x0201d4ec
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiUnique.c:
+    .text       start:0x0201d4ec end:0x0201d604
+
+library/NitroDWC/gs/gp/NitroDWC__gs__gp__gpiUtility.c:
+    .text       start:0x0201d604 end:0x0201dba0
+
+library/NitroDWC/gs/gstats/NitroDWC__gs__gstats__gstats.c:
+    .text       start:0x0201dba0 end:0x0201e6c4
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Auth.c:
+    .text       start:0x0201e6c4 end:0x0201ea34
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Buffer.c:
+    .text       start:0x0201ea34 end:0x0201ec8c
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Connection.c:
+    .text       start:0x0201f6d4 end:0x0201fcb4
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Main.c:
+    .text       start:0x0201fd2c end:0x0202005c
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Message.c:
+    .text       start:0x0202005c end:0x02021f58
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Socket.c:
+    .text       start:0x02021f58 end:0x0202289c
+
+library/NitroDWC/gs/gt2/NitroDWC__gs__gt2__gt2Utility.c:
+    .text       start:0x0202289c end:0x02022b58
+
+library/NitroDWC/gs/natneg/NitroDWC__gs__natneg__natneg.c:
+    .text       start:0x02022b58 end:0x02023c18
+
+library/NitroDWC/gs/qr2/NitroDWC__gs__qr2__qr2.c:
+    .text       start:0x02023c18 end:0x02025574
+
+library/NitroDWC/gs/qr2/NitroDWC__gs__qr2__qr2regkeys.c:
+    .text       start:0x02025574 end:0x02025594
+
+library/NitroDWC/gs/serverbrowsing/NitroDWC__gs__serverbrowsing__sb_crypt.c:
+    .text       start:0x02025594 end:0x02025894
+
+library/NitroDWC/gs/serverbrowsing/NitroDWC__gs__serverbrowsing__sb_queryengine.c:
+    .text       start:0x02025894 end:0x0202622c
+
+library/NitroDWC/gs/serverbrowsing/NitroDWC__gs__serverbrowsing__sb_server.c:
+    .text       start:0x0202622c end:0x02026ac0
+
+library/NitroDWC/gs/serverbrowsing/NitroDWC__gs__serverbrowsing__sb_serverbrowsing.c:
+    .text       start:0x02026ac0 end:0x02027148
+
+library/NitroDWC/gs/serverbrowsing/NitroDWC__gs__serverbrowsing__sb_serverlist.c:
+    .text       start:0x02027148 end:0x02029acc
+
+library/MSL/src/MSL__src__softfloat_runtime.c:
+    .text       start:0x02029b54 end:0x0202eb10
+
+library/MSL/src/MSL__src__float_status_flags.c:
+    .text       start:0x0202eb10 end:0x0202ebb8
+
+library/MSL/src/MSL__src__swi_runtime_support.c:
+    .text       start:0x0202ebb8 end:0x0202ed30
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__SND_interface.c:
+    .text       start:0x0202ee58 end:0x0202f218
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__snd_main.c:
+    .text       start:0x0202f218 end:0x0202f28c
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__sound_command_queue_1.c:
+    .text       start:0x0202f28c end:0x0202fb10
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__sound_shared_work_access_1.c:
+    .text       start:0x0202fb10 end:0x0202fb30
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__sound_command_queue_2.c:
+    .text       start:0x0202fb30 end:0x0202fb60
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__sound_shared_work_access_2.c:
+    .text       start:0x0202fb60 end:0x0202fc4c
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__sound_wave_channel_volume.c:
+    .text       start:0x0202fc4c end:0x0202fcc0
+
+library/NitroSDK/snd/src/NitroSDK__snd__src__SND_bank.c:
+    .text       start:0x0202fcc0 end:0x02030108
+
+library/MSL/src/MSL__src__program_exit.c:
+    .text       start:0x02030108 end:0x020302b4
+
+library/MSL/src/MSL__src__float_trap_dispatch.c:
+    .text       start:0x020302b4 end:0x02030628
+
+library/MSL/src/MSL__src__print_memory_multibyte_write.c:
+    .text       start:0x02030628 end:0x020312a8
+
+library/MSL/src/MSL__src__number_text_format.c:
+    .text       start:0x020312a8 end:0x02033304
+
+library/MSL/src/MSL__src__scan_text_random.c:
+    .text       start:0x02033304 end:0x02034598
+
+library/MSL/src/MSL__src__narrow_string_functions.c:
+    .text       start:0x02034598 end:0x02034910
+
+library/MSL/src/MSL__src__text_to_number.c:
+    .text       start:0x02034910 end:0x020366d8
+
+library/MSL/src/MSL__src__wide_char_search.c:
+    .text       start:0x020366d8 end:0x02036774
+
+library/MSL/src/MSL__src__wide_char_copy.c:
+    .text       start:0x02036774 end:0x02036784
+
+library/MSL/src/MSL__src__wide_print.c:
+    .text       start:0x02036784 end:0x02036860
+
+library/MSL/src/MSL__src__wide_number_format.c:
+    .text       start:0x02036860 end:0x020381f4
+
+library/MSL/src/MSL__src__wide_string_functions.c:
+    .text       start:0x020381f4 end:0x02038264
+
+library/MSL/src/MSL__src__double_digits_math_functions.c:
+    .text       start:0x02038264 end:0x0203a24c
+
+library/MSL/src/MSL__src__decimal_digit_arith_string_compare.c:
+    .text       start:0x0203a24c end:0x0203b960
+
+library/NitroSDK/os/src/NitroSDK__os__src__NNS_FND_list.c:
+    .text       start:0x020b8e24 end:0x020b8e50
+
+library/NitroSystem/fnd/src/NitroSystem__fnd__src__heap_list_common_head.c:
+    .text       start:0x020b8e68 end:0x020b8fb0
+
+library/NitroSystem/fnd/src/NitroSystem__fnd__src__heap_expanded_allocator.c:
+    .text       start:0x020b8fb0 end:0x020b95fc
+
+library/NitroSystem/fnd/src/NitroSystem__fnd__src__frameheap.c:
+    .text       start:0x020b95fc end:0x020b9908
+
+library/NitroSystem/g2d/src/load/NitroSystem__g2d__src__load__g2d_NAN_load.c:
+    .text       start:0x020b9908 end:0x020b9af4
+
+library/NitroSystem/g2d/src/load/NitroSystem__g2d__src__load__g2d_NOB_load.c:
+    .text       start:0x020b9af4 end:0x020b9c50
+
+library/NitroSystem/g2d/src/load/NitroSystem__g2d__src__load__g2d_NCG_load.c:
+    .text       start:0x020b9c50 end:0x020b9d10
+
+library/NitroSystem/g2d/src/load/NitroSystem__g2d__src__load__g2d_NCL_load.c:
+    .text       start:0x020b9d10 end:0x020b9dd0
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__screen_data_unpack.c:
+    .text       start:0x020b9dd0 end:0x020b9e04
+
+library/NitroSystem/g2d/src/load/NitroSystem__g2d__src__load__g2d_Load.c:
+    .text       start:0x020b9e04 end:0x020b9eac
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__sprite_animation_control.c:
+    .text       start:0x020b9eac end:0x020ba154
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__cell_animation.c:
+    .text       start:0x020ba154 end:0x020ba4d8
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__g2d_CellTransferManager.c:
+    .text       start:0x020ba4d8 end:0x020ba520
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__font_glyph_layout.c:
+    .text       start:0x020ba520 end:0x020bad98
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__char_canvas_text_draw.c:
+    .text       start:0x020bad98 end:0x020bbb80
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__text_canvas_draw.c:
+    .text       start:0x020bbb80 end:0x020bbf98
+
+library/NitroSystem/g2d/src/NitroSystem__g2d__src__font_file_parse.c:
+    .text       start:0x020bbf98 end:0x020bc270
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__main.c:
+    .text       start:0x020bc270 end:0x020bc394
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_channel_alarm_lock.c:
+    .text       start:0x020bc394 end:0x020bc434
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_player_control_1.c:
+    .text       start:0x020bc434 end:0x020bc7a0
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__player_1.c:
+    .text       start:0x020bc7a0 end:0x020bc7e8
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_player_control_2.c:
+    .text       start:0x020bc7e8 end:0x020bcc80
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__player_2.c:
+    .text       start:0x020bcc80 end:0x020bcce4
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_player_control_3.c:
+    .text       start:0x020bcce4 end:0x020bcdcc
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__stream.c:
+    .text       start:0x020bcdcc end:0x020bd1b8
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__capture.c:
+    .text       start:0x020bd1b8 end:0x020bd468
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_archive_load_1.c:
+    .text       start:0x020bd468 end:0x020bd4d0
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sndarc_1.c:
+    .text       start:0x020bd4d0 end:0x020bd4f0
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_archive_load_2.c:
+    .text       start:0x020bd4f0 end:0x020bd59c
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sndarc_2.c:
+    .text       start:0x020bd59c end:0x020bd5c4
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_archive_load_3.c:
+    .text       start:0x020bd5c4 end:0x020bd68c
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sndarc_3.c:
+    .text       start:0x020bd68c end:0x020bd6f0
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_archive_load_4.c:
+    .text       start:0x020bd6f0 end:0x020bee70
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sndarc_stream.c:
+    .text       start:0x020bee70 end:0x020bfe2c
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__sound_fader.c:
+    .text       start:0x020c0124 end:0x020c0164
+
+library/NitroSystem/snd/src/NitroSystem__snd__src__fader.c:
+    .text       start:0x020c0164 end:0x020c0220
+
+library/NitroDWC/gs/NitroDWC__gs__available.c:
+    .text       start:0x020c0220 end:0x020c0620
+
+library/NitroDWC/gs/NitroDWC__gs__darray.c:
+    .text       start:0x020c0620 end:0x020c0e90
+
+library/NitroDWC/gs/NitroDWC__gs__hashtable.c:
+    .text       start:0x020c13e0 end:0x020c140c
+
+library/NitroDWC/gs/NitroDWC__gs__md5c.c:
+    .text       start:0x020c140c end:0x020c14a0
+
+library/NitroDWC/gs/NitroDWC__gs__nonport.c:
+    .text       start:0x020c14a0 end:0x020c1fc8
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__CTRDGi_IsAgbCartridge.c:
+    .text       start:0x020d6124 end:0x020d61d0
+
+library/NitroSDK/cp/src/NitroSDK__cp__src__coprocessor_context_save.c:
+    .text       start:0x020d61d0 end:0x020d62b0
+
+library/NitroSDK/ctrdg/src/NitroSDK__ctrdg__src__CTRDG_common.c:
+    .text       start:0x020d62b0 end:0x020d6594
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__CTRDG_TerminateForPulledOut.c:
+    .text       start:0x020d6594 end:0x020d65b4
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__CTRDGi_InitCallback.c:
+    .text       start:0x020d6614 end:0x020d6650
+
+library/NitroSDK/dgt/src/NitroSDK__dgt__src__digest_stream_hash.c:
+    .text       start:0x020d68b8 end:0x020d6e98
+
+library/NitroSDK/dgt/src/NitroSDK__dgt__src__digest_hmac_overlay_hash.c:
+    .text       start:0x020d6e98 end:0x020d73cc
+
+library/NitroSDK/fs/src/NitroSDK__fs__src__file_command_handlers.c:
+    .text       start:0x020d7660 end:0x020d821c
+
+library/NitroSDK/fs/src/NitroSDK__fs__src__file_archive_access.c:
+    .text       start:0x020d821c end:0x020d93bc
+
+library/NitroSDK/fs/src/NitroSDK__fs__src__fs_file.c:
+    .text       start:0x020d93bc end:0x020d93ec
+
+library/NitroSDK/fs/src/NitroSDK__fs__src__overlay_rom_loader.c:
+    .text       start:0x020d93ec end:0x020d9dac
+
+library/NitroSDK/fx/src/NitroSDK__fx__src__FX_cp.c:
+    .text       start:0x020d9dac end:0x020d9e8c
+
+library/NitroSDK/gx/src/NitroSDK__gx__src__GX.c:
+    .text       start:0x020d9e8c end:0x020d9ea8
+
+library/NitroSDK/gx/src/NitroSDK__gx__src__vram_bank_display_setup.c:
+    .text       start:0x020d9ea8 end:0x020da1e4
+
+library/NitroSDK/gx/src/NitroSDK__gx__src__GX_vramcnt.c:
+    .text       start:0x020da1e4 end:0x020db3a8
+
+library/NitroSDK/gx/src/NitroSDK__gx__src__gx_bgcnt.c:
+    .text       start:0x020db3a8 end:0x020db860
+
+library/NitroSDK/gx/src/NitroSDK__gx__src__g2.c:
+    .text       start:0x020db860 end:0x020db99c
+
+library/NitroSDK/gx/src/NitroSDK__gx__src__gx_load2d.c:
+    .text       start:0x020db99c end:0x020dc820
+
+library/NitroSDK/math/src/NitroSDK__math__src__MATH_pop.c:
+    .text       start:0x020dc820 end:0x020dc864
+
+library/NitroSDK/math/src/NitroSDK__math__src__crc_checksum.c:
+    .text       start:0x020dc864 end:0x020dcaa0
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_parent.c:
+    .text       start:0x020dcaa0 end:0x020ddf90
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_fileinfo.c:
+    .text       start:0x020ddf90 end:0x020ded9c
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_common.c:
+    .text       start:0x020ded9c end:0x020dee20
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_gameinfo.c:
+    .text       start:0x020dee20 end:0x020df704
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_wm_base.c:
+    .text       start:0x020df704 end:0x020e1614
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_cache.c:
+    .text       start:0x020e1614 end:0x020e1740
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_task.c:
+    .text       start:0x020e1740 end:0x020e1b0c
+
+library/NitroSDK/mb/src/NitroSDK__mb__src__mb_block.c:
+    .text       start:0x020e1b0c end:0x020e1e88
+
+library/NitroSDK/mi/src/NitroSDK__mi__src__wram_bank_select.c:
+    .text       start:0x020e1e88 end:0x020e1e98
+
+library/NitroSDK/os/src/NitroSDK__os__src__MI_dma.c:
+    .text       start:0x020e1e98 end:0x020e22dc
+
+library/NitroSDK/os/src/NitroSDK__os__src__MI_memory.c:
+    .text       start:0x020e22dc end:0x020e2584
+
+library/NitroSDK/mi/src/NitroSDK__mi__src__cpu_copy_fill.c:
+    .text       start:0x020e2584 end:0x020e2620
+
+library/NitroSDK/mi/src/NitroSDK__mi__src__mi_uncompress.c:
+    .text       start:0x020e2620 end:0x020e2838
+
+library/NitroSDK/mi/src/NitroSDK__mi__src__mi_dma_card.c:
+    .text       start:0x020e2838 end:0x020e28c4
+
+library/NitroSDK/mi/src/NitroSDK__mi__src__mi_init.c:
+    .text       start:0x020e28c4 end:0x020e28e8
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_irqHandler.c:
+    .text       start:0x020e28e8 end:0x020e2968
+
+library/NitroSDK/os/src/NitroSDK__os__src__interrupt_control.c:
+    .text       start:0x020e2968 end:0x020e2d58
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_interrupt.c:
+    .text       start:0x020e2d58 end:0x020e2d70
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_spinLock.c:
+    .text       start:0x020e2d70 end:0x020e3158
+
+library/NitroSDK/os/src/NitroSDK__os__src__formatted_text_to_buffer.c:
+    .text       start:0x020e3158 end:0x020e3b8c
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_thread_1.c:
+    .text       start:0x020e3b8c end:0x020e3ea0
+
+library/NitroSDK/os/src/NitroSDK__os__src__thread_scheduler.c:
+    .text       start:0x020e3ea0 end:0x020e3f8c
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_thread_2.c:
+    .text       start:0x020e3f8c end:0x020e4760
+
+library/NitroSDK/os/src/NitroSDK__os__src__thread_context_init.c:
+    .text       start:0x020e4760 end:0x020e47c4
+
+library/NitroSDK/os/src/NitroSDK__os__src__thread_sync_and_console_info.c:
+    .text       start:0x020e47c4 end:0x020e4eb4
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_cache_1.c:
+    .text       start:0x020e4eb4 end:0x020e4ec0
+
+library/NitroSDK/os/src/NitroSDK__os__src__arena_cache_init_1.c:
+    .text       start:0x020e4ec0 end:0x020e4f88
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_cache_2.c:
+    .text       start:0x020e4f88 end:0x020e4f94
+
+library/NitroSDK/os/src/NitroSDK__os__src__arena_cache_init_2.c:
+    .text       start:0x020e4f94 end:0x020e5000
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_arena.c:
+    .text       start:0x020e5000 end:0x020e5088
+
+library/NitroSDK/os/src/NitroSDK__os__src__arena_cache_init_3.c:
+    .text       start:0x020e5088 end:0x020e548c
+
+library/NitroSDK/os/src/NitroSDK__os__src__memory_protection.c:
+    .text       start:0x020e548c end:0x020e5544
+
+library/NitroSDK/os/src/NitroSDK__os__src__exception_context_display.c:
+    .text       start:0x020e5544 end:0x020e56e4
+
+library/NitroSDK/os/src/NitroSDK__os__src__os_timer.c:
+    .text       start:0x020e56e4 end:0x020e5700
+
+library/NitroSDK/os/src/NitroSDK__os__src__tick_counter.c:
+    .text       start:0x020e5700 end:0x020e58f4
+
+library/NitroSDK/os/src/NitroSDK__os__src__alarm_timer.c:
+    .text       start:0x020e58f4 end:0x020e5d80
+
+library/NitroSDK/os/src/NitroSDK__os__src__os_valarm.c:
+    .text       start:0x020e5d80 end:0x020e5df0
+
+library/NitroSDK/os/src/NitroSDK__os__src__reset_interrupts_halt_1.c:
+    .text       start:0x020e5df0 end:0x020e5e74
+
+library/NitroSDK/os/src/NitroSDK__os__src__os_system.c:
+    .text       start:0x020e5e74 end:0x020e5e9c
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_reset.c:
+    .text       start:0x020e5e9c end:0x020e5f4c
+
+library/NitroSDK/os/src/NitroSDK__os__src__reset_interrupts_halt_2.c:
+    .text       start:0x020e5f4c end:0x020e6090
+
+library/NitroSystem/g3d/src/NitroSystem__g3d__src__model_texture_bind.c:
+    .text       start:0x020e6090 end:0x020e6244
+
+library/NitroSDK/os/src/NitroSDK__os__src__OS_terminate_proc.c:
+    .text       start:0x020e6244 end:0x020e6264
+
+library/NitroSDK/pxi/src/NitroSDK__pxi__src__arm_fifo_messaging.c:
+    .text       start:0x020e6264 end:0x020e65e8
+
+library/NitroSDK/rtc/src/NitroSDK__rtc__src__clock_chip_access.c:
+    .text       start:0x020e65e8 end:0x020e6e7c
+
+library/NitroSDK/rtc/src/NitroSDK__rtc__src__convert.c:
+    .text       start:0x020e6e7c end:0x020e707c
+
+library/NitroSDK/spi/src/NitroSDK__spi__src__tp.c:
+    .text       start:0x020e707c end:0x020e7c4c
+
+library/NitroSDK/spi/src/NitroSDK__spi__src__power_management_commands.c:
+    .text       start:0x020e7c4c end:0x020e88cc
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wm_system_1.c:
+    .text       start:0x020e88cc end:0x020e90a4
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_system_commands.c:
+    .text       start:0x020e90a4 end:0x020e9118
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wm_system_2.c:
+    .text       start:0x020e9118 end:0x020e9340
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_link_control_1.c:
+    .text       start:0x020e9340 end:0x020e9844
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__Ov105_WM_GetMPReceiveBufferSize.c:
+    .text       start:0x020e9844 end:0x020e992c
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__Ov105_WM_GetMPSendBufferSize.c:
+    .text       start:0x020e992c end:0x020e99a4
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_link_control_2.c:
+    .text       start:0x020e99a4 end:0x020e9a0c
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__Ov105_WM_SetPortCallback.c:
+    .text       start:0x020e9a0c end:0x020e9aec
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_link_control_3.c:
+    .text       start:0x020e9aec end:0x020e9c40
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__Ov105_WM_StartConnectEx.c:
+    .text       start:0x020e9c40 end:0x020e9d1c
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_link_control_4.c:
+    .text       start:0x020e9d1c end:0x020e9ee4
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__Ov105_WM_StartScan.c:
+    .text       start:0x020e9ee4 end:0x020e9fe4
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_link_control_5.c:
+    .text       start:0x020e9fe4 end:0x020ea03c
+
+library/nitro_sdk_extra/nitro_sdk_extra__calls__Ov105_WMi_StartParentEx.c:
+    .text       start:0x020ea03c end:0x020ea0ac
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_link_control_6.c:
+    .text       start:0x020ea0ac end:0x020eab04
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wm_ds.c:
+    .text       start:0x020eab04 end:0x020eb854
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wireless_key_data_sharing.c:
+    .text       start:0x020eb854 end:0x020eb88c
+
+library/NitroSDK/wm/src/NitroSDK__wm__src__wm_etc.c:
+    .text       start:0x020eb88c end:0x020ebbd4
+
+library/NitroSDK/card/src/NitroSDK__card__src__CARD_common_1.c:
+    .text       start:0x020ebbd4 end:0x020ebc48
+
+library/NitroSDK/card/src/NitroSDK__card__src__card_common.c:
+    .text       start:0x020ebc48 end:0x020ebc64
+
+library/NitroSDK/card/src/NitroSDK__card__src__CARD_common_2.c:
+    .text       start:0x020ebc64 end:0x020ebfb0
+
+library/NitroSDK/card/src/NitroSDK__card__src__card_rom_backup_access_1.c:
+    .text       start:0x020ebfb0 end:0x020ec1ac
+
+library/NitroSDK/card/src/NitroSDK__card__src__card_backup.c:
+    .text       start:0x020ec1ac end:0x020ec330
+
+library/NitroSDK/card/src/NitroSDK__card__src__card_rom_backup_access_2.c:
+    .text       start:0x020ec330 end:0x020ec7a4
+
+library/NitroSDK/card/src/NitroSDK__card__src__CARD_rom.c:
+    .text       start:0x020ec7a4 end:0x020ec850
+
+library/NitroSDK/card/src/NitroSDK__card__src__card_rom_2.c:
+    .text       start:0x020ec850 end:0x020ec8b4
+
+library/NitroSDK/card/src/NitroSDK__card__src__card_rom_backup_access_3.c:
+    .text       start:0x020ec8b4 end:0x020ecf30
+
+library/NitroSDK/card/src/NitroSDK__card__src__CARD_request.c:
+    .text       start:0x020ecf30 end:0x020ecf80
+
+library/NitroSDK/card/src/NitroSDK__card__src__CARD_pullOut.c:
+    .text       start:0x020ecf80 end:0x020ed138
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_main.c:
+    .text       start:0x020ed138 end:0x020eec84
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_error.c:
+    .text       start:0x020eec84 end:0x020eedbc
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_login.c:
+    .text       start:0x020eedbc end:0x020ef944
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_friend.c:
+    .text       start:0x020ef944 end:0x020f0f40
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_match.c:
+    .text       start:0x020f0f40 end:0x020f7924
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_transport.c:
+    .text       start:0x020f8a74 end:0x020f9694
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_common.c:
+    .text       start:0x020f9694 end:0x020f99ac
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_memfunc.c:
+    .text       start:0x020f99ac end:0x020f9b1c
+
+library/NitroDWC/base/src/NitroDWC__base__src__dwc_connectinet.c:
+    .text       start:0x020f9b1c end:0x020f9fcc
+
+library/NitroDWC/bm/src/NitroDWC__bm__src__dwc_backup.c:
+    .text       start:0x020f9fcc end:0x020facec
+
+library/NitroDWC/bm/src/NitroDWC__bm__src__dwc_bm_init.c:
+    .text       start:0x020facec end:0x020fb220
+
+library/NitroDWC/bm/src/NitroDWC__bm__src__util_wifiidtool.c:
+    .text       start:0x020fb220 end:0x020fb8a8
+
+library/NitroDWC/bm/src/NitroDWC__bm__src__time_to_seconds.c:
+    .text       start:0x020fb910 end:0x020fb92c
+
+library/NitroDWC/ac/prebuilt/libdwcac_a/NitroDWC__ac__prebuilt__libdwcac_a__0_dwc_ac.c:
+    .text       start:0x020fbae8 end:0x020fbaf8
+
+library/NitroDWC/ac/prebuilt/libdwcac_a/NitroDWC__ac__prebuilt__libdwcac_a__3_connect.c:
+    .text       start:0x020fc958 end:0x020fceec
+
+library/NitroDWC/ac/prebuilt/libdwcac_a/NitroDWC__ac__prebuilt__libdwcac_a__5_error.c:
+    .text       start:0x020fd080 end:0x020fd2ac
+
+library/NitroDWC/ac/prebuilt/libdwcac_a/NitroDWC__ac__prebuilt__libdwcac_a__10_test.c:
+    .text       start:0x020fe1e0 end:0x020fe234
+
+library/NitroDWC/ac/prebuilt/libdwcac_a/NitroDWC__ac__prebuilt__libdwcac_a__11_shop_usb.c:
+    .text       start:0x020fe640 end:0x020fec48
+
+library/NitroDWC/account/src/NitroDWC__account__src__dwc_account.c:
+    .text       start:0x020fec48 end:0x020ff70c
+
+library/NitroDWC/auth/src/NitroDWC__auth__src__dwc_auth.c:
+    .text       start:0x020ff70c end:0x02100d80
+
+library/NitroDWC/auth/src/NitroDWC__auth__src__dwc_http.c:
+    .text       start:0x02100d80 end:0x021023c0
+
+library/NitroDWC/auth/src/NitroDWC__auth__src__dwc_netcheck.c:
+    .text       start:0x021023c0 end:0x02103930
+
+library/NitroSDK/std/src/NitroSDK__std__src__string_copy_zero_fill.c:
+    .text       start:0x02103930 end:0x0210396c
+
+
 src/engine/sprite/sprite_draw.c:
     complete
     .text       start:0x0203e77c end:0x0203f8b0

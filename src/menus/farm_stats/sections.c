@@ -47,7 +47,7 @@ void func_020cb494(void) {
 void func_020cb3fc(struct StatsScreen *screen) {
     struct StatusParams params;
 
-    func_020e23c0(&params, 0, sizeof(params));
+    MI_CpuFill8(&params, 0, sizeof(params));
     params.digimon = screen->digimon;
     params.window  = screen->windows[2];
     params.x       = 1;
@@ -77,7 +77,7 @@ void func_020cb3dc(void) {
 void func_020cb350(struct StatsScreen *screen) {
     struct StatusParams params;
 
-    func_020e23c0(&params, 0, sizeof(params));
+    MI_CpuFill8(&params, 0, sizeof(params));
     params.digimon = screen->digimon;
     params.window  = screen->windows[4];
     params.x       = 1;
@@ -150,7 +150,7 @@ void func_020cb19c(struct StatsScreen *screen) {
     skill.unk16  = 2;
     skill.unk18  = 1;
     func_02056940(0, &skill);
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = screen->digimon;
     status.window  = screen->windows[2];
     status.x       = 1;

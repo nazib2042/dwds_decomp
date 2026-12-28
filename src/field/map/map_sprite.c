@@ -260,7 +260,7 @@ void endMainMapSprite(u32 index) {
         freeMainMapSpriteVram(MAIN_MAP_CHARACTER_VRAM[graphics]);
         MAIN_MAP_CHARACTER_VRAM[data_02107f34[sprite->character].graphics] = 0xFFFF;
     }
-    func_02030f18(sprite, 0, sizeof(struct MapSprite));
+    memset(sprite, 0, sizeof(struct MapSprite));
 }
 
 /* Ends a main screen map sprite at the end of its task's frame. */
@@ -294,7 +294,7 @@ void endSubMapSprite(u32 index) {
         freeSubMapSpriteVram(SUB_MAP_CHARACTER_VRAM[graphics]);
         SUB_MAP_CHARACTER_VRAM[data_02107f34[sprite->character].graphics] = 0xFFFF;
     }
-    func_02030f18(sprite, 0, sizeof(struct MapSprite));
+    memset(sprite, 0, sizeof(struct MapSprite));
 }
 
 /* Ends a sub screen map sprite at the end of its task's frame. */
@@ -325,7 +325,7 @@ s16 func_ov000_021fa940(s32 character, u16 palette) {
     graphics = data_02107f34[character].graphics;
     if (data_021ebe58[graphics] == NULL) {
         data_021ea0a0[graphics] = palette;
-        func_020e3a68(name, data_ov000_022067b0, graphics);
+        OS_SPrintf(name, data_ov000_022067b0, graphics);
         joinPath(path, data_ov000_022067b4, name);
         func_02043e9c(&data_021ebe58[graphics], path);
     }
@@ -359,7 +359,7 @@ s16 func_ov000_021fa780(s32 character, u16 palette) {
     graphics = data_02107f34[character].graphics;
     if (data_021ebe58[graphics] == NULL) {
         data_021ea0a0[graphics] = palette;
-        func_020e3a68(name, data_ov000_022067a0, graphics);
+        OS_SPrintf(name, data_ov000_022067a0, graphics);
         joinPath(path, data_ov000_022067a4, name);
         func_02043fc4(&data_021ebe58[graphics], path);
     }
@@ -398,7 +398,7 @@ void loadMapCharacterAnim(s32 character) {
 
     anim = data_02107f36[character][0];
     if (data_021eb4bc[anim] == NULL && data_021e9e38[anim] == 0) {
-        func_020e3a68(name, data_ov000_02206790, anim);
+        OS_SPrintf(name, data_ov000_02206790, anim);
         joinPath(path, data_ov000_02206794, name);
         func_02043fc4(&data_021eb4bc[anim], path);
     }
@@ -415,7 +415,7 @@ void func_ov000_021fa628(s32 character, u16 palette) {
 
     file = data_02107f34[character].palette;
     if (data_021ed7f4[file].file == NULL && data_021ea570[file] == 0) {
-        func_020e3a68(name, data_ov000_02206780, file);
+        OS_SPrintf(name, data_ov000_02206780, file);
         joinPath(path, data_ov000_02206784, name);
         size                     = func_02043fc4(&data_021ed7f4[file].file, path);
         data_021ed7f4[file].size = size;

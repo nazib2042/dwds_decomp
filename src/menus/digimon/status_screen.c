@@ -172,7 +172,7 @@ void func_ov006_0228e418(struct TextWindow *text, s16 ability, u8 window, s16 x,
 
     if (text->width != 0 && text->height != 0) {
         freeWindowImage(text);
-        func_02030f18(text, 0, sizeof(struct TextWindow));
+        memset(text, 0, sizeof(struct TextWindow));
     }
     getWindow(window);
     func_020a8a98(window, x, y, 8, 2, 0);
@@ -209,11 +209,11 @@ void func_ov006_0228e290(struct StatusScreen *screen) {
     func_ov006_0228ca14();
     if (screen->work->text[0].width != 0 && screen->work->text[0].height != 0) {
         freeWindowImage(&screen->work->text[0]);
-        func_02030f18(&screen->work->text[0], 0, sizeof(struct TextWindow));
+        memset(&screen->work->text[0], 0, sizeof(struct TextWindow));
     }
     if (screen->work->text[1].width != 0 && screen->work->text[1].height != 0) {
         freeWindowImage(&screen->work->text[1]);
-        func_02030f18(&screen->work->text[1], 0, sizeof(struct TextWindow));
+        memset(&screen->work->text[1], 0, sizeof(struct TextWindow));
     }
     unloadStatusScreenFonts();
     func_ov006_0228c308(screen);
@@ -275,7 +275,7 @@ void openStatusScreen(s32 species) {
     STATUS_SCREEN         = screen;
     screen->task.onEnd    = onStatusScreenEnd;
     screen->work          = heapAlloc(0x1D0, 4);
-    func_02030f18(screen->work, 0, 0x1D0);
+    memset(screen->work, 0, 0x1D0);
     screen->species    = species;
     screen->state      = 0;
     screen->flags      = 0;
@@ -775,7 +775,7 @@ void func_ov006_0228ce30(struct StatusScreen *screen) {
 
     chars     = data_ov006_0229f4cc.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db54c();
+    copy.dest = (void *) G2S_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f4cc.palette;
@@ -799,7 +799,7 @@ void func_ov006_0228ce30(struct StatusScreen *screen) {
 
     chars     = data_ov006_0229f4fc.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db56c();
+    copy.dest = (void *) G2_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f4fc.palette;
@@ -823,7 +823,7 @@ void func_ov006_0228ce30(struct StatusScreen *screen) {
 
     chars     = data_ov006_0229f4e4.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.dest = (void *) (G2_GetBG2CharPtr() + 0x7000);
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f4e4.palette;
@@ -860,18 +860,18 @@ void func_ov006_0228cd80(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -964,7 +964,7 @@ void func_ov006_0228caf4(void) {
 void func_ov006_0228ca34(struct StatusScreen *screen) {
     struct StatusParams status;
 
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     func_020a29c4(screen->species, &screen->work->digimon);
     screen->work->digimon.expCurve = 0xFF;
     screen->work->digimon.unk1D    = 0xFF;
@@ -997,7 +997,7 @@ void func_ov006_0228ca14(void) {
 void func_ov006_0228c960(struct StatusScreen *screen) {
     struct StatusParams status;
 
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     func_020a29c4(screen->species, &screen->work->digimon);
     screen->work->digimon.expCurve = 0xFF;
     screen->work->digimon.unk1D    = 0xFF;
@@ -1076,7 +1076,7 @@ void func_ov006_0228c780(struct StatusScreen *screen) {
     skill.unk16  = 2;
     skill.unk18  = 1;
     func_02056940(0, &skill);
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = &screen->work->digimon;
     status.window  = screen->windows[2];
     status.x       = 1;

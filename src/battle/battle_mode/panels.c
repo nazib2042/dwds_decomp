@@ -970,18 +970,18 @@ void receiveBattlePacket(struct BattleTask *task) {
     packet = (struct LinkPacket *) getReceivedPacket(aid);
     switch (packet->type) {
         case 9:
-            func_02030f78(BATTLE->unk6FCC + packet->offset, packet->data, packet->size);
+            memcpy(BATTLE->unk6FCC + packet->offset, packet->data, packet->size);
             break;
         case LINK_PACKET_RANDOM_TABLE:
-            func_02030f78((u8 *) BATTLE->randomTable + packet->offset, packet->data, packet->size);
+            memcpy((u8 *) BATTLE->randomTable + packet->offset, packet->data, packet->size);
             task->received = 1;
             break;
         case 11:
-            func_02030f78(BATTLE->unk3DF0 + packet->offset, packet->data, packet->size);
+            memcpy(BATTLE->unk3DF0 + packet->offset, packet->data, packet->size);
             task->received = 2;
             break;
         case 12:
-            func_02030f78(&BATTLE->unk6FCF + packet->offset, packet->data, packet->size);
+            memcpy(&BATTLE->unk6FCF + packet->offset, packet->data, packet->size);
             break;
     }
     task->packetType = packet->type;
@@ -1034,7 +1034,7 @@ void func_ov002_02244e3c(struct BattleTask *task) {
     switch (task->step) {
         case 0:
             loadOverlay(3);
-            func_02030f18(BATTLE, 0, sizeof(struct Battle));
+            memset(BATTLE, 0, sizeof(struct Battle));
             clearItemCache();
             unit = BATTLE->units;
             for (i = 0; i < BATTLE_UNIT_COUNT; i++) {

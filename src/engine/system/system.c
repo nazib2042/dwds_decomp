@@ -16,14 +16,14 @@ void initHeaps(void) {
     u32 size;
     u32 main;
 
-    small   = func_020e5000(0, 0x10000, 16);
-    arenaLo = func_020e52cc(0);
-    size    = (func_020e52e0(0) & ~0xF) - ((arenaLo + 0xF) & ~0xF);
-    main    = func_020e5000(0, size, 16);
+    small   = OS_AllocFromArenaLo(0, 0x10000, 16);
+    arenaLo = OS_GetArenaLo(0);
+    size    = (OS_GetArenaHi(0) & ~0xF) - ((arenaLo + 0xF) & ~0xF);
+    main    = OS_AllocFromArenaLo(0, size, 16);
 
-    SMALL_HEAP        = func_020b9068(small, 0x10000, 0);
-    MAIN_HEAP         = func_020b9068(main, size, 0);
-    HEAP_INITIAL_FREE = func_020b8fb0(MAIN_HEAP);
+    SMALL_HEAP        = NNS_FndCreateExpHeapEx(small, 0x10000, 0);
+    MAIN_HEAP         = NNS_FndCreateExpHeapEx(main, size, 0);
+    HEAP_INITIAL_FREE = NNS_FndGetTotalFreeSizeForExpHeap(MAIN_HEAP);
     HEAP_PEAK_USE     = 0;
 }
 
@@ -44,7 +44,7 @@ s32 getHeapBlockCount(void) {
 
 /* The bytes of the main heap in use. */
 s32 getHeapUsedSize(void) {
-    return HEAP_INITIAL_FREE - func_020b8fb0(MAIN_HEAP);
+    return HEAP_INITIAL_FREE - NNS_FndGetTotalFreeSizeForExpHeap(MAIN_HEAP);
 }
 
 /* Starts up the game: the systems, heaps, displays, tasks, pads, debug
@@ -53,35 +53,35 @@ void initGame(void) {
     s32 size;
     void *block;
 
-    func_020e4fb0();
-    func_020e5858();
-    func_020e5c8c();
-    func_020e6d90();
-    func_020d9e5c();
-    func_020d9fe0();
-    func_020d9f68();
+    OS_Init();
+    OS_InitTick();
+    OS_InitAlarm();
+    RTC_Init();
+    FX_DivAsync();
+    GX_Init();
+    GX_DispOff();
     REG_DB_DISPCNT &= ~0x10000;
-    func_020e2cc8(1, func_0202ed30);
-    func_020e2b38(1);
+    OS_SetIrqFunction(1, func_0202ed30);
+    OS_EnableIrqMask(1);
     (void) *(vu16 *) 0x04000208;
     *(vu16 *) 0x04000208 = 1;
-    func_020d9fb0(1);
+    GX_VBlankIntr(1);
     endMainFade();
     endSubFade();
     clearVram();
     initHeaps();
-    func_020e2b38(0x40000);
-    func_020d93ec(-1);
-    size  = func_020d9428(0, 0);
+    OS_EnableIrqMask(0x40000);
+    FS_Init(-1);
+    size  = FS_TryLoadTable(0, 0);
     block = heapAlloc(size, 4);
-    func_020d9428(block, size);
+    FS_TryLoadTable(block, size);
     initTasks();
     clearPads();
     initTouchPanel();
     initDebugPrintBg();
     initSound();
-    func_020e5e74();
-    func_020d9f1c();
+    OS_WaitVBlankIntr();
+    GX_DispOn();
     REG_DB_DISPCNT |= 0x10000;
 }
 
@@ -89,9 +89,9 @@ void initGame(void) {
  * palettes of both screens. */
 void clearVram(void) {
     disableVramBanks();
-    func_020da7f0(0x1FF);
+    GX_SetBankForLCDC(0x1FF);
     MI_CpuClearFast((void *) HW_LCDC_VRAM, HW_LCDC_VRAM_SIZE);
-    func_020da29c();
+    GX_DisableBankForLCDC();
     clearSprites();
 }
 
@@ -105,17 +105,17 @@ void clearSprites(void) {
 
 /* Takes every VRAM bank away from the screens (GX_DisableBankFor*). */
 void disableVramBanks(void) {
-    func_020da564();
-    func_020da52c();
-    func_020da4cc();
-    func_020da550();
-    func_020da508();
-    func_020da4b8();
-    func_020da47c();
-    func_020da4a4();
-    func_020da454();
-    func_020da4f4();
-    func_020da4e0();
+    GX_ResetBankForBG();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForClearImage();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForOBJExtPltt();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubOBJExtPltt();
+    GX_ResetBankForTex();
+    GX_ResetBankForTexPltt();
 }
 
 /* Loads a file whole into a block of the main heap; NULL if it cannot. */
@@ -125,15 +125,15 @@ void *loadFile(const char *path) {
     s32 length;
 
     block = NULL;
-    func_020d93bc(&file);
-    if (func_020d906c(&file, path) != 0) {
+    FS_InitFile(&file);
+    if (FS_OpenFile(&file, path) != 0) {
         length = FS_GetLength(&file);
         block  = heapAlloc(length, 4);
-        if (func_020d8ee8(&file, block, length) != length) {
+        if (FS_ReadFile(&file, block, length) != length) {
             heapFree(block);
             block = NULL;
         }
-        func_020d9024(&file);
+        FS_CloseFile(&file);
     }
     return block;
 }
@@ -146,15 +146,15 @@ void *loadTempFile(const char *path) {
     s32 length;
 
     block = NULL;
-    func_020d93bc(&file);
-    if (func_020d906c(&file, path) != 0) {
+    FS_InitFile(&file);
+    if (FS_OpenFile(&file, path) != 0) {
         length = FS_GetLength(&file);
         block  = (void *) allocVramTransferData(length);
-        if (func_020d8ee8(&file, block, length) != length) {
+        if (FS_ReadFile(&file, block, length) != length) {
             heapFree(block);
             block = NULL;
         }
-        func_020d9024(&file);
+        FS_CloseFile(&file);
     }
     return block;
 }
@@ -166,7 +166,7 @@ void *loadCharFile(void **chars, const char *path) {
 
     file = loadFile(path);
     if (file != NULL) {
-        if (func_020b9cc0(file, chars) != 0) {
+        if (NNS_G2dGetUnpackedCharacterData(file, chars) != 0) {
             return file;
         }
         heapFree(file);
@@ -181,7 +181,7 @@ s32 loadTempCharFile(void **chars, const char *path) {
 
     file = loadTempFile(path);
     if (file != NULL) {
-        if (func_020b9cc0(file, chars) != 0) {
+        if (NNS_G2dGetUnpackedCharacterData(file, chars) != 0) {
             return (s32) file;
         }
         heapFree(file);
@@ -196,7 +196,7 @@ void *loadPaletteFile(struct NNSG2dPaletteData **palette, const char *path) {
 
     file = loadFile(path);
     if (file != NULL) {
-        if (func_020b9d80(file, palette) != 0) {
+        if (NNS_G2dGetUnpackedPaletteData(file, palette) != 0) {
             return file;
         }
         heapFree(file);
@@ -211,7 +211,7 @@ s32 loadTempPaletteFile(struct NNSG2dPaletteData **palette, const char *path) {
 
     file = loadTempFile(path);
     if (file != NULL) {
-        if (func_020b9d80(file, palette) != 0) {
+        if (NNS_G2dGetUnpackedPaletteData(file, palette) != 0) {
             return (s32) file;
         }
         heapFree(file);
@@ -226,7 +226,7 @@ void *loadScreenFile(struct ScreenData **screen, const char *path) {
 
     file = loadFile(path);
     if (file != NULL) {
-        if (func_020b9dd0(file, screen) != 0) {
+        if (NNS_G2dGetUnpackedScreenData(file, screen) != 0) {
             return file;
         }
         heapFree(file);
@@ -241,7 +241,7 @@ s32 loadTempScreenFile(struct ScreenData **screen, const char *path) {
 
     file = loadTempFile(path);
     if (file != NULL) {
-        if (func_020b9dd0(file, screen) != 0) {
+        if (NNS_G2dGetUnpackedScreenData(file, screen) != 0) {
             return (s32) file;
         }
         heapFree(file);
@@ -337,18 +337,18 @@ void tickSubFade(void) {
 
 /* Sets up the sound: its heap and the sound archive. */
 void initSound(void) {
-    func_020bc2ec();
-    SOUND_HEAP = func_020bdf6c(SOUND_HEAP_MEMORY, 0x5F000);
-    func_020bdb90(&SOUND_ARCHIVE, PATH_SOUND_DATA, SOUND_HEAP, 0);
-    if (func_020bedc8(SOUND_HEAP) == 0) {
-        func_020e6250();
+    NNS_SndInit();
+    SOUND_HEAP = NNS_SndHeapCreate(SOUND_HEAP_MEMORY, 0x5F000);
+    NNS_SndArcInit(&SOUND_ARCHIVE, PATH_SOUND_DATA, SOUND_HEAP, 0);
+    if (NNS_SndArcPlayerSetup(SOUND_HEAP) == 0) {
+        OS_Terminate();
     }
     func_020c0020(10, SOUND_HEAP);
 }
 
 /* The sound's task, which main starts: calls the sound library each frame. */
 void tickSound(void) {
-    func_020bc2b8();
+    NNS_SndMain();
 }
 
 /* Clears both pads. */
@@ -433,12 +433,12 @@ void updatePad(struct Pad *pad, u16 keys) {
 
 /* Clears the pad of all the buttons. */
 void clearRawPad(void) {
-    func_020e23c0(&RAW_PAD, 0, sizeof(struct Pad));
+    MI_CpuFill8(&RAW_PAD, 0, sizeof(struct Pad));
 }
 
 /* Clears the game's pad. */
 void clearGamePad(void) {
-    func_020e23c0(&GAME_PAD, 0, sizeof(struct Pad));
+    MI_CpuFill8(&GAME_PAD, 0, sizeof(struct Pad));
 }
 
 /* Switches the game's pad off (nonzero) or on. */
@@ -558,7 +558,7 @@ void removeEndedTasks(void) {
             if (CURRENT_TASK->onEnd != NULL) {
                 CURRENT_TASK->onEnd(CURRENT_TASK);
             }
-            func_020e23c0(CURRENT_TASK, 0, sizeof(struct TaskSlot));
+            MI_CpuFill8(CURRENT_TASK, 0, sizeof(struct TaskSlot));
             *--FREE_TASK_SLOTS_TOP = CURRENT_TASK;
         }
     }
@@ -583,7 +583,7 @@ void *createTask(void (*run)(void), u32 priority) {
     struct Task *list = getTaskList();
 
     if (FREE_TASK_SLOTS_TOP == &FREE_TASK_SLOTS[80]) {
-        func_020e6250();
+        OS_Terminate();
     }
     /* Cleared through the old top before it moves, as the code does. */
     task                 = *FREE_TASK_SLOTS_TOP;

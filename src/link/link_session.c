@@ -37,11 +37,11 @@ void func_02071f18(s32 mode) {
     LINK_SESSION_TASK_ID = getTaskId(session);
     LINK_SESSION         = session;
     session->work        = heapAlloc(sizeof(struct LinkSessionWork), 4);
-    func_02030f18(session->work, 0, sizeof(struct LinkSessionWork));
+    memset(session->work, 0, sizeof(struct LinkSessionWork));
     session->unk20 = heapAlloc(sizeof(struct LinkBlock), 4);
-    func_02030f18(session->unk20, 0, sizeof(struct LinkBlock));
+    memset(session->unk20, 0, sizeof(struct LinkBlock));
     session->unk24 = heapAlloc(sizeof(struct LinkBlock), 4);
-    func_02030f18(session->unk24, 0, sizeof(struct LinkBlock));
+    memset(session->unk24, 0, sizeof(struct LinkBlock));
     session->choice  = heapAlloc(4, 4);
     block            = (u8 *) session->choice;
     block[0]         = 0;

@@ -570,7 +570,7 @@ void func_0206c590(struct LinkSession *session, s32 index, s32 *state) {
     row  = (struct LinkPartnerRow *) session->unk24;
     name = (u16 *) row;
     if ((session->unk4A & bit) != 0) {
-        valid   = func_020ff5cc(row->friendData.bytes);
+        valid   = DWC_GetFriendDataType(row->friendData.bytes);
         name[5] = 0xFFFF;
         if (func_0206e4d4(name) != 0 && valid != 0) {
             if (name[0] != data_02135758[0] || name[1] != data_02135758[1] || name[2] != data_02135758[2] ||

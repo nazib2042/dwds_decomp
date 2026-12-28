@@ -197,14 +197,14 @@ void func_020ac220(void *text0, void *text1) {
 
 /* Clears the main screen's palettes and graphics (func_020ac11c). */
 void func_020ac1f8(void) {
-    func_020e233c(0, HW_BG_PLTT, PALETTES_SIZE);
+    MIi_CpuClearFast(0, HW_BG_PLTT, PALETTES_SIZE);
     clearMainPalettesDirty();
     func_020ac11c();
 }
 
 /* The same for the sub screen (func_020ac068). */
 void func_020ac1cc(void) {
-    func_020e233c(0, HW_DB_BG_PLTT, PALETTES_SIZE);
+    MIi_CpuClearFast(0, HW_DB_BG_PLTT, PALETTES_SIZE);
     clearSubPalettesDirty();
     func_020ac068();
 }
@@ -212,13 +212,13 @@ void func_020ac1cc(void) {
 /* Clears the main screen's background and object graphics and its OAM, and
  * resets its backgrounds and blending. */
 void func_020ac11c(void) {
-    func_020e233c(0, HW_BG_VRAM, 0x80000);
-    func_020e233c(0, HW_OBJ_VRAM, 0x40000);
-    func_020e233c(0, HW_OAM, 0x400);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    MIi_CpuClearFast(0, HW_BG_VRAM, 0x80000);
+    MIi_CpuClearFast(0, HW_OBJ_VRAM, 0x40000);
+    MIi_CpuClearFast(0, HW_OAM, 0x400);
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     *(s16 *) REG_BLDCNT = 0;
     setMainBgOffset(0, 0, 0);
     setMainBgOffset(1, 0, 0);
@@ -229,13 +229,13 @@ void func_020ac11c(void) {
 
 /* The same for the sub screen. */
 void func_020ac068(void) {
-    func_020e233c(0, HW_DB_BG_VRAM, 0x20000);
-    func_020e233c(0, HW_DB_OBJ_VRAM, 0x20000);
-    func_020e233c(0, HW_DB_OAM, 0x400);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    MIi_CpuClearFast(0, HW_DB_BG_VRAM, 0x20000);
+    MIi_CpuClearFast(0, HW_DB_OBJ_VRAM, 0x20000);
+    MIi_CpuClearFast(0, HW_DB_OAM, 0x400);
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     *(s16 *) REG_DB_BLDCNT = 0;
     setSubBgOffset(0, 0, 0);
     setSubBgOffset(1, 0, 0);

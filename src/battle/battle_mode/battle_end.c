@@ -1926,12 +1926,12 @@ void func_ov002_02233bb8(void) {
             if (flash->unit > LAST_ALLY_UNIT) {
                 palette = (u16) ((findSpriteSlot(flash->unit + 0x8A)->palette << 8) + 0xA00);
                 dst     = getSubPaletteBase(palette);
-                func_020e2454(dst, getSubPaletteColor(palette), 0x200);
+                MI_CpuCopy8(dst, getSubPaletteColor(palette), 0x200);
                 func_0208448c(flash->color, 0x100, (s16) ((flash->timer & 3) * 3), getSubPaletteColor(palette));
                 palette =
                     (u16) ((((struct BattleChr *) getMainBattleChr(flash->unit - FIRST_ENEMY_UNIT))->palette << 8) + 0xA00);
                 dst = getMainPaletteBase(palette);
-                func_020e2454(dst, getMainPaletteColor(palette), 0x200);
+                MI_CpuCopy8(dst, getMainPaletteColor(palette), 0x200);
                 func_0208448c(flash->color, 0x100, (s16) ((flash->timer & 3) * 3), getMainPaletteColor(palette));
                 markMainPalettesDirty();
                 markSubPalettesDirty();

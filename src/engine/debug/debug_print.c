@@ -17,189 +17,189 @@ void initDebugPrintBg(void) {
 
     clearDebugPrintScreen();
     if (VRAM_TRANSFER_END != NULL) {
-        func_020e4f58(DEBUG_PRINT_SCREEN, sizeof(DEBUG_PRINT_SCREEN));
+        DC_FlushRange(DEBUG_PRINT_SCREEN, sizeof(DEBUG_PRINT_SCREEN));
     }
     if (DEBUG_PRINT_BG == 0) {
-        func_020d9ea8(1, 0, 0);
-        func_020db038(0x40);
+        GX_SetGraphicsMode(1, 0, 0);
+        GX_SetBankForBG(0x40);
         REG_BG0CNT = (REG_BG0CNT & 0x43) | 0x400;
         REG_BG0CNT &= ~0x3;
         REG_BG0OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db56c();
+            copy.dest = (void *) G2_GetBG0CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db82c();
+            copy.dest = (void *) G2_GetBG0ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc4a0(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dc160(data_0212b29c, 0, 0x2000);
-            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+            GX_LoadBG0Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG0Char(data_0212b29c, 0, 0x2000);
+            GX_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x100;
     }
     if (DEBUG_PRINT_BG == 1) {
-        func_020d9ea8(1, 0, 0);
-        func_020db038(0x40);
+        GX_SetGraphicsMode(1, 0, 0);
+        GX_SetBankForBG(0x40);
         REG_BG1CNT = (REG_BG1CNT & 0x43) | 0x400;
         REG_BG1CNT &= ~0x3;
         REG_BG1OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db518();
+            copy.dest = (void *) G2_GetBG1CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db7d8();
+            copy.dest = (void *) G2_GetBG1ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc3d0(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dc090(data_0212b29c, 0, 0x2000);
-            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+            GX_LoadBG1Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG1Char(data_0212b29c, 0, 0x2000);
+            GX_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x200;
     }
     if (DEBUG_PRINT_BG == 2) {
-        func_020d9ea8(1, 0, 0);
-        func_020db038(0x40);
+        GX_SetGraphicsMode(1, 0, 0);
+        GX_SetBankForBG(0x40);
         REG_BG2CNT = (REG_BG2CNT & 0x43) | 0x400;
         REG_BG2CNT &= ~0x3;
         REG_BG2OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db4a0();
+            copy.dest = (void *) G2_GetBG2CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db72c();
+            copy.dest = (void *) G2_GetBG2ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc300(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dbfc0(data_0212b29c, 0, 0x2000);
-            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+            GX_LoadBG2Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG2Char(data_0212b29c, 0, 0x2000);
+            GX_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x400;
     }
     if (DEBUG_PRINT_BG == 3) {
-        func_020d9ea8(1, 0, 0);
-        func_020db038(0x40);
+        GX_SetGraphicsMode(1, 0, 0);
+        GX_SetBankForBG(0x40);
         REG_BG3CNT = (REG_BG3CNT & 0x43) | 0x400;
         REG_BG3CNT &= ~0x3;
         REG_BG3OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db3f8();
+            copy.dest = (void *) G2_GetBG3CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db620();
+            copy.dest = (void *) G2_GetBG3ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadMainPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc230(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dbef0(data_0212b29c, 0, 0x2000);
-            func_020dc7c4(data_0212b0a4, 0, 0x1f8);
+            GX_LoadBG3Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG3Char(data_0212b29c, 0, 0x2000);
+            GX_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DISPCNT = (REG_DISPCNT & ~0x1f00) | 0x800;
     }
     if (DEBUG_PRINT_BG == 4) {
-        func_020d9e8c(0);
-        func_020da744(0x80);
+        GXS_SetGraphicsMode(0);
+        GX_SetBankForSubBG(0x80);
         REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x400;
         REG_DB_BG0CNT &= ~0x3;
         REG_DB_BG0OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db54c();
+            copy.dest = (void *) G2S_GetBG0CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db80c();
+            copy.dest = (void *) G2S_GetBG0ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc438(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dc0f8(data_0212b29c, 0, 0x2000);
-            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+            GXS_LoadBG0Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG0Char(data_0212b29c, 0, 0x2000);
+            GXS_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x100;
     }
     if (DEBUG_PRINT_BG == 5) {
-        func_020d9e8c(0);
-        func_020da744(0x80);
+        GXS_SetGraphicsMode(0);
+        GX_SetBankForSubBG(0x80);
         REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x400;
         REG_DB_BG1CNT &= ~0x3;
         REG_DB_BG1OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db4f8();
+            copy.dest = (void *) G2S_GetBG1CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db7b8();
+            copy.dest = (void *) G2S_GetBG1ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc368(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dc028(data_0212b29c, 0, 0x2000);
-            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+            GXS_LoadBG1Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG1Char(data_0212b29c, 0, 0x2000);
+            GXS_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x200;
     }
     if (DEBUG_PRINT_BG == 6) {
-        func_020d9e8c(0);
-        func_020da744(0x80);
+        GXS_SetGraphicsMode(0);
+        GX_SetBankForSubBG(0x80);
         REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x400;
         REG_DB_BG2CNT &= ~0x3;
         REG_DB_BG2OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db458();
+            copy.dest = (void *) G2S_GetBG2CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db6ac();
+            copy.dest = (void *) G2S_GetBG2ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc298(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dbf58(data_0212b29c, 0, 0x2000);
-            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+            GXS_LoadBG2Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG2Char(data_0212b29c, 0, 0x2000);
+            GXS_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x400;
     }
     if (DEBUG_PRINT_BG == 7) {
-        func_020d9e8c(0);
-        func_020da744(0x80);
+        GXS_SetGraphicsMode(0);
+        GX_SetBankForSubBG(0x80);
         REG_DB_BG3CNT = (REG_DB_BG3CNT & 0x43) | 0x400;
         REG_DB_BG3CNT &= ~0x3;
         REG_DB_BG3OFS = 0;
         if (VRAM_TRANSFER_END != NULL) {
             copy.src  = data_0212b29c;
-            copy.dest = (void *) func_020db3a8();
+            copy.dest = (void *) G2S_GetBG3CharPtr();
             copy.size = 0x2000;
             queueVramTransfer(&copy);
             copy.src  = DEBUG_PRINT_SCREEN;
-            copy.dest = (void *) func_020db5a0();
+            copy.dest = (void *) G2S_GetBG3ScrPtr();
             copy.size = 0x600;
             queueVramTransfer(&copy);
             loadSubPalette(0, 0x1f8, (s32) data_0212b0a4);
         } else {
-            func_020dc1c8(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
-            func_020dbe88(data_0212b29c, 0, 0x2000);
-            func_020dc75c(data_0212b0a4, 0, 0x1f8);
+            GXS_LoadBG3Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG3Char(data_0212b29c, 0, 0x2000);
+            GXS_LoadBGPltt(data_0212b0a4, 0, 0x1f8);
         }
         REG_DB_DISPCNT = (REG_DB_DISPCNT & ~0x1f00) | 0x800;
     }
@@ -213,7 +213,7 @@ void clearDebugPrintBg(void) {
     if (((s32) DEBUG_PRINT_BG >= 4) && ((s32) DEBUG_PRINT_BG <= 7)) {
         MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     }
-    func_020da564();
+    GX_ResetBankForBG();
 }
 
 /* Clears the debug console's text screen. */
@@ -225,33 +225,33 @@ void clearDebugPrintScreen(void) {
  * (0-3 the main screen's BG0-BG3, 4-7 the sub screen's), then clears it for
  * the next frame's prints. */
 void tickDebugPrint(void) {
-    func_020e4f58(DEBUG_PRINT_SCREEN, sizeof(DEBUG_PRINT_SCREEN));
+    DC_FlushRange(DEBUG_PRINT_SCREEN, sizeof(DEBUG_PRINT_SCREEN));
     switch (DEBUG_PRINT_BG) {
         default:
             break;
         case 0:
-            func_020dc4a0(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG0Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 1:
-            func_020dc3d0(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG1Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 2:
-            func_020dc300(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG2Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 3:
-            func_020dc230(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GX_LoadBG3Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 4:
-            func_020dc438(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG0Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 5:
-            func_020dc368(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG1Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 6:
-            func_020dc298(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG2Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
         case 7:
-            func_020dc1c8(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
+            GXS_LoadBG3Scr(DEBUG_PRINT_SCREEN, 0, sizeof(DEBUG_PRINT_SCREEN));
             break;
     }
     clearDebugPrintScreen();
@@ -287,7 +287,7 @@ void printDebugf(s16 x, s16 y, const char *fmt, ...) {
     }
     /* MSL's va_start: the arguments after fmt. */
     args = (char *) (((u32) &fmt & ~3) + 4);
-    func_020310ac(text, sizeof(text), fmt, args);
+    vsnprintf(text, sizeof(text), fmt, args);
     printDebug(x, y, (u8 *) text);
 }
 
@@ -344,10 +344,10 @@ void stopDebugPrint(void) {
 void initTouchPanel(void) {
     s32 calibration[3];
 
-    func_020e78fc();
-    if (func_020e7850(calibration) == 0) {
-        func_020e6250();
+    TP_Init();
+    if (TP_GetUserInfo(calibration) == 0) {
+        OS_Terminate();
     }
-    func_020e7708(calibration);
+    TP_SetCalibrateParam(calibration);
     clearTouch();
 }

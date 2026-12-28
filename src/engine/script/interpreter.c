@@ -145,7 +145,7 @@ void func_02095c4c(void) {
             break;
         case 0x259:
             func_02095a70(task->window, task->page, task->sprites);
-            func_02030f78(getSubPaletteColor((s16) ((u8) task->palette << 4)),
+            memcpy(getSubPaletteColor((s16) ((u8) task->palette << 4)),
                           getSubPaletteBase((s16) (((u8) task->palette + task->page) << 4)), 0x20);
             markSubStandardPalettesDirty();
             func_020a8e04(task->window, 2, 4, 3, 0);
@@ -169,7 +169,7 @@ void func_02095c4c(void) {
             /* match depends on keeping this case separate from 0x259: the
              * original emits the same handler twice. */
             func_02095a70(task->window, task->page, task->sprites);
-            func_02030f78(getSubPaletteColor((s16) ((u8) task->palette << 4)),
+            memcpy(getSubPaletteColor((s16) ((u8) task->palette << 4)),
                           getSubPaletteBase((s16) (((u8) task->palette + task->page) << 4)), 0x20);
             markSubStandardPalettesDirty();
             func_020a8e04(task->window, 2, 4, 3, 0);

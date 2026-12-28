@@ -23,22 +23,22 @@
 void clearMainMapState(void) {
     setSystemSetUp(0);
     CLEAR(&MAIN_MAP_STATE, sizeof(struct MapState));
-    func_02030f18(MAIN_MAP_STATE.unk50, -1, sizeof(MAIN_MAP_STATE.unk50));
+    memset(MAIN_MAP_STATE.unk50, -1, sizeof(MAIN_MAP_STATE.unk50));
     MAIN_MAP_STATE.taskId = -1;
     data_ov000_0220d860   = 0;
     data_ov000_0220d86c   = 0;
-    func_02030f18(data_021ab808, -1, 0x20);
+    memset(data_021ab808, -1, 0x20);
 }
 
 /* The same for the sub screen. */
 void clearSubMapState(void) {
     setSystemSetUp(1);
     CLEAR(&SUB_MAP_STATE, sizeof(struct MapState));
-    func_02030f18(SUB_MAP_STATE.unk50, -1, sizeof(SUB_MAP_STATE.unk50));
+    memset(SUB_MAP_STATE.unk50, -1, sizeof(SUB_MAP_STATE.unk50));
     SUB_MAP_STATE.taskId = -1;
     data_ov000_0220d868  = 0;
     data_ov000_0220d864  = 0;
-    func_02030f18(data_021ab848, -1, 0x20);
+    memset(data_021ab848, -1, 0x20);
 }
 
 /* Starts the main screen's map anew, its four backgrounds unscrolled. */

@@ -1063,7 +1063,7 @@ struct LinkPartyItem {
 
 /* The Wi-Fi block of the save at data_021db618: strongly inferred to be
  * NitroDWC's DWCUserData (0x40 bytes) and a roster of 16 friends' DWCFriendData
- * (12 bytes each), which func_020ff144 checks and func_020fef34 turns into a
+ * (12 bytes each), which DWC_IsValidFriendData checks and DWC_GetFriendKey turns into a
  * 64-bit friend key. */
 #define WIFI_FRIEND_COUNT 16
 struct WifiData {
@@ -1170,7 +1170,7 @@ struct CellData {
 };
 
 /* What a sprite's cellAnim points to, as far as the code reads it: the cell
- * shown, after func_020ba338 picks the frame (readMovieFile's code). */
+ * shown, after NNS_G2dTickCellAnimation picks the frame (readMovieFile's code). */
 struct CellAnimation {
     u8 unk0[0x2C];
     struct CellData *cell;

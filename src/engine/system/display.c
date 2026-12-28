@@ -84,7 +84,7 @@ void func_020878d4(void) {
 
 /* Resets the game, leaving SOFT_RESET_MAGIC for isSoftReset. */
 void softReset(void) {
-    func_020e5e9c(SOFT_RESET_MAGIC);
+    OS_ResetSystem(SOFT_RESET_MAGIC);
 }
 
 /* Whether the game started from a reset by softReset. */
@@ -121,7 +121,7 @@ void addVBlankCallback(void (*callback)()) {
     s32 i;
 
     if (VBLANK_CALLBACK_COUNT >= 16) {
-        func_020e6250();
+        OS_Terminate();
     }
     for (i = 0; i < VBLANK_CALLBACK_COUNT; i++) {
         if (data_021bc718[i] == callback) {
@@ -279,9 +279,9 @@ void runVramTransfers(void) {
     }
     for (; transfer < VRAM_TRANSFER_END; transfer++) {
         if (transfer->unitBits == 32) {
-            func_020e2324(transfer->src, transfer->dst, transfer->size);
+            MIi_CpuCopy32(transfer->src, transfer->dst, transfer->size);
         } else if (transfer->unitBits == 16) {
-            func_020e22f4(transfer->src, transfer->dst, transfer->size);
+            MIi_CpuCopy16(transfer->src, transfer->dst, transfer->size);
         }
     }
     VRAM_TRANSFER_END  = VRAM_TRANSFERS;
@@ -326,7 +326,7 @@ void queueVramTransfer(struct VramCopy *copy) {
         VRAM_TRANSFER_END = transfer + 1;
     }
     if (!(copy->flags & 2)) {
-        func_020e4f58(copy->src, count);
+        DC_FlushRange(copy->src, count);
     }
 }
 
@@ -358,7 +358,7 @@ s16 putMainBgChars(u8 bg, s16 slot, s16 count, s32 data) {
     }
     switch (bg) {
         case 0:
-            base         = func_020db56c();
+            base         = G2_GetBG0CharPtr();
             raw0         = REG_BG0CNT;
             control0.raw = raw0;
             if (control0.bits.colorMode) {
@@ -369,7 +369,7 @@ s16 putMainBgChars(u8 bg, s16 slot, s16 count, s32 data) {
             stride = tileSize;
             break;
         case 1:
-            base         = func_020db518();
+            base         = G2_GetBG1CharPtr();
             raw1         = REG_BG1CNT;
             control1.raw = raw1;
             if (control1.bits.colorMode) {
@@ -380,7 +380,7 @@ s16 putMainBgChars(u8 bg, s16 slot, s16 count, s32 data) {
             stride = tileSize;
             break;
         case 2:
-            base         = func_020db4a0();
+            base         = G2_GetBG2CharPtr();
             raw2         = REG_BG2CNT;
             control2.raw = raw2;
             if (control2.bits.colorMode) {
@@ -391,7 +391,7 @@ s16 putMainBgChars(u8 bg, s16 slot, s16 count, s32 data) {
             stride = tileSize;
             break;
         case 3:
-            base         = func_020db3f8();
+            base         = G2_GetBG3CharPtr();
             raw3         = REG_BG3CNT;
             control3.raw = raw3;
             if (control3.bits.colorMode) {
@@ -437,7 +437,7 @@ s16 putSubBgChars(u8 bg, s16 slot, s16 count, s32 data) {
     }
     switch (bg) {
         case 0:
-            base         = func_020db54c();
+            base         = G2S_GetBG0CharPtr();
             raw0         = REG_DB_BG0CNT;
             control0.raw = raw0;
             if (control0.bits.colorMode) {
@@ -448,7 +448,7 @@ s16 putSubBgChars(u8 bg, s16 slot, s16 count, s32 data) {
             stride = tileSize;
             break;
         case 1:
-            base         = func_020db4f8();
+            base         = G2S_GetBG1CharPtr();
             raw1         = REG_DB_BG1CNT;
             control1.raw = raw1;
             if (control1.bits.colorMode) {
@@ -459,7 +459,7 @@ s16 putSubBgChars(u8 bg, s16 slot, s16 count, s32 data) {
             stride = tileSize;
             break;
         case 2:
-            base         = func_020db458();
+            base         = G2S_GetBG2CharPtr();
             raw2         = REG_DB_BG2CNT;
             control2.raw = raw2;
             if (control2.bits.colorMode) {
@@ -470,7 +470,7 @@ s16 putSubBgChars(u8 bg, s16 slot, s16 count, s32 data) {
             stride = tileSize;
             break;
         case 3:
-            base         = func_020db3a8();
+            base         = G2S_GetBG3CharPtr();
             raw3         = REG_DB_BG3CNT;
             control3.raw = raw3;
             if (control3.bits.colorMode) {
@@ -533,7 +533,7 @@ struct BgData *copyMainBgScreenAndFlush(u8 *params) {
 
     data = copyMainBgScreen(params);
     if (data != NULL) {
-        func_020e4f58(data->data, data->unk0 * data->unk2);
+        DC_FlushRange(data->data, data->unk0 * data->unk2);
     }
     return data;
 }
@@ -545,7 +545,7 @@ struct BgData *copySubBgScreenAndFlush(u8 *params) {
 
     data = copySubBgScreen(params);
     if (data != NULL) {
-        func_020e4f58(data->data, data->unk0 * data->unk2);
+        DC_FlushRange(data->data, data->unk0 * data->unk2);
     }
     return data;
 }

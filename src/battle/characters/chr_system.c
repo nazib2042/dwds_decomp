@@ -115,8 +115,8 @@ void startMainBgEffect(s32 effect, s32 vramSlot, s16 x, s16 y, u16 limit, u32 sl
     bgEffect->unk1E  = data_ov001_02211c14[bgEffect->effect];
     bgEffect->unk20  = getMainBgEffectVram(bgEffect->effect, vramSlot);
     bgEffect->unk22  = getMainBgEffectPalette(bgEffect->effect);
-    func_02030f78(bgEffect->chars, data_ov001_02216a74[bgEffect->effect], sizeof(bgEffect->chars));
-    func_02030f78(bgEffect->screens, data_ov001_02224374[bgEffect->effect], sizeof(bgEffect->screens));
+    memcpy(bgEffect->chars, data_ov001_02216a74[bgEffect->effect], sizeof(bgEffect->chars));
+    memcpy(bgEffect->screens, data_ov001_02224374[bgEffect->effect], sizeof(bgEffect->screens));
     bgEffect->file        = data_ov001_02212df0[bgEffect->effect];
     bgEffect->frames      = bgEffect->file->frames;
     bgEffect->paletteData = data_ov001_02212728[bgEffect->effect];
@@ -168,8 +168,8 @@ void startSubBgEffect(s32 effect, s32 vramSlot, s16 x, s16 y, u16 limit, u32 slo
     bgEffect->unk1E  = data_ov001_02211b38[bgEffect->effect];
     bgEffect->unk20  = getSubBgEffectVram(bgEffect->effect, vramSlot);
     bgEffect->unk22  = getSubBgEffectPalette(bgEffect->effect);
-    func_02030f78(bgEffect->chars, data_ov001_02216a74[bgEffect->effect], sizeof(bgEffect->chars));
-    func_02030f78(bgEffect->screens, data_ov001_02224374[bgEffect->effect], sizeof(bgEffect->screens));
+    memcpy(bgEffect->chars, data_ov001_02216a74[bgEffect->effect], sizeof(bgEffect->chars));
+    memcpy(bgEffect->screens, data_ov001_02224374[bgEffect->effect], sizeof(bgEffect->screens));
     bgEffect->file        = data_ov001_02212df0[bgEffect->effect];
     bgEffect->frames      = bgEffect->file->frames;
     bgEffect->paletteData = data_ov001_02212728[bgEffect->effect];
@@ -217,7 +217,7 @@ void endMainBgEffect(u32 slot) {
         screen.srcWidth  = 0x20;
         screen.srcHeight = 0x20;
         copyMainBgScreenAndFlush((u8 *) &screen);
-        func_02030f18(effect, 0, sizeof(struct BgEffect));
+        memset(effect, 0, sizeof(struct BgEffect));
     }
     G2_SetBlendAlpha(1, 0x3E, 0x10, 0);
 }
@@ -245,7 +245,7 @@ void endSubBgEffect(u32 slot) {
         screen.srcWidth  = 0x20;
         screen.srcHeight = 0x20;
         copySubBgScreenAndFlush((u8 *) &screen);
-        func_02030f18(effect, 0, sizeof(struct BgEffect));
+        memset(effect, 0, sizeof(struct BgEffect));
     }
     G2S_SetBlendAlpha(1, 0x3E, 0x10, 0);
 }
@@ -516,14 +516,14 @@ void clearBattleChrState(void) {
     CLEAR(data_ov001_0220b73c, sizeof(data_ov001_0220b73c));
     CLEAR(data_ov001_0220ae8c, sizeof(data_ov001_0220ae8c));
     CLEAR(data_ov001_0220bfec, sizeof(data_ov001_0220bfec));
-    func_02030f18(MAIN_BATTLE_CHR_RELOAD, 0, sizeof(MAIN_BATTLE_CHR_RELOAD));
-    func_02030f18(SUB_BATTLE_CHR_RELOAD, 0, sizeof(SUB_BATTLE_CHR_RELOAD));
-    func_02030f18(BTCHR_C_USERS, 0, sizeof(BTCHR_C_USERS));
-    func_02030f18(BTCHR_P_USERS, 0, sizeof(BTCHR_P_USERS));
-    func_02030f18(data_ov001_022093d4, 0, sizeof(data_ov001_022093d4));
-    func_02030f18(data_ov001_022091a4, 0, sizeof(data_ov001_022091a4));
+    memset(MAIN_BATTLE_CHR_RELOAD, 0, sizeof(MAIN_BATTLE_CHR_RELOAD));
+    memset(SUB_BATTLE_CHR_RELOAD, 0, sizeof(SUB_BATTLE_CHR_RELOAD));
+    memset(BTCHR_C_USERS, 0, sizeof(BTCHR_C_USERS));
+    memset(BTCHR_P_USERS, 0, sizeof(BTCHR_P_USERS));
+    memset(data_ov001_022093d4, 0, sizeof(data_ov001_022093d4));
+    memset(data_ov001_022091a4, 0, sizeof(data_ov001_022091a4));
     CLEAR(BTCHR_A_FILES, sizeof(BTCHR_A_FILES));
-    func_02030f18(BTCHR_A_USERS, 0, sizeof(BTCHR_A_USERS));
+    memset(BTCHR_A_USERS, 0, sizeof(BTCHR_A_USERS));
     CLEAR(MAIN_BATTLE_CHR_PLACE_TASKS, sizeof(MAIN_BATTLE_CHR_PLACE_TASKS));
     CLEAR(SUB_BATTLE_CHR_PLACE_TASKS, sizeof(SUB_BATTLE_CHR_PLACE_TASKS));
     data_ov001_02208ce0        = 1;

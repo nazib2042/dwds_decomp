@@ -1626,7 +1626,7 @@ void func_ov002_0223b64c(struct BattleTask *task) {
                     BATTLE_UI->unk6363 = mask2;
                 }
             }
-            func_02030f78((void *) detailBg->colors, (const void *) detailBg->gfx.palette->pRawData, 0x20);
+            memcpy((void *) detailBg->colors, (const void *) detailBg->gfx.palette->pRawData, 0x20);
             if (result != 3) {
                 for (i = 0; i < 5; i++) {
                     if (mask2 & (0x10 >> i)) {
@@ -3297,7 +3297,7 @@ void func_ov002_0223a4ac(u8 units, u8 slots) {
     func_020867fc(0, 0, 0, 0x20, 0x18, 0);
     bg->unk218 = loadMainBgChars(0, -1, bg->gfx.chars);
     colors     = getPaletteSize((s32) bg->gfx.paletteFile, bg->gfx.palette) >> 1;
-    func_02030f78(palette, bg->gfx.palette->pRawData, 0x20);
+    memcpy(palette, bg->gfx.palette->pRawData, 0x20);
     if (BATTLE->unk6356[0] == 0) {
         pal                  = &palette[1];
         src                  = (u16 *) &data_ov002_022589e4;
@@ -3370,7 +3370,7 @@ void func_ov002_0223a164(u32 units, s32 turn) {
 
     bg = &BATTLE->unk088C;
     if (BATTLE->unk6355 != 0) {
-        func_02030f78(bg->colors, bg->gfx.palette->pRawData, 0x20);
+        memcpy(bg->colors, bg->gfx.palette->pRawData, 0x20);
         for (i = 0; i < 5; i++) {
             if (units & (0x10 >> i)) {
                 color = (&bg->colors[3])[i][0];

@@ -70,9 +70,9 @@ void func_02083cd0(struct PaletteSet *palettes, struct PaletteEffect *effect) {
         target[dest] = srcTarget[i];
         base[dest]   = srcBase[i];
     }
-    func_020e22f4(colors, srcColors, effect->count * 2);
-    func_020e22f4(target, srcTarget, effect->count * 2);
-    func_020e22f4(base, srcBase, effect->count * 2);
+    MIi_CpuCopy16(colors, srcColors, effect->count * 2);
+    MIi_CpuCopy16(target, srcTarget, effect->count * 2);
+    MIi_CpuCopy16(base, srcBase, effect->count * 2);
     markPaletteDirty(effect->start, palettes);
 }
 
@@ -95,9 +95,9 @@ void func_02083c0c(struct PaletteSet *palettes, struct PaletteEffect *effect) {
         target[dest] = srcTarget[i];
         base[dest]   = srcBase[i];
     }
-    func_020e22f4(colors, srcColors, effect->count * 2);
-    func_020e22f4(target, srcTarget, effect->count * 2);
-    func_020e22f4(base, srcBase, effect->count * 2);
+    MIi_CpuCopy16(colors, srcColors, effect->count * 2);
+    MIi_CpuCopy16(target, srcTarget, effect->count * 2);
+    MIi_CpuCopy16(base, srcBase, effect->count * 2);
     markPaletteDirty(effect->start, palettes);
 }
 
@@ -198,7 +198,7 @@ s32 startPaletteBlink(s32 start, s32 count, s32 color, s32 amount, s16 interval,
     if (clampedStep < 1) {
         clampedStep = 1;
     }
-    func_020e22f4(base, target, count * 2);
+    MIi_CpuCopy16(base, target, count * 2);
     func_0208448c(color, count, (s16) ((s16) amount * 31 / 100), target);
     if (times == PALETTE_FOREVER) {
         effects[index].kind = PALETTE_BLINK_FOREVER;

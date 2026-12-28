@@ -49,13 +49,13 @@ void runExchange(void) {
         case 0:
             playBgm(0x10);
             loadOverlay(4);
-            func_02030f78(exchange->unk40, &data_021db5f8, 0x7DC0);
+            memcpy(exchange->unk40, &data_021db5f8, 0x7DC0);
             exchange->state = 10;
             break;
         case 5:
             playBgm(0x10);
             loadOverlay(4);
-            func_02030f78(exchange->unk40, &data_021db5f8, 0x7DC0);
+            memcpy(exchange->unk40, &data_021db5f8, 0x7DC0);
             exchange->state = 20;
             break;
         case 10:
@@ -137,7 +137,7 @@ void runExchange(void) {
             if (exchange->wait++ < 4) {
                 break;
             }
-            func_02030f78(exchange->unk2C, getDigimon(func_020adc68()), sizeof(struct Digimon));
+            memcpy(exchange->unk2C, getDigimon(func_020adc68()), sizeof(struct Digimon));
             ((struct Digimon *) exchange->unk2C)->id = 0;
             func_ov005_02280d24(func_020adc68(), 10, 0);
             exchange->subState = 0;
@@ -453,10 +453,10 @@ u8 readPartnerPacket(struct Exchange *exchange) {
             block[3] = 0;
             break;
         case 2:
-            func_02030f78(exchange->unk20 + packet->offset, packet->data, packet->size);
+            memcpy(exchange->unk20 + packet->offset, packet->data, packet->size);
             break;
         case 3:
-            func_02030f78(exchange->unk28 + packet->offset, packet->data, packet->size);
+            memcpy(exchange->unk28 + packet->offset, packet->data, packet->size);
             break;
     }
     return packet->type;
@@ -469,7 +469,7 @@ void func_02068bd8(struct Digimon *digimon, void *copy) {
     s32 id;
 
     id = digimon->id;
-    func_020e2454(copy, digimon, sizeof(struct Digimon));
+    MI_CpuCopy8(copy, digimon, sizeof(struct Digimon));
     digimon->id = id;
     if ((digimon->unk108 & 0x80) == 0) {
         digimon->maxHp += digimon->maxHp / 10;
@@ -517,7 +517,7 @@ void receiveTrainingGuest(struct Digimon *lent, struct Digimon *guest) {
     func_020a0ee0(guest->species);
     record = getDigimonAt(addDigimon(guest->species));
     id     = record->id;
-    func_02030f78(record, guest, sizeof(struct Digimon));
+    memcpy(record, guest, sizeof(struct Digimon));
     record->id     = id;
     record->homeId = guest->homeId;
     record->unk10C = func_020719e0();
@@ -533,7 +533,7 @@ void receiveTrainedDigimon(struct Digimon *guest, struct Digimon *home) {
     struct Digimon *record;
 
     record = getDigimon(home->homeId);
-    func_02030f78(record, home, sizeof(struct Digimon));
+    memcpy(record, home, sizeof(struct Digimon));
     record->id     = home->homeId;
     record->homeId = 0;
     record->unk10C = 0;

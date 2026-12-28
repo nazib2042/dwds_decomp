@@ -80,12 +80,12 @@ void tickMainBattleChrs(void) {
             queueVramTransfer(&copy);
             MAIN_BATTLE_CHR_RELOAD[chr->slot] = 0;
         }
-        anim = func_020b9908(chr->unk50, chr->seq);
+        anim = NNS_G2dGetAnimSequenceByIdx(chr->unk50, chr->seq);
         if (anim == NULL) {
-            anim = func_020b9908(chr->unk50, 0);
+            anim = NNS_G2dGetAnimSequenceByIdx(chr->unk50, 0);
         }
-        func_020ba360(chr->unk4C, anim);
-        func_020ba338(chr->unk4C, chr->frame);
+        NNS_G2dSetCellAnimationSequence(chr->unk4C, anim);
+        NNS_G2dTickCellAnimation(chr->unk4C, chr->frame);
         for (j = cell->numOAMAttrs - 1; j >= 0; j--) {
             oamAttr           = &chr->unk4C->cell->oamAttrs[(u16) j];
             oam.halfwords[0]  = oamAttr->attr0;
@@ -243,12 +243,12 @@ void tickSubBattleChrs(void) {
             queueVramTransfer(&copy);
             SUB_BATTLE_CHR_RELOAD[chr->slot] = 0;
         }
-        anim = func_020b9908(chr->unk50, chr->seq);
+        anim = NNS_G2dGetAnimSequenceByIdx(chr->unk50, chr->seq);
         if (anim == NULL) {
-            anim = func_020b9908(chr->unk50, 0);
+            anim = NNS_G2dGetAnimSequenceByIdx(chr->unk50, 0);
         }
-        func_020ba360(chr->unk4C, anim);
-        func_020ba338(chr->unk4C, chr->frame);
+        NNS_G2dSetCellAnimationSequence(chr->unk4C, anim);
+        NNS_G2dTickCellAnimation(chr->unk4C, chr->frame);
         for (j = cell->numOAMAttrs - 1; j >= 0; j--) {
             oamAttr           = &chr->unk4C->cell->oamAttrs[(u16) j];
             oam.halfwords[0]  = oamAttr->attr0;

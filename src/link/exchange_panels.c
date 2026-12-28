@@ -142,7 +142,7 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
     panels->actorPalette[index] = actorPalette;
     if (panels->names[index].width != 0 && panels->names[index].height != 0) {
         freeWindowImage(&panels->names[index]);
-        func_02030f18(&panels->names[index], 0, sizeof(struct WindowImage));
+        memset(&panels->names[index], 0, sizeof(struct WindowImage));
     }
     image         = &panels->names[index];
     name          = (u16 *) digimon->name;
@@ -169,7 +169,7 @@ void func_02067a50(s32 index, struct Digimon *digimon, s16 x, s16 y, u16 tiles, 
     setSubSpriteBgPriority(panels->nameSprites[index], 0);
     if (panels->levels[index].width != 0 && panels->levels[index].height != 0) {
         freeWindowImage(&panels->levels[index]);
-        func_02030f18(&panels->levels[index], 0, sizeof(struct WindowImage));
+        memset(&panels->levels[index], 0, sizeof(struct WindowImage));
     }
     image = &panels->levels[index];
     text  = (u16 *) allocVramTransferData(6);
@@ -217,11 +217,11 @@ void func_020678bc(s32 index) {
     panels   = &exchange->work->panels;
     if (panels->names[index].width != 0 && panels->names[index].height != 0) {
         freeWindowImage(&panels->names[index]);
-        func_02030f18(&panels->names[index], 0, sizeof(struct WindowImage));
+        memset(&panels->names[index], 0, sizeof(struct WindowImage));
     }
     if (panels->levels[index].width != 0 && panels->levels[index].height != 0) {
         freeWindowImage(&panels->levels[index]);
-        func_02030f18(&panels->levels[index], 0, sizeof(struct WindowImage));
+        memset(&panels->levels[index], 0, sizeof(struct WindowImage));
     }
     copy.bg        = 2;
     copy.unk2      = 0;

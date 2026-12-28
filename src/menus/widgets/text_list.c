@@ -201,7 +201,7 @@ void freeTextListImages(struct TextListTask *task) {
     for (i = 0; i < task->imageCount; i++) {
         if (task->images[i].width != 0 && task->images[i].height != 0) {
             freeWindowImage(&task->images[i]);
-            func_02030f18(&task->images[i], 0, sizeof(struct WindowImage));
+            memset(&task->images[i], 0, sizeof(struct WindowImage));
         }
     }
 }

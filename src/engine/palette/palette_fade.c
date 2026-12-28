@@ -169,8 +169,8 @@ void loadPalette(s32 index, s32 count, s32 src, struct PaletteSet *palettes) {
     u16 offset;
 
     offset = index & PALETTE_LOAD_INDEX;
-    func_020e22f4(src, &palettes->colors[offset], count * 2);
-    func_020e22f4(src, &palettes->base[offset], count * 2);
+    MIi_CpuCopy16(src, &palettes->colors[offset], count * 2);
+    MIi_CpuCopy16(src, &palettes->base[offset], count * 2);
     if (!(index & PALETTE_LOAD_KEEP_COLOR0)) {
         palettes->colors[offset & 0xFFF0] = 0;
         palettes->base[offset & 0xFFF0]   = 0;
@@ -193,13 +193,13 @@ void markPaletteDirty(s32 index, struct PaletteSet *palettes) {
 /* Fades count of the main screen's colors from start toward color, step a
  * frame every interval frames, and returns the effect's index. */
 s32 fadeInMainPalette(s16 start, s16 count, u16 color, s16 interval, s16 step) {
-    func_020e22dc(color, getMainPaletteColor(start), count * 2);
+    MIi_CpuClear16(color, getMainPaletteColor(start), count * 2);
     startMainPaletteFade(start, count, getMainPaletteBase(start), interval, (s16) (step | (step << 5) | (step << 10)));
 }
 
 /* The same for the sub screen. */
 s32 fadeInSubPalette(s16 start, s16 count, u16 color, s16 interval, s16 step) {
-    func_020e22dc(color, getSubPaletteColor(start), count * 2);
+    MIi_CpuClear16(color, getSubPaletteColor(start), count * 2);
     startSubPaletteFade(start, count, getSubPaletteBase(start), interval, (s16) (step | (step << 5) | (step << 10)));
 }
 
@@ -209,7 +209,7 @@ s32 fadeOutMainPalette(s16 start, s16 count, u16 color, s16 interval, s16 step) 
     u16 *target;
 
     target = getMainPaletteTarget(start);
-    func_020e22dc(color, target, count * 2);
+    MIi_CpuClear16(color, target, count * 2);
     startMainPaletteFade(start, count, target, interval, (s16) (step | (step << 5) | (step << 10)));
 }
 
@@ -218,7 +218,7 @@ s32 fadeOutSubPalette(s16 start, s16 count, u16 color, s16 interval, s16 step) {
     u16 *target;
 
     target = getSubPaletteTarget(start);
-    func_020e22dc(color, target, count * 2);
+    MIi_CpuClear16(color, target, count * 2);
     startSubPaletteFade(start, count, target, interval, (s16) (step | (step << 5) | (step << 10)));
 }
 

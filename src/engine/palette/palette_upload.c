@@ -31,16 +31,16 @@ s32 initPalettes(void) {
 
 /* Clears the main screen's palette buffers. */
 void clearMainPalettes(void) {
-    func_020e22dc(0, MAIN_PALETTE_COLORS, sizeof(MAIN_PALETTE_COLORS));
-    func_020e22dc(0, MAIN_PALETTE_TARGET, sizeof(MAIN_PALETTE_TARGET));
-    func_020e22dc(0, MAIN_PALETTE_BASE, sizeof(MAIN_PALETTE_BASE));
+    MIi_CpuClear16(0, MAIN_PALETTE_COLORS, sizeof(MAIN_PALETTE_COLORS));
+    MIi_CpuClear16(0, MAIN_PALETTE_TARGET, sizeof(MAIN_PALETTE_TARGET));
+    MIi_CpuClear16(0, MAIN_PALETTE_BASE, sizeof(MAIN_PALETTE_BASE));
 }
 
 /* Clears the sub screen's palette buffers. */
 void clearSubPalettes(void) {
-    func_020e22dc(0, SUB_PALETTE_COLORS, sizeof(SUB_PALETTE_COLORS));
-    func_020e22dc(0, SUB_PALETTE_TARGET, sizeof(SUB_PALETTE_TARGET));
-    func_020e22dc(0, SUB_PALETTE_BASE, sizeof(SUB_PALETTE_BASE));
+    MIi_CpuClear16(0, SUB_PALETTE_COLORS, sizeof(SUB_PALETTE_COLORS));
+    MIi_CpuClear16(0, SUB_PALETTE_TARGET, sizeof(SUB_PALETTE_TARGET));
+    MIi_CpuClear16(0, SUB_PALETTE_BASE, sizeof(SUB_PALETTE_BASE));
 }
 
 /* Stops the main screen's palettes uploading. */
@@ -266,24 +266,24 @@ s32 stepPaletteFade(struct PaletteSet *palettes, struct PaletteEffect *effect) {
 void uploadPalettes(void) {
     if (!(MAIN_PALETTE_DIRTY & PALETTE_LOCKED)) {
         if (MAIN_PALETTE_DIRTY & PALETTE_DIRTY_STANDARD) {
-            func_020e4f58(&MAIN_PALETTE_COLORS[PALETTE_BG], 0x200);
-            func_020dc7c4(&MAIN_PALETTE_COLORS[PALETTE_BG], 0, 0x200);
-            func_020e4f58(&MAIN_PALETTE_COLORS[PALETTE_OBJ], 0x200);
-            func_020dc6f4(&MAIN_PALETTE_COLORS[PALETTE_OBJ], 0, 0x200);
+            DC_FlushRange(&MAIN_PALETTE_COLORS[PALETTE_BG], 0x200);
+            GX_LoadBGPltt(&MAIN_PALETTE_COLORS[PALETTE_BG], 0, 0x200);
+            DC_FlushRange(&MAIN_PALETTE_COLORS[PALETTE_OBJ], 0x200);
+            GX_LoadOBJPltt(&MAIN_PALETTE_COLORS[PALETTE_OBJ], 0, 0x200);
         }
         if (MAIN_PALETTE_DIRTY & PALETTE_DIRTY_EXTENDED) {
-            if (func_020da214() != 0) {
-                func_020dbd84();
-                func_020dbd04(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0, 0x1000);
-                func_020dbd04(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0x2000, 0x1000);
-                func_020dbd04(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0x4000, 0x1000);
-                func_020dbd04(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0x6000, 0x1000);
-                func_020dbca0();
+            if (GX_GetBankForBGExtPltt() != 0) {
+                GX_BeginLoadBGExtPltt();
+                GX_LoadBGExtPltt(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0, 0x1000);
+                GX_LoadBGExtPltt(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0x2000, 0x1000);
+                GX_LoadBGExtPltt(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0x4000, 0x1000);
+                GX_LoadBGExtPltt(&MAIN_PALETTE_COLORS[PALETTE_BG_EXT], 0x6000, 0x1000);
+                GX_EndLoadBGExtPltt();
             }
-            if (func_020da204() != 0) {
-                func_020dbc30();
-                func_020dbbbc(&MAIN_PALETTE_COLORS[PALETTE_OBJ_EXT], 0, 0x1000);
-                func_020dbb64();
+            if (GX_GetBankForOBJExtPltt() != 0) {
+                GX_BeginLoadOBJExtPltt();
+                GX_LoadOBJExtPltt(&MAIN_PALETTE_COLORS[PALETTE_OBJ_EXT], 0, 0x1000);
+                GX_EndLoadOBJExtPltt();
             }
         }
         MAIN_PALETTE_DIRTY &= ~(PALETTE_DIRTY_STANDARD | PALETTE_DIRTY_EXTENDED);
@@ -292,24 +292,24 @@ void uploadPalettes(void) {
         return;
     }
     if (SUB_PALETTE_DIRTY & PALETTE_DIRTY_STANDARD) {
-        func_020e4f58(&SUB_PALETTE_COLORS[PALETTE_BG], 0x200);
-        func_020dc75c(&SUB_PALETTE_COLORS[PALETTE_BG], 0, 0x200);
-        func_020e4f58(&SUB_PALETTE_COLORS[PALETTE_OBJ], 0x200);
-        func_020dc68c(&SUB_PALETTE_COLORS[PALETTE_OBJ], 0, 0x200);
+        DC_FlushRange(&SUB_PALETTE_COLORS[PALETTE_BG], 0x200);
+        GXS_LoadBGPltt(&SUB_PALETTE_COLORS[PALETTE_BG], 0, 0x200);
+        DC_FlushRange(&SUB_PALETTE_COLORS[PALETTE_OBJ], 0x200);
+        GXS_LoadOBJPltt(&SUB_PALETTE_COLORS[PALETTE_OBJ], 0, 0x200);
     }
     if (SUB_PALETTE_DIRTY & PALETTE_DIRTY_EXTENDED) {
-        if (func_020da1f4() != 0) {
-            func_020dbb40();
-            func_020dbacc(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0, 0x1000);
-            func_020dbacc(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0x2000, 0x1000);
-            func_020dbacc(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0x4000, 0x1000);
-            func_020dbacc(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0x6000, 0x1000);
-            func_020dba80();
+        if (GX_GetBankForSubBGExtPltt() != 0) {
+            GXS_BeginLoadBGExtPltt();
+            GXS_LoadBGExtPltt(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0, 0x1000);
+            GXS_LoadBGExtPltt(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0x2000, 0x1000);
+            GXS_LoadBGExtPltt(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0x4000, 0x1000);
+            GXS_LoadBGExtPltt(&SUB_PALETTE_COLORS[PALETTE_BG_EXT], 0x6000, 0x1000);
+            GXS_EndLoadBGExtPltt();
         }
-        if (func_020da1e4() != 0) {
-            func_020dba5c();
-            func_020db9e8(&SUB_PALETTE_COLORS[PALETTE_OBJ_EXT], 0, 0x1000);
-            func_020db99c();
+        if (GX_GetBankForSubOBJExtPltt() != 0) {
+            GXS_BeginLoadOBJExtPltt();
+            GXS_LoadOBJExtPltt(&SUB_PALETTE_COLORS[PALETTE_OBJ_EXT], 0, 0x1000);
+            GXS_EndLoadOBJExtPltt();
         }
     }
     SUB_PALETTE_DIRTY &= ~(PALETTE_DIRTY_STANDARD | PALETTE_DIRTY_EXTENDED);

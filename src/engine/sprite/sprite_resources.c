@@ -112,10 +112,10 @@ s32 func_02040928(struct Sprite *sprite, s32 kind, u16 arg) {
     }
     if (chars->data[i] == NULL) {
         chars->unk74[i] = (u8) arg;
-        func_020e3a68(name, data_0212f080, chars->id);
+        OS_SPrintf(name, data_0212f080, chars->id);
         joinPath(path, data_0212f084, name);
         func_02043fc4(&chars->files[i], path);
-        func_020b9cc0(chars->files[i], &chars->data[i]);
+        NNS_G2dGetUnpackedCharacterData(chars->files[i], &chars->data[i]);
         pixels = chars->data[i]->data;
         if (chars->data[i]->format == GX_TEXFMT_PLTT256) {
             func_0203e968(pixels, arg & 0xFF, chars->data[i]->size);
@@ -165,10 +165,10 @@ s32 func_02040774(struct Sprite *sprite, s32 kind, u16 arg) {
     }
     if (chars->data[i] == NULL) {
         chars->unk74[i] = (u8) arg;
-        func_020e3a68(name, data_0212f070, chars->id);
+        OS_SPrintf(name, data_0212f070, chars->id);
         joinPath(path, data_0212f074, name);
         func_02043fc4(&chars->files[i], path);
-        func_020b9cc0(chars->files[i], &chars->data[i]);
+        NNS_G2dGetUnpackedCharacterData(chars->files[i], &chars->data[i]);
         data   = chars->data[i];
         pixels = data->data;
         if (data->format == GX_TEXFMT_PLTT256) {
@@ -206,10 +206,10 @@ s32 func_020405d8(struct Sprite *sprite, s32 kind) {
     cells->id     = getSpriteKindCells(kind);
     sprite->unk22 = cells->id;
     if (cells->unkC == NULL && cells->users == 0) {
-        func_020e3a68(name, data_0212f060, cells->id);
+        OS_SPrintf(name, data_0212f060, cells->id);
         joinPath(path, data_0212f064, name);
         func_02043fc4(&cells->unk4, path);
-        func_020b9bcc(cells->unk4, &cells->unkC);
+        NNS_G2dGetUnpackedCellBank(cells->unk4, &cells->unkC);
         for (i = 0;; i++) {
             if (path[i] == 'l') {
                 path[i] = 'a';
@@ -217,9 +217,9 @@ s32 func_020405d8(struct Sprite *sprite, s32 kind) {
             }
         }
         func_02043fc4(&cells->unk8, path);
-        func_020b9a98(cells->unk8, &cells->unk10);
+        NNS_G2dGetUnpackedAnimBank(cells->unk8, &cells->unk10);
         cells->unk14 = heapAlloc(0x54, 4);
-        func_020ba37c(cells->unk14, cells->unk10->entries, cells->unkC);
+        NNS_G2dInitCellAnimation(cells->unk14, cells->unk10->entries, cells->unkC);
     }
     cells->users++;
     sprite->unk22    = cells->id;
@@ -268,7 +268,7 @@ s32 func_02040468(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f054, data_02130ea0[palette->id]);
         func_02043fc4(&palette->file, path);
-        func_020b9d80(palette->file, &palette->data);
+        NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
     paletteIndex = func_02040580((u16 *) palette->data->pRawData);
     loadMainPalette((u16) (0xA00 + paletteNo * 0x100 + arg * 0x10), (u16) (paletteIndex * 0x10),
@@ -301,7 +301,7 @@ s32 func_02040350(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f048, data_02130ea0[palette->id]);
         func_02043fc4(&palette->file, path);
-        func_020b9d80(palette->file, &palette->data);
+        NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
     paletteIndex = func_02040580((u16 *) palette->data->pRawData);
     loadSubPalette((u16) (0xA00 + paletteNo * 0x100 + arg * 0x10), (u16) (paletteIndex * 0x10), (s32) palette->data->pRawData);
@@ -332,7 +332,7 @@ s32 func_02040224(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f03c, data_02130ea0[palette->id]);
         func_02043fc4(&palette->file, path);
-        func_020b9d80(palette->file, &palette->data);
+        NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
     if (arg != 0xFFFF) {
         loadMainPalette((u16) (0x900 + paletteNo * 0x10), (u16) (getPaletteSize((s32) palette->file, palette->data) >> 1),
@@ -367,7 +367,7 @@ s32 func_020400f8(struct Sprite *sprite, s32 kind, s32 paletteNo, u16 arg) {
     if (palette->data == NULL && palette->users == 0) {
         joinPath(path, data_0212f030, data_02130ea0[palette->id]);
         func_02043fc4(&palette->file, path);
-        func_020b9d80(palette->file, &palette->data);
+        NNS_G2dGetUnpackedPaletteData(palette->file, &palette->data);
     }
     if (arg != 0xFFFF) {
         loadSubPalette((u16) (0x900 + paletteNo * 0x10), (u16) (getPaletteSize((s32) palette->file, palette->data) >> 1),

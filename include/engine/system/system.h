@@ -106,7 +106,7 @@ static inline void *heapAlloc(u32 size, s32 align) {
     void *block;
     u32 used;
 
-    block = (void *) func_020b9018(MAIN_HEAP, size, align);
+    block = (void *) NNS_FndAllocFromExpHeapEx(MAIN_HEAP, size, align);
     if (block != NULL) {
         countHeapBlockAllocated();
     }
@@ -124,7 +124,7 @@ static inline void heapFree(void *block) {
     if (block != NULL) {
         countHeapBlockFreed();
     }
-    func_020b8fd8(MAIN_HEAP, block);
+    NNS_FndFreeToExpHeap(MAIN_HEAP, block);
 }
 
 #endif /* ENGINE_SYSTEM_SYSTEM_H */

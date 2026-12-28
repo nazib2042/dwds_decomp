@@ -36,7 +36,7 @@ s32 createFarm(s8 kind) {
         return -1;
     }
     farm = getFarm(slot);
-    func_02030f18(farm, 0, sizeof(struct Farm));
+    memset(farm, 0, sizeof(struct Farm));
     farm->id            = takeNextId();
     farm->unk4          = SAVE->unk1E0;
     farm->name[0]       = 0xFFFF;

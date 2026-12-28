@@ -12,11 +12,11 @@
 #define UI_FLAG_QUEST_SCREEN 0x10
 #define UI_FLAG_QUEST_LIST 0x11
 
-/* What func_020ec31c says the backup memory is, as NitroSDK numbers it. */
+/* What CARD_GetCurrentBackupType says the backup memory is, as NitroSDK numbers it. */
 #define CARD_BACKUP_EEPROM 1
 #define CARD_BACKUP_FLASH 2
 
-/* NitroSDK's request types and modes, as func_020ec330 takes them. */
+/* NitroSDK's request types and modes, as CARDi_RequestStreamCommand takes them. */
 #define CARD_REQ_READ_BACKUP 6
 #define CARD_REQ_WRITE_BACKUP 7
 #define CARD_REQ_PROGRAM_BACKUP 8
@@ -29,7 +29,7 @@ struct CardBackupHeader {
     s32 words[2];
 };
 
-/* A SHA1 digest, as func_020d6ca0 writes it. */
+/* A SHA1 digest, as DGT_Hash1GetDigest_R writes it. */
 struct Sha1Digest {
     u32 words[4];
 };
@@ -38,9 +38,9 @@ struct Sha1Digest {
 struct CardBackup {
     /* 0x00 */ s32 state;  /* 1 ready, 2 done, -1 failed */
     /* 0x04 */ s32 result; /* the last request's, 0 for success */
-    /* 0x08 */ s32 unk8;   /* func_020ebc34's */
+    /* 0x08 */ s32 unk8;   /* CARD_GetResultCode's */
     /* 0x0C */ s32 unkC;   /* the backup type passed to func_0207c290 */
-    /* 0x10 */ s32 lockId; /* from func_020e2d7c, 0 for none */
+    /* 0x10 */ s32 lockId; /* from OS_GetLockID, 0 for none */
     /* 0x14 */ s32 (*request)(s32 offset, s32 buffer, s32 size);
     /* 0x18 */ s32 (*write)(s32 offset, s32 buffer, s32 size);
     /* 0x1C */ s32 buffer;
@@ -56,7 +56,7 @@ struct CardBackup {
     /* 0x48 */ s32 offset;
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
-    /* 0x54 */ u8 sha1Context[0x58];  /* SHA1 context (func_020d6e58, func_020d6d64, func_020d6ca0) */
+    /* 0x54 */ u8 sha1Context[0x58];  /* SHA1 context (DGT_Hash1Reset, DGT_Hash1SetSource, DGT_Hash1GetDigest_R) */
     /* 0xAC */ struct Sha1Digest sha1Digest;
 };
 

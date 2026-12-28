@@ -89,16 +89,16 @@ void func_ov006_0228b218(struct DigimonMenu *menu) {
     endBattleChrs();
     if (menu->work->helpText.width != 0 && menu->work->helpText.height != 0) {
         freeWindowImage(&menu->work->helpText);
-        func_02030f18(&menu->work->helpText, 0, sizeof(struct TextWindow));
+        memset(&menu->work->helpText, 0, sizeof(struct TextWindow));
     }
     if (menu->work->choiceText.width != 0 && menu->work->choiceText.height != 0) {
         freeWindowImage(&menu->work->choiceText);
-        func_02030f18(&menu->work->choiceText, 0, sizeof(struct TextWindow));
+        memset(&menu->work->choiceText, 0, sizeof(struct TextWindow));
     }
     for (i = 0; i < 6; i++) {
         if (*(s16 *) (menu->work->unk234 + i * 0x28 + 0x12) != 0 && *(s16 *) (menu->work->unk234 + i * 0x28 + 0x14) != 0) {
             freeWindowImage(menu->work->unk234 + i * 0x28);
-            func_02030f18(menu->work->unk234 + i * 0x28, 0, sizeof(struct TextWindow));
+            memset(menu->work->unk234 + i * 0x28, 0, sizeof(struct TextWindow));
         }
     }
     freeMainSprites();
@@ -162,7 +162,7 @@ void openDigimonMenu(void) {
     menu->unk20          = &data_021db5f8;
 
     menu->work = heapAlloc(sizeof(struct DigimonMenuWork), 4);
-    func_02030f18(menu->work, 0, sizeof(struct DigimonMenuWork));
+    memset(menu->work, 0, sizeof(struct DigimonMenuWork));
     for (i = 0; i < 6; i++) {
         menu->work->rowSprites[i] = -1;
     }
@@ -1308,7 +1308,7 @@ void func_ov006_022880d0(struct DigimonMenu *menu) {
 
     chars     = menu->work->bg[0].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db54c();
+    copy.dest = (void *) G2S_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = menu->work->bg[0].palette;
@@ -1332,7 +1332,7 @@ void func_ov006_022880d0(struct DigimonMenu *menu) {
 
     chars     = menu->work->bg[1].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db56c();
+    copy.dest = (void *) G2_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = menu->work->bg[1].palette;
@@ -1356,7 +1356,7 @@ void func_ov006_022880d0(struct DigimonMenu *menu) {
 
     chars     = menu->work->bg[2].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.dest = (void *) (G2_GetBG2CharPtr() + 0x7000);
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = menu->work->bg[2].palette;
@@ -1395,18 +1395,18 @@ void func_ov006_02288020(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -1477,7 +1477,7 @@ void func_ov006_02287e54(void) {
 void func_ov006_02287dc4(struct DigimonMenu *menu) {
     struct StatusParams params;
 
-    func_020e23c0(&params, 0, sizeof(params));
+    MI_CpuFill8(&params, 0, sizeof(params));
     params.digimon = menu->work->digimon;
     params.window  = menu->windows[2];
     params.x       = 1;
@@ -1518,7 +1518,7 @@ void func_ov006_02287d5c(void) {
 void func_ov006_02287cc4(struct DigimonMenu *menu) {
     struct StatusParams params;
 
-    func_020e23c0(&params, 0, sizeof(params));
+    MI_CpuFill8(&params, 0, sizeof(params));
     params.digimon = menu->work->digimon;
     params.window  = menu->windows[4];
     params.x       = 1;
@@ -1592,7 +1592,7 @@ void func_ov006_02287af4(struct DigimonMenu *menu) {
     second.unk16  = 2;
     second.unk18  = 1;
     func_02056940(0, &second);
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->work->digimon;
     status.window  = menu->windows[1];
     status.x       = 1;
@@ -1629,7 +1629,7 @@ void func_ov006_02287954(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg
     struct TextWindow text;
     void *name;
 
-    func_02030f18(&text, -1, sizeof(text));
+    memset(&text, -1, sizeof(text));
     getWindow(window);
     func_020a8a98(window, x, y, 8, 2, 0);
     if (ability == -1) {
@@ -1696,7 +1696,7 @@ void func_ov006_022877cc(struct DigimonMenu *menu) {
     second.unk1A  = 0;
     func_020539ac(0, &second);
     func_ov006_02287954(species->unk28, menu->windows[5], 1, 1, 0x177, 2, 0);
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->work->digimon;
     status.window  = menu->windows[1];
     status.x       = 1;
@@ -1782,7 +1782,7 @@ void func_ov006_022875b4(struct DigimonMenu *menu) {
     equip.unk10  = 2;
     equip.unk12  = 0;
     func_02052c00(0, &equip);
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->work->digimon;
     status.window  = menu->windows[1];
     status.x       = 1;
@@ -4217,7 +4217,7 @@ void func_ov006_02281f70(void) {
 
     chars     = menu->work->bg[3].chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db3f8() + 0x3000);
+    copy.dest = (void *) (G2_GetBG3CharPtr() + 0x3000);
     copy.size = chars->size;
     if (copy.size >= 0x1000) {
         copy.size = 0x1000;

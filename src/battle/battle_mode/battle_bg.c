@@ -31,13 +31,13 @@
 /* Sets the sub screen's BG3 control and mode for subBg3Setup's three setups. */
 void func_ov002_0224bca8(void) {
     if (BATTLE->subBg3Setup == 0) {
-        func_020d9e8c(0);
+        GXS_SetGraphicsMode(0);
         REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x4);
     } else if (BATTLE->subBg3Setup == 1) {
-        func_020d9e8c(3);
+        GXS_SetGraphicsMode(3);
         REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x4004);
     } else if (BATTLE->subBg3Setup == 2) {
-        func_020d9e8c(0);
+        GXS_SetGraphicsMode(0);
         REG_DB_BG3CNT = (u16) ((REG_DB_BG3CNT & 0x43) | 0x84);
     }
 }

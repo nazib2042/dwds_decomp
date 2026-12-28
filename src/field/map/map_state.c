@@ -146,7 +146,7 @@ void tickSubMap(void) {
         func_0204306c(data_ov000_0220d89c->data, data_021abd68, SUB_MAP_STATE.layerX[0].part.whole >> 3,
                       SUB_MAP_STATE.layerY[0].part.whole >> 3, SUB_MAP_STATE.layerWidth[0], SUB_MAP_STATE.layerHeight[0]);
         copy.src  = data_021abd68;
-        copy.dest = (void *) func_020db6ac();
+        copy.dest = (void *) G2S_GetBG2ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
         setSubBgOffset(2, (s16) (SUB_MAP_STATE.layerX[0].part.whole & 7), (s16) (SUB_MAP_STATE.layerY[0].part.whole & 7));
@@ -157,7 +157,7 @@ void tickSubMap(void) {
         func_0204306c(data_ov000_0220d8a8->data, buffer, SUB_MAP_STATE.layerX[1].part.whole >> 3,
                       SUB_MAP_STATE.layerY[1].part.whole >> 3, SUB_MAP_STATE.layerWidth[1], SUB_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db5a0();
+        copy.dest = (void *) G2S_GetBG3ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
         setSubBgOffset(3, (s16) (SUB_MAP_STATE.layerX[1].part.whole & 7), (s16) (SUB_MAP_STATE.layerY[1].part.whole & 7));
@@ -168,7 +168,7 @@ void tickSubMap(void) {
         func_0204306c(data_ov000_0220d870->data, buffer, SUB_MAP_STATE.layerX[2].part.whole >> 3,
                       SUB_MAP_STATE.layerY[2].part.whole >> 3, SUB_MAP_STATE.layerWidth[2], SUB_MAP_STATE.layerHeight[2]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db7b8();
+        copy.dest = (void *) G2S_GetBG1ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
         setSubBgOffset(1, (s16) (SUB_MAP_STATE.layerX[2].part.whole & 7), (s16) (SUB_MAP_STATE.layerY[2].part.whole & 7));
@@ -317,7 +317,7 @@ void func_ov000_021fbe30(s32 offset) {
 /* Restores the sub screen's map state from the save data and saves its
  * rectangles. */
 void func_ov000_021fbdf8(void) {
-    func_02030f78((void *) ((s32) data_021e0cc8 + 0x2530), &SUB_MAP_STATE, 0x80);
+    memcpy((void *) ((s32) data_021e0cc8 + 0x2530), &SUB_MAP_STATE, 0x80);
     saveSubMapRects();
 }
 
@@ -336,7 +336,7 @@ void restoreSubMap(void) {
     loadSubMap(saved->id, 0, 0);
     taskId = SUB_MAP_STATE.taskId;
     loadSubPalette(0x4000, 1, (s32) &saved->color);
-    func_02030f78(&SUB_MAP_STATE, saved, sizeof(struct MapState));
+    memcpy(&SUB_MAP_STATE, saved, sizeof(struct MapState));
     SUB_MAP_STATE.taskId = taskId;
     restoreSubMapRects();
     func_020c26f8();

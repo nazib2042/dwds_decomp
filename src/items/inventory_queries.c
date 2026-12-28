@@ -41,9 +41,9 @@ void *func_0205c728(u32 item, s32 amount) {
             for (i = index; i > 0; i--) {
                 if (slots[i].item < slots[i - 1].item) {
                     index = i - 1;
-                    func_020e2454(&slots[i], &temp, sizeof(temp));
-                    func_020e2454(&slots[i - 1], &slots[i], sizeof(temp));
-                    func_020e2454(&temp, &slots[i - 1], sizeof(temp));
+                    MI_CpuCopy8(&slots[i], &temp, sizeof(temp));
+                    MI_CpuCopy8(&slots[i - 1], &slots[i], sizeof(temp));
+                    MI_CpuCopy8(&temp, &slots[i - 1], sizeof(temp));
                 }
             }
         } else {
@@ -208,7 +208,7 @@ s16 func_0205c474(u16 *list, struct ItemSlot *items) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, -1, 0x64);
+    memset(list, -1, 0x64);
     for (i = 0, count = 0; i < ITEM_ID_WEAPONS; i++) {
         if (items[i].item != 0xFFFF) {
             list[count] = items[i].item;
@@ -224,7 +224,7 @@ s16 func_0205c410(u16 *list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, -1, 0x64);
+    memset(list, -1, 0x64);
     for (i = 0, count = 0; i < EQUIP_STOCK_SIZE; i++) {
         if (slots[i].item != 0xFFFF) {
             list[count] = (u16) (slots[i].item - ITEM_ID_WEAPONS);
@@ -239,7 +239,7 @@ s16 func_0205c3b4(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, 0, 0xC8);
+    memset(list, 0, 0xC8);
     for (i = 0, count = 0; i < EQUIP_STOCK_SIZE; i++) {
         if (slots[i].item != 0xFFFF) {
             list[count] = &slots[i];
@@ -255,7 +255,7 @@ s16 func_0205c350(u16 *list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, -1, 0x64);
+    memset(list, -1, 0x64);
     for (i = 0, count = 0; i < EQUIP_STOCK_SIZE; i++) {
         if (slots[i].item != 0xFFFF) {
             list[count] = (u16) (slots[i].item - ITEM_ID_ARMOR);
@@ -271,7 +271,7 @@ s16 func_0205c2f4(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, 0, 0xC8);
+    memset(list, 0, 0xC8);
     for (i = 0, count = 0; i < EQUIP_STOCK_SIZE; i++) {
         if (slots[i].item != 0xFFFF) {
             list[count] = &slots[i];
@@ -287,7 +287,7 @@ s16 func_0205c288(u16 *list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, -1, 0x64);
+    memset(list, -1, 0x64);
     for (i = 0, count = 0; i < EQUIP_STOCK_SIZE; i++) {
         if (slots[i].item != 0xFFFF) {
             list[count] = (u16) (slots[i].item - ITEM_ID_ACCESSORIES);
@@ -302,7 +302,7 @@ s16 func_0205c22c(struct EquipSlot **list, struct EquipSlot *slots) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, 0, 0xC8);
+    memset(list, 0, 0xC8);
     for (i = 0, count = 0; i < EQUIP_STOCK_SIZE; i++) {
         if (slots[i].item != 0xFFFF) {
             list[count] = &slots[i];
@@ -318,7 +318,7 @@ s16 func_0205c1cc(u16 *list, struct ItemSlot *items) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, -1, 0x64);
+    memset(list, -1, 0x64);
     for (i = 0, count = 0; i < ITEM_ID_WEAPONS; i++) {
         if (items[i].item != 0xFFFF) {
             list[count] = items[i].item;
@@ -336,7 +336,7 @@ s16 func_0205c164(void *listData, void *itemsData) {
     s32 i;
     s32 count;
 
-    func_02030f18(list, -1, 0x8C);
+    memset(list, -1, 0x8C);
     for (i = 0, count = 0; i < ITEM_ID_END - ITEM_ID_KEY_ITEMS; i++) {
         if (items[i] != 0xFFFF) {
             list[count] = (u16) (items[i] - ITEM_ID_KEY_ITEMS);

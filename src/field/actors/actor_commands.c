@@ -84,8 +84,8 @@ void func_020c26f8(void) {
 
 /* Copies FOLLOW_TRAIL and ACTOR_ROUTES back from the snapshot data_021e0ccc. */
 void func_020c26b8(void) {
-    func_02030f78(&FOLLOW_TRAIL, (void *) ((s32) data_021e0ccc + 0x1200), 0x32c);
-    func_02030f78(ACTOR_ROUTES, (void *) ((s32) data_021e0ccc + 0x152c), 0x1000);
+    memcpy(&FOLLOW_TRAIL, (void *) ((s32) data_021e0ccc + 0x1200), 0x32c);
+    memcpy(ACTOR_ROUTES, (void *) ((s32) data_021e0ccc + 0x152c), 0x1000);
 }
 
 /* Scrolls the main screen's map so the actor sits at screen centre (0x80,

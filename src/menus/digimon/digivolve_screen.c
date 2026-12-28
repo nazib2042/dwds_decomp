@@ -113,7 +113,7 @@ void openDigivolveScreen(struct Digimon *digimon) {
     screen->mainPaletteEffect = -1;
 
     screen->work = heapAlloc(sizeof(struct DigivolveWork), 4);
-    func_02030f18(screen->work, 0, sizeof(struct DigivolveWork));
+    memset(screen->work, 0, sizeof(struct DigivolveWork));
     for (i = 0; i < 5; i++) {
         screen->work->historyActors[i] = 0xFFFF;
     }
@@ -162,7 +162,7 @@ void func_ov006_02297714(void) {
     screen->selected   = 0xFFFF;
     screen->chosen     = 0xFFFF;
     screen->work       = heapAlloc(sizeof(struct DigivolveWork), 4);
-    func_02030f18(screen->work, 0, sizeof(struct DigivolveWork));
+    memset(screen->work, 0, sizeof(struct DigivolveWork));
     for (i = 0; i < 5; i++) {
         screen->work->historyActors[i] = 0xFFFF;
     }
@@ -443,17 +443,17 @@ void func_ov006_02296e1c(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2_BlendNone();
     G2S_BlendNone();
 }
@@ -463,10 +463,10 @@ void func_ov006_02296dbc(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
 }
 
@@ -1456,7 +1456,7 @@ void func_ov006_02294830(struct DigivolveScreen *screen) {
     s32 column;
 
     stage = func_020a30d4(getSpeciesStage(screen->species));
-    func_02030f18(screen->work->next, -1, sizeof(screen->work->next));
+    memset(screen->work->next, -1, sizeof(screen->work->next));
     column = stage + 1;
     if (column >= 5) {
         return;
@@ -1480,7 +1480,7 @@ void func_ov006_02294690(struct DigivolveScreen *screen) {
     stage    = func_020a30d4(getSpeciesStage(screen->species));
     ownStage = func_020a30d4(getSpeciesStage(screen->digimon->species));
     if (relation == 0) {
-        func_02030f18(screen->work->next, -1, sizeof(screen->work->next));
+        memset(screen->work->next, -1, sizeof(screen->work->next));
     } else if (relation == 1) {
         for (i = stage + 1; i < 5; i++) {
             for (j = 0; j < 3; j++) {
@@ -2042,12 +2042,12 @@ void func_ov006_02292ff8(struct DigivolveScreen *screen) {
     if (screen->currentActor == screen->selected) {
         params.digimon = screen->digimon;
     } else if (func_ov006_02293484(screen)) {
-        func_02030f78(&screen->work->preview, screen->digimon, 0x180);
+        memcpy(&screen->work->preview, screen->digimon, 0x180);
         func_020a23e4(&screen->work->preview, screen->species, (s16 *) &unk30);
         params.digimon                             = &screen->work->preview;
         *(struct ShortName *) params.digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
     } else if (func_ov006_0229336c(screen)) {
-        func_02030f78(&screen->work->preview, screen->digimon, 0x180);
+        memcpy(&screen->work->preview, screen->digimon, 0x180);
         func_020a1f30(&screen->work->preview, screen->species, (s16 *) &unk30);
         params.digimon                             = &screen->work->preview;
         *(struct ShortName *) params.digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
@@ -2087,12 +2087,12 @@ void func_ov006_02292dcc(struct DigivolveScreen *screen) {
     if (screen->currentActor == screen->selected) {
         digimon = screen->digimon;
     } else if (func_ov006_02293484(screen)) {
-        func_02030f78(&screen->work->preview, screen->digimon, 0x180);
+        memcpy(&screen->work->preview, screen->digimon, 0x180);
         func_020a23e4(&screen->work->preview, screen->species, (s16 *) &unk30);
         digimon                             = &screen->work->preview;
         *(struct ShortName *) digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
     } else if (func_ov006_0229336c(screen)) {
-        func_02030f78(&screen->work->preview, screen->digimon, 0x180);
+        memcpy(&screen->work->preview, screen->digimon, 0x180);
         func_020a1f30(&screen->work->preview, screen->species, (s16 *) &unk30);
         digimon                             = &screen->work->preview;
         *(struct ShortName *) digimon->name = *(struct ShortName *) getSpeciesShortName(screen->species);
@@ -2204,7 +2204,7 @@ void func_ov006_022928f0(struct DigivolveScreen *screen, s32 degenerate) {
     if (screen->currentActor == screen->selected) {
         params.digimon = screen->digimon;
     } else {
-        func_02030f78(&screen->work->preview, screen->digimon, 0x180);
+        memcpy(&screen->work->preview, screen->digimon, 0x180);
         if (degenerate != 0) {
             func_020a1f30(&screen->work->preview, screen->species, (s16 *) &unk30);
             *(struct ShortName *) screen->work->preview.name = *(struct ShortName *) getSpeciesShortName(screen->species);
@@ -2276,15 +2276,15 @@ void func_ov006_02292494(struct DigivolveScreen *screen) {
     redrawWindow(screen->previewWindow);
     if (screen->work->texts[0].width != 0 && screen->work->texts[0].height != 0) {
         freeWindowImage(&screen->work->texts[0]);
-        func_02030f18(&screen->work->texts[0], 0, sizeof(struct TextWindow));
+        memset(&screen->work->texts[0], 0, sizeof(struct TextWindow));
     }
     if (screen->work->texts[1].width != 0 && screen->work->texts[1].height != 0) {
         freeWindowImage(&screen->work->texts[1]);
-        func_02030f18(&screen->work->texts[1], 0, sizeof(struct TextWindow));
+        memset(&screen->work->texts[1], 0, sizeof(struct TextWindow));
     }
     if (screen->work->texts[2].width != 0 && screen->work->texts[2].height != 0) {
         freeWindowImage(&screen->work->texts[2]);
-        func_02030f18(&screen->work->texts[2], 0, sizeof(struct TextWindow));
+        memset(&screen->work->texts[2], 0, sizeof(struct TextWindow));
     }
     total  = 0;
     window = &screen->work->texts[0];
@@ -2497,15 +2497,15 @@ u16 *func_ov006_02291e78(struct DigivolveScreen *screen, s32 index) {
 void func_ov006_02291d78(struct DigivolveScreen *screen) {
     if (screen->work->texts[0].width != 0 && screen->work->texts[0].height != 0) {
         freeWindowImage(&screen->work->texts[0]);
-        func_02030f18(&screen->work->texts[0], 0, sizeof(struct TextWindow));
+        memset(&screen->work->texts[0], 0, sizeof(struct TextWindow));
     }
     if (screen->work->texts[1].width != 0 && screen->work->texts[1].height != 0) {
         freeWindowImage(&screen->work->texts[1]);
-        func_02030f18(&screen->work->texts[1], 0, sizeof(struct TextWindow));
+        memset(&screen->work->texts[1], 0, sizeof(struct TextWindow));
     }
     if (screen->work->texts[2].width != 0 && screen->work->texts[2].height != 0) {
         freeWindowImage(&screen->work->texts[2]);
-        func_02030f18(&screen->work->texts[2], 0, sizeof(struct TextWindow));
+        memset(&screen->work->texts[2], 0, sizeof(struct TextWindow));
     }
     func_020a8a98(screen->previewWindow, 1, 9, 0xD, 6, 0);
     redrawWindow(screen->previewWindow);
@@ -2564,10 +2564,10 @@ void func_ov006_02291910(s32 index, struct DigivolveStatViewParams *params) {
     view->unk20       = params->unk16;
     view->screenFlags = params->unk18;
     view->unk24       = 0x29;
-    func_02030f18(&view->texts[0], 0, sizeof(struct TextWindow));
-    func_02030f18(&view->texts[1], 0, sizeof(struct TextWindow));
-    func_02030f18(&view->texts[2], 0, sizeof(struct TextWindow));
-    func_02030f18(&view->texts[3], 0, sizeof(struct TextWindow));
+    memset(&view->texts[0], 0, sizeof(struct TextWindow));
+    memset(&view->texts[1], 0, sizeof(struct TextWindow));
+    memset(&view->texts[2], 0, sizeof(struct TextWindow));
+    memset(&view->texts[3], 0, sizeof(struct TextWindow));
     window = getWindow(view->window);
     if (view->screenFlags & PANEL_ON_SUB_SCREEN) {
         view->sprite =
@@ -2748,7 +2748,7 @@ void func_ov006_02291090(void) {
         func_020a4bf4(&view->numbers[1], (s16) (view->x + 9), (s16) (view->y + 2), view->window);
         if (view->texts[1].width != 0 && view->texts[1].height != 0) {
             freeWindowImage(&view->texts[1]);
-            func_02030f18(&view->texts[1], 0, sizeof(struct TextWindow));
+            memset(&view->texts[1], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(6);
         formatNumber(view->digimon->level, 2, buffer, 0);
@@ -2766,7 +2766,7 @@ void func_ov006_02291090(void) {
         func_020a5bbc(text, (s16) (view->x + 0xC), (s16) (view->y + 1), view->window);
         if (view->texts[1].width != 0 && view->texts[1].height != 0) {
             freeWindowImage(&view->texts[1]);
-            func_02030f18(&view->texts[1], 0, sizeof(struct TextWindow));
+            memset(&view->texts[1], 0, sizeof(struct TextWindow));
         }
         name         = view->digimon->name;
         text         = &view->texts[1];
@@ -2783,7 +2783,7 @@ void func_ov006_02291090(void) {
         func_020a5bbc(text, view->x, view->y, view->window);
         if (view->texts[2].width != 0 && view->texts[2].height != 0) {
             freeWindowImage(&view->texts[2]);
-            func_02030f18(&view->texts[2], 0, sizeof(struct TextWindow));
+            memset(&view->texts[2], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(0xE);
         formatNumber(view->digimon->hp, 4, buffer, 0);
@@ -2803,7 +2803,7 @@ void func_ov006_02291090(void) {
         func_020a5bbc(text, view->x, (s16) (view->y + 3), view->window);
         if (view->texts[3].width != 0 && view->texts[3].height != 0) {
             freeWindowImage(&view->texts[3]);
-            func_02030f18(&view->texts[3], 0, sizeof(struct TextWindow));
+            memset(&view->texts[3], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(0xE);
         formatNumber(view->digimon->mp, 4, buffer, 0);
@@ -2852,11 +2852,11 @@ void func_ov006_02290eac(s32 index, struct DigivolvePanelParams *params) {
     panel->tile                = params->tile;
     panel->textFlags           = params->textFlags;
     *(s16 *) panel->unk26      = 0x29;
-    func_02030f18(&panel->texts[0], 0, sizeof(struct TextWindow));
-    func_02030f18(&panel->texts[1], 0, sizeof(struct TextWindow));
-    func_02030f18(&panel->texts[2], 0, sizeof(struct TextWindow));
-    func_02030f18(&panel->texts[3], 0, sizeof(struct TextWindow));
-    func_02030f18(&panel->texts[4], 0, sizeof(struct TextWindow));
+    memset(&panel->texts[0], 0, sizeof(struct TextWindow));
+    memset(&panel->texts[1], 0, sizeof(struct TextWindow));
+    memset(&panel->texts[2], 0, sizeof(struct TextWindow));
+    memset(&panel->texts[3], 0, sizeof(struct TextWindow));
+    memset(&panel->texts[4], 0, sizeof(struct TextWindow));
     window = getWindow(panel->window);
     if (panel->textFlags & 1) {
         panel->sprite = createSubSprite(0x3C0, (s16) ((window->x + panel->x) * 8), (s16) ((window->y + panel->y) * 8),
@@ -2886,25 +2886,25 @@ void func_ov006_02290d38(s16 index) {
     redrawWindow(panel->window);
     if (panel->texts[0].width != 0 && panel->texts[0].height != 0) {
         freeWindowImage(&panel->texts[0]);
-        func_02030f18(&panel->texts[0], 0, sizeof(struct TextWindow));
+        memset(&panel->texts[0], 0, sizeof(struct TextWindow));
     }
     if (panel->texts[1].width != 0 && panel->texts[1].height != 0) {
         freeWindowImage(&panel->texts[1]);
-        func_02030f18(&panel->texts[1], 0, sizeof(struct TextWindow));
+        memset(&panel->texts[1], 0, sizeof(struct TextWindow));
     }
     if (panel->texts[2].width != 0 && panel->texts[2].height != 0) {
         freeWindowImage(&panel->texts[2]);
-        func_02030f18(&panel->texts[2], 0, sizeof(struct TextWindow));
+        memset(&panel->texts[2], 0, sizeof(struct TextWindow));
     }
     if (panel->texts[3].width != 0 && panel->texts[3].height != 0) {
         freeWindowImage(&panel->texts[3]);
-        func_02030f18(&panel->texts[3], 0, sizeof(struct TextWindow));
+        memset(&panel->texts[3], 0, sizeof(struct TextWindow));
     }
     if (panel->texts[4].width != 0 && panel->texts[4].height != 0) {
         freeWindowImage(&panel->texts[4]);
-        func_02030f18(&panel->texts[4], 0, sizeof(struct TextWindow));
+        memset(&panel->texts[4], 0, sizeof(struct TextWindow));
     }
-    func_02030f18(panel, 0, sizeof(struct DigivolvePanel));
+    memset(panel, 0, sizeof(struct DigivolvePanel));
 }
 
 /* Frees the sprite of one of the digivolution screen's two status panels. */
@@ -2989,7 +2989,7 @@ void func_ov006_022905dc(void) {
         func_ov006_02290354(panel->modes[0]);
         if (panel->texts[0].width != 0 && panel->texts[0].height != 0) {
             freeWindowImage(&panel->texts[0]);
-            func_02030f18(&panel->texts[0], 0, sizeof(struct TextWindow));
+            memset(&panel->texts[0], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
         formatNumber(panel->digimon->attack, 3, buffer, 0);
@@ -3009,7 +3009,7 @@ void func_ov006_022905dc(void) {
         func_ov006_02290354(panel->modes[1]);
         if (panel->texts[1].width != 0 && panel->texts[1].height != 0) {
             freeWindowImage(&panel->texts[1]);
-            func_02030f18(&panel->texts[1], 0, sizeof(struct TextWindow));
+            memset(&panel->texts[1], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
         formatNumber(panel->digimon->defense, 3, buffer, 0);
@@ -3029,7 +3029,7 @@ void func_ov006_022905dc(void) {
         func_ov006_02290354(panel->modes[2]);
         if (panel->texts[2].width != 0 && panel->texts[2].height != 0) {
             freeWindowImage(&panel->texts[2]);
-            func_02030f18(&panel->texts[2], 0, sizeof(struct TextWindow));
+            memset(&panel->texts[2], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
         formatNumber(panel->digimon->spirit, 3, buffer, 0);
@@ -3049,7 +3049,7 @@ void func_ov006_022905dc(void) {
         func_ov006_02290354(panel->modes[3]);
         if (panel->texts[3].width != 0 && panel->texts[3].height != 0) {
             freeWindowImage(&panel->texts[3]);
-            func_02030f18(&panel->texts[3], 0, sizeof(struct TextWindow));
+            memset(&panel->texts[3], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
         formatNumber(panel->digimon->speed, 3, buffer, 0);
@@ -3069,7 +3069,7 @@ void func_ov006_022905dc(void) {
         func_ov006_02290354(panel->modes[4]);
         if (panel->texts[4].width != 0 && panel->texts[4].height != 0) {
             freeWindowImage(&panel->texts[4]);
-            func_02030f18(&panel->texts[4], 0, sizeof(struct TextWindow));
+            memset(&panel->texts[4], 0, sizeof(struct TextWindow));
         }
         buffer = (u16 *) allocVramTransferData(8);
         formatNumber(panel->digimon->maxLevel, 3, buffer, 0);
@@ -3219,7 +3219,7 @@ void openLearnTraitMenu(struct Digimon *digimon, s16 id) {
     menu->state      = 0;
 
     menu->graphics = heapAlloc(sizeof(struct LearnTraitGraphics), 4);
-    func_02030f18(menu->graphics, 0, sizeof(struct LearnTraitGraphics));
+    memset(menu->graphics, 0, sizeof(struct LearnTraitGraphics));
     menu->list = heapAlloc(sizeof(struct ScrollList), 4);
     CLEAR(menu->list, sizeof(struct ScrollList));
 
@@ -3661,18 +3661,18 @@ void func_ov006_0228eda0(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -3710,7 +3710,7 @@ void func_ov006_0228ec38(struct LearnTraitMenu *menu) {
     ability.unk1A  = 0;
     func_020539ac(0, &ability);
 
-    func_020e23c0(&status, 0, sizeof(status));
+    MI_CpuFill8(&status, 0, sizeof(status));
     status.digimon = menu->digimon;
     status.window  = menu->windows[1];
     status.x       = 1;
@@ -3743,7 +3743,7 @@ void func_ov006_0228eb90(struct LearnTraitMenu *menu) {
     closeMoveDisplay(0);
     if (menu->graphics->text.width != 0 && menu->graphics->text.height != 0) {
         freeWindowImage(&menu->graphics->text);
-        func_02030f18(&menu->graphics->text, 0, sizeof(struct TextWindow));
+        memset(&menu->graphics->text, 0, sizeof(struct TextWindow));
     }
     func_020a8a98(menu->windows[5], 1, 1, 8, 2, 0);
     redrawWindow(menu->windows[5]);

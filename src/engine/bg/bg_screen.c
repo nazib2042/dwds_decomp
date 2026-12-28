@@ -109,18 +109,18 @@ void clearScreens(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -153,14 +153,14 @@ void *getSpriteOffset(u16 id) {
 }
 
 /* The number of friends in the Wi-Fi roster: DWC_IsValidFriendData
- * (func_020ff144) for each. */
+ * (DWC_IsValidFriendData) for each. */
 s16 countWifiFriends(void) {
     s32 i;
     s16 count             = 0;
     struct WifiData *wifi = (struct WifiData *) data_021db618;
 
     for (i = 0; i < 16; i++) {
-        if (func_020ff144(wifi->friends[i]) != 0) {
+        if (DWC_IsValidFriendData(wifi->friends[i]) != 0) {
             count++;
         }
     }

@@ -6,7 +6,7 @@
 #include "types.h"
 
 /* The parts of NitroSDK's 2D graphics API that are inline functions, so that
- * their code is compiled into the game's. G2x_SetBlendAlpha_ is func_020db8cc. */
+ * their code is compiled into the game's. G2x_SetBlendAlpha_ is G2x_SetBlendAlpha_. */
 
 #define REG_BLDCNT (*(vu16 *) 0x04000050)
 #define REG_DB_BLDCNT (*(vu16 *) 0x04001050)
@@ -31,11 +31,11 @@ static inline void G2S_BlendNone(void) {
 }
 
 static inline void G2_SetBlendAlpha(s32 plane1, s32 plane2, s32 ev1, s32 ev2) {
-    func_020db8cc(&REG_BLDCNT, plane1, plane2, ev1, ev2);
+    G2x_SetBlendAlpha_(&REG_BLDCNT, plane1, plane2, ev1, ev2);
 }
 
 static inline void G2S_SetBlendAlpha(s32 plane1, s32 plane2, s32 ev1, s32 ev2) {
-    func_020db8cc(&REG_DB_BLDCNT, plane1, plane2, ev1, ev2);
+    G2x_SetBlendAlpha_(&REG_DB_BLDCNT, plane1, plane2, ev1, ev2);
 }
 
 static inline void G2S_ChangeBlendAlpha(s32 ev1, s32 ev2) {

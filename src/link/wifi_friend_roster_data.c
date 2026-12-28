@@ -148,8 +148,8 @@ s64 getPickedFriendKey(void) {
     list       = findTask(FRIEND_ROSTER_LIST_TASK_ID);
     key        = 0;
     friendData = wifi->friends[(s16) (list->top + list->cursor)];
-    if (func_020ff144(friendData) != 0) {
-        key = func_020fef34(friendData);
+    if (DWC_IsValidFriendData(friendData) != 0) {
+        key = DWC_GetFriendKey(friendData);
     }
     return key;
 }
@@ -167,14 +167,14 @@ void *getPickedFriendRow(void) {
     list   = findTask(FRIEND_ROSTER_LIST_TASK_ID);
     offset = (s16) (list->top + list->cursor) * (s32) sizeof(wifi->friends[0]);
     row    = NULL;
-    if (func_020ff144((u8 *) wifi->friends + offset) != 0) {
+    if (DWC_IsValidFriendData((u8 *) wifi->friends + offset) != 0) {
         row                  = (u8 *) data_021db718 + offset;
         *(u16 *) (row + 0xA) = 0xFFFF; /* the row's last halfword */
     }
     return row;
 }
 
-/* func_020ff5cc of the friend under the cursor. */
+/* DWC_GetFriendDataType of the friend under the cursor. */
 s32 func_02073c0c(void) {
     struct WifiData *wifi = (struct WifiData *) data_021db618;
     struct FriendRosterList *list;
@@ -183,7 +183,7 @@ s32 func_02073c0c(void) {
         return 0;
     }
     list = findTask(FRIEND_ROSTER_LIST_TASK_ID);
-    return func_020ff5cc(wifi->friends[(s16) (list->top + list->cursor)]);
+    return DWC_GetFriendDataType(wifi->friends[(s16) (list->top + list->cursor)]);
 }
 
 /* Draws the 6 rows of the friend roster list that are visible from its
@@ -206,14 +206,14 @@ void func_020736e0(struct FriendRosterList *list) {
         key    = 0;
         offset = (i + list->cursor) * 0xC;
         friend = (u8 *) wifi->friends + offset;
-        status = func_020ff5cc(friend);
-        if (func_020ff144(friend) != 0) {
+        status = DWC_GetFriendDataType(friend);
+        if (DWC_IsValidFriendData(friend) != 0) {
             if (status == 1) {
-                key = func_020fef34(friend);
+                key = DWC_GetFriendKey(friend);
             } else if (status == 2) {
-                key = func_020fef34(friend);
+                key = DWC_GetFriendKey(friend);
             } else if (status == 3) {
-                key = func_020fef34(friend);
+                key = DWC_GetFriendKey(friend);
             }
         }
         if (status == 0) {

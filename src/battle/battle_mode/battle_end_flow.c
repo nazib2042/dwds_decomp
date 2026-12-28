@@ -1026,8 +1026,8 @@ void func_ov002_0222dcc0(s8 unitIndex) {
     stats   = &unit->stats;
     species = (struct SpeciesData *) loadSpeciesData(stats->id);
     digimon = (struct Digimon *) getDigimon(unit->unk04);
-    func_02030f78(&BATTLE_STATUS->digimon[0], digimon, sizeof(struct Digimon));
-    func_02030f78(&BATTLE_STATUS->digimon[1], digimon, sizeof(struct Digimon));
+    memcpy(&BATTLE_STATUS->digimon[0], digimon, sizeof(struct Digimon));
+    memcpy(&BATTLE_STATUS->digimon[1], digimon, sizeof(struct Digimon));
     for (turned = 0x10; turned <= 0x15; turned++) {
         releaseSlotSprite(turned);
     }

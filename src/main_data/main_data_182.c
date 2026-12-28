@@ -1,8 +1,8 @@
 #include "types.h"
 
 /* The main program's data object sections, in mwccarm's section order. */
-extern u8 func_02030e10[];
-extern u8 func_02030e24[];
+extern u8 WctombSingleByte[];
+extern u8 MbtowcSingleByte[];
 extern u32 data_0212ad10[];
 extern u32 data_0212ad14[];
 extern u32 data_0212ad18[];
@@ -23,8 +23,8 @@ u32 data_0212ad14[1] = {
     0x5425u,
 };
 u32 data_0212ad20[2] = {
-    (u32) func_02030e24,
-    (u32) func_02030e10,
+    (u32) MbtowcSingleByte,
+    (u32) WctombSingleByte,
 };
 u32 data_0212ad18[2] = {
     0x507c4d41u,

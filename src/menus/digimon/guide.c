@@ -171,7 +171,7 @@ void openDigimonGuide(void) {
     DIGIMON_GUIDE     = guide;
     guide->task.onEnd = NULL;
     guide->work       = heapAlloc(sizeof(struct DigimonGuideWork), 4);
-    func_02030f18(guide->work, 0, sizeof(struct DigimonGuideWork));
+    memset(guide->work, 0, sizeof(struct DigimonGuideWork));
     func_ov006_022997bc(guide);
     data_ov006_0229f548 = (u16 *) guide->work;
     func_ov006_02299a90(guide->work->lists[0]);
@@ -1200,7 +1200,7 @@ void func_ov006_0229c214(void) {
 
     chars     = data_ov006_0229f5a0.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db56c();
+    copy.dest = (void *) G2_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f5a0.palette;
@@ -1223,7 +1223,7 @@ void func_ov006_0229c214(void) {
     copyMainBgScreenAndFlush((u8 *) &screen);
     chars     = data_ov006_0229f5b8.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.dest = (void *) (G2_GetBG2CharPtr() + 0x7000);
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f5b8.palette;
@@ -1244,7 +1244,7 @@ void func_ov006_0229c214(void) {
     copyMainBgScreenAndFlush((u8 *) &screen);
     chars     = data_ov006_0229f5a0.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db54c();
+    copy.dest = (void *) G2S_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f5a0.palette;
@@ -1275,18 +1275,18 @@ void func_ov006_0229c164(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 
@@ -1333,7 +1333,7 @@ void func_ov006_0229bf20(void) {
 
     chars     = data_ov006_0229f588.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db3f8();
+    copy.dest = (void *) G2_GetBG3CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_ov006_0229f588.palette;
@@ -2647,7 +2647,7 @@ void func_ov006_02299a90(u16 *list) {
     s32 flag640;
     s32 flag7D0;
 
-    func_02030f18(list, -1, SPECIES_COUNT * sizeof(u16));
+    memset(list, -1, SPECIES_COUNT * sizeof(u16));
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
         if (func_ov006_02299818(i)->listed != 0) {
@@ -2671,7 +2671,7 @@ void func_ov006_022999f8(u16 *list) {
     s32 flag640;
     s32 flag7D0;
 
-    func_02030f18(list, -1, SPECIES_COUNT * sizeof(u16));
+    memset(list, -1, SPECIES_COUNT * sizeof(u16));
     order = func_020a1244();
     count = 0;
     for (i = 0; i < SPECIES_COUNT; i++) {
@@ -2750,7 +2750,7 @@ void func_ov006_02299854(u16 *list) {
 
 /* Empties one of the guide's lists (0xFFFF in every entry). */
 void func_ov006_02299840(u16 *list) {
-    func_02030f18(list, -1, SPECIES_COUNT * sizeof(u16));
+    memset(list, -1, SPECIES_COUNT * sizeof(u16));
 }
 
 /* The guide's copy of the species' data. */
@@ -2763,7 +2763,7 @@ void func_ov006_022997bc(struct DigimonGuide *guide) {
     s32 i;
 
     for (i = 0; i < SPECIES_COUNT; i++) {
-        func_020e2454(loadSpeciesData(i), &guide->work->species[i], sizeof(struct SpeciesData));
+        MI_CpuCopy8(loadSpeciesData(i), &guide->work->species[i], sizeof(struct SpeciesData));
     }
 }
 
@@ -3000,7 +3000,7 @@ void func_ov006_02298cc4(void) {
     for (i = 0, window = data_ov006_0229f770; i < 4; i++, window++) {
         if (window->width != 0 && window->height != 0) {
             freeWindowImage(window);
-            func_02030f18(window, 0, sizeof(struct TextWindow));
+            memset(window, 0, sizeof(struct TextWindow));
         }
     }
 }

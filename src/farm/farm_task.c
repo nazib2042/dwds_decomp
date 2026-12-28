@@ -317,7 +317,7 @@ void *heapAllocZeroed(u32 size, s32 align) {
     void *block;
 
     block = heapAlloc(size, align);
-    func_02030f18(block, 0, size);
+    memset(block, 0, size);
     return block;
 }
 
@@ -343,7 +343,7 @@ void copyReceivedData(void *data, u32 size) {
     if (RECEIVE_BUFFER.dest == NULL) {
         return;
     }
-    func_020e2454(data, RECEIVE_BUFFER.dest, RECEIVE_BUFFER.size);
+    MI_CpuCopy8(data, RECEIVE_BUFFER.dest, RECEIVE_BUFFER.size);
     RECEIVE_BUFFER.received = 1;
 }
 

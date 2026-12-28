@@ -203,10 +203,10 @@ struct SpeciesData *loadSpeciesData(s32 id) {
     s32 index = id % 8;
 
     if (file != data_021da784) {
-        func_020e3a68(name, data_02137698, file);
+        OS_SPrintf(name, data_02137698, file);
         joinPath(path, data_0213769c, name);
         if (func_020440ec(path, data_021da798) == 0) {
-            func_020e6250();
+            OS_Terminate();
         }
         data_021da784 = file;
     }
@@ -222,10 +222,10 @@ struct EnemyData *func_020a14e8(s32 id) {
     s32 index = id % 8;
 
     if (file != data_021da77c) {
-        func_020e3a68(name, data_02137688, file);
+        OS_SPrintf(name, data_02137688, file);
         joinPath(path, data_0213768c, name);
         if (func_020440ec(path, data_021db278) == 0) {
-            func_020e6250();
+            OS_Terminate();
         }
         data_021da77c = file;
     }
@@ -248,10 +248,10 @@ u8 *func_020a142c(u32 id) {
     file   = offset / 8;
     index  = offset % 8;
     if (file != data_021da778) {
-        func_020e3a68(name, data_02137678, file);
+        OS_SPrintf(name, data_02137678, file);
         joinPath(path, data_0213767c, name);
         if (func_020440ec(path, data_021da998) == 0) {
-            func_020e6250();
+            OS_Terminate();
         }
         data_021da778 = file;
     }
@@ -275,10 +275,10 @@ u8 *func_020a137c(s32 id) {
     s32 index = id % 8;
 
     if (file != data_021da788) {
-        func_020e3a68(name, data_02137668, file);
+        OS_SPrintf(name, data_02137668, file);
         joinPath(path, data_0213766c, name);
         if (func_020440ec(path, data_021dac48) == 0) {
-            func_020e6250();
+            OS_Terminate();
         }
         data_021da788 = file;
     }
@@ -312,7 +312,7 @@ struct EncounterRecord *func_020a128c(u32 id) {
     s32 index = (s32) id % 8;
 
     if (file != data_021da780) {
-        func_020e3a68(name, data_02137658, file);
+        OS_SPrintf(name, data_02137658, file);
         joinPath(path, data_0213765c, name);
         if (func_020440ec(path, data_021daf28) == 0) {
             while (1) {

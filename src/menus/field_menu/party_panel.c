@@ -157,7 +157,7 @@ void func_02049fc4(struct FieldMenuTask *task) {
     if (((struct FieldMenuWorkImages *) task->work)->images[0].width != 0 &&
         ((struct FieldMenuWorkImages *) task->work)->images[0].height != 0) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[0]);
-        func_02030f18(&((struct FieldMenuWorkImages *) task->work)->images[0], 0, sizeof(struct WindowImage));
+        memset(&((struct FieldMenuWorkImages *) task->work)->images[0], 0, sizeof(struct WindowImage));
     }
     buffer = (u16 *) allocVramTransferData(0x10);
     formatNumber(SAVE->money, 7, buffer, 0);
@@ -177,7 +177,7 @@ void func_02049fc4(struct FieldMenuTask *task) {
     if (((struct FieldMenuWorkImages *) task->work)->images[1].width != 0 &&
         ((struct FieldMenuWorkImages *) task->work)->images[1].height != 0) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[1]);
-        func_02030f18(&((struct FieldMenuWorkImages *) task->work)->images[1], 0, sizeof(struct WindowImage));
+        memset(&((struct FieldMenuWorkImages *) task->work)->images[1], 0, sizeof(struct WindowImage));
     }
     buffer = (u16 *) allocVramTransferData(0xE);
     formatNumber(SAVE->food, 6, buffer, 0);
@@ -197,7 +197,7 @@ void func_02049fc4(struct FieldMenuTask *task) {
     if (((struct FieldMenuWorkImages *) task->work)->images[2].width != 0 &&
         ((struct FieldMenuWorkImages *) task->work)->images[2].height != 0) {
         freeWindowImage(&((struct FieldMenuWorkImages *) task->work)->images[2]);
-        func_02030f18(&((struct FieldMenuWorkImages *) task->work)->images[2], 0, sizeof(struct WindowImage));
+        memset(&((struct FieldMenuWorkImages *) task->work)->images[2], 0, sizeof(struct WindowImage));
     }
     text          = func_0209fc30(data_021e0bf8.eventScript);
     image         = &((struct FieldMenuWorkImages *) task->work)->images[2];
@@ -301,10 +301,10 @@ void func_020499b4(s32 index, struct Params020499b4 *params) {
     panel->tiles          = params->tiles;
     panel->screenFlags    = params->screenFlags;
     panel->unk2C          = 0x29;
-    func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
-    func_02030f18(&panel->images[2], 0, sizeof(struct WindowImage));
-    func_02030f18(&panel->images[3], 0, sizeof(struct WindowImage));
+    memset(&panel->images[0], 0, sizeof(struct WindowImage));
+    memset(&panel->images[1], 0, sizeof(struct WindowImage));
+    memset(&panel->images[2], 0, sizeof(struct WindowImage));
+    memset(&panel->images[3], 0, sizeof(struct WindowImage));
     window = getWindow(panel->window);
     if (panel->screenFlags & PANEL_ON_SUB_SCREEN) {
         panel->sprite = createSubSprite(0x3C9, (s16) ((window->x + (panel->x + 4)) * TILE_SIZE),
@@ -381,21 +381,21 @@ void closePartyPanel(s16 index) {
     redrawWindow(panel->window);
     if (panel->images[0].width != 0 && panel->images[0].height != 0) {
         freeWindowImage(&panel->images[0]);
-        func_02030f18(&panel->images[0], 0, sizeof(struct WindowImage));
+        memset(&panel->images[0], 0, sizeof(struct WindowImage));
     }
     if (panel->images[1].width != 0 && panel->images[1].height != 0) {
         freeWindowImage(&panel->images[1]);
-        func_02030f18(&panel->images[1], 0, sizeof(struct WindowImage));
+        memset(&panel->images[1], 0, sizeof(struct WindowImage));
     }
     if (panel->images[2].width != 0 && panel->images[2].height != 0) {
         freeWindowImage(&panel->images[2]);
-        func_02030f18(&panel->images[2], 0, sizeof(struct WindowImage));
+        memset(&panel->images[2], 0, sizeof(struct WindowImage));
     }
     if (panel->images[3].width != 0 && panel->images[3].height != 0) {
         freeWindowImage(&panel->images[3]);
-        func_02030f18(&panel->images[3], 0, sizeof(struct WindowImage));
+        memset(&panel->images[3], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(panel, 0, sizeof(struct PartyPanel));
+    memset(panel, 0, sizeof(struct PartyPanel));
 }
 
 /* Frees a party panel's sprites. */

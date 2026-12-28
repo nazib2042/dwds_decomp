@@ -7,13 +7,13 @@
 #include "link/wifi_matching.h"
 
 /* The Wi-Fi library functions whose types the game's headers don't give.
- * match depends on their declarations, especially the u8 ids of func_020f93c4
- * and func_020f9274: they make mwcc convert i at each call. */
-s32 func_020ee08c(void);
-s32 func_020ee070(void);
-void func_020f9364(void (*callback)(void));
-void func_020f93c4(u8 id, void *data, u32 size);
-void func_020f9274(u8 id, s32 timeout);
+ * match depends on their declarations, especially the u8 ids of DWC_SetRecvBuffer
+ * and DWC_SetRecvTimeoutTime: they make mwcc convert i at each call. */
+s32 DWC_GetNumConnectionHost(void);
+s32 DWC_GetMyAID(void);
+void DWC_SetUserRecvTimeoutCallback(void (*callback)(void));
+void DWC_SetRecvBuffer(u8 id, void *data, u32 size);
+void DWC_SetRecvTimeoutTime(u8 id, s32 timeout);
 
 extern u8 data_02127df8[];
 extern char *data_0213787c;
@@ -23,7 +23,7 @@ extern char data_021378b4[];
 extern u16 data_021378bc[];
 extern char data_021378d4[];
 
-/* The DS owner info func_020e5ff8 fills: the owner's name and its length go
+/* The DS owner info OS_GetOwnerInfo fills: the owner's name and its length go
  * into the local link's beacon. */
 struct OwnerInfo {
     /* 0x00 */ u8 unk0;
@@ -80,11 +80,11 @@ u16 getTgid(void) {
     return getLinkWork()->tgid;
 }
 
-/* Takes a new tgid from func_020e9340. */
+/* Takes a new tgid from WM_GetNextTgid. */
 void updateTgid(void) {
     struct LinkWork *work = getLinkWork();
 
-    work->tgid = func_020e9340();
+    work->tgid = WM_GetNextTgid();
 }
 
 /* The GGID of the local link (strongly inferred: func_020b551c hands it to the
@@ -223,24 +223,24 @@ void *func_020b637c(void) {
     return getWifiWork()->unk740;
 }
 
-/* Makes the user data anew for the game code (func_020ff12c, strongly
+/* Makes the user data anew for the game code (DWC_CreateUserData, strongly
  * inferred to be DWC_CreateUserData). */
 void createUserData(void) {
-    func_020ff12c(getUserData(), GAME_CODE);
+    DWC_CreateUserData(getUserData(), GAME_CODE);
 }
 
-/* Hands the user data to func_020fefac. */
+/* Hands the user data to DWC_ClearDirtyFlag. */
 void func_020b6344(void) {
-    func_020fefac(getUserData());
+    DWC_ClearDirtyFlag(getUserData());
 }
 
-/* Checks the user data: 1 when func_020ff0e4 finds it isn't valid, 0 when
- * func_020ff038 returns 1, else 2. */
+/* Checks the user data: 1 when DWC_CheckUserData finds it isn't valid, 0 when
+ * DWC_CheckValidConsole returns 1, else 2. */
 s32 func_020b6308(void) {
-    if (func_020ff0e4(getUserData()) == 0) {
+    if (DWC_CheckUserData(getUserData()) == 0) {
         return 1;
     }
-    if (func_020ff038(getUserData()) == 1) {
+    if (DWC_CheckValidConsole(getUserData()) == 1) {
         return 0;
     }
     return 2;
@@ -296,24 +296,24 @@ void func_020b61f8(s32 value) {
     getWifiWork()->unk8DD4 = value;
 }
 
-/* 1 when the Wi-Fi link's unk8DD0 is set, else what func_020fefd0 says of the
+/* 1 when the Wi-Fi link's unk8DD0 is set, else what DWC_CheckDirtyFlag says of the
  * user data. */
 s32 func_020b61cc(void) {
     if (func_020b6228() != 0) {
         return 1;
     }
-    return func_020fefd0(getUserData());
+    return DWC_CheckDirtyFlag(getUserData());
 }
 
-/* The allocator allocLinkWork hands the Wi-Fi library (func_020f9b00): a
+/* The allocator allocLinkWork hands the Wi-Fi library (DWC_SetMemFunc): a
  * zeroed block, with the interrupts off. The kind of block is ignored. */
 void *allocWifiBlock(s32 kind, u32 size, s32 align) {
     s32 saved;
     void *block;
 
-    saved = func_020e5e04();
+    saved = OS_DisableInterrupts();
     block = heapAllocZeroed(size, align);
-    func_020e5e18(saved);
+    OS_RestoreInterrupts(saved);
     return block;
 }
 
@@ -325,9 +325,9 @@ void freeWifiBlock(s32 kind, void *block, u32 size) {
     if (block == NULL) {
         return;
     }
-    saved = func_020e5e04();
+    saved = OS_DisableInterrupts();
     heapFreeBlock(block);
-    func_020e5e18(saved);
+    OS_RestoreInterrupts(saved);
 }
 
 /* Allocates the work of the link: the small one for a local link, or the
@@ -339,7 +339,7 @@ void allocLinkWork(void) {
         work = allocWifiBlock(6, sizeof(struct LinkWork), 32);
     } else {
         work = allocWifiBlock(6, sizeof(struct WifiWork), 32);
-        func_020f9b00(allocWifiBlock, &freeWifiBlock);
+        DWC_SetMemFunc(allocWifiBlock, &freeWifiBlock);
     }
     setLinkWork(work);
 }
@@ -438,16 +438,16 @@ void func_020b5ef8(s32 error, void *data, u32 size) {
     copyReceivedData(data, size);
 }
 
-/* Empty: a callback func_020b5e44 registers with func_020ee16c. */
+/* Empty: a callback func_020b5e44 registers with DWC_SetConnectionClosedCallback. */
 void func_020b5ef4(void) {}
 
-/* A callback of func_020ee3f0, registered by func_020b5e44: calls
+/* A callback of DWC_UpdateServersAsync, registered by func_020b5e44: calls
  * func_02072718. */
 void func_020b5ee8(void) {
     func_02072718();
 }
 
-/* A callback of func_020ee3f0: on success, keeps the value in unk8DD0 and sets
+/* A callback of DWC_UpdateServersAsync: on success, keeps the value in unk8DD0 and sets
  * unk8DC8. */
 void func_020b5ebc(s32 error, s32 value) {
     if (error != 0) {
@@ -464,15 +464,15 @@ void func_020b5e44(s32 error, s32 value) {
         return;
     }
     func_020b61f8(value);
-    func_020ee16c(&func_020b5ef4, 0);
-    func_020ee3f0(0, &func_020b5ebc, 0, 0, 0, &func_020b5ee8, 0);
-    func_020f93a4(&func_020b5f0c);
-    func_020f9384(&func_020b5ef8);
+    DWC_SetConnectionClosedCallback(&func_020b5ef4, 0);
+    DWC_UpdateServersAsync(0, &func_020b5ebc, 0, 0, 0, &func_020b5ee8, 0);
+    DWC_SetUserSendCallback(&func_020b5f0c);
+    DWC_SetUserRecvCallback(&func_020b5ef8);
 }
 
-/* Calls func_020ee0f4 and then func_02079390. */
+/* Calls DWC_CloseConnectionHard and then func_02079390. */
 void func_020b5e2c(void) {
-    func_020ee0f4();
+    DWC_CloseConnectionHard();
     func_02079390();
 }
 
@@ -488,12 +488,12 @@ void func_020b5d8c(s32 error, void *data) {
     if (data != NULL) {
         return;
     }
-    func_020f9364(func_020b5e2c);
+    DWC_SetUserRecvTimeoutCallback(func_020b5e2c);
     j = 0;
-    for (i = 0; i < func_020ee08c(); i++) {
-        if (i != func_020ee070()) {
-            func_020f93c4(i, func_020b62e4(j), 0x7800);
-            func_020f9274(i, 0xEA60);
+    for (i = 0; i < DWC_GetNumConnectionHost(); i++) {
+        if (i != DWC_GetMyAID()) {
+            DWC_SetRecvBuffer(i, func_020b62e4(j), 0x7800);
+            DWC_SetRecvTimeoutTime(i, 0xEA60);
             j++;
         }
     }
@@ -509,7 +509,7 @@ void func_020b59a8(s32 mode, s32 value) {
 
     if (getLinkState() == 1 && isWifiLink() != 0 && getWifiWork()->errorCode != 0) {
         getWifiWork()->errorCode = 0;
-        func_020eecc4();
+        DWC_ClearError();
     }
     switch (mode) {
         /* match depends on this order of the case labels: it gives the
@@ -518,11 +518,11 @@ void func_020b59a8(s32 mode, s32 value) {
             useLocalLink();
             allocLinkWork();
             updateTgid();
-            func_020e5ff8(&info);
+            OS_GetOwnerInfo(&info);
             getLinkWork()->gameInfo.unk14 = (u8) info.nameLength;
             func_020b2a04((char *) getLinkWork()->gameInfo.unk0, info.name, info.nameLength);
             func_020b7180();
-            func_020e9aec(func_020b60d0);
+            WM_SetIndCallback(func_020b60d0);
             func_020b7614(0x400221);
             setLinkState(2);
             return;
@@ -531,7 +531,7 @@ void func_020b59a8(s32 mode, s32 value) {
                 func_020b6c30();
             } else if (func_020b625c() != 0) {
                 func_020b6244(0);
-                func_020ee87c();
+                DWC_ShutdownFriendsMatch();
             }
             setLinkState(16);
             return;
@@ -569,12 +569,12 @@ void func_020b59a8(s32 mode, s32 value) {
             } else {
                 switch (getLinkState()) {
                     case 13:
-                        func_020ee87c();
-                        func_020f9be0();
+                        DWC_ShutdownFriendsMatch();
+                        DWC_ProcessInet();
                         setLinkState(10);
                         return;
                     case 14:
-                        func_020ee87c();
+                        DWC_ShutdownFriendsMatch();
                         setLinkState(10);
                         return;
                 }
@@ -593,44 +593,44 @@ void func_020b59a8(s32 mode, s32 value) {
             setLinkState(10);
             return;
         case 7:
-            func_020f9be0();
-            func_020f9ed8(2);
+            DWC_ProcessInet();
+            DWC_SetAuthServer(2);
             buffer = heapAllocZeroed(0x40000, 0x20);
             switch (isDisplayReady()) {
                 case 0:
-                    func_ov004_022376e8(buffer, 0, 0x10);
+                    DWC_StartUtility(buffer, 0, 0x10);
                     break;
                 case 1:
-                    func_ov004_022376e8(buffer, 1, 0x20);
+                    DWC_StartUtility(buffer, 1, 0x20);
                     break;
                 case 2:
-                    func_ov004_022376e8(buffer, 2, 0);
+                    DWC_StartUtility(buffer, 2, 0);
                     break;
                 case 3:
-                    func_ov004_022376e8(buffer, 3, 0);
+                    DWC_StartUtility(buffer, 3, 0);
                     break;
                 case 4:
-                    func_ov004_022376e8(buffer, 4, 0);
+                    DWC_StartUtility(buffer, 4, 0);
                     break;
                 case 5:
-                    func_ov004_022376e8(buffer, 5, 0);
+                    DWC_StartUtility(buffer, 5, 0);
                     break;
             }
             heapFreeBlock(buffer);
             return;
         case 8:
-            func_020f9f4c(func_020b62cc());
-            func_020f9ed8(2);
-            func_020f9e18();
+            DWC_InitInet(func_020b62cc());
+            DWC_SetAuthServer(2);
+            DWC_ConnectInetAsync();
             setLinkState(11);
             return;
         case 9:
             func_020f8924(0, data_0213787c, data_02137880);
-            func_020ee348(2, data_021378d4, func_020b5d8c, 0, 0, 0);
+            DWC_ConnectToAnybodyAsync(2, data_021378d4, func_020b5d8c, 0, 0, 0);
             setLinkState(14);
             return;
         case 10:
-            func_020ee194(0, 0, 2, 0, func_020b5d8c, 0, 0, 0);
+            DWC_ConnectToFriendsAsync(0, 0, 2, 0, func_020b5d8c, 0, 0, 0);
             setLinkState(14);
             return;
     }
@@ -678,7 +678,7 @@ void func_020b58a4(void) {
                 packet = getReceivedPacket(i);
                 dest   = (u8 *) func_020b6e14(i);
                 if (dest != NULL) {
-                    func_020e2454(dest, packet, 0x48);
+                    MI_CpuCopy8(dest, packet, 0x48);
                 }
             }
             func_020b63f8(1);
@@ -725,8 +725,8 @@ void func_020b551c(void) {
             }
             break;
         case 4:
-            getLinkGameInfo()->unk15 = (u8) (func_020dc820(func_020b7604()) - 1);
-            func_020eb9e8(func_020b60cc, getLinkGameInfo(), sizeof(struct LinkGameInfo), getGgid(), getTgid(), 1);
+            getLinkGameInfo()->unk15 = (u8) (MATH_CountPopulation(func_020b7604()) - 1);
+            WM_SetGameInfo(func_020b60cc, getLinkGameInfo(), sizeof(struct LinkGameInfo), getGgid(), getTgid(), 1);
             break;
         case 5:
             if (func_020b75f4() == 1) {
@@ -764,46 +764,46 @@ void func_020b551c(void) {
                 }
                 break;
             }
-            if (func_020f9b54() != 0) {
+            if (DWC_CleanupInetAsync() != 0) {
                 freeLinkWork();
                 setLinkState(0);
                 return;
             }
             break;
         case 11:
-            func_020f9d04();
-            if (func_020f9dbc() == 0) {
+            DWC_DebugConnectInetExAsync();
+            if (DWC_DebugConnectInetAsync() == 0) {
                 break;
             }
-            if (func_020eed98(0) != 0) {
+            if (DWC_GetLastError(0) != 0) {
                 break;
             }
-            func_020ee9f8(func_020b62ac(), getUserData(), 0x2A63, data_021378a8, data_021378b4, 0x7800, 0x7800,
+            DWC_InitFriendsMatch(func_020b62ac(), getUserData(), 0x2A63, data_021378a8, data_021378b4, 0x7800, 0x7800,
                           func_020b637c(), 0x10);
-            func_020ee4a0(data_021378bc, 0, func_020b5e44, 0);
+            DWC_LoginAsync(data_021378bc, 0, func_020b5e44, 0);
             setLinkState(12);
             break;
         case 12:
-            func_020ee5c0();
+            DWC_ProcessFriendsMatch();
             if (func_020b6290() != 0) {
                 setLinkState(13);
             }
             break;
         case 13:
-            func_020ee5c0();
+            DWC_ProcessFriendsMatch();
             break;
         case 14:
-            func_020ee5c0();
+            DWC_ProcessFriendsMatch();
             if (func_020b625c() != 0) {
                 setLinkState(15);
             }
             break;
         case 15:
-            func_020ee5c0();
+            DWC_ProcessFriendsMatch();
             break;
     }
     if (isWifiLink() != 0) {
-        if (func_020eecec(&getWifiWork()->errorCode, getWifiWork()->unk8DDC) != 0) {
+        if (DWC_GetLastErrorEx(&getWifiWork()->errorCode, getWifiWork()->unk8DDC) != 0) {
             setLinkState(1);
         }
     }
@@ -855,16 +855,16 @@ s32 getWifiErrorKind(void) {
     return 1;
 }
 
-/* 0 while the link is in state 0, else what func_020e966c (local) or
- * func_020f9b1c (Wi-Fi) returns. */
+/* 0 while the link is in state 0, else what WM_GetLinkLevel (local) or
+ * DWC_GetLinkLevel (Wi-Fi) returns. */
 s32 func_020b5288(void) {
     if (getLinkState() == 0) {
         return 0;
     }
     if (isLocalLink() != 0) {
-        return func_020e966c();
+        return WM_GetLinkLevel();
     }
-    return func_020f9b1c();
+    return DWC_GetLinkLevel();
 }
 
 /* func_020b7604's bitmap of the DS linked. */
@@ -873,9 +873,9 @@ void func_020b527c(void) {
 }
 
 /* How many DS are linked: the bits of func_020b7604's bitmap
- * (func_020dc820 counts them). */
+ * (MATH_CountPopulation counts them). */
 s32 countLinkedConsoles(void) {
-    return func_020dc820(func_020b7604());
+    return MATH_CountPopulation(func_020b7604());
 }
 
 /* The unk18 of the beacon info of the index-th parent found. */
@@ -888,19 +888,19 @@ void *func_020b5230(void) {
     return getLinkGameInfo()->unk18;
 }
 
-/* Hands the two values to func_020f9424 with func_020edfb4's result. */
+/* Hands the two values to DWC_SendReliableBitmap with DWC_GetAIDBitmap's result. */
 void func_020b5208(s32 unk1, s32 unk2) {
-    func_020f9424(func_020edfb4(), unk1, unk2);
+    DWC_SendReliableBitmap(DWC_GetAIDBitmap(), unk1, unk2);
 }
 
-/* Fills data_021e5d00 from the user data (func_020fedb8), making the user data
+/* Fills data_021e5d00 from the user data (DWC_CreateExchangeToken), making the user data
  * first if it isn't valid. */
 s32 *func_020b51c4(void *userData) {
-    if (func_020ff0e4(userData) == 0) {
-        func_020ff12c(userData, GAME_CODE);
-        func_020fefac(userData);
+    if (DWC_CheckUserData(userData) == 0) {
+        DWC_CreateUserData(userData, GAME_CODE);
+        DWC_ClearDirtyFlag(userData);
     }
-    func_020fedb8(userData, &data_021e5d00);
+    DWC_CreateExchangeToken(userData, &data_021e5d00);
     return &data_021e5d00;
 }
 
@@ -915,8 +915,8 @@ s32 func_020b5128(struct WifiData *wifi, void *friendData) {
     i         = 0;
     friend    = wifi->friends[0];
     while (i < WIFI_FRIEND_COUNT) {
-        if (func_020ff144(friend) != 0) {
-            if (func_020fec48(friendData, friend) != 0) {
+        if (DWC_IsValidFriendData(friend) != 0) {
+            if (DWC_IsEqualFriendData(friendData, friend) != 0) {
                 return 1;
             }
         } else if (freeIndex == -1) {
@@ -928,26 +928,26 @@ s32 func_020b5128(struct WifiData *wifi, void *friendData) {
     if (freeIndex == -1) {
         return 2;
     }
-    func_020e2454(friendData, wifi->friends[freeIndex], sizeof(wifi->friends[0]));
+    MI_CpuCopy8(friendData, wifi->friends[freeIndex], sizeof(wifi->friends[0]));
     return 0;
 }
 
-/* Hands the user data to func_020fee60, making it first if it isn't valid,
+/* Hands the user data to DWC_CreateFriendKey, making it first if it isn't valid,
  * and returns its result. */
 s64 func_020b50f0(void *userData) {
-    if (func_020ff0e4(userData) == 0) {
-        func_020ff12c(userData, GAME_CODE);
-        func_020fefac(userData);
+    if (DWC_CheckUserData(userData) == 0) {
+        DWC_CreateUserData(userData, GAME_CODE);
+        DWC_ClearDirtyFlag(userData);
     }
-    return func_020fee60(userData);
+    return DWC_CreateFriendKey(userData);
 }
 
-/* 3 when func_020ff4ec fails; else fills data_021e5d00 with func_020fee20 and
+/* 3 when DWC_CheckFriendKey fails; else fills data_021e5d00 with DWC_CreateFriendKeyToken and
  * hands it to func_020b5128. */
 s32 func_020b50ac(s32 unk0, s32 unk1, s32 unk2) {
-    if (func_020ff4ec() == 0) {
+    if (DWC_CheckFriendKey() == 0) {
         return 3;
     }
-    func_020fee20(&data_021e5d00, unk1, unk2);
+    DWC_CreateFriendKeyToken(&data_021e5d00, unk1, unk2);
     return func_020b5128((struct WifiData *) unk0, &data_021e5d00);
 }

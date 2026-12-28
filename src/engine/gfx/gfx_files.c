@@ -19,7 +19,7 @@ void rearrangeScreenData(s32 bg, struct ScreenData *screen, s32 unk2, s32 unk3, 
     buffer = heapAlloc(screen->size, -8);
     func_02044220(screen->data, buffer, &width, &height);
     screen->width = width;
-    func_020e22f4(buffer, screen->data, screen->size);
+    MIi_CpuCopy16(buffer, screen->data, screen->size);
     heapFree(buffer);
 }
 
@@ -113,15 +113,15 @@ void *func_0204414c(const char *path) {
     s32 length;
 
     block = NULL;
-    func_020d93bc(&file);
-    if (func_020d906c(&file, path) != 0) {
+    FS_InitFile(&file);
+    if (FS_OpenFile(&file, path) != 0) {
         length = FS_GetLength(&file);
         block  = heapAlloc(length, -8);
-        if (func_020d8ee8(&file, block, length) != length) {
+        if (FS_ReadFile(&file, block, length) != length) {
             heapFree(block);
             block = NULL;
         }
-        func_020d9024(&file);
+        FS_CloseFile(&file);
     }
     return block;
 }
@@ -132,12 +132,12 @@ s32 func_020440ec(const char *path, void *dest) {
     struct FSFile file;
     s32 length;
 
-    func_020d93bc(&file);
+    FS_InitFile(&file);
     length = 0;
-    if (func_020d906c(&file, path) != 0) {
+    if (FS_OpenFile(&file, path) != 0) {
         length = FS_GetLength(&file);
-        func_020d8ee8(&file, dest, length);
-        func_020d9024(&file);
+        FS_ReadFile(&file, dest, length);
+        FS_CloseFile(&file);
     }
     return length;
 }
@@ -162,13 +162,13 @@ s32 func_02043fc4(void *file, void *path) {
     }
     switch (*(u32 *) loaded & 0xF0) {
         case 0x10:
-            func_020e2620(loaded, *out);
+            MI_UncompressLZ16(loaded, *out);
             break;
         case 0x20:
-            func_020e26f8(loaded, *out);
+            MI_UncompressHuffman(loaded, *out);
             break;
         case 0x30:
-            func_020e27d0(loaded, *out);
+            MI_UncompressRL16(loaded, *out);
             break;
     }
     heapFree(loaded);
@@ -193,13 +193,13 @@ s32 func_02043e9c(void *file, void *path) {
     }
     switch (*(u32 *) loaded & 0xF0) {
         case 0x10:
-            func_020e2620(loaded, *out);
+            MI_UncompressLZ16(loaded, *out);
             break;
         case 0x20:
-            func_020e26f8(loaded, *out);
+            MI_UncompressHuffman(loaded, *out);
             break;
         case 0x30:
-            func_020e27d0(loaded, *out);
+            MI_UncompressRL16(loaded, *out);
             break;
     }
     heapFree(loaded);
@@ -330,12 +330,12 @@ void func_02043c40(void) {
 
 /* Initializes the graphics files' state. */
 void func_02043ae4(void) {
-    func_02030f18(data_021ab7e8, 0, sizeof(data_021ab7e8));
+    memset(data_021ab7e8, 0, sizeof(data_021ab7e8));
     CLEAR(data_021abce8, sizeof(data_021abce8));
     CLEAR(data_021abc68, sizeof(data_021abc68));
     CLEAR(data_021abb68, sizeof(data_021abb68));
     data_021ab7ac = 0;
-    func_02030f18(data_021ab828, 0, sizeof(data_021ab828));
+    memset(data_021ab828, 0, sizeof(data_021ab828));
     CLEAR(data_021abae8, sizeof(data_021abae8));
     CLEAR(data_021aba68, sizeof(data_021aba68));
     CLEAR(data_021ab9e8, sizeof(data_021ab9e8));
@@ -352,7 +352,7 @@ u32 getPaletteSize(s32 file, void *data) {
     s32 colors;
 
     compressInfo = NULL;
-    if (func_020b9d30(file, &compressInfo) != 0) {
+    if (NNS_G2dGetUnpackedPaletteCompressInfo(file, &compressInfo) != 0) {
         colors = 16;
         if (palette->fmt == 4) {
             colors = 256;

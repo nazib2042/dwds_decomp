@@ -11,10 +11,10 @@
 #include "engine/system/display_modes.h"
 
 /* Soft-float helpers not yet declared in engine/libs.h. */
-float func_0202b650(float a, float b);
+float _fadd(float a, float b);
 float func_0202c628(float a, float b);
-float func_0202d790(float a, float b);
-float func_0202cfd8(u32 value);
+float _fsub(float a, float b);
+float _ffltu(u32 value);
 
 /* The action the battle chose, at battle->unk3DF0. */
 struct BattleActionRequest {
@@ -214,14 +214,14 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
         if (skill->kind == 0) {
             factor     = (float) (stats->statParts[0][0] + stats->statParts[0][1] + stats->statParts[0][2]);
             baseDamage = (float) (stats->statParts[2][0] + stats->statParts[2][1] + stats->statParts[2][2]);
-            factor     = func_0202b650(factor, func_0202d120(0.75f, baseDamage));
+            factor     = _fadd(factor, _fmul(0.75f, baseDamage));
             if (isLinkBattle()) {
-                factor = func_0202d120(factor, 1.2f);
+                factor = _fmul(factor, 1.2f);
             }
             speed       = stats->unk06[0];
-            factor      = func_0202d120(factor, func_0202b650(1.0f, func_0202c628(func_0202cfd8((u32) speed), 400.0f)));
+            factor      = _fmul(factor, _fadd(1.0f, func_0202c628(_ffltu((u32) speed), 400.0f)));
             factor      = func_0202c628(factor, 4.0f);
-            factor      = func_0202d120(factor, func_0202b650(2.0f, func_0202c628((float) skill->effects[0].value, 14.0f)));
+            factor      = _fmul(factor, _fadd(2.0f, func_0202c628((float) skill->effects[0].value, 14.0f)));
             baseDamage  = factor;
             elem        = skill->unk04;
             critChance  = (stats->unk06[1] + skill->unk14[2]) & 0xFF;
@@ -294,13 +294,13 @@ void func_ov002_0224d8d4(struct Battle *battle, s32 unit) {
                         if (result == 1) {
                             factor = (float) (targetStats->statParts[1][0] + targetStats->statParts[1][1] +
                                               targetStats->statParts[1][2]);
-                            factor = func_0202b650(
+                            factor = _fadd(
                                 factor, func_0202c628((float) (targetStats->statParts[2][0] + targetStats->statParts[2][1] +
                                                                targetStats->statParts[2][2]),
                                                       2.0f));
-                            factor = func_0202d120(factor,
-                                                   func_0202b650(func_0202c628((float) skill->effects[0].value, 64.0f), 0.4f));
-                            damage = (s32) func_0202d790(baseDamage, factor);
+                            factor = _fmul(factor,
+                                                   _fadd(func_0202c628((float) skill->effects[0].value, 64.0f), 0.4f));
+                            damage = (s32) _fsub(baseDamage, factor);
                             if (elem != 0) {
                                 resistance = *(s16 *) ((u8 *) (statOffset + (s32) targetStats + 0x60));
                                 resistance += *(s16 *) ((u8 *) (statOffset + (s32) targetStats + 0x62));

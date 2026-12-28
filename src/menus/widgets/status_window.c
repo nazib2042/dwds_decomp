@@ -50,15 +50,15 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
     window->unk34       = params->unk28;
     window->screenFlags = params->unk2A;
     window->unk38       = 0x4A;
-    func_02030f18(&window->images[6], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[7], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[8], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[1], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[2], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[3], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[4], 0, sizeof(struct WindowImage));
-    func_02030f18(&window->images[5], 0, sizeof(struct WindowImage));
+    memset(&window->images[6], 0, sizeof(struct WindowImage));
+    memset(&window->images[7], 0, sizeof(struct WindowImage));
+    memset(&window->images[8], 0, sizeof(struct WindowImage));
+    memset(&window->images[0], 0, sizeof(struct WindowImage));
+    memset(&window->images[1], 0, sizeof(struct WindowImage));
+    memset(&window->images[2], 0, sizeof(struct WindowImage));
+    memset(&window->images[3], 0, sizeof(struct WindowImage));
+    memset(&window->images[4], 0, sizeof(struct WindowImage));
+    memset(&window->images[5], 0, sizeof(struct WindowImage));
     window->unk2EC = params->unk2C;
     win            = getWindow(window->window);
     if (window->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -120,7 +120,7 @@ void drawStatusWindow(s16 index, struct StatusParams *params) {
         return;
     }
     if (window->digimon != NULL) {
-        func_020e2454(window->digimon, &copy, sizeof(copy));
+        MI_CpuCopy8(window->digimon, &copy, sizeof(copy));
         if (getDigimon(copy.id) == NULL) {
             copy.id = 0;
         }
@@ -162,41 +162,41 @@ void func_020587fc(s16 index) {
     func_020a4c9c(&window->numbers[1]);
     if (window->images[0].width != 0 && window->images[0].height != 0) {
         freeWindowImage(&window->images[0]);
-        func_02030f18(&window->images[0], 0, sizeof(struct WindowImage));
+        memset(&window->images[0], 0, sizeof(struct WindowImage));
     }
     if (window->images[1].width != 0 && window->images[1].height != 0) {
         freeWindowImage(&window->images[1]);
-        func_02030f18(&window->images[1], 0, sizeof(struct WindowImage));
+        memset(&window->images[1], 0, sizeof(struct WindowImage));
     }
     if (window->images[2].width != 0 && window->images[2].height != 0) {
         freeWindowImage(&window->images[2]);
-        func_02030f18(&window->images[2], 0, sizeof(struct WindowImage));
+        memset(&window->images[2], 0, sizeof(struct WindowImage));
     }
     if (window->images[3].width != 0 && window->images[3].height != 0) {
         freeWindowImage(&window->images[3]);
-        func_02030f18(&window->images[3], 0, sizeof(struct WindowImage));
+        memset(&window->images[3], 0, sizeof(struct WindowImage));
     }
     if (window->images[4].width != 0 && window->images[4].height != 0) {
         freeWindowImage(&window->images[4]);
-        func_02030f18(&window->images[4], 0, sizeof(struct WindowImage));
+        memset(&window->images[4], 0, sizeof(struct WindowImage));
     }
     if (window->images[5].width != 0 && window->images[5].height != 0) {
         freeWindowImage(&window->images[5]);
-        func_02030f18(&window->images[5], 0, sizeof(struct WindowImage));
+        memset(&window->images[5], 0, sizeof(struct WindowImage));
     }
     if (window->images[6].width != 0 && window->images[6].height != 0) {
         freeWindowImage(&window->images[6]);
-        func_02030f18(&window->images[6], 0, sizeof(struct WindowImage));
+        memset(&window->images[6], 0, sizeof(struct WindowImage));
     }
     if (window->images[7].width != 0 && window->images[7].height != 0) {
         freeWindowImage(&window->images[7]);
-        func_02030f18(&window->images[7], 0, sizeof(struct WindowImage));
+        memset(&window->images[7], 0, sizeof(struct WindowImage));
     }
     if (window->images[8].width != 0 && window->images[8].height != 0) {
         freeWindowImage(&window->images[8]);
-        func_02030f18(&window->images[8], 0, sizeof(struct WindowImage));
+        memset(&window->images[8], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(window, 0, sizeof(struct StatusWindow));
+    memset(window, 0, sizeof(struct StatusWindow));
 }
 
 /* Frees a status window's sprites. */
@@ -258,7 +258,7 @@ void func_02058590(s16 index, struct Digimon *digimon) {
         return;
     }
     if (window->digimon != NULL) {
-        func_020e2454(window->digimon, &copy, sizeof(copy));
+        MI_CpuCopy8(window->digimon, &copy, sizeof(copy));
         if (getDigimon(copy.id) == NULL) {
             copy.id = 0;
         }

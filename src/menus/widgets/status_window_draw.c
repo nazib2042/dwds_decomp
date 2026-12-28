@@ -125,7 +125,7 @@ void func_02057770(void) {
             func_020a4bf4(&status->numbers[1], (s16) (status->x + 9), (s16) (status->y - 2), status->window);
             if (status->images[6].width != 0 && status->images[6].height != 0) {
                 freeWindowImage(&status->images[6]);
-                func_02030f18(&status->images[6], 0, sizeof(struct WindowImage));
+                memset(&status->images[6], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(0x14);
             formatNumber(status->digimon->hp, 4, buffer, 0);
@@ -146,7 +146,7 @@ void func_02057770(void) {
             func_020a5bbc(image, status->x, (s16) (status->y - 1), status->window);
             if (status->images[7].width != 0 && status->images[7].height != 0) {
                 freeWindowImage(&status->images[7]);
-                func_02030f18(&status->images[7], 0, sizeof(struct WindowImage));
+                memset(&status->images[7], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(0x14);
             formatNumber(status->digimon->mp, 4, buffer, 0);
@@ -167,7 +167,7 @@ void func_02057770(void) {
             func_020a5bbc(image, (s16) (status->x + 7), (s16) (status->y - 1), status->window);
             if (status->images[8].width != 0 && status->images[8].height != 0) {
                 freeWindowImage(&status->images[8]);
-                func_02030f18(&status->images[8], 0, sizeof(struct WindowImage));
+                memset(&status->images[8], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(6);
             formatNumber(status->digimon->level, 2, buffer, 0);
@@ -190,7 +190,7 @@ void func_02057770(void) {
             }
             if (status->images[0].width != 0 && status->images[0].height != 0) {
                 freeWindowImage(&status->images[0]);
-                func_02030f18(&status->images[0], 0, sizeof(struct WindowImage));
+                memset(&status->images[0], 0, sizeof(struct WindowImage));
             }
             name          = status->digimon->name;
             image         = &status->images[0];
@@ -208,7 +208,7 @@ void func_02057770(void) {
             func_0204c5e0(status->values[0]);
             if (status->images[1].width != 0 && status->images[1].height != 0) {
                 freeWindowImage(&status->images[1]);
-                func_02030f18(&status->images[1], 0, sizeof(struct WindowImage));
+                memset(&status->images[1], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->attack, 3, buffer, 0);
@@ -229,7 +229,7 @@ void func_02057770(void) {
             func_0204c5e0(status->values[1]);
             if (status->images[2].width != 0 && status->images[2].height != 0) {
                 freeWindowImage(&status->images[2]);
-                func_02030f18(&status->images[2], 0, sizeof(struct WindowImage));
+                memset(&status->images[2], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->defense, 3, buffer, 0);
@@ -250,7 +250,7 @@ void func_02057770(void) {
             func_0204c5e0(status->values[2]);
             if (status->images[3].width != 0 && status->images[3].height != 0) {
                 freeWindowImage(&status->images[3]);
-                func_02030f18(&status->images[3], 0, sizeof(struct WindowImage));
+                memset(&status->images[3], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->spirit, 3, buffer, 0);
@@ -271,7 +271,7 @@ void func_02057770(void) {
             func_0204c5e0(status->values[3]);
             if (status->images[4].width != 0 && status->images[4].height != 0) {
                 freeWindowImage(&status->images[4]);
-                func_02030f18(&status->images[4], 0, sizeof(struct WindowImage));
+                memset(&status->images[4], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->speed, 3, buffer, 0);
@@ -292,7 +292,7 @@ void func_02057770(void) {
             func_0204c5e0(status->values[4]);
             if (status->images[5].width != 0 && status->images[5].height != 0) {
                 freeWindowImage(&status->images[5]);
-                func_02030f18(&status->images[5], 0, sizeof(struct WindowImage));
+                memset(&status->images[5], 0, sizeof(struct WindowImage));
             }
             buffer = (u16 *) allocVramTransferData(8);
             formatNumber(status->digimon->maxLevel, 3, buffer, 0);

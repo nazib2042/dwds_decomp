@@ -49,7 +49,7 @@ void runMoveScript(s32 id) {
     s16 *script;
 
     initMoveScripts();
-    func_020e3a68(name, data_ov001_02208cc0, id / 100);
+    OS_SPrintf(name, data_ov001_02208cc0, id / 100);
     joinPath(path, data_ov001_02208cc4, name);
     file                = func_0204414c(path);
     script              = (s16 *) (file + ((s32 *) file)[id % 100]);

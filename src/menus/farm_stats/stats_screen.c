@@ -671,7 +671,7 @@ void func_020cb7ac(struct StatsScreen *screen) {
 
     chars     = data_021f5c8c.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db54c();
+    copy.dest = (void *) G2S_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_021f5c8c.palette;
@@ -695,7 +695,7 @@ void func_020cb7ac(struct StatsScreen *screen) {
 
     chars     = data_021f5cbc.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db56c();
+    copy.dest = (void *) G2_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_021f5cbc.palette;
@@ -719,7 +719,7 @@ void func_020cb7ac(struct StatsScreen *screen) {
 
     chars     = data_021f5ca4.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.dest = (void *) (G2_GetBG2CharPtr() + 0x7000);
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = data_021f5ca4.palette;
@@ -753,21 +753,21 @@ void func_020cb7ac(struct StatsScreen *screen) {
 /* Clears both screens' background and object VRAM and OAM, and turns their
  * blending off. */
 void func_020cb6fc(void) {
-    func_020e233c(0, HW_BG_VRAM, HW_BG_VRAM_SIZE);
-    func_020e233c(0, HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
-    func_020e233c(0, HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    MIi_CpuClearFast(0, HW_BG_VRAM, HW_BG_VRAM_SIZE);
+    MIi_CpuClearFast(0, HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
+    MIi_CpuClearFast(0, HW_OAM, HW_OAM_SIZE);
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     G2_BlendNone();
-    func_020e233c(0, HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
-    func_020e233c(0, HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
-    func_020e233c(0, HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    MIi_CpuClearFast(0, HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
+    MIi_CpuClearFast(0, HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
+    MIi_CpuClearFast(0, HW_DB_OAM, HW_OAM_SIZE);
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2S_BlendNone();
 }
 

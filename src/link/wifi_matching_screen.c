@@ -32,8 +32,8 @@ struct FriendData {
     u8 bytes[12];
 };
 
-/* func_020ff0ac is a Wi-Fi library function without a header declaration. */
-s32 func_020ff0ac();
+/* DWC_CheckHasProfile is a Wi-Fi library function without a header declaration. */
+s32 DWC_CheckHasProfile();
 void func_02077664(struct WifiMatching *matching);
 void func_02077b7c(struct WifiMatching *matching);
 void func_0207827c(struct WifiMatching *matching);
@@ -469,7 +469,7 @@ void func_02077b7c(struct WifiMatching *matching) {
                 matching->state = 0x14;
                 break;
             }
-            func_020e2454(data_021db618, (void *) func_020b63ac(), sizeof(struct WifiData));
+            MI_CpuCopy8(data_021db618, (void *) func_020b63ac(), sizeof(struct WifiData));
             matching->state++;
             break;
         case 0xB:
@@ -478,7 +478,7 @@ void func_02077b7c(struct WifiMatching *matching) {
                     matching->state = 0x12C;
                     break;
                 case 0:
-                    if (func_020ff0ac(data_021db618) == 0) {
+                    if (DWC_CheckHasProfile(data_021db618) == 0) {
                         matching->state = 0xD2;
                     } else {
                         matching->state = 0x64;
@@ -503,7 +503,7 @@ void func_02077b7c(struct WifiMatching *matching) {
         case 0x64: {
             struct WifiData *wifi                                = (struct WifiData *) data_021db618;
             *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
-            *(s64 *) matching->profile->unk28                    = func_020fee60(wifi);
+            *(s64 *) matching->profile->unk28                    = DWC_CreateFriendKey(wifi);
             matching->unk28++;
             break;
         }
@@ -542,7 +542,7 @@ void func_02077b7c(struct WifiMatching *matching) {
         case 0xD4: {
             struct WifiData *wifi                                = (struct WifiData *) data_021db618;
             *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
-            *(s64 *) matching->profile->unk28                    = func_020fee60(wifi);
+            *(s64 *) matching->profile->unk28                    = DWC_CreateFriendKey(wifi);
             matching->unk28 += 3;
             break;
         }
@@ -589,7 +589,7 @@ void func_02077b7c(struct WifiMatching *matching) {
                     func_02072718(0);
                     i++;
                 } while (i < WIFI_FRIEND_COUNT);
-                func_020e2454(data_021db618, (void *) func_020b63ac(), sizeof(struct WifiData));
+                MI_CpuCopy8(data_021db618, (void *) func_020b63ac(), sizeof(struct WifiData));
                 matching->state = 0x1F4;
                 func_020ac6f8();
             } else if (answer == 1) {
@@ -613,7 +613,7 @@ void func_02077b7c(struct WifiMatching *matching) {
         case 0x1F5: {
             struct WifiData *wifi                                = (struct WifiData *) data_021db618;
             *(struct FriendData *) matching->profile->friendData = *(struct FriendData *) func_020b51c4(wifi);
-            *(s64 *) matching->profile->unk28                    = func_020fee60(wifi);
+            *(s64 *) matching->profile->unk28                    = DWC_CreateFriendKey(wifi);
             matching->unk28++;
             break;
         }
@@ -661,7 +661,7 @@ void func_02077664(struct WifiMatching *matching) {
             }
             if (func_020b61cc() != 0) {
                 func_020b6344();
-                func_020e2454((void *) func_020b63ac(), data_021db618, sizeof(struct WifiData));
+                MI_CpuCopy8((void *) func_020b63ac(), data_021db618, sizeof(struct WifiData));
                 func_0206267c();
                 matching->state = 0x190;
                 break;
@@ -703,7 +703,7 @@ void func_02077664(struct WifiMatching *matching) {
                 break;
             }
             func_020b6344();
-            func_020e2454((void *) func_020b63ac(), data_021db618, sizeof(struct WifiData));
+            MI_CpuCopy8((void *) func_020b63ac(), data_021db618, sizeof(struct WifiData));
             func_0206267c();
             matching->state = 0x190;
             break;

@@ -32,7 +32,7 @@
 #define REG_DB_MASTER_BRIGHT (*(vu16 *) 0x0400106C)
 
 /* GXx_SetMasterBrightness_, as main/libs.h declares it. */
-void func_020d9e60(vu16 *reg, s32 brightness);
+void FX_GetSqrtResult(vu16 *reg, s32 brightness);
 
 /* Which screen shows the main engine's picture: the top one with MAIN_SUB. */
 enum GXDispSelect {
@@ -66,11 +66,11 @@ static inline void G2S_SetBG0Control(s32 screenSize, s32 colorMode, s32 screenBa
 
 /* The brightness of each screen, from -16 (black) to 16 (white). */
 static inline void GX_SetMasterBrightness(s32 brightness) {
-    func_020d9e60(&REG_MASTER_BRIGHT, brightness);
+    FX_GetSqrtResult(&REG_MASTER_BRIGHT, brightness);
 }
 
 static inline void GXS_SetMasterBrightness(s32 brightness) {
-    func_020d9e60(&REG_DB_MASTER_BRIGHT, brightness);
+    FX_GetSqrtResult(&REG_DB_MASTER_BRIGHT, brightness);
 }
 
 #endif /* NITRO_GX_H */

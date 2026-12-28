@@ -310,19 +310,19 @@ void func_ov000_021fe23c(void) {
 
     if (data_ov000_0220d894 != NULL) {
         copy.src  = data_ov000_0220d894->data;
-        copy.dest = (void *) func_020db4a0();
+        copy.dest = (void *) G2_GetBG2CharPtr();
         copy.size = (u16) data_ov000_0220d894->size;
         queueVramTransfer(&copy);
     }
     if (data_ov000_0220d880 != NULL) {
         copy.src  = data_ov000_0220d880->data;
-        copy.dest = (void *) func_020db3f8();
+        copy.dest = (void *) G2_GetBG3CharPtr();
         copy.size = (u16) data_ov000_0220d880->size;
         queueVramTransfer(&copy);
     }
     if (data_ov000_0220d874 != NULL) {
         copy.src  = data_ov000_0220d874->data;
-        copy.dest = (void *) func_020db518();
+        copy.dest = (void *) G2_GetBG1CharPtr();
         copy.size = (u16) data_ov000_0220d874->size;
         queueVramTransfer(&copy);
     }
@@ -339,7 +339,7 @@ void func_ov000_021fe23c(void) {
         func_0204306c(data_ov000_0220d884->data, data_021afd68, 0, 0, MAIN_MAP_STATE.layerWidth[0],
                       MAIN_MAP_STATE.layerHeight[0]);
         copy.src  = data_021afd68;
-        copy.dest = (void *) func_020db72c();
+        copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -347,7 +347,7 @@ void func_ov000_021fe23c(void) {
         void *buffer = data_021b0d68;
         func_0204306c(data_ov000_0220d878->data, buffer, 0, 0, MAIN_MAP_STATE.layerWidth[1], MAIN_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db620();
+        copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -355,7 +355,7 @@ void func_ov000_021fe23c(void) {
         void *buffer = data_021b1d68;
         func_0204306c(data_ov000_0220d8b4->data, buffer, 0, 0, MAIN_MAP_STATE.layerWidth[1], MAIN_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db7d8();
+        copy.dest = (void *) G2_GetBG1ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -392,19 +392,19 @@ void func_ov000_021fdee0(void) {
 
     if (data_ov000_0220d88c != NULL) {
         copy.src  = data_ov000_0220d88c->data;
-        copy.dest = (void *) func_020db458();
+        copy.dest = (void *) G2S_GetBG2CharPtr();
         copy.size = (u16) data_ov000_0220d88c->size;
         queueVramTransfer(&copy);
     }
     if (data_ov000_0220d8a4 != NULL) {
         copy.src  = data_ov000_0220d8a4->data;
-        copy.dest = (void *) func_020db3a8();
+        copy.dest = (void *) G2S_GetBG3CharPtr();
         copy.size = (u16) data_ov000_0220d8a4->size;
         queueVramTransfer(&copy);
     }
     if (data_ov000_0220d8b0 != NULL) {
         copy.src  = data_ov000_0220d8b0->data;
-        copy.dest = (void *) func_020db4f8();
+        copy.dest = (void *) G2S_GetBG1CharPtr();
         copy.size = (u16) data_ov000_0220d8b0->size;
         queueVramTransfer(&copy);
     }
@@ -421,7 +421,7 @@ void func_ov000_021fdee0(void) {
         func_0204306c(data_ov000_0220d89c->data, data_021abd68, 0, 0, SUB_MAP_STATE.layerWidth[0],
                       SUB_MAP_STATE.layerHeight[0]);
         copy.src  = data_021abd68;
-        copy.dest = (void *) func_020db6ac();
+        copy.dest = (void *) G2S_GetBG2ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -429,7 +429,7 @@ void func_ov000_021fdee0(void) {
         void *buffer = data_021acd68;
         func_0204306c(data_ov000_0220d8a8->data, buffer, 0, 0, SUB_MAP_STATE.layerWidth[1], SUB_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db5a0();
+        copy.dest = (void *) G2S_GetBG3ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -437,7 +437,7 @@ void func_ov000_021fdee0(void) {
         void *buffer = data_021add68;
         func_0204306c(data_ov000_0220d870->data, buffer, 0, 0, SUB_MAP_STATE.layerWidth[2], SUB_MAP_STATE.layerHeight[2]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db7b8();
+        copy.dest = (void *) G2S_GetBG1ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }

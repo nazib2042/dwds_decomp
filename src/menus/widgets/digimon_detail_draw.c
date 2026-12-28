@@ -171,7 +171,7 @@ void func_02059028(void) {
             func_0204c5e0(display->values[0]);
             if (display->images[0].width != 0 && display->images[0].height != 0) {
                 freeWindowImage(&display->images[0]);
-                func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+                memset(&display->images[0], 0, sizeof(struct WindowImage));
             }
             text          = func_0209cf1c(display->digimon->unk1A);
             image         = &display->images[0];
@@ -190,7 +190,7 @@ void func_02059028(void) {
             func_0204c5e0(display->values[1]);
             if (display->images[1].width != 0 && display->images[1].height != 0) {
                 freeWindowImage(&display->images[1]);
-                func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+                memset(&display->images[1], 0, sizeof(struct WindowImage));
             }
             text          = getStageName(stage);
             image         = &display->images[1];
@@ -209,7 +209,7 @@ void func_02059028(void) {
             func_0204c5e0(display->values[2]);
             if (display->images[2].width != 0 && display->images[2].height != 0) {
                 freeWindowImage(&display->images[2]);
-                func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+                memset(&display->images[2], 0, sizeof(struct WindowImage));
             }
             if (display->digimon->unk1D == 0xFF) {
                 text = (u16 *) allocVramTransferData(0x10);
@@ -237,7 +237,7 @@ void func_02059028(void) {
             func_0204c5e0(display->values[3]);
             if (display->images[3].width != 0 && display->images[3].height != 0) {
                 freeWindowImage(&display->images[3]);
-                func_02030f18(&display->images[3], 0, sizeof(struct WindowImage));
+                memset(&display->images[3], 0, sizeof(struct WindowImage));
             }
             text = func_0209cdf0(display->digimon->growth);
             func_0204c77c(text);
@@ -257,7 +257,7 @@ void func_02059028(void) {
             func_0204c5e0(display->values[4]);
             if (display->images[4].width != 0 && display->images[4].height != 0) {
                 freeWindowImage(&display->images[4]);
-                func_02030f18(&display->images[4], 0, sizeof(struct WindowImage));
+                memset(&display->images[4], 0, sizeof(struct WindowImage));
             }
             if (display->digimon->expCurve == 0xFF) {
                 text = (u16 *) allocVramTransferData(0x10);

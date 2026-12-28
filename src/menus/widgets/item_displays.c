@@ -320,9 +320,9 @@ void func_02052c00(s16 index, struct Params02052c00 *params) {
     display->imageFile   = view->unk10;
     display->screenFlags = view->unk12;
     display->unk1C       = 0xB0;
-    func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+    memset(&display->images[0], 0, sizeof(struct WindowImage));
+    memset(&display->images[1], 0, sizeof(struct WindowImage));
+    memset(&display->images[2], 0, sizeof(struct WindowImage));
     if (display->window != 0xFF) {
         window = getWindow(display->window);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -376,17 +376,17 @@ void closeEquipmentDisplay(s16 index) {
     }
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
-        func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+        memset(&display->images[2], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(display, 0, sizeof(struct EquipmentDisplay));
+    memset(display, 0, sizeof(struct EquipmentDisplay));
 }
 
 /* Frees the equipment display's sprites. */
@@ -511,7 +511,7 @@ void func_0205244c(void) {
     func_020a5848();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     text          = func_0209d5f4((s16) display->item);
     image         = &display->images[0];
@@ -528,7 +528,7 @@ void func_0205244c(void) {
     func_020a5bbc(image, (s16) (display->x + 3), (s16) (display->y + 1), display->window);
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     text          = getItemHelp((s16) display->item);
     image         = &display->images[1];
@@ -545,7 +545,7 @@ void func_0205244c(void) {
     func_020a5bbc(image, (s16) (display->x + 1), (s16) (display->y + 4), display->window);
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
-        func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+        memset(&display->images[2], 0, sizeof(struct WindowImage));
     }
     numberText = (u16 *) allocVramTransferData(0x1C);
     if (display->sprite2 == -1) {
@@ -674,7 +674,7 @@ void closeEquippedDisplay(s16 index) {
     struct EquippedDisplay *display = &EQUIPPED_DISPLAY[index];
 
     if (display->flags & PANEL_IN_USE) {
-        func_02030f18(display, 0, sizeof(struct EquippedDisplay));
+        memset(display, 0, sizeof(struct EquippedDisplay));
     }
 }
 
@@ -817,7 +817,7 @@ void func_0205140c(void) {
     func_020a5848();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     item = getEquippedItem(display->digimon->id, EQUIP_WEAPON);
     if (item != NO_ITEM) {
@@ -863,7 +863,7 @@ void func_0205140c(void) {
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     item = getEquippedItem(display->digimon->id, EQUIP_ARMOR);
     if (item != NO_ITEM) {
@@ -909,7 +909,7 @@ void func_0205140c(void) {
     }
     if (display->images[2].width != 0 && display->images[2].height != 0) {
         freeWindowImage(&display->images[2]);
-        func_02030f18(&display->images[2], 0, sizeof(struct WindowImage));
+        memset(&display->images[2], 0, sizeof(struct WindowImage));
     }
     item = getEquippedItem(display->digimon->id, EQUIP_ACCESSORY);
     if (item != NO_ITEM) {
@@ -983,8 +983,8 @@ void func_02050ffc(s16 index, struct Params02050ffc *params) {
     display->imageFile   = view->unk16;
     display->screenFlags = view->unk18;
     display->unk2A       = 0x7E;
-    func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+    memset(&display->images[0], 0, sizeof(struct WindowImage));
+    memset(&display->images[1], 0, sizeof(struct WindowImage));
     if (display->window != 0xFF) {
         window = getWindow(display->window);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -1030,13 +1030,13 @@ void closeItemRecordDisplay(s16 index) {
     }
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(display, 0, sizeof(struct ItemRecordDisplay));
+    memset(display, 0, sizeof(struct ItemRecordDisplay));
 }
 
 /* Frees the item record display's sprites. */
@@ -1146,12 +1146,12 @@ void func_02050974(void) {
     display->flags &= ~PANEL_CHANGED;
     if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
         color = getSubPaletteColor((s16) (display->palette2 * 0x10 + 0x900));
-        func_020e22f4(getSubPaletteBase((s16) (display->palette2 * 0x10 + 0x900)), color, 0x20);
+        MIi_CpuCopy16(getSubPaletteBase((s16) (display->palette2 * 0x10 + 0x900)), color, 0x20);
         colorCompareRows((u8) record->cool, (u8) record->row0, (u8) record->row1, (u8) record->row2, (u8) record->row3,
                          (u8) record->row4, display->palette2, 1);
     } else {
         color = getMainPaletteColor((s16) (display->palette2 * 0x10 + 0x900));
-        func_020e22f4(getMainPaletteBase((s16) (display->palette2 * 0x10 + 0x900)), color, 0x20);
+        MIi_CpuCopy16(getMainPaletteBase((s16) (display->palette2 * 0x10 + 0x900)), color, 0x20);
         colorCompareRows((u8) record->cool, (u8) record->row0, (u8) record->row1, (u8) record->row2, (u8) record->row3,
                          (u8) record->row4, display->palette2, 0);
     }
@@ -1160,7 +1160,7 @@ void func_02050974(void) {
     func_020a5848();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     text          = func_0209d5f4((s16) display->item);
     image         = &display->images[0];
@@ -1177,7 +1177,7 @@ void func_02050974(void) {
     func_020a5bbc(image, display->unk6, display->unk8, display->window);
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     text          = getItemHelp((s16) display->item);
     image         = &display->images[1];
@@ -1328,7 +1328,7 @@ void closeBagDisplay(s16 index) {
     }
     closeTextList(display->textList);
     closeTextList(display->textList2);
-    func_02030f18(display, 0, sizeof(struct BagDisplay));
+    memset(display, 0, sizeof(struct BagDisplay));
 }
 
 /* Frees the bag display's sprites. */
@@ -1488,12 +1488,12 @@ void func_0204fc04(void) {
         record = (struct ItemRecordFlags *) func_020a1410(display->items[display->scroll + i]);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
             color = getSubPaletteColor((s16) (display->rowPalettes[i] * 0x10 + 0x900));
-            func_020e22f4(getSubPaletteBase((s16) (display->rowPalettes[i] * 0x10 + 0x900)), color, 0x20);
+            MIi_CpuCopy16(getSubPaletteBase((s16) (display->rowPalettes[i] * 0x10 + 0x900)), color, 0x20);
             colorCompareRows((u8) record->cool, (u8) record->row0, (u8) record->row1, (u8) record->row2, (u8) record->row3,
                              (u8) record->row4, display->rowPalettes[i], 1);
         } else {
             color = getMainPaletteColor((s16) (display->rowPalettes[i] * 0x10 + 0x900));
-            func_020e22f4(getMainPaletteBase((s16) (display->rowPalettes[i] * 0x10 + 0x900)), color, 0x20);
+            MIi_CpuCopy16(getMainPaletteBase((s16) (display->rowPalettes[i] * 0x10 + 0x900)), color, 0x20);
             colorCompareRows((u8) record->cool, (u8) record->row0, (u8) record->row1, (u8) record->row2, (u8) record->row3,
                              (u8) record->row4, display->rowPalettes[i], 0);
         }
@@ -1508,7 +1508,7 @@ void func_0204fc04(void) {
     func_020a5848();
     if (display->image.width != 0 && display->image.height != 0) {
         freeWindowImage(&display->image);
-        func_02030f18(&display->image, 0, sizeof(struct WindowImage));
+        memset(&display->image, 0, sizeof(struct WindowImage));
     }
     text          = func_0209cd08(0x16);
     width         = func_0204c77c(text);
@@ -1546,8 +1546,8 @@ void func_0204f9d8(s16 index, struct Params0204f9d8 *params) {
     display->imageFile   = params->imageFile;
     display->screenFlags = params->screenFlags;
     display->unk16       = 0x98;
-    func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
-    func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+    memset(&display->images[0], 0, sizeof(struct WindowImage));
+    memset(&display->images[1], 0, sizeof(struct WindowImage));
     if (display->window != 0xFF) {
         window = getWindow(display->window);
         if (display->screenFlags & PANEL_ON_SUB_SCREEN) {
@@ -1581,13 +1581,13 @@ void closeItemNameDisplay(s16 index) {
     }
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
-    func_02030f18(display, 0, sizeof(struct ItemNameDisplay));
+    memset(display, 0, sizeof(struct ItemNameDisplay));
 }
 
 /* Frees the item name display's sprite. */
@@ -1656,7 +1656,7 @@ void func_0204f5f4(void) {
     func_020a5848();
     if (display->images[0].width != 0 && display->images[0].height != 0) {
         freeWindowImage(&display->images[0]);
-        func_02030f18(&display->images[0], 0, sizeof(struct WindowImage));
+        memset(&display->images[0], 0, sizeof(struct WindowImage));
     }
     text = func_0209d5f4((s16) display->item);
     if (text != NULL) {
@@ -1675,7 +1675,7 @@ void func_0204f5f4(void) {
     }
     if (display->images[1].width != 0 && display->images[1].height != 0) {
         freeWindowImage(&display->images[1]);
-        func_02030f18(&display->images[1], 0, sizeof(struct WindowImage));
+        memset(&display->images[1], 0, sizeof(struct WindowImage));
     }
     text = getItemHelp((s16) display->item);
     if (text != NULL) {
@@ -1790,7 +1790,7 @@ void closeKeyItemDisplay(s16 index) {
         return;
     }
     closeTextList(display->textList);
-    func_02030f18(display, 0, sizeof(struct KeyItemDisplay));
+    memset(display, 0, sizeof(struct KeyItemDisplay));
 }
 
 /* Frees the key item display's sprites. */

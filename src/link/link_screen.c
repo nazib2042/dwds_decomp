@@ -456,7 +456,7 @@ void runLinkSession(void) {
             if (func_020b599c() == 6) {
                 choice  = session->choice;
                 partner = (struct LinkPartnerRow *) ((u8 *) func_020b5248(choice[0] - 1) + 4);
-                func_02030f78(session->unk24, partner, 0x34);
+                memcpy(session->unk24, partner, 0x34);
                 session->unk4C = ((struct LinkPartnerRow *) session->unk24)->unk19;
                 func_02042ee0(0, 0, 0x20, 0x18);
                 func_0207270c(6, choice[0] - 1);
@@ -1060,13 +1060,13 @@ u8 func_0206f4b4(struct LinkSession *session) {
             session->unk70 = 0;
             break;
         case 5:
-            func_02030f78((u8 *) &session->unk70 + packet->offset, packet->data, packet->size);
+            memcpy((u8 *) &session->unk70 + packet->offset, packet->data, packet->size);
             break;
         case 4:
-            func_02030f78((u8 *) session->unk60[1] + packet->offset, packet->data, packet->size);
+            memcpy((u8 *) session->unk60[1] + packet->offset, packet->data, packet->size);
             break;
         case 1:
-            func_02030f78((u8 *) session->unk24 + packet->offset, packet->data, packet->size);
+            memcpy((u8 *) session->unk24 + packet->offset, packet->data, packet->size);
             break;
     }
     return packet->type;
@@ -1077,17 +1077,17 @@ void clearLinkScreens(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2_BlendNone();
     G2S_BlendNone();
 }

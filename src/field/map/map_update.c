@@ -453,7 +453,7 @@ void tickMainMap(void) {
         func_0204306c(data_ov000_0220d884->data, data_021afd68, MAIN_MAP_STATE.layerX[0].part.whole >> 3,
                       MAIN_MAP_STATE.layerY[0].part.whole >> 3, MAIN_MAP_STATE.layerWidth[0], MAIN_MAP_STATE.layerHeight[0]);
         copy.src  = data_021afd68;
-        copy.dest = (void *) func_020db72c();
+        copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
         setMainBgOffset(2, (s16) (MAIN_MAP_STATE.layerX[0].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[0].part.whole & 7));
@@ -464,7 +464,7 @@ void tickMainMap(void) {
         func_0204306c(data_ov000_0220d878->data, buffer, MAIN_MAP_STATE.layerX[1].part.whole >> 3,
                       MAIN_MAP_STATE.layerY[1].part.whole >> 3, MAIN_MAP_STATE.layerWidth[1], MAIN_MAP_STATE.layerHeight[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db620();
+        copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
         setMainBgOffset(3, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));
@@ -475,7 +475,7 @@ void tickMainMap(void) {
         func_0204306c(data_ov000_0220d8b4->data, buffer, MAIN_MAP_STATE.layerX[2].part.whole >> 3,
                       MAIN_MAP_STATE.layerY[2].part.whole >> 3, MAIN_MAP_STATE.layerWidth[2], MAIN_MAP_STATE.layerHeight[2]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db7d8();
+        copy.dest = (void *) G2_GetBG1ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
         setMainBgOffset(1, (s16) (MAIN_MAP_STATE.layerX[1].part.whole & 7), (s16) (MAIN_MAP_STATE.layerY[1].part.whole & 7));

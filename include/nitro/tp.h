@@ -5,8 +5,8 @@
 
 /* TP_WaitRawResult and TP_RequestSamplingAsync, as main/libs.h declares
  * them. */
-s32 func_020e7610();
-s32 func_020e7668();
+s32 TP_WaitRawResult();
+s32 TP_RequestSamplingAsync();
 
 /* NitroSDK's touch panel sample: the point, whether the screen is touched and
  * which coordinates the panel could not read. */
@@ -25,8 +25,8 @@ struct TPData {
 /* Asks the ARM7 for a sample and waits for it: TP_RequestSamplingAsync and
  * TP_WaitRawResult. Nonzero if the sampling failed. */
 static inline u32 TP_RequestRawSampling(struct TPData *data) {
-    func_020e7668();
-    return func_020e7610(data);
+    TP_RequestSamplingAsync();
+    return TP_WaitRawResult(data);
 }
 
 #endif /* NITRO_TP_H */

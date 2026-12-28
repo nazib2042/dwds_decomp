@@ -216,12 +216,12 @@ void func_02041fe4(void) {
     initMainVramStacks(1, 0, 1, 1, 1);
     initSubVramStacks(1, 0, 1, 1, 1);
     REG_POWCNT1 |= 0x8000;
-    func_020db038(1);
-    func_020da744(4);
-    func_020daecc(2);
-    func_020da6c8(8);
-    func_020d9ea8(1, 0, 0);
-    func_020d9e8c(0);
+    GX_SetBankForBG(1);
+    GX_SetBankForSubBG(4);
+    GX_SetBankForOBJ(2);
+    GX_SetBankForSubOBJ(8);
+    GX_SetGraphicsMode(1, 0, 0);
+    GXS_SetGraphicsMode(0);
     REG_DISPCNT    = (REG_DISPCNT & 0xFFCFFFEF) | 0x00200010;
     REG_DB_DISPCNT = (REG_DB_DISPCNT & 0xFFCFFFEF) | 0x00200010;
     setMainLayersShown(0x1F);
@@ -230,10 +230,10 @@ void func_02041fe4(void) {
     setSubBgPriorities(0, 1, 2, 3);
     REG_DISPCNT &= ~0x38000000;
     REG_DISPCNT &= ~0x07000000;
-    func_020dadb8(0x10);
-    func_020dad00(0x20);
-    func_020da63c(0x80);
-    func_020da5b0(0x100);
+    GX_SetBankForBGExtPltt(0x10);
+    GX_SetBankForOBJExtPltt(0x20);
+    GX_SetBankForSubBGExtPltt(0x80);
+    GX_SetBankForSubOBJExtPltt(0x100);
     REG_DB_BG0CNT = (REG_DB_BG0CNT & 0x43) | 0x4004;
     REG_DB_BG1CNT = (REG_DB_BG1CNT & 0x43) | 0x4208;
     REG_DB_BG2CNT = (REG_DB_BG2CNT & 0x43) | 0x4410;
@@ -257,7 +257,7 @@ void startBgScreenTask(void *arg) {
     task->arg         = arg;
     task->state       = 0;
     task->graphics    = heapAlloc(2 * sizeof(struct BgGraphics), 4);
-    func_02030f18(task->graphics, 0, 2 * sizeof(struct BgGraphics));
+    memset(task->graphics, 0, 2 * sizeof(struct BgGraphics));
 }
 
 /* The end of startBgScreenTask's task: frees its graphics' block. */

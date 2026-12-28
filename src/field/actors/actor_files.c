@@ -32,7 +32,7 @@ void func_020c7060(u32 index) {
         block = actor->extra.vramBlock - data_021e9ca8;
         func_020c201c(block);
     }
-    func_020e23c0(actor, 0, sizeof(struct Actor));
+    MI_CpuFill8(actor, 0, sizeof(struct Actor));
 }
 
 /* The same for a sub screen actor. */
@@ -57,7 +57,7 @@ void func_020c6fb8(u32 index) {
         block = actor->extra.vramBlock - data_021e9cac;
         func_020c1fc8(block);
     }
-    func_020e23c0(actor, 0, sizeof(struct Actor));
+    MI_CpuFill8(actor, 0, sizeof(struct Actor));
 }
 
 /* Loads a main screen actor's "%xc" graphics file unless it is in, reserves
@@ -74,7 +74,7 @@ s16 func_020c6ecc(s32 character, s32 palette) {
     graphics = data_02107f34[character].graphics;
     if (data_021ebe58[graphics] == NULL) {
         data_021ea0a0[graphics] = palette;
-        func_020e3a68(name, data_02138318, graphics);
+        OS_SPrintf(name, data_02138318, graphics);
         joinPath(path, data_0213831c, name);
         func_02043fc4(&data_021ebe58[graphics], path);
     }
@@ -99,7 +99,7 @@ s16 func_020c6de0(s32 character, s32 palette) {
     graphics = data_02107f34[character].graphics;
     if (data_021ebe58[graphics] == NULL) {
         data_021ea0a0[graphics] = palette;
-        func_020e3a68(name, data_02138308, graphics);
+        OS_SPrintf(name, data_02138308, graphics);
         joinPath(path, data_0213830c, name);
         func_02043fc4(&data_021ebe58[graphics], path);
     }
@@ -120,7 +120,7 @@ void func_020c6d50(s32 character) {
 
     anim = data_02107f34[character].anim;
     if (data_021eb4bc[anim] == NULL && data_021e9e38[anim] == 0) {
-        func_020e3a68(name, data_021382f8, anim);
+        OS_SPrintf(name, data_021382f8, anim);
         joinPath(path, data_021382fc, name);
         func_02043fc4(&data_021eb4bc[anim], path);
     }
@@ -137,7 +137,7 @@ void func_020c6c88(s32 character, s32 palette) {
 
     file = data_02107f34[character].palette;
     if (data_021ed7f4[file].file == NULL && data_021ea570[file] == 0) {
-        func_020e3a68(name, data_021382e8, file);
+        OS_SPrintf(name, data_021382e8, file);
         joinPath(path, data_021382ec, name);
         size                     = func_02043fc4(&data_021ed7f4[file].file, path);
         data_021ed7f4[file].size = size;
@@ -155,7 +155,7 @@ void func_020c6bc0(s32 character, s32 palette) {
 
     file = data_02107f34[character].palette;
     if (data_021ed7f4[file].file == NULL && data_021ea570[file] == 0) {
-        func_020e3a68(name, data_021382d8, file);
+        OS_SPrintf(name, data_021382d8, file);
         joinPath(path, data_021382dc, name);
         size                     = func_02043fc4(&data_021ed7f4[file].file, path);
         data_021ed7f4[file].size = size;
@@ -178,7 +178,7 @@ void func_020c6b3c(s32 character) {
     if (data_021eab20[file] != NULL) {
         return;
     }
-    func_020e3a68(name, data_021382c8, file);
+    OS_SPrintf(name, data_021382c8, file);
     joinPath(path, data_021382cc, name);
     func_02043fc4(&data_021eab20[file], path);
 }

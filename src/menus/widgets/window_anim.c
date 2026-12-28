@@ -101,7 +101,7 @@ void endWindowSlide(s32 window) {
     slide = WINDOW_SLIDES;
     for (i = 0; i < 8; i++) {
         if ((slide->flags & 1) && slide->window == window) {
-            func_02030f18(slide, -1, sizeof(struct WindowSlide));
+            memset(slide, -1, sizeof(struct WindowSlide));
             slide->flags = 0;
         }
         slide++;
@@ -266,7 +266,7 @@ s32 tickWindowClose(struct WindowCloseAnim *anim) {
                     anim->window = 0xFF;
                 }
             }
-            func_02030f18(anim, -1, sizeof(struct WindowCloseAnim));
+            memset(anim, -1, sizeof(struct WindowCloseAnim));
             anim->flags = 0;
             return 1;
     }

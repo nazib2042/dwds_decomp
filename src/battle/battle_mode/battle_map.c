@@ -85,20 +85,20 @@ void func_ov002_0222be1c(s32 map) {
         if (files->palette != NULL) {
             joinPath(path, data_ov002_02256f80, files->palette);
             func_02043e9c(&data_ov002_0225a780, path);
-            func_020b9d80(data_ov002_0225a780.paletteFile, &data_ov002_0225a780.palette);
+            NNS_G2dGetUnpackedPaletteData(data_ov002_0225a780.paletteFile, &data_ov002_0225a780.palette);
             getPaletteSize((s32) data_ov002_0225a780.paletteFile, data_ov002_0225a780.palette);
             data_ov002_0225a778 = data_ov002_0225a780.palette;
         }
         if (files->chars != NULL) {
             joinPath(path, data_ov002_02256f8c, files->chars);
             func_02043e9c(&data_ov002_0225a780.charFile, path);
-            func_020b9c60(data_ov002_0225a780.charFile, &data_ov002_0225a780.chars);
+            NNS_G2dGetUnpackedBGCharacterData(data_ov002_0225a780.charFile, &data_ov002_0225a780.chars);
             data_ov002_0225a764 = data_ov002_0225a780.chars;
         }
         if (files->screen != NULL) {
             joinPath(path, data_ov002_02256f98, files->screen);
             func_02043fc4(&data_ov002_0225a780.screenFile, path);
-            func_020b9dd0(data_ov002_0225a780.screenFile, &data_ov002_0225a780.screen);
+            NNS_G2dGetUnpackedScreenData(data_ov002_0225a780.screenFile, &data_ov002_0225a780.screen);
             data_ov002_0225a774         = data_ov002_0225a780.screen;
             data_ov002_0225a774->width  = (u16) ((u32) data_ov002_0225a774->width >> 3);
             data_ov002_0225a774->height = (u16) ((u32) data_ov002_0225a774->height >> 3);
@@ -118,7 +118,7 @@ void func_ov002_0222be1c(s32 map) {
             if (layerFiles[i].chars != NULL) {
                 joinPath(path, data_ov002_02256fb0, layerFiles[i].chars);
                 func_02043fc4(&data_021ab8e8[i].charsFile, path);
-                func_020b9c60(data_021ab8e8[i].charsFile, &data_021ab8e8[i].chars);
+                NNS_G2dGetUnpackedBGCharacterData(data_021ab8e8[i].charsFile, &data_021ab8e8[i].chars);
             }
         }
     }
@@ -126,19 +126,19 @@ void func_ov002_0222be1c(s32 map) {
         if (secondFiles->palette != NULL) {
             joinPath(path, data_ov002_02256fbc, secondFiles->palette);
             func_02043e9c(&data_ov002_0225a798, path);
-            func_020b9d80(data_ov002_0225a798.paletteFile, &data_ov002_0225a798.palette);
+            NNS_G2dGetUnpackedPaletteData(data_ov002_0225a798.paletteFile, &data_ov002_0225a798.palette);
             data_ov002_0225a76c = data_ov002_0225a798.palette;
         }
         if (secondFiles->chars != NULL) {
             joinPath(path, data_ov002_02256fc8, secondFiles->chars);
             func_02043e9c(&data_ov002_0225a798.charFile, path);
-            func_020b9c60(data_ov002_0225a798.charFile, &data_ov002_0225a798.chars);
+            NNS_G2dGetUnpackedBGCharacterData(data_ov002_0225a798.charFile, &data_ov002_0225a798.chars);
             data_ov002_0225a77c = data_ov002_0225a798.chars;
         }
         if (secondFiles->screen != NULL) {
             joinPath(path, data_ov002_02256fd4, secondFiles->screen);
             func_02043fc4(&data_ov002_0225a798.screenFile, path);
-            func_020b9dd0(data_ov002_0225a798.screenFile, &data_ov002_0225a798.screen);
+            NNS_G2dGetUnpackedScreenData(data_ov002_0225a798.screenFile, &data_ov002_0225a798.screen);
             data_ov002_0225a768         = data_ov002_0225a798.screen;
             data_ov002_0225a768->width  = (u16) ((u32) data_ov002_0225a768->width >> 3);
             data_ov002_0225a768->height = (u16) ((u32) data_ov002_0225a768->height >> 3);
@@ -158,7 +158,7 @@ void func_ov002_0222be1c(s32 map) {
             if (secondLayerFiles[i].chars != NULL) {
                 joinPath(path, data_ov002_02256fec, secondLayerFiles[i].chars);
                 func_02043fc4(&data_021ab868[i].charsFile, path);
-                func_020b9c60(data_021ab868[i].charsFile, &data_021ab868[i].chars);
+                NNS_G2dGetUnpackedBGCharacterData(data_021ab868[i].charsFile, &data_021ab868[i].chars);
             }
         }
     }
@@ -211,7 +211,7 @@ void func_ov002_0222bac8(void) {
         BATTLE_MAP_SCROLL.height[0] = 0x20;
         func_0204306c(screen->data, data_021afd68, 0, 0, BATTLE_MAP_SCROLL.width[0], BATTLE_MAP_SCROLL.height[0]);
         copy.src  = data_021afd68;
-        copy.dest = (void *) func_020db620();
+        copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -230,16 +230,16 @@ void func_ov002_0222bac8(void) {
         BATTLE_MAP_SCROLL.x[1].part.whole = (u32) (scale * (BATTLE_MAP_SCROLL.width[1] * 8 - 256)) / 1000;
         func_0204306c(screen->data, buffer, 0, 0, BATTLE_MAP_SCROLL.width[1], BATTLE_MAP_SCROLL.height[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db72c();
+        copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
     {
         void *buffer = data_021b2d68;
 
-        func_02030f18(buffer, 0, 0x800);
+        memset(buffer, 0, 0x800);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db82c();
+        copy.dest = (void *) G2_GetBG0ScrPtr();
         copy.size = 0x800;
         queueVramTransfer(&copy);
     }

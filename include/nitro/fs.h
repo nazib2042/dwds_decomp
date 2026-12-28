@@ -5,8 +5,8 @@
 
 /* The parts of NitroSDK's file system API that are inline functions. */
 
-/* NitroSDK's file handle, 0x48 bytes: FS_InitFile (func_020d93bc) sets it up
- * and FS_OpenFile (func_020d906c) points prop.file at where the file lies in
+/* NitroSDK's file handle, 0x48 bytes: FS_InitFile (FS_InitFile) sets it up
+ * and FS_OpenFile (FS_OpenFile) points prop.file at where the file lies in
  * its archive. */
 struct FSFile {
     struct FSFile *prev;

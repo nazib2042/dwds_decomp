@@ -209,7 +209,7 @@ void func_020a6b10(void *picture) {
         image->map = allocVramTransferData(mapSize);
         image->flags |= WINDOW_IMAGE_VRAM_MAP;
     }
-    func_020e22dc((u16) (image->unk8 | (image->unk8 << 4) | (image->unk8 << 8) | (image->unk8 << 12)), image->pixels, size);
+    MIi_CpuClear16((u16) (image->unk8 | (image->unk8 << 4) | (image->unk8 << 8) | (image->unk8 << 12)), image->pixels, size);
     if (image->bg < MAIN_SCREEN_BGS) {
         for (i = 0; i < image->width * image->height; i++) {
             ((u16 *) image->map)[i] = (u16) ((image->tiles + i) | (image->unk6 << 12));
@@ -219,7 +219,7 @@ void func_020a6b10(void *picture) {
 
 /* Fills tiles with one color: the 4-bit color in each pixel. */
 void func_020a6ae8(void *tiles, s32 color, s32 count) {
-    func_020e22dc((u16) (color | (color << 4) | (color << 8) | (color << 12)), tiles, count << TILE_BYTES_SHIFT);
+    MIi_CpuClear16((u16) (color | (color << 4) | (color << 8) | (color << 12)), tiles, count << TILE_BYTES_SHIFT);
 }
 
 /* Clears a text canvas's pixels and fills its map with its tiles. */
@@ -230,7 +230,7 @@ void func_020a6a40(void *picture) {
     image->unk16 = 0;
     image->unk18 = 0;
     if (image->pixels != NULL) {
-        func_020e22dc((u16) (image->unk8 | (image->unk8 << 4) | (image->unk8 << 8) | (image->unk8 << 12)), image->pixels,
+        MIi_CpuClear16((u16) (image->unk8 | (image->unk8 << 4) | (image->unk8 << 8) | (image->unk8 << 12)), image->pixels,
                       image->width * image->height << TILE_BYTES_SHIFT);
     }
     if (image->map != NULL) {

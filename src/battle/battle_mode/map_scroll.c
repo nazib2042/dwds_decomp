@@ -112,7 +112,7 @@ void func_ov002_0222b5d8(void) {
         func_0204306c(data_ov002_0225a774->data, data_021afd68, BATTLE_MAP_SCROLL.x[0].part.whole >> 3,
                       BATTLE_MAP_SCROLL.y[0].part.whole >> 3, BATTLE_MAP_SCROLL.width[0], BATTLE_MAP_SCROLL.height[0]);
         copy.src  = data_021afd68;
-        copy.dest = (void *) func_020db620();
+        copy.dest = (void *) G2_GetBG3ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -122,7 +122,7 @@ void func_ov002_0222b5d8(void) {
         func_0204306c(data_ov002_0225a768->data, buffer, BATTLE_MAP_SCROLL.x[1].part.whole >> 3,
                       BATTLE_MAP_SCROLL.y[1].part.whole >> 3, BATTLE_MAP_SCROLL.width[1], BATTLE_MAP_SCROLL.height[1]);
         copy.src  = buffer;
-        copy.dest = (void *) func_020db72c();
+        copy.dest = (void *) G2_GetBG2ScrPtr();
         copy.size = 0x1000;
         queueVramTransfer(&copy);
     }
@@ -223,7 +223,7 @@ void func_ov002_0222b288(void) {
         }
         if (frame != data_021ab8e8[i].frame) {
             copy.src  = data + anim->frames[frame].firstTile * 32;
-            copy.dest = (u8 *) func_020db3f8() + anim->destTile * 32;
+            copy.dest = (u8 *) G2_GetBG3CharPtr() + anim->destTile * 32;
             copy.size = (anim->frames[frame].lastTile - anim->frames[frame].firstTile) * 32;
             queueVramTransfer(&copy);
             data_021ab8e8[i].frame = frame;
@@ -243,7 +243,7 @@ void func_ov002_0222b288(void) {
         }
         if (frame != data_021ab868[i].frame) {
             copy.src  = data + anim2->frames[frame].firstTile * 32;
-            copy.dest = (u8 *) func_020db4a0() + anim2->destTile * 32;
+            copy.dest = (u8 *) G2_GetBG2CharPtr() + anim2->destTile * 32;
             copy.size = (anim2->frames[frame].lastTile - anim2->frames[frame].firstTile) * 32;
             queueVramTransfer(&copy);
             data_021ab868[i].frame = frame;

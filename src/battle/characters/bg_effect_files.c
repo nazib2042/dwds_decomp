@@ -67,7 +67,7 @@ s16 loadMainBgEffectChars(s32 effect, s32 bg, s32 vramSlot, struct BgEffectFile 
         if (data_ov001_02216a74[effect][i] == NULL) {
             joinPath(path, data_ov001_022013c0, data_ov001_02200564[effect][1][i]);
             func_02043fc4(&data_ov001_0221a0b4[effect][i], path);
-            func_020b9cc0(data_ov001_0221a0b4[effect][i], &data_ov001_02216a74[effect][i]);
+            NNS_G2dGetUnpackedCharacterData(data_ov001_0221a0b4[effect][i], &data_ov001_02216a74[effect][i]);
         }
     }
     if (MAIN_BG_EFFECT_VRAM[effect][vramSlot] == -1) {
@@ -94,7 +94,7 @@ s16 loadSubBgEffectChars(s32 effect, s32 bg, s32 vramSlot, struct BgEffectFile *
         if (data_ov001_02216a74[effect][i] == NULL) {
             joinPath(path, data_ov001_022013b4, data_ov001_02200564[effect][1][i]);
             func_02043fc4(&data_ov001_0221a0b4[effect][i], path);
-            func_020b9cc0(data_ov001_0221a0b4[effect][i], &data_ov001_02216a74[effect][i]);
+            NNS_G2dGetUnpackedCharacterData(data_ov001_0221a0b4[effect][i], &data_ov001_02216a74[effect][i]);
         }
     }
     if (SUB_BG_EFFECT_VRAM[effect][vramSlot] == -1) {
@@ -129,7 +129,7 @@ void func_ov001_021fe034(s32 effect, struct BgEffectFile *file) {
         if (data_ov001_02224374[effect][i] == NULL) {
             joinPath(path, data_ov001_022013a8, data_ov001_02200564[effect][0][i]);
             func_02043fc4(&data_ov001_0221d6f4[effect][i], path);
-            func_020b9dd0(data_ov001_0221d6f4[effect][i], &data_ov001_02224374[effect][i]);
+            NNS_G2dGetUnpackedScreenData(data_ov001_0221d6f4[effect][i], &data_ov001_02224374[effect][i]);
         }
     }
     data_ov001_02212574[effect]++;
@@ -146,7 +146,7 @@ void func_ov001_021fdf6c(s32 effect, struct BgEffectFile *file) {
         if (data_ov001_02224374[effect][i] == NULL) {
             joinPath(path, data_ov001_0220139c, data_ov001_02200564[effect][0][i]);
             func_02043fc4(&data_ov001_0221d6f4[effect][i], path);
-            func_020b9dd0(data_ov001_0221d6f4[effect][i], &data_ov001_02224374[effect][i]);
+            NNS_G2dGetUnpackedScreenData(data_ov001_0221d6f4[effect][i], &data_ov001_02224374[effect][i]);
         }
     }
     data_ov001_02212574[effect]++;
@@ -173,7 +173,7 @@ void loadMainBgEffectPalette(s32 effect, s32 palette) {
     if (data_ov001_02212728[effect] == NULL && BG_EFFECT_PALETTE_USERS[effect] == 0) {
         joinPath(path, data_ov001_02201384, data_ov001_0220056c[effect][0]);
         func_02043fc4(&data_ov001_02212a8c[effect], path);
-        func_020b9d80(data_ov001_02212a8c[effect], &data_ov001_02212728[effect]);
+        NNS_G2dGetUnpackedPaletteData(data_ov001_02212a8c[effect], &data_ov001_02212728[effect]);
     }
     if (MAIN_BG_EFFECT_PALETTES[effect] == 0xFFFF) {
         MAIN_BG_EFFECT_PALETTES[effect] = palette;
@@ -189,7 +189,7 @@ void loadSubBgEffectPalette(s32 effect, s32 palette) {
     if (data_ov001_02212728[effect] == NULL && BG_EFFECT_PALETTE_USERS[effect] == 0) {
         joinPath(path, data_ov001_02201378, data_ov001_0220056c[effect][0]);
         func_02043fc4(&data_ov001_02212a8c[effect], path);
-        func_020b9d80(data_ov001_02212a8c[effect], &data_ov001_02212728[effect]);
+        NNS_G2dGetUnpackedPaletteData(data_ov001_02212a8c[effect], &data_ov001_02212728[effect]);
     }
     if (SUB_BG_EFFECT_PALETTES[effect] == 0xFFFF) {
         SUB_BG_EFFECT_PALETTES[effect] = palette;

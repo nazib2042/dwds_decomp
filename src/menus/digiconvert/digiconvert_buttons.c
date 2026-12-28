@@ -31,7 +31,7 @@ void showDigiconvertPrompt(struct Digiconvert *digiconvert) {
     work = digiconvert->work;
     if (work->message.width != 0 && work->message.height != 0) {
         freeWindowImage(&work->message);
-        func_02030f18(&digiconvert->work->message, 0, sizeof(struct TextWindow));
+        memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
     }
     setTextArg(0, getSpeciesShortName(digiconvert->species));
     text = func_0209cd08(0x17);
@@ -61,7 +61,7 @@ void showBefriendLimitMessage(struct Digiconvert *digiconvert) {
     work = digiconvert->work;
     if (work->message.width != 0 && work->message.height != 0) {
         freeWindowImage(&work->message);
-        func_02030f18(&digiconvert->work->message, 0, sizeof(struct TextWindow));
+        memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
     }
     text = func_0209cd08(0x18);
     func_020a5848();
@@ -90,7 +90,7 @@ void showScanTooLowMessage(struct Digiconvert *digiconvert) {
     work = digiconvert->work;
     if (work->message.width != 0 && work->message.height != 0) {
         freeWindowImage(&work->message);
-        func_02030f18(&digiconvert->work->message, 0, sizeof(struct TextWindow));
+        memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
     }
     text = func_0209cd08(0x19);
     func_020a5848();
@@ -121,7 +121,7 @@ void closeDigiconvertPrompt(struct Digiconvert *digiconvert) {
         return;
     }
     freeWindowImage(&work->message);
-    func_02030f18(&digiconvert->work->message, 0, sizeof(struct TextWindow));
+    memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
 }
 
 /* Closes the message, if one is shown. */
@@ -136,7 +136,7 @@ void closeBefriendLimitMessage(struct Digiconvert *digiconvert) {
         return;
     }
     freeWindowImage(&work->message);
-    func_02030f18(&digiconvert->work->message, 0, sizeof(struct TextWindow));
+    memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
 }
 
 /* Closes the message, if one is shown. */
@@ -151,7 +151,7 @@ void closeScanTooLowMessage(struct Digiconvert *digiconvert) {
         return;
     }
     freeWindowImage(&work->message);
-    func_02030f18(&digiconvert->work->message, 0, sizeof(struct TextWindow));
+    memset(&digiconvert->work->message, 0, sizeof(struct TextWindow));
 }
 
 /* Makes the list's two arrow buttons and their sprites. */

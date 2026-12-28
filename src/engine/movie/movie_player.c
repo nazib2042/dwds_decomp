@@ -117,15 +117,15 @@ void loadMovieFiles(u16 movie) {
 
     joinPath(path, data_0212f018, frames->image);
     readMovieFile((u8 *) MOVIE_BUFFER + 0xC400, path);
-    func_020e27d0((u8 *) MOVIE_BUFFER + 0xC400, MOVIE_BUFFER);
+    MI_UncompressRL16((u8 *) MOVIE_BUFFER + 0xC400, MOVIE_BUFFER);
     MOVIE_GFX->charFile = MOVIE_BUFFER;
-    func_020b9cc0(MOVIE_BUFFER, &data_021a3354);
+    NNS_G2dGetUnpackedCharacterData(MOVIE_BUFFER, &data_021a3354);
 
     joinPath(path, data_0212f024, frames->unk8);
     MOVIE_GFX->screenFile = loadScreenFile(&data_021a3358, path);
 
     data_021a3330 = (u16 *) ((u8 *) MOVIE_BUFFER + 0x18800);
-    func_020e22dc(0x3FF, (u8 *) MOVIE_BUFFER + 0x18800, 0x800);
+    MIi_CpuClear16(0x3FF, (u8 *) MOVIE_BUFFER + 0x18800, 0x800);
 
     /* match depends on the declaration order of i and j and on k, the
      * source's linear offset, advancing a tile each copy. */
@@ -197,10 +197,10 @@ void clearMainScreen(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
 }
 
 /* Clears the movie's task pointer, the first time a movie plays. */
@@ -339,14 +339,14 @@ void tickMovie(void) {
             if (busy) {
                 return;
             }
-            func_020d9024(&MOVIE_FILE);
-            func_020e27d0(task->frameDest, task->frameBuffer);
+            FS_CloseFile(&MOVIE_FILE);
+            MI_UncompressRL16(task->frameDest, task->frameBuffer);
             MOVIE_GFX->charFile = task->frameBuffer;
             task->state++;
             return;
         }
         case 3:
-            func_020b9cc0(MOVIE_GFX->charFile, &data_021a3354);
+            NNS_G2dGetUnpackedCharacterData(MOVIE_GFX->charFile, &data_021a3354);
             if (MOVIE_GFX->chars != NULL) {
                 /* match depends on the old-style call as in func_0203e2d4:
                  * setup.h's u16 size would truncate the size given. */

@@ -213,7 +213,7 @@ void func_020798f4(s32 mode, s32 unk) {
     if (mode == 2 && func_020b599c() != 0) {
         dest = func_020b63ac();
         if (dest != 0) {
-            func_020e2454(dest, data_021db618, sizeof(struct WifiData));
+            MI_CpuCopy8(dest, data_021db618, sizeof(struct WifiData));
         }
     }
     func_020b59a8(mode, unk);
@@ -245,7 +245,7 @@ void startWifiMatching(u8 *sendData, void *recvData, u32 dataSize) {
     matching->unk6A       = allocMainVram(2, 0x14);
     matching->unk6C       = allocMainVram(2, 0x14);
     matching->work        = heapAlloc(sizeof(struct WifiMatchingWork), 4);
-    func_02030f18(matching->work, 0, sizeof(struct WifiMatchingWork));
+    memset(matching->work, 0, sizeof(struct WifiMatchingWork));
     matching->work->sprites[0] = -1;
     matching->work->sprites[1] = -1;
     matching->work->sprites[2] = -1;
@@ -255,9 +255,9 @@ void startWifiMatching(u8 *sendData, void *recvData, u32 dataSize) {
     matching->choice           = heapAlloc(4, 4);
     CLEAR(matching->choice, 4);
     matching->profile = heapAlloc(sizeof(struct WifiPlayer), 4);
-    func_02030f18(matching->profile, 0, sizeof(struct WifiPlayer));
+    memset(matching->profile, 0, sizeof(struct WifiPlayer));
     matching->partner = heapAlloc(sizeof(struct WifiPlayer), 4);
-    func_02030f18(matching->partner, -1, sizeof(struct WifiPlayer));
+    memset(matching->partner, -1, sizeof(struct WifiPlayer));
     files                              = func_0204871c(0x71);
     matching->work->bgs[2].paletteFile = loadPaletteFile(&matching->work->bgs[2].palette, files[0]);
     matching->work->bgs[2].charFile    = loadCharFile(&matching->work->bgs[2].chars, files[1]);
@@ -417,17 +417,17 @@ void clearWifiMatchingScreens(void) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     G2_BlendNone();
     G2S_BlendNone();
 }

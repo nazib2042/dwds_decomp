@@ -831,7 +831,7 @@ s32 func_020b139c(s16 sprite, u16 flags, s32 id) {
     for (free = 0; free < BUTTON_COUNT && BUTTONS[free].flags != 0; free++) {
     }
     if (free == BUTTON_COUNT) {
-        func_020e6250();
+        OS_Terminate();
     }
     for (i = 0; i < BUTTON_COUNT; i++) {
         if (group->buttons[i] == BUTTON_NONE) {

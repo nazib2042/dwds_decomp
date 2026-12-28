@@ -48,19 +48,19 @@ void func_0204b5bc(struct FieldMenuTask *task) {
     freeFieldMenuText(task);
     if (task->work->text.width != 0 && task->work->text.height != 0) {
         freeWindowImage(&task->work->text);
-        func_02030f18(&task->work->text, 0, sizeof(struct TextWindow));
+        memset(&task->work->text, 0, sizeof(struct TextWindow));
     }
     if (task->work->images[0].width != 0 && task->work->images[0].height != 0) {
         freeWindowImage(&task->work->images[0]);
-        func_02030f18(&task->work->images[0], 0, sizeof(struct WindowImage));
+        memset(&task->work->images[0], 0, sizeof(struct WindowImage));
     }
     if (task->work->images[1].width != 0 && task->work->images[1].height != 0) {
         freeWindowImage(&task->work->images[1]);
-        func_02030f18(&task->work->images[1], 0, sizeof(struct WindowImage));
+        memset(&task->work->images[1], 0, sizeof(struct WindowImage));
     }
     if (task->work->images[2].width != 0 && task->work->images[2].height != 0) {
         freeWindowImage(&task->work->images[2]);
-        func_02030f18(&task->work->images[2], 0, sizeof(struct WindowImage));
+        memset(&task->work->images[2], 0, sizeof(struct WindowImage));
     }
     clearBgAndSpriteVram(task);
     heapFree(task->work);
@@ -86,19 +86,19 @@ void func_0204b474(struct FieldMenuTask *task) {
     freeFieldMenuText(task);
     if (task->work->text.width != 0 && task->work->text.height != 0) {
         freeWindowImage(&task->work->text);
-        func_02030f18(&task->work->text, 0, sizeof(struct TextWindow));
+        memset(&task->work->text, 0, sizeof(struct TextWindow));
     }
     if (task->work->images[0].width != 0 && task->work->images[0].height != 0) {
         freeWindowImage(&task->work->images[0]);
-        func_02030f18(&task->work->images[0], 0, sizeof(struct WindowImage));
+        memset(&task->work->images[0], 0, sizeof(struct WindowImage));
     }
     if (task->work->images[1].width != 0 && task->work->images[1].height != 0) {
         freeWindowImage(&task->work->images[1]);
-        func_02030f18(&task->work->images[1], 0, sizeof(struct WindowImage));
+        memset(&task->work->images[1], 0, sizeof(struct WindowImage));
     }
     if (task->work->images[2].width != 0 && task->work->images[2].height != 0) {
         freeWindowImage(&task->work->images[2]);
-        func_02030f18(&task->work->images[2], 0, sizeof(struct WindowImage));
+        memset(&task->work->images[2], 0, sizeof(struct WindowImage));
     }
     clearBgAndSpriteVram(task);
 }
@@ -325,7 +325,7 @@ void func_0204a8e0(struct FieldMenuTask *task) {
 
     chars     = task->work->bg.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db54c();
+    copy.dest = (void *) G2S_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = task->work->bg.palette;
@@ -348,7 +348,7 @@ void func_0204a8e0(struct FieldMenuTask *task) {
 
     chars     = task->work->bg.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) func_020db56c();
+    copy.dest = (void *) G2_GetBG0CharPtr();
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = task->work->bg.palette;
@@ -371,7 +371,7 @@ void func_0204a8e0(struct FieldMenuTask *task) {
 
     chars     = task->work->bg2.chars;
     copy.src  = chars->data;
-    copy.dest = (void *) (func_020db4a0() + 0x7000);
+    copy.dest = (void *) (G2_GetBG2CharPtr() + 0x7000);
     copy.size = chars->size;
     queueVramTransfer(&copy);
     palette = task->work->bg2.palette;
@@ -408,18 +408,18 @@ void clearBgAndSpriteVram(struct FieldMenuTask *task) {
     MI_CpuClearFast((void *) HW_BG_VRAM, HW_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OBJ_VRAM, HW_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_OAM, HW_OAM_SIZE);
-    func_020da564();
-    func_020da550();
-    func_020da52c();
-    func_020da508();
+    GX_ResetBankForBG();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJExtPltt();
     REG_BLDCNT = 0;
     MI_CpuClearFast((void *) HW_DB_BG_VRAM, HW_DB_BG_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OBJ_VRAM, HW_DB_OBJ_VRAM_SIZE);
     MI_CpuClearFast((void *) HW_DB_OAM, HW_OAM_SIZE);
-    func_020da4b8();
-    func_020da4a4();
-    func_020da47c();
-    func_020da454();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJExtPltt();
     REG_DB_BLDCNT = 0;
 }
 

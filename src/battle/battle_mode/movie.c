@@ -106,15 +106,15 @@ void func_ov002_02251500(u16 movie) {
 
     joinPath(path, data_ov002_0225a5a8, frames->image);
     readFileAsync((u8 *) MOVIE_BUFFER + 0xC400, path);
-    func_020e27d0((u8 *) MOVIE_BUFFER + 0xC400, MOVIE_BUFFER);
+    MI_UncompressRL16((u8 *) MOVIE_BUFFER + 0xC400, MOVIE_BUFFER);
     BATTLE_MOVIE_GRAPHICS.charFile = MOVIE_BUFFER;
-    func_020b9cc0(MOVIE_BUFFER, &BATTLE_MOVIE_GRAPHICS.chars);
+    NNS_G2dGetUnpackedCharacterData(MOVIE_BUFFER, &BATTLE_MOVIE_GRAPHICS.chars);
 
     joinPath(path, data_ov002_0225a5b4, frames->unk8);
     BATTLE_MOVIE_GRAPHICS.screenFile = loadScreenFile(&BATTLE_MOVIE_GRAPHICS.screen, path);
 
     data_ov002_0226246c = (u16 *) ((u8 *) MOVIE_BUFFER + 0x18800);
-    func_020e22dc(0x3FF, (u8 *) MOVIE_BUFFER + 0x18800, 0x800);
+    MIi_CpuClear16(0x3FF, (u8 *) MOVIE_BUFFER + 0x18800, 0x800);
 
     /* match depends on the declaration order of i and j and on k, the
      * source's linear offset, advancing a pixel each copy. */
@@ -313,14 +313,14 @@ void func_ov002_02250f30(void) {
             if (busy) {
                 return;
             }
-            func_020d9024(&data_ov002_02262488);
-            func_020e27d0(task->frameDest, task->frameBuffer);
+            FS_CloseFile(&data_ov002_02262488);
+            MI_UncompressRL16(task->frameDest, task->frameBuffer);
             BATTLE_MOVIE_GRAPHICS.charFile = task->frameBuffer;
             task->state++;
             return;
         }
         case 3:
-            func_020b9cc0(BATTLE_MOVIE_GRAPHICS.charFile, &BATTLE_MOVIE_GRAPHICS.chars);
+            NNS_G2dGetUnpackedCharacterData(BATTLE_MOVIE_GRAPHICS.charFile, &BATTLE_MOVIE_GRAPHICS.chars);
             if (BATTLE_MOVIE_GRAPHICS.chars != NULL) {
                 func_0204448c(7, BATTLE_MOVIE_GRAPHICS.chars, 0, ((struct CharacterData *) BATTLE_MOVIE_GRAPHICS.chars)->size);
             }

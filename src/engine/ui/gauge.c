@@ -53,7 +53,7 @@ void func_020a4d18(struct NumberSprite *number) {
         }
     }
     number->unkA0 = (s32) allocVramTransferData((number->digits + 1) * 0x20);
-    func_020e2310(0, (void *) number->unkA0, (number->digits + 1) * 0x20);
+    MIi_CpuClear32(0, (void *) number->unkA0, (number->digits + 1) * 0x20);
     /* The clamped value becomes the number of filled pixels. */
     filled   = number->value;
     progress = number->unk0C;
@@ -252,7 +252,7 @@ void func_020a48cc(u16 vram, u16 digits, u16 *pixels) {
     s32 size = (digits + 1) * 0x40;
 
     buffer = (u16 *) allocVramTransferData(size);
-    func_020e2310(0, buffer, size);
+    MIi_CpuClear32(0, buffer, size);
     for (i = 0; i < digits * 0x10; i += 0x20) {
         for (j = 0; j < 0x20; j++) {
             buffer[i * 2 + j] = pixels[j + i];
@@ -270,7 +270,7 @@ void func_020a4818(u16 vram, u16 digits, u16 *pixels) {
     s32 size = (digits + 1) * 0x40;
 
     buffer = (u16 *) allocVramTransferData(size);
-    func_020e2310(0, buffer, size);
+    MIi_CpuClear32(0, buffer, size);
     for (i = 0; i < digits * 0x10; i += 0x20) {
         for (j = 0; j < 0x20; j++) {
             buffer[i * 2 + j] = pixels[j + i];
@@ -324,7 +324,7 @@ void func_020a472c(void) {}
 
 /* Clears the save and starts it as a new game. */
 void func_020a4694(struct SaveData *save) {
-    func_02030f18(save, 0, 0x7DC0);
+    memset(save, 0, 0x7DC0);
     save->unk1E0     = func_020a4670();
     save->lastId     = save->unk1E0;
     save->firstChar  = 0;
@@ -337,7 +337,7 @@ void func_020a4694(struct SaveData *save) {
     func_020a2fa0(save);
     clearFarms();
     save->unk443C = 0;
-    func_020e2310(0, &PLAY_TIME, 8);
+    MIi_CpuClear32(0, &PLAY_TIME, 8);
     PLAY_TIME.area = 0xFFFF;
 }
 

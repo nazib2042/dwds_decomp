@@ -543,7 +543,7 @@ void func_020c9a28(s32 ability, u8 window, s16 x, s16 y, u16 tiles, u16 bg, u16 
     struct TextWindow text;
     void *name;
 
-    func_02030f18(&text, -1, sizeof(text));
+    memset(&text, -1, sizeof(text));
     getWindow(window);
     func_020a8a98(window, x, y, 8, 2, 0);
     if (ability == -1) {

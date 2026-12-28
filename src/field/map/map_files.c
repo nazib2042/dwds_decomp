@@ -25,8 +25,8 @@ void func_ov000_02202048(s32 map) {
         joinPath(path, data_ov000_0220abb4, data_ov000_0220a860[map]);
         func_02043fc4(&data_ov000_0220d964, path);
     }
-    func_02030f18(data_ov000_0220d968, -1, sizeof(data_ov000_0220d968));
-    func_02030f18(MAIN_MAP_RECTS, -1, sizeof(MAIN_MAP_RECTS));
+    memset(data_ov000_0220d968, -1, sizeof(data_ov000_0220d968));
+    memset(MAIN_MAP_RECTS, -1, sizeof(MAIN_MAP_RECTS));
     data_ov000_0220d950 = 0;
 }
 
@@ -39,8 +39,8 @@ void func_ov000_02201fc0(s32 map) {
         joinPath(path, data_ov000_0220aba8, data_ov000_0220a860[map]);
         func_02043fc4(&data_ov000_0220d960, path);
     }
-    func_02030f18(SUB_MAP_CHARACTER_SLOTS, 0xFF, sizeof(SUB_MAP_CHARACTER_SLOTS));
-    func_02030f18(SUB_MAP_RECTS, 0xFF, sizeof(SUB_MAP_RECTS));
+    memset(SUB_MAP_CHARACTER_SLOTS, 0xFF, sizeof(SUB_MAP_CHARACTER_SLOTS));
+    memset(SUB_MAP_RECTS, 0xFF, sizeof(SUB_MAP_RECTS));
     data_ov000_0220d954 = 0;
 }
 
@@ -60,7 +60,7 @@ void func_ov000_02201f00(void) {
             data_ov000_0220d968[i] = 0xFFFF;
         }
     }
-    func_02030f18(MAIN_MAP_RECTS, 0xFF, sizeof(MAIN_MAP_RECTS));
+    memset(MAIN_MAP_RECTS, 0xFF, sizeof(MAIN_MAP_RECTS));
     data_ov000_0220d950 = 0;
 }
 
@@ -79,7 +79,7 @@ void func_ov000_02201e40(void) {
             SUB_MAP_CHARACTER_SLOTS[i] = 0xFFFF;
         }
     }
-    func_02030f18(SUB_MAP_RECTS, 0xFF, sizeof(SUB_MAP_RECTS));
+    memset(SUB_MAP_RECTS, 0xFF, sizeof(SUB_MAP_RECTS));
     data_ov000_0220d954 = 0;
 }
 
@@ -397,12 +397,12 @@ void func_ov000_02201594(s16 index) {
 
 /* Keeps the sub screen map's rectangles in the save data, at 0x25B0. */
 void saveSubMapRects(void) {
-    func_02030f78((void *) ((s32) data_021e0cc8 + 0x25B0), SUB_MAP_RECTS, sizeof(SUB_MAP_RECTS));
+    memcpy((void *) ((s32) data_021e0cc8 + 0x25B0), SUB_MAP_RECTS, sizeof(SUB_MAP_RECTS));
 }
 
 /* Restores the sub screen map's rectangles from the save data. */
 void restoreSubMapRects(void) {
-    func_02030f78(SUB_MAP_RECTS, (void *) ((s32) data_021e0cc8 + 0x25B0), sizeof(SUB_MAP_RECTS));
+    memcpy(SUB_MAP_RECTS, (void *) ((s32) data_021e0cc8 + 0x25B0), sizeof(SUB_MAP_RECTS));
 }
 
 /* Empties the halfword data_ov000_0220d95c (0xFFFF) and returns it. */
@@ -432,7 +432,7 @@ void func_ov000_0220140c(u16 map) {
             data_ov000_0220d904 = func_02043fc4(&data_ov000_0220d930[i], path);
             if (i == 0 && data_ov000_0220d904 != 0) {
                 data_ov000_0220d908 = heapAlloc(data_ov000_0220d904, 0x10);
-                func_02030f18(data_ov000_0220d908, 0, data_ov000_0220d904);
+                memset(data_ov000_0220d908, 0, data_ov000_0220d904);
             }
         }
     }
@@ -452,7 +452,7 @@ void func_ov000_0220130c(u16 map) {
             data_ov000_0220d900 = func_02043fc4(&data_ov000_0220d910[i], path);
             if (i == 0 && data_ov000_0220d900 != 0) {
                 data_ov000_0220d90c = heapAlloc(data_ov000_0220d900, 0x10);
-                func_02030f18(data_ov000_0220d90c, 0, data_ov000_0220d900);
+                memset(data_ov000_0220d90c, 0, data_ov000_0220d900);
             }
         }
     }

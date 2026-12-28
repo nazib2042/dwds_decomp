@@ -838,8 +838,8 @@ void tickFarmDayTimer(void) {
             /* getGfxSlot returns the slot's address as an s32 */
             window            = getWindow(timer->window);
             timer->paletteRow = ((struct GfxSlot *) getGfxSlot(window->gfxSlot))->palette;
-            func_020e22f4(getMainPaletteBase((s16) (timer->paletteRow * 16)), timer->full, sizeof(timer->full));
-            func_020e22f4(getMainPaletteBase((s16) ((timer->paletteRow + 1) * 16)), timer->empty, sizeof(timer->empty));
+            MIi_CpuCopy16(getMainPaletteBase((s16) (timer->paletteRow * 16)), timer->full, sizeof(timer->full));
+            MIi_CpuCopy16(getMainPaletteBase((s16) ((timer->paletteRow + 1) * 16)), timer->empty, sizeof(timer->empty));
             timer->state = 300;
         case 300:
             if (getGameFlag(0x5E) == 0 && getGameFlag(0x66) == 0 && getGameFlag(0x62) == 0 && getGameFlag(0x409) == 0) {
@@ -866,7 +866,7 @@ void func_ov005_022874f8(struct FarmDayTimer *timer) {
     s32 i;
 
     eighths = SAVE->farmDayTimer / (FARM_DAY_LENGTH / 8);
-    func_020e22f4(timer->empty, timer->shown, sizeof(timer->shown));
+    MIi_CpuCopy16(timer->empty, timer->shown, sizeof(timer->shown));
     for (i = 0; i < eighths; i++) {
         timer->shown[8 + i] = timer->full[8 + i];
     }

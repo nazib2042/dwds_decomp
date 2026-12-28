@@ -206,10 +206,10 @@ void packExchangeData(struct ExchangeData *data) {
      * their addresses cast to integers: copied as members, the two copies
      * come out with other registers. */
     *(struct PlayerName *) (s32) &data->playerName = PLAYER_NAME;
-    func_02030f78(data->digimon, data_021db82c, sizeof(data->digimon));
+    memcpy(data->digimon, data_021db82c, sizeof(data->digimon));
     *(struct FarmOrder *) (s32) &data->farmOrder = *(struct FarmOrder *) (s32) FARM_ORDER;
-    func_02030f78(data->farms, FARMS, sizeof(data->farms));
-    func_02030f78(data->playerGoods, PLAYER_GOODS, sizeof(data->playerGoods));
+    memcpy(data->farms, FARMS, sizeof(data->farms));
+    memcpy(data->playerGoods, PLAYER_GOODS, sizeof(data->playerGoods));
     for (i = 0; i < 40; i++) {
         if (data->digimon[i].id != 0) {
             data->digimon[i].unk108 |= 0x20;

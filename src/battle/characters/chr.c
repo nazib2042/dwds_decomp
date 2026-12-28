@@ -474,7 +474,7 @@ void removeMainBattleChr(u32 slot) {
     reallocMainBattleChrTiles(chr->tileOffset);
     freeBattleChrFiles(chr->chr);
     freeMainSprite(chr->sprite);
-    func_02030f18(chr, 0, sizeof(struct BattleChr));
+    memset(chr, 0, sizeof(struct BattleChr));
 }
 
 /* Removes a sub screen character: gives back its tiles, its files and its
@@ -495,7 +495,7 @@ void removeSubBattleChr(u32 slot) {
     reallocSubBattleChrTiles(chr->tileOffset);
     freeBattleChrFiles(chr->chr);
     freeSubSprite(chr->sprite);
-    func_02030f18(chr, 0, sizeof(struct BattleChr));
+    memset(chr, 0, sizeof(struct BattleChr));
 }
 
 /* Loads a character's "%d.c" file, its characters, unless it is in, and counts
@@ -507,10 +507,10 @@ void loadBattleChrChars(s32 chr) {
 
     file = BATTLE_CHR_FILES[chr].cFile;
     if (BTCHR_CHAR_DATA[file] == NULL && BTCHR_C_USERS[file] == 0) {
-        func_020e3a68(name, data_ov001_02201364, file);
+        OS_SPrintf(name, data_ov001_02201364, file);
         joinPath(path, data_ov001_0220136c, name);
         func_02043fc4(&BTCHR_C_FILES[file], path);
-        func_020b9cc0(BTCHR_C_FILES[file], &BTCHR_CHAR_DATA[file]);
+        NNS_G2dGetUnpackedCharacterData(BTCHR_C_FILES[file], &BTCHR_CHAR_DATA[file]);
     }
     BTCHR_C_USERS[file]++;
 }
@@ -524,7 +524,7 @@ void loadBattleChrAnim(s32 chr) {
 
     file = BATTLE_CHR_FILES[chr].aFile;
     if (BTCHR_A_FILES[file] == NULL && BTCHR_A_USERS[file] == 0) {
-        func_020e3a68(name, data_ov001_02201350, file);
+        OS_SPrintf(name, data_ov001_02201350, file);
         joinPath(path, data_ov001_02201358, name);
         func_02043fc4(&BTCHR_A_FILES[file], path);
     }
@@ -542,18 +542,18 @@ void func_ov001_021fb640(s32 chr) {
     lFile = BATTLE_CHR_FILES[chr].lFile;
     nFile = BATTLE_CHR_FILES[chr].nFile;
     if (data_ov001_0220b73c[lFile] == NULL && data_ov001_022093d4[lFile] == 0) {
-        func_020e3a68(name, data_ov001_02201328, lFile);
+        OS_SPrintf(name, data_ov001_02201328, lFile);
         joinPath(path, data_ov001_02201330, name);
         func_02043fc4(&data_ov001_022098d4[lFile], path);
-        func_020b9bcc(data_ov001_022098d4[lFile], &data_ov001_0220b73c[lFile]);
+        NNS_G2dGetUnpackedCellBank(data_ov001_022098d4[lFile], &data_ov001_0220b73c[lFile]);
     }
     data_ov001_022093d4[lFile]++;
     if (data_ov001_0220ae8c[nFile] == NULL && data_ov001_022091a4[nFile] == 0) {
-        func_020e3a68(name, data_ov001_0220133c, nFile);
+        OS_SPrintf(name, data_ov001_0220133c, nFile);
         joinPath(path, data_ov001_02201344, name);
         func_02043fc4(&data_ov001_0220b2e4[nFile], path);
-        func_020b9a98(data_ov001_0220b2e4[nFile], &data_ov001_0220ae8c[nFile]);
-        func_020ba37c(&data_ov001_0220bfec[nFile], data_ov001_0220ae8c[nFile]->entries, data_ov001_0220b73c[lFile]);
+        NNS_G2dGetUnpackedAnimBank(data_ov001_0220b2e4[nFile], &data_ov001_0220ae8c[nFile]);
+        NNS_G2dInitCellAnimation(&data_ov001_0220bfec[nFile], data_ov001_0220ae8c[nFile]->entries, data_ov001_0220b73c[lFile]);
     }
     data_ov001_022091a4[nFile]++;
 }
@@ -567,10 +567,10 @@ void loadMainBattleChrPalette(s32 chr, s32 palette) {
 
     file = BATTLE_CHR_FILES[chr].pFile;
     if (BTCHR_PALETTES[file] == NULL && BTCHR_P_USERS[file] == 0) {
-        func_020e3a68(name, data_ov001_02201314, file);
+        OS_SPrintf(name, data_ov001_02201314, file);
         joinPath(path, data_ov001_0220131c, name);
         func_02043fc4(&BTCHR_P_FILES[file], path);
-        func_020b9d80(BTCHR_P_FILES[file], &BTCHR_PALETTES[file]);
+        NNS_G2dGetUnpackedPaletteData(BTCHR_P_FILES[file], &BTCHR_PALETTES[file]);
     }
     loadMainPalette((u16) ((palette << 8) + 0xA00), 0x100, (s32) BTCHR_PALETTES[file]->pRawData);
     BTCHR_P_USERS[file]++;
@@ -584,10 +584,10 @@ void loadSubBattleChrPalette(s32 chr, s32 palette) {
 
     file = BATTLE_CHR_FILES[chr].pFile;
     if (BTCHR_PALETTES[file] == NULL && BTCHR_P_USERS[file] == 0) {
-        func_020e3a68(name, data_ov001_02201300, file);
+        OS_SPrintf(name, data_ov001_02201300, file);
         joinPath(path, data_ov001_02201308, name);
         func_02043fc4(&BTCHR_P_FILES[file], path);
-        func_020b9d80(BTCHR_P_FILES[file], &BTCHR_PALETTES[file]);
+        NNS_G2dGetUnpackedPaletteData(BTCHR_P_FILES[file], &BTCHR_PALETTES[file]);
     }
     loadSubPalette((u16) ((palette << 8) + 0xA00), 0x100, (s32) BTCHR_PALETTES[file]->pRawData);
     BTCHR_P_USERS[file]++;

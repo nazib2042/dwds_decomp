@@ -36,7 +36,7 @@ struct SoundTask {
     /* 0x2C */ s32 baseLevel;  /* the heap's level with group 0 loaded */
     /* 0x30 */ s32 soundLevel; /* with the sound's group loaded */
     /* 0x34 */ s32 bgmLevel;   /* with the BGM loaded */
-    /* 0x38 */ s32 unk38;      /* passed to func_020bcc80, then flipped */
+    /* 0x38 */ s32 unk38;      /* passed to NNS_SndPlayerPauseAll, then flipped */
     /* 0x3C */ s32 bgmHandle;
     /* 0x40 */ s32 soundHandle;      /* for sounds with no group of their own */
     /* 0x44 */ s32 groupSoundHandle; /* for sounds with a group */
@@ -45,7 +45,7 @@ struct SoundTask {
 enum SoundTaskState {
     SOUND_TASK_RUN,        /* starts and stops what the requests say */
     SOUND_TASK_FADE_OUT,   /* waits for the BGM to fade out */
-    SOUND_TASK_SET_UNK38,  /* passes unk38 to func_020bcc80 */
+    SOUND_TASK_SET_UNK38,  /* passes unk38 to NNS_SndPlayerPauseAll */
 };
 
 #define SOUND_NONE (-1)

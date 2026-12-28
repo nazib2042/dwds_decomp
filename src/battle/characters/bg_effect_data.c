@@ -6402,10 +6402,10 @@ char *data_ov001_02206bdc[4] = {
     data_ov001_02206338,
     data_ov001_02206350,
 };
-s32 (*const data_ov001_02200524[4])(void) = {func_020db56c, func_020db518, func_020db4a0, func_020db3f8};
-s32 (*const data_ov001_02200534[4])(void) = {func_020db54c, func_020db4f8, func_020db458, func_020db3a8};
-s32 (*const data_ov001_02200544[4])(void) = {func_020db54c, func_020db4f8, func_020db458, func_020db3a8};
-s32 (*const data_ov001_02200554[4])(void) = {func_020db56c, func_020db518, func_020db4a0, func_020db3f8};
+s32 (*const data_ov001_02200524[4])(void) = {G2_GetBG0CharPtr, G2_GetBG1CharPtr, G2_GetBG2CharPtr, G2_GetBG3CharPtr};
+s32 (*const data_ov001_02200534[4])(void) = {G2S_GetBG0CharPtr, G2S_GetBG1CharPtr, G2S_GetBG2CharPtr, G2S_GetBG3CharPtr};
+s32 (*const data_ov001_02200544[4])(void) = {G2S_GetBG0CharPtr, G2S_GetBG1CharPtr, G2S_GetBG2CharPtr, G2S_GetBG3CharPtr};
+s32 (*const data_ov001_02200554[4])(void) = {G2_GetBG0CharPtr, G2_GetBG1CharPtr, G2_GetBG2CharPtr, G2_GetBG3CharPtr};
 char *data_ov001_02206bec[5]              = {
     data_ov001_022014f8, data_ov001_02201ac0, data_ov001_02201820, data_ov001_02201b58, data_ov001_0220173c,
 };

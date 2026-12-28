@@ -137,14 +137,14 @@ u8 func_ov002_02253fec(struct LinkSetupTask *task) {
     packet = (struct LinkPacket *) getReceivedPacket(aid);
     switch (packet->type) {
         case LINK_PACKET_SETUP_STATUS:
-            func_02030f78(task->otherStatus + packet->offset, packet->data, packet->size);
+            memcpy(task->otherStatus + packet->offset, packet->data, packet->size);
             break;
         case LINK_PACKET_SETUP_PARTY:
-            func_02030f78((u8 *) task->otherPartyData + packet->offset, packet->data, packet->size);
+            memcpy((u8 *) task->otherPartyData + packet->offset, packet->data, packet->size);
             task->received = 1;
             break;
         case LINK_PACKET_SETUP_OPTION:
-            func_02030f78(task->otherOption + packet->offset, packet->data, packet->size);
+            memcpy(task->otherOption + packet->offset, packet->data, packet->size);
             task->received = 2;
             break;
     }
@@ -326,7 +326,7 @@ void func_ov002_02253754(struct LinkSetupTask *task) {
             func_020a5338(&text, func_0209d6f8(0x3E), 0, 0x270F);
             func_020a5d1c(data_ov002_0225a6b8.x, data_ov002_0225a6b8.y, &text);
             freeWindowImage(&text);
-            func_020db8cc(&REG_BLDCNT, 2, 0x1D, 0xA, 0xC);
+            G2x_SetBlendAlpha_(&REG_BLDCNT, 2, 0x1D, 0xA, 0xC);
             showMainLinkIcon(7, 0xF);
             task->step++;
             break;
@@ -548,7 +548,7 @@ void func_ov002_02253068(struct LinkSetupTask *task) {
     for (i = 0; i < LINK_BATTLE_SLOT_COUNT; i++) {
         task->partyData->ids[i] = task->party[i];
         if (task->party[i] != 0) {
-            func_02030f78(&task->partyData->digimon[n], getDigimon(task->party[i]), sizeof(struct Digimon));
+            memcpy(&task->partyData->digimon[n], getDigimon(task->party[i]), sizeof(struct Digimon));
             slot = findEquippedWeapon(task->party[i]);
             if (slot != NULL) {
                 task->partyData->items[0][n] = slot->item;
@@ -572,7 +572,7 @@ void func_ov002_02253068(struct LinkSetupTask *task) {
     }
     blank.id = 0;
     for (i = n; i < LINK_PARTY_DIGIMON_COUNT; i++) {
-        func_02030f78(&task->partyData->digimon[i], &blank, sizeof(struct Digimon));
+        memcpy(&task->partyData->digimon[i], &blank, sizeof(struct Digimon));
         task->partyData->items[0][i] = 0xFFFF;
         task->partyData->items[1][i] = 0xFFFF;
         task->partyData->items[2][i] = 0xFFFF;
@@ -1221,10 +1221,10 @@ void func_ov002_02251910(struct LinkSetupTask *task) {
 BOOL readFileAsync(void *dest, const char *path) {
     s32 length;
 
-    func_020d93bc(&data_ov002_02262488);
-    if (func_020d906c(&data_ov002_02262488, path) != 0) {
+    FS_InitFile(&data_ov002_02262488);
+    if (FS_OpenFile(&data_ov002_02262488, path) != 0) {
         length = FS_GetLength(&data_ov002_02262488);
-        if (length != func_020d8ef8(&data_ov002_02262488, dest, length)) {
+        if (length != FS_ReadFileAsync(&data_ov002_02262488, dest, length)) {
             return FALSE;
         }
     }
