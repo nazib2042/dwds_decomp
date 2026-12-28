@@ -19,10 +19,12 @@ extern u16 SUB_PALETTE_TARGET[PALETTE_COLOR_COUNT];
 extern u16 SUB_PALETTE_BASE[PALETTE_COLOR_COUNT];
 extern u16 MAIN_PALETTE_TARGET[PALETTE_COLOR_COUNT];
 extern u16 MAIN_PALETTE_BASE[PALETTE_COLOR_COUNT];
-extern u8 data_021bd688[];
-extern u8 data_021be888[];
-extern u8 data_021c428c[];
-extern u8 data_021c548c[];
+#define data_021bd688 ((u8 *) &SUB_PALETTE_COLORS[PALETTE_BG_EXT])
+#define data_021be688 ((u8 *) &SUB_PALETTE_COLORS[PALETTE_OBJ])
+#define data_021be888 ((u8 *) &SUB_PALETTE_COLORS[PALETTE_OBJ_EXT])
+#define data_021c428c ((u8 *) &MAIN_PALETTE_COLORS[PALETTE_BG_EXT])
+#define data_021c528c ((u8 *) &MAIN_PALETTE_COLORS[PALETTE_OBJ])
+#define data_021c548c ((u8 *) &MAIN_PALETTE_COLORS[PALETTE_OBJ_EXT])
 
 /* The two screens' palette buffers. */
 #define MAIN_PALETTES ((struct PaletteSet *) MAIN_PALETTE_COLORS)

@@ -12,11 +12,11 @@ extern struct VramStack SUB_VRAM_TOP_STACKS[VRAM_STACK_COUNT];
 extern struct VramStack MAIN_VRAM_TOP_STACKS[VRAM_STACK_COUNT];
 extern struct VramStack SUB_VRAM_STACKS[VRAM_STACK_COUNT];
 extern struct VramStack MAIN_VRAM_STACKS[VRAM_STACK_COUNT];
-extern s16 BG_SCREEN_RIGHT_OFFSETS[];
 extern s16 BG_SCREEN_LOWER_OFFSETS[];
 extern u8 SOUND_GROUPS[];
 extern struct BgmEntry BGM_SEQS[];
 extern struct ScreenSize data_021365c8[];
+#define BG_SCREEN_RIGHT_OFFSETS (&data_021365c8[4].height)
 
 /* What the screen writer func_020868a0 returns, and the BG layer loaders
  * with it: unk0 * unk2 bytes of data, which the callers flush to memory. */

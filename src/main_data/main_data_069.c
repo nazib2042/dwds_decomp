@@ -1,0 +1,16 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+u8 ITEM_STOCK[240];
+
+u32 data_02129374[8] = {
+    0x72646461u, 0x2e737365u, 0x5f6e6973u, 0x72646461u, 0x615f732eu, 0x20726464u, 0x30203d21u, 0x0u,
+};
+u32 data_02129394[10] = {
+    0x72656854u, 0x61772065u, 0x6e612073u, 0x72726520u, 0x6320726fu,
+    0x656e6e6fu, 0x6e697463u, 0x20612067u, 0x6b636f73u, 0x2e7465u,
+};
+u32 data_021293bc[16] = {
+    0x44434241u, 0x48474645u, 0x4c4b4a49u, 0x504f4e4du, 0x54535251u, 0x58575655u, 0x62615a59u, 0x66656463u,
+    0x6a696867u, 0x6e6d6c6bu, 0x7271706fu, 0x76757473u, 0x7a797877u, 0x33323130u, 0x37363534u, 0x3938u,
+};

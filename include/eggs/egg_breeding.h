@@ -7,7 +7,8 @@
 #include "engine/data.h"
 #include "types.h"
 
-extern struct EggRecord EGG_GALLERY[48];
+extern struct LinkRecords data_021e0af8;
+#define EGG_GALLERY ((struct EggRecord *) (&data_021e0af8 + 1))
 
 /* The DigiEgg gallery's task (func_02098ea0), as far as the code in C reads
  * it. */

@@ -8,15 +8,15 @@
 #include "types.h"
 
 extern struct MapCharacter data_02107f34[];
-extern u16 data_02107f3a[];
 extern char data_021382c8[];
 extern char data_021382cc[];
 extern s8 data_021ea308[615];
 extern u8 data_021ea0a0[615];
 extern s8 data_021ea570[641];
 extern void *data_021eab20[615];
-extern u16 data_02107f36[][4];
+#define data_02107f36 ((u16(*)[4])(&data_02107f34[0].anim))
 extern u16 data_02107f38[][4];
+#define data_02107f3a (&data_02107f38[0][1])
 extern struct MapPaletteFile data_021ed7f4[641]; /* the map characters' palette files */
 extern s8 data_021382f8[];
 extern s8 data_021382fc[];

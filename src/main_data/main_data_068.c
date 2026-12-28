@@ -1,0 +1,23 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+u8 data_021df9d0[112];
+u8 ACCESSORY_STOCK[600];
+u8 WEAPON_STOCK[600];
+u8 ARMOR_STOCK[600];
+
+u32 data_021292bc[10] = {
+    0x72656854u, 0x61772065u, 0x6e612073u, 0x72726520u, 0x6220726fu, 0x69646e69u, 0x6120676eu, 0x636f7320u, 0x2e74656bu, 0x0u,
+};
+u32 data_021292e4[11] = {
+    0x72656854u, 0x61772065u, 0x6e612073u, 0x72726520u, 0x6c20726fu, 0x65747369u,
+    0x676e696eu, 0x206e6f20u, 0x6f732061u, 0x74656b63u, 0x2eu,
+};
+u32 data_02129310[12] = {
+    0x72656854u, 0x61772065u, 0x6e612073u, 0x72726520u, 0x6720726fu, 0x69747465u,
+    0x6120676eu, 0x636f7320u, 0x2774656bu, 0x64612073u, 0x73657264u, 0x2eu,
+};
+u32 data_02129340[13] = {
+    0x6c756f43u, 0x6f6e2064u, 0x65722074u, 0x766c6f73u, 0x6f632065u, 0x63656e6eu, 0x6e6f6974u,
+    0x6e616d20u, 0x65676e61u, 0x6f682072u, 0x6e207473u, 0x2e656d61u, 0x0u,
+};

@@ -1,0 +1,33 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+u8 PROGRAM_104[4];
+u8 WIFI_MATCHING[4];
+u8 QUEST_SCREEN_TASK_ID[4];
+u8 FRIEND_ROSTER_LIST[4];
+u8 PROGRAM_104_TASK_ID[4];
+u8 FRIEND_ROSTER_LIST_TASK_ID[4];
+u8 WIFI_MENU[4];
+u8 WIFI_MENU_TASK_ID[4];
+u8 WIFI_MATCHING_TASK_ID[4];
+u8 QUEST_WINDOW_TASK_ID[4];
+u8 QUEST_LIST_TASK_ID[4];
+u8 CARD_BACKUP[188];
+u8 SPRITE_SLOTS[11264];
+
+u32 data_02129044[2] = {
+    0x7461665cu,
+    0x5c6c61u,
+};
+u32 data_0212904c[2] = {
+    0x5c636c5cu,
+    0x31u,
+};
+u32 data_0212903c[2] = {
+    0x6469705cu,
+    0x5cu,
+};
+u32 data_02129054[12] = {
+    0x78656e55u, 0x74636570u, 0x64206465u, 0x20617461u, 0x20736177u, 0x65636572u,
+    0x64657669u, 0x6f726620u, 0x6874206du, 0x65732065u, 0x72657672u, 0x2eu,
+};

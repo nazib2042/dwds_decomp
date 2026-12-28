@@ -9,7 +9,7 @@
 
 extern s32 data_02111c00[][4];
 extern u16 data_02111c04[];
-extern u16 data_02111c06[];
+#define data_02111c06 (&data_02111c04[1])
 extern s32 data_02111bf8[][4];
 extern s32 data_02111bfc[][4];
 

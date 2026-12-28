@@ -1,0 +1,47 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+u8 MAIN_FADE_STEP[4];
+u8 SUB_FADE_FRAMES[4];
+u8 MAIN_HEAP[4];
+u8 SUB_FADE_BRIGHTNESS[4];
+u8 SUB_FADE_TASK_ID[4];
+u8 SUB_FADE_TARGET[4];
+u8 HEAP_PEAK_USE[4];
+u8 MAIN_FADE_TARGET[4];
+u8 MAIN_FADE_BRIGHTNESS[4];
+u8 MAIN_FADE_FRAMES[4];
+u8 MOVIE_TASK[4];
+u8 MOVIE_BUFFER[4];
+u8 SUB_FADE_STEP[4];
+u8 MAIN_FADE_TASK_ID[4];
+u8 HEAP_INITIAL_FREE[4];
+u8 HEAP_BLOCK_COUNT[4];
+u8 SMALL_HEAP[4];
+u8 FRAME_COUNT[4];
+u8 data_021a332c[4];
+u8 data_021a3330[4];
+u8 data_021a3334[4];
+u8 data_021a3338[4];
+u8 MOVIE_GRAPHICS[12];
+
+u32 data_02128d28[1] = {
+    0x5c6d5cu,
+};
+u32 data_02128d2c[2] = {
+    0x6e656c5cu,
+    0x5cu,
+};
+u32 data_02128d34[6] = {
+    0x7074756fu, 0x75427475u, 0x72656666u, 0x203d2120u, 0x4c4c554eu, 0x0u,
+};
+const u32 data_021283d4[10] = {
+    0x280090u, 0x100078u, 0x380090u, 0x100078u, 0x480090u, 0x100078u, 0x580090u, 0x100078u, 0x780090u, 0x100078u,
+};
+const u32 data_021283fc[10] = {
+    0x800b0u, 0x280028u, 0x1e00d0u, 0x280028u, 0x4000c4u, 0x280028u, 0x40009cu, 0x280028u, 0x1e0090u, 0x280028u,
+};
+const u32 data_02128424[12] = {
+    0x200010u, 0x1000e0u, 0x300010u, 0x1000e0u, 0x400010u, 0x1000e0u,
+    0x500010u, 0x1000e0u, 0x600010u, 0x1000e0u, 0x700010u, 0x1000e0u,
+};

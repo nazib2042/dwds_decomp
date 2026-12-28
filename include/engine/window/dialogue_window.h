@@ -9,7 +9,7 @@
 extern s32 data_021e33d8;
 extern s32 data_021e33dc;
 extern s16 data_021270dc[][2];
-extern s16 data_021270de[][2];
+#define data_021270de ((s16(*)[2])(&data_021270dc[0][1]))
 
 struct Rect;
 

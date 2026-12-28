@@ -1,0 +1,50 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+extern u8 data_02139174[];
+
+u8 MAIN_MAP_STATE[120];
+
+const u32 data_02128510[2] = {
+    0x70796157u,
+    0x3274726fu,
+};
+const u32 data_02128518[2] = {
+    0x45455246u,
+    0x544f5053u,
+};
+const u32 data_02128520[3] = {
+    0x544e494eu,
+    0x4f444e45u,
+    0x434657u,
+};
+u32 data_02128e0c[9] = {
+    0x56434552u, 0x58585858u, 0x29732528u, 0x6f43203au, 0x63656e6eu, 0x6e6f6974u, 0x6f6c6320u, 0xa646573u, 0x0u,
+};
+const u32 data_0212852c[13] = {
+    0x8002u, 0x8004u, 0x8008u, 0x8010u, 0x8020u, 0x8040u, 0x8080u, 0x8100u, 0x8200u, 0x8400u, 0x8800u, 0x9000u, 0xa000u,
+};
+const u32 data_02128560[22] = {
+    0x1000000u,
+    0x0u,
+    0x0u,
+    0x1u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x1000u,
+    0x1000u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    (u32) data_02139174,
+    0x4u,
+    0x0u,
+    0x0u,
+};

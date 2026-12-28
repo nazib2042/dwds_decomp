@@ -1,0 +1,24 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+extern u32 data_02139d70[];
+extern u32 data_02139d88[];
+extern u32 data_02139dd8[];
+
+u32 data_02139d70[1] = {
+    0x10001u,
+};
+u32 data_02139d74[5] = {
+    (u32) data_02139d88, 0x80u, (u32) data_02139dd8, 0x3u, (u32) data_02139d70,
+};
+u32 data_02139d88[20] = {
+    0x202c5355u, 0x68736157u, 0x74676e69u, 0x202c6e6fu, 0x746e694eu, 0x6f646e65u, 0x20666f20u,
+    0x72656d41u, 0x20616369u, 0x2c636e49u, 0x414f4e20u, 0x694e202cu, 0x6e65746eu, 0x43206f64u,
+    0x63202c41u, 0x6f6e4061u, 0x696e2e61u, 0x6e65746eu, 0x632e6f64u, 0x6d6fu,
+};
+u32 data_02139dd8[32] = {
+    0x9779cdb3u, 0xaf8a5d77u, 0xd7e8a886u, 0xdf771c73u, 0x811f9010u, 0x219e41f8u, 0xfcbcdf55u, 0x4319fb63u,
+    0x72c4f6f1u, 0xadbd4942u, 0xf34e6844u, 0x4de61ddau, 0x8859f9d8u, 0x9b3eaedcu, 0x7fca0938u, 0xa224dcffu,
+    0x49787844u, 0x4084d493u, 0x3eecb810u, 0xc8932ddbu, 0x78fdc811u, 0x31ad612du, 0xb02686aeu, 0xa13f5afdu,
+    0x4be2bf3du, 0x66ceec49u, 0x12265898u, 0x77f4fbc0u, 0xfbea1b65u, 0x8ce07fcbu, 0x4ea302cbu, 0x9bea8c5eu,
+};

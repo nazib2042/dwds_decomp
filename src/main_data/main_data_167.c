@@ -1,0 +1,428 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+extern u32 data_0212a584[];
+extern u32 data_0212a588[];
+extern u32 data_0212a590[];
+extern u32 data_0212a598[];
+extern u32 data_0212a5a0[];
+extern u32 data_0212a5a8[];
+extern u32 data_0212a5b0[];
+extern u32 data_0212a5b8[];
+extern u32 data_0212a5c0[];
+extern u32 data_0212a5c8[];
+extern u32 data_0212a5d0[];
+extern u32 data_0212a5d8[];
+extern u32 data_0212a5e0[];
+extern u32 data_0212a5e8[];
+extern u32 data_0212a5f4[];
+extern u32 data_0212a600[];
+extern u32 data_0212a60c[];
+extern u32 data_0212a618[];
+extern u32 data_0212a624[];
+extern u32 data_0212a630[];
+extern u32 data_0212a63c[];
+extern u32 data_0212a648[];
+extern u32 data_0212a654[];
+extern u32 data_0212a660[];
+extern u32 data_0212a66c[];
+extern u32 data_0212a678[];
+extern u32 data_0212a684[];
+extern u32 data_0212a690[];
+extern u32 data_0212a69c[];
+extern u32 data_0212a6ac[];
+
+u32 data_0212a584[1] = {
+    (u32) ((u8 *) data_0212a584 - 0x0212a584),
+};
+u32 data_0212a5d0[2] = {
+    0x79616c70u,
+    0x5f7265u,
+};
+u32 data_0212a588[2] = {
+    0x5f646970u,
+    0x0u,
+};
+u32 data_0212a590[2] = {
+    0x6d616574u,
+    0x5fu,
+};
+u32 data_0212a5a8[2] = {
+    0x6d616574u,
+    0x745fu,
+};
+u32 data_0212a5b8[2] = {
+    0x6e70616du,
+    0x656d61u,
+};
+u32 data_0212a5b0[2] = {
+    0x6c696b73u,
+    0x5f6cu,
+};
+u32 data_0212a5c0[2] = {
+    0x74616564u,
+    0x5f7368u,
+};
+u32 data_0212a5c8[2] = {
+    0x656d6167u,
+    0x726576u,
+};
+u32 data_0212a598[2] = {
+    0x676e6970u,
+    0x5fu,
+};
+u32 data_0212a5e0[2] = {
+    0x756f7267u,
+    0x646970u,
+};
+u32 data_0212a5d8[2] = {
+    0x726f6373u,
+    0x745f65u,
+};
+u32 data_0212a5a0[2] = {
+    0x726f6373u,
+    0x5f65u,
+};
+u32 data_0212a654[3] = {
+    0x67617266u,
+    0x696d696cu,
+    0x74u,
+};
+u32 data_0212a66c[3] = {
+    0x706d756eu,
+    0x6579616cu,
+    0x7372u,
+};
+u32 data_0212a678[3] = {
+    0x7078616du,
+    0x6579616cu,
+    0x7372u,
+};
+u32 data_0212a5e8[3] = {
+    0x656d6167u,
+    0x656d616eu,
+    0x0u,
+};
+u32 data_0212a5f4[3] = {
+    0x74736f68u,
+    0x74726f70u,
+    0x0u,
+};
+u32 data_0212a60c[3] = {
+    0x74736f68u,
+    0x656d616eu,
+    0x0u,
+};
+u32 data_0212a618[3] = {
+    0x746d756eu,
+    0x736d6165u,
+    0x0u,
+};
+u32 data_0212a630[3] = {
+    0x6d616574u,
+    0x79616c70u,
+    0x0u,
+};
+u32 data_0212a63c[3] = {
+    0x656d6167u,
+    0x65707974u,
+    0x0u,
+};
+u32 data_0212a660[3] = {
+    0x656d6974u,
+    0x696d696cu,
+    0x74u,
+};
+u32 data_0212a684[3] = {
+    0x656d6167u,
+    0x69726176u,
+    0x746e61u,
+};
+u32 data_0212a600[3] = {
+    0x73736170u,
+    0x64726f77u,
+    0x0u,
+};
+u32 data_0212a624[3] = {
+    0x656d6167u,
+    0x65646f6du,
+    0x0u,
+};
+u32 data_0212a648[3] = {
+    0x6e756f72u,
+    0x6d697464u,
+    0x65u,
+};
+u32 data_0212a690[3] = {
+    0x656d6974u,
+    0x70616c65u,
+    0x646573u,
+};
+u32 data_0212a69c[4] = {
+    0x6e756f72u,
+    0x616c6564u,
+    0x64657370u,
+    0x0u,
+};
+u32 data_0212a6ac[4] = {
+    0x6d616574u,
+    0x67617266u,
+    0x696d696cu,
+    0x74u,
+};
+u32 data_0212a6bc[254] = {
+    (u32) data_0212a584,
+    (u32) data_0212a60c,
+    (u32) data_0212a5e8,
+    (u32) data_0212a5c8,
+    (u32) data_0212a5f4,
+    (u32) data_0212a5b8,
+    (u32) data_0212a63c,
+    (u32) data_0212a684,
+    (u32) data_0212a66c,
+    (u32) data_0212a618,
+    (u32) data_0212a678,
+    (u32) data_0212a624,
+    (u32) data_0212a630,
+    (u32) data_0212a654,
+    (u32) data_0212a6ac,
+    (u32) data_0212a690,
+    (u32) data_0212a660,
+    (u32) data_0212a648,
+    (u32) data_0212a69c,
+    (u32) data_0212a600,
+    (u32) data_0212a5e0,
+    (u32) data_0212a5d0,
+    (u32) data_0212a5a0,
+    (u32) data_0212a5b0,
+    (u32) data_0212a598,
+    (u32) data_0212a590,
+    (u32) data_0212a5c0,
+    (u32) data_0212a588,
+    (u32) data_0212a5a8,
+    (u32) data_0212a5d8,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+    0x0u,
+};

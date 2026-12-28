@@ -1,0 +1,12 @@
+#include "types.h"
+
+/* The main program's data object sections, in mwccarm's section order. */
+u32 data_02138ee4[4] = {
+    0x90008u,
+    0xb000au,
+    0x40003u,
+    0x60005u,
+};
+u32 data_02138ef4[13] = {
+    0xffffffffu, 0x0u, 0x1fu, 0x3bu, 0x5au, 0x78u, 0x97u, 0xb5u, 0xd4u, 0xf3u, 0x111u, 0x130u, 0x14eu,
+};

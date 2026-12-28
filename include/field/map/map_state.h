@@ -32,13 +32,13 @@ void restoreSubMap(void);
 void func_ov000_021fbe88(void);
 void func_ov000_021fbec0(void);
 
-extern s16 data_021abbee;
-extern s16 data_021abbf2;
-extern s16 data_021abc02;
-extern s16 data_021abc06;
-extern s16 data_021abc0a;
-extern s16 data_021abc0e;
-extern s16 data_021abc12;
-extern s16 data_021abc16;
+#define data_021abbee (SUB_MAP_STATE.x.part.whole)
+#define data_021abbf2 (SUB_MAP_STATE.y.part.whole)
+#define data_021abc02 (SUB_MAP_STATE.layerX[0].part.whole)
+#define data_021abc06 (SUB_MAP_STATE.layerX[1].part.whole)
+#define data_021abc0a (SUB_MAP_STATE.layerX[2].part.whole)
+#define data_021abc0e (SUB_MAP_STATE.layerY[0].part.whole)
+#define data_021abc12 (SUB_MAP_STATE.layerY[1].part.whole)
+#define data_021abc16 (SUB_MAP_STATE.layerY[2].part.whole)
 
 #endif /* FIELD_MAP_MAP_STATE_H */

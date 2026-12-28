@@ -33,10 +33,10 @@ from:0x0222b808 kind:arm_call to:0x02085ac8 module:main
 from:0x0222b834 kind:arm_call to:0x02085ac8 module:main
 from:0x0222b840 kind:load to:0x0225a770 module:overlay(2)
 from:0x0222b844 kind:load to:0x021ab7cc module:main
-from:0x0222b84c kind:load to:0x021ab7ce module:main
-from:0x0222b850 kind:load to:0x021ab7d6 module:main
-from:0x0222b854 kind:load to:0x021ab7d2 module:main
-from:0x0222b858 kind:load to:0x021ab7da module:main
+from:0x0222b84c kind:load to:0x021ab7cc add:0x2 module:main
+from:0x0222b850 kind:load to:0x021ab7cc add:0xa module:main
+from:0x0222b854 kind:load to:0x021ab7cc add:0x6 module:main
+from:0x0222b858 kind:load to:0x021ab7cc add:0xe module:main
 from:0x0222b85c kind:load to:0x0225a774 module:overlay(2)
 from:0x0222b860 kind:load to:0x021afd68 module:main
 from:0x0222b864 kind:load to:0x0225a768 module:overlay(2)

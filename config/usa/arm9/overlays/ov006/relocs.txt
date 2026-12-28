@@ -203,7 +203,7 @@ from:0x0227c4f0 kind:load to:0x0229f440 module:overlay(6)
 from:0x0227c4f4 kind:load to:0x0229f458 module:overlay(6)
 from:0x0227c4f8 kind:load to:0x0229f488 module:overlay(6)
 from:0x0227c4fc kind:load to:0x021db7dc module:main
-from:0x0227c504 kind:load to:0x021de5f8 module:main
+from:0x0227c504 kind:load to:0x021db82c add:0x2dcc module:main
 from:0x0227c508 kind:load to:0x021e0bf8 module:main
 from:0x0227c514 kind:arm_call to:0x0203cb80 module:main
 from:0x0227c664 kind:arm_call to:0x0227befc module:overlay(6)
