@@ -8,7 +8,7 @@
 #include "field/actors/actor_facing.h"
 #include "field/actors/actor_files.h"
 #include "field/actors/actor_walk.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 #include "field/map/data.h"
 #include "field/map/map_files.h"
 #include "field/map/map_state.h"
@@ -228,7 +228,7 @@ s32 func_02093270(struct ScriptThread *thread) {
 
     value      = (u16) resolveOperand(thread, thread->pc[2]);
     pc         = thread->pc;
-    thread->pc = (u16 *) &EVENT_SCRIPTS[pc[0] + (pc[1] << 16)];
+    thread->pc = (u16 *) ((u8 *) &EVENT_SCRIPTS + (pc[0] + (pc[1] << 16)));
     setScriptGlobal(SCRIPT_GLOBAL(3), value);
     return 1;
 }
@@ -243,7 +243,7 @@ s32 func_020931fc(struct ScriptThread *thread) {
     pc    = thread->pc;
     func_ov000_021fbe30(pc[0] + (pc[1] << 16));
     pc         = thread->pc;
-    thread->pc = (u16 *) &EVENT_SCRIPTS[pc[0] + (pc[1] << 16)];
+    thread->pc = (u16 *) ((u8 *) &EVENT_SCRIPTS + (pc[0] + (pc[1] << 16)));
     setScriptGlobal(SCRIPT_GLOBAL(4), (s16) value);
     return 1;
 }

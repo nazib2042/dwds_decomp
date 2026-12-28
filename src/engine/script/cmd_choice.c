@@ -18,7 +18,7 @@
 #include "engine/window/window.h"
 #include "engine/window/window_draw.h"
 #include "field/actors/actor_commands.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 #include "menus/experience/experience_screen.h"
 #include "title/title_menu.h"
 
@@ -85,7 +85,7 @@ s32 func_0208be70(struct ScriptThread *thread) {
     if (getGameFlag((s16) (operand & 0x7FFF)) != (operand << 1) >> 16) {
         thread->pc += 3;
     } else {
-        thread->pc = (u16 *) &EVENT_SCRIPTS[thread->pc[0] + (thread->pc[1] << 16)];
+        thread->pc = (u16 *) ((u8 *) &EVENT_SCRIPTS + (thread->pc[0] + (thread->pc[1] << 16)));
     }
     return 1;
 }

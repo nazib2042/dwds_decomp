@@ -9,7 +9,7 @@
 #include "engine/system/system.h"
 #include "engine/text/font.h"
 #include "engine/window/window.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 #include "nitro/g2.h"
 #include "title/title_menu.h"
 
@@ -296,7 +296,7 @@ s32 func_02089650(struct ScriptThread *thread) {
 /* Makes thread go on at offset into the script file. */
 void jumpToScriptOffset(struct ScriptThread *thread, s32 offset) {
     /* An integer sum: as pointer arithmetic, mwcc would add the base first. */
-    thread->pc = (u16 *) (offset + (u32) EVENT_SCRIPTS);
+    thread->pc = (u16 *) (offset + (u32) &EVENT_SCRIPTS);
 }
 
 /* Command 0x132: runs program number of data_02136684 and data_02136694. */

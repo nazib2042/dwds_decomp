@@ -23,16 +23,17 @@ extern u8 data_021eec20[];
 extern u8 BATTLE_CHR_FILES[];
 extern u8 data_ov001_0220bfec[];
 extern u8 data_ov001_0221d6f4[];
-extern u8 data_ov003_02230222[];
-extern u8 data_ov003_02230223[];
-extern u8 data_ov003_0223023d[];
-extern u8 data_ov003_02240224[];
-extern u8 data_ov003_0224023e[];
-extern u8 data_ov003_02250224[];
-extern u8 data_ov003_02250225[];
+extern u8 EVENT_SCRIPTS[];
+#define data_ov003_02230222 ((u8 *) EVENT_SCRIPTS + 0x4fe2)
+#define data_ov003_02230223 ((u8 *) EVENT_SCRIPTS + 0x4fe3)
+#define data_ov003_0223023d ((u8 *) EVENT_SCRIPTS + 0x4ffd)
+#define data_ov003_02240224 ((u8 *) EVENT_SCRIPTS + 0x14fe4)
+#define data_ov003_0224023e ((u8 *) EVENT_SCRIPTS + 0x14ffe)
+#define data_ov003_02250224 ((u8 *) EVENT_SCRIPTS + 0x24fe4)
+#define data_ov003_02250225 ((u8 *) EVENT_SCRIPTS + 0x24fe5)
 extern u8 data_ov002_0225b488[];
-extern u8 data_ov003_02270226[];
-extern u8 data_ov003_02270227[];
+#define data_ov003_02270226 ((u8 *) EVENT_SCRIPTS + 0x44fe6)
+#define data_ov003_02270227 ((u8 *) EVENT_SCRIPTS + 0x44fe7)
 
 u8 data_0213bde8[8];
 

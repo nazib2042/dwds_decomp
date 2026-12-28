@@ -25,7 +25,7 @@
 #include "engine/window/window_draw.h"
 #include "field/actors/actor_create_sub.h"
 #include "field/actors/actor_files.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 #include "link/farm_visit.h"
 #include "nitro/pad.h"
 #include "title/title_menu.h"
@@ -473,7 +473,7 @@ s32 findEventScript(s32 offset) {
     s32 i;
 
     for (i = 0;; i++) {
-        if (offset == ((s32 *) EVENT_SCRIPTS)[i]) {
+        if (offset == (s32) EVENT_SCRIPTS.offsets[i]) {
             break;
         }
     }
@@ -482,7 +482,7 @@ s32 findEventScript(s32 offset) {
 
 /* The offset of an event script in the event scripts. */
 s32 getEventScriptOffset(s32 index) {
-    return ((s32 *) EVENT_SCRIPTS)[index];
+    return (s32) EVENT_SCRIPTS.offsets[index];
 }
 
 /* Starts a thread on an event script at an offset of the event scripts. */
@@ -499,7 +499,7 @@ s32 startEventScriptFrom(s32 script, s32 first) {
     thread              = &SCRIPT_THREADS[first];
     thread->flags       = SCRIPT_THREAD_RUNNING;
     thread->index       = first;
-    thread->pc          = (u16 *) (EVENT_SCRIPTS + (((s32 *) EVENT_SCRIPTS)[script] & ~1));
+    thread->pc          = (u16 *) ((u8 *) &EVENT_SCRIPTS + (EVENT_SCRIPTS.offsets[script] & ~1));
     thread->unk1C       = 0;
     thread->sleepFrames = 0;
     thread->mainSprite  = 0xFFFF;

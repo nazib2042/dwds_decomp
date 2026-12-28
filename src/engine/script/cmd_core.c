@@ -8,7 +8,7 @@
 #include "engine/system/system.h"
 #include "engine/ui/digimon_list.h"
 #include "engine/ui/gauge.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 #include "field/map/map_state.h"
 
 /* The value of a global script variable, given as its operand. */
@@ -205,7 +205,7 @@ s32 cmdCall(struct ScriptThread *thread) {
     }
     thread->returnStack[0] = thread->pc + 2;
     pc                     = thread->pc;
-    thread->pc             = (u16 *) &EVENT_SCRIPTS[pc[0] + (pc[1] << 16)];
+    thread->pc             = (u16 *) ((u8 *) &EVENT_SCRIPTS + (pc[0] + (pc[1] << 16)));
     return 1;
 }
 
@@ -225,7 +225,7 @@ s32 cmdGoto(struct ScriptThread *thread) {
     u16 *pc;
 
     pc         = thread->pc;
-    thread->pc = (u16 *) &EVENT_SCRIPTS[pc[0] + (pc[1] << 16)];
+    thread->pc = (u16 *) ((u8 *) &EVENT_SCRIPTS + (pc[0] + (pc[1] << 16)));
     return 1;
 }
 
@@ -237,7 +237,7 @@ s32 cmdGotoInThread(struct ScriptThread *thread) {
 
     index                           = readOperand(thread);
     offset                          = readScriptWord(thread);
-    getScriptThread((u8) index)->pc = (u16 *) (offset + (s32) EVENT_SCRIPTS);
+    getScriptThread((u8) index)->pc = (u16 *) (offset + (s32) &EVENT_SCRIPTS);
     return 1;
 }
 

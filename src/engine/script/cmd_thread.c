@@ -11,7 +11,7 @@
 #include "engine/ui/buttons.h"
 #include "engine/window/choice_dialog.h"
 #include "engine/window/dialogue_window.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 
 /* Command 0x33: goes on if a global variable shares a bit with a value, and
  * jumps ahead otherwise. The variable is the operand's low 12 bits, not an
@@ -189,7 +189,7 @@ void func_0208fa98(void) {
 s32 cmdStartThread(struct ScriptThread *thread) {
     s16 index;
 
-    index = startScriptThread((u16 *) &EVENT_SCRIPTS[readScriptWord(thread)], 0);
+    index = startScriptThread((u16 *) ((u8 *) &EVENT_SCRIPTS + readScriptWord(thread)), 0);
     if (thread->index < index) {
         sleepScriptThread(index, 1);
     }
@@ -216,7 +216,7 @@ s32 cmdStartChildThread(struct ScriptThread *thread) {
     s16 i;
     struct ScriptThread *child;
 
-    index = startScriptThread((u16 *) &EVENT_SCRIPTS[readScriptWord(thread)], 0);
+    index = startScriptThread((u16 *) ((u8 *) &EVENT_SCRIPTS + readScriptWord(thread)), 0);
     i     = 0;
     child = &SCRIPT_THREADS[index];
     while (1) {
@@ -241,7 +241,7 @@ s32 func_0208f908(struct ScriptThread *thread) {
     u16 *script;
     struct ScriptThread *child;
 
-    script                 = (u16 *) &EVENT_SCRIPTS[readScriptWord(thread)];
+    script                 = (u16 *) ((u8 *) &EVENT_SCRIPTS + readScriptWord(thread));
     slot                   = readOperand(thread);
     index                  = startScriptThread(script, 0);
     thread->children[slot] = index;

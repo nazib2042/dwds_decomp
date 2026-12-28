@@ -12,7 +12,7 @@
 #include "engine/ui/gauge.h"
 #include "field/actors/actor_commands.h"
 #include "field/actors/actor_tasks.h"
-#include "field/event_scripts/data.h"
+#include "field/event_scripts/event_scripts.h"
 #include "field/map/data.h"
 #include "field/map/map.h"
 #include "field/map/map_character.h"
@@ -350,7 +350,7 @@ void func_ov000_021fbd40(struct ScriptThread *thread) {
 
     restoreSubMap();
     offset     = getEventScriptOffset(data_021e0bf8.eventScript);
-    thread->pc = (u16 *) (offset + (s32) EVENT_SCRIPTS);
+    thread->pc = (u16 *) (offset + (s32) &EVENT_SCRIPTS);
 }
 
 /* Clears event flag 0x3E9. */
