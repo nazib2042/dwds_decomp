@@ -11,6 +11,14 @@ The counts below are from 2026-12-28. Items 12-14 are partial: the inventory
 and the work done so far are recorded, but 22 function-bearing ARM9 gap objects
 and 236 unnamed library functions remain.
 
+Cross-file declaration ownership also remains partial: the battle-mode code and
+its data units now declare shared symbols in owner headers, but declarations
+into the generated `src/main_data/*.c` section files and a few consumers still
+need owner headers after the data-boundary review. Some `*_SOURCE` headers keep
+different caller and definition prototypes where matching depends on the
+call-site conversion; those need explicit casts at the call sites before they
+can share one declaration.
+
 ## Code
 
 - [x] Decompile the game's 1279 functions still delinked from the original:
@@ -37,9 +45,8 @@ and 236 unnamed library functions remain.
   retains the mapping.
 - [x] Give every function a short comment saying what it does in the game;
   about 60 have none yet.
-- [ ] Give the 28 headers that have none a comment at the top saying what
-  the module is: descriptions have been added, but some sit after the
-  first declarations or macros and still need moving above them.
+- [x] Give the 28 headers that have none a comment at the top saying what
+  the module is.
 - [x] Split the globals of the `data.h` headers (`include/engine/data.h` and
   one per overlay folder) into the headers of the files that own them, with
   the data split.
