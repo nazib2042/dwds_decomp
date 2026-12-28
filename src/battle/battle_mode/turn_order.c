@@ -1,7 +1,11 @@
 #include "battle/battle_mode/turn_order.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_bg.h"
+#include "battle/battle_mode/battle_end.h"
+#include "battle/battle_mode/battle_end_flow.h"
 #include "battle/battle_mode/data.h"
+#include "battle/battle_mode/enemy_marks.h"
+#include "battle/battle_mode/enemy_marks_scripts.h"
 #include "battle/battle_mode/map_scroll.h"
 #include "battle/battle_state.h"
 #include "battle/characters/chr.h"
@@ -53,28 +57,6 @@ s32 getCriticalRateBonus();
 s32 getSkillDamageBonus();
 s32 getStatusResistBonus();
 s32 getSkillElementResistBonus();
-
-/* The battle's other data, not declared in data.h yet. */
-extern s32 data_ov002_02258a98[];
-extern s32 data_ov002_02258ab8[];
-extern s16 data_ov002_02258ac8[][2];
-extern u16 data_ov002_02258ad8[];
-extern s16 data_ov002_02258aa8[][2];
-extern s16 data_ov002_02258ae8[][2];
-extern s16 data_ov002_02258af8[][2];
-extern u16 data_ov002_022589f4[];
-extern s16 data_ov002_02258af8[][2];
-extern s16 data_ov002_02258b3c[][2];
-extern s16 data_ov002_02258b50[][2];
-extern u16 data_ov002_022589ec[];
-extern u16 data_ov002_02258e6c[];
-extern s16 data_ov002_02258eb4[];
-extern u16 data_ov002_02258efc[];
-extern s32 data_ov002_02259d34[];
-extern s16 data_ov002_0225a7b8[][2];
-extern s16 data_ov002_02258a10[];
-extern u8 data_ov002_0225a7b0[];
-extern s16 data_ov002_02258c2c[][2];
 
 /* match depends on these inline predicates returning BOOL: the original
  * materializes the flag tests. */
@@ -2018,22 +2000,6 @@ void refreshUnitPanel(s32 index) {
 }
 
 /* The overlay 2 data object sections, in mwccarm's section order. */
-extern s16 data_ov002_022595ec[];
-extern s16 data_ov002_022596a0[];
-extern s16 data_ov002_02259754[];
-extern s16 data_ov002_02259808[];
-extern s16 data_ov002_022598bc[];
-extern s16 data_ov002_02259970[];
-extern s16 data_ov002_02259a24[];
-extern s16 data_ov002_02259ad8[];
-extern s16 data_ov002_0225904c[];
-extern s16 data_ov002_02259100[];
-extern s16 data_ov002_022591b4[];
-extern s16 data_ov002_02259268[];
-extern s16 data_ov002_0225931c[];
-extern s16 data_ov002_022593d0[];
-extern s16 data_ov002_02259484[];
-extern s16 data_ov002_02259538[];
 
 struct TouchRect data_ov002_02258d2c[1] = {
     {208, 28, 256, 48},

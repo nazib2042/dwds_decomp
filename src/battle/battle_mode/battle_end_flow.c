@@ -1,7 +1,11 @@
 #include "battle/battle_mode/battle_end_flow.h"
 #include "battle/battle_mode/battle.h"
+#include "battle/battle_mode/battle_end.h"
+#include "battle/battle_mode/battle_end_flow_windows.h"
+#include "battle/battle_mode/battle_end_windows.h"
 #include "battle/battle_mode/battle_rewards.h"
 #include "battle/battle_mode/data.h"
+#include "battle/battle_mode/enemy_marks.h"
 #include "battle/battle_mode/panels.h"
 #include "battle/battle_mode/turn_order.h"
 #include "battle/battle_state.h"
@@ -64,30 +68,11 @@
 #include "nitro/g2d.h"
 #include "title/title_menu.h"
 
-/* match depends on disableTouchScroll's void prototype: none of the included
- * headers declares it, and an implicit int declaration schedules the
- * surrounding calls differently. */
-void disableTouchScroll(void);
-void freeBattleResources(void);
-void applyBattleResultsToSave(void);
 void popSubVramToMark(u8 index, u16 mark);
 void popMainVramToMark(u8 index, u16 mark);
 void clearSubBgRect(u8 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
 void clearMainBgRect(u8 bg, s16 x, s16 y, s16 width, s16 height, u16 data);
 
-extern s16 data_ov002_02258a4c[3][2];
-extern s16 data_ov002_02258bac[6][2];
-extern u16 data_ov002_02258b18[];
-extern struct WindowLayout data_ov002_0225a02c[];
-extern struct WindowLayout data_ov002_0225a108;
-extern struct WindowLayout data_ov002_0225a134;
-extern struct WindowLayout data_ov002_0225a160;
-extern struct WindowLayout data_ov002_0225a268[];
-
-void cleanupBattleSubScreen(void);
-void freeDisplayedUnitPanels(void);
-void runBattleEndMessage(struct BattleTask *task);
-void resetMapScroll(void);
 /* A count of an item (or a kind) in the battle's reward tables at
  * Battle.unk3614 (what the battle picked up) and Battle.unk36DC (what the
  * player had before it). */
@@ -150,8 +135,6 @@ struct BattleStatusState {
 };
 #define BATTLE_STATUS ((struct BattleStatusState *) BATTLE)
 #define BATTLE_STAT(field) (*(s16 *) ((u8 *) BATTLE + 0x6C6C + (field) * 2 + slot * 12))
-
-extern struct WindowLayout data_ov002_02258ca4;
 
 struct BattleExpValues {
     u8 pad0[0x6BEC];
@@ -507,7 +490,7 @@ void runBattleVictoryFlow(struct BattleTask *task) {
             showSlotSprite(7);
             setSlotSpriteAnimation(7, 2U);
             window = &BATTLE_WINDOWS(BATTLE)[25];
-            layout = &data_ov002_0225a160;
+            layout = data_ov002_0225a160;
             copyWindowLayout(layout, window);
             initTextCanvas(window);
             text[0] = 0;
@@ -1355,18 +1338,6 @@ struct BattleLinkRecords {
 
 #define BATTLE_LINK ((struct BattleLinkState *) BATTLE)
 #define BATTLE_LINK_RECORDS ((struct BattleLinkRecords *) BATTLE)
-
-extern struct WindowLayout data_ov002_02259e48;
-extern struct WindowLayout data_ov002_02259e74;
-extern struct WindowLayout data_ov002_02259ea0;
-extern struct WindowLayout data_ov002_02259ecc;
-extern struct WindowLayout data_ov002_02259ef8;
-extern struct WindowLayout data_ov002_02259f24;
-extern struct WindowLayout data_ov002_02259f50;
-extern struct WindowLayout data_ov002_02259f7c;
-extern struct WindowLayout data_ov002_02259fa8;
-extern struct WindowLayout data_ov002_02259fd4;
-extern struct WindowLayout data_ov002_0225a000;
 
 /* The link battle's result screen: fades the battle out, builds the result
  * windows, lets the player choose how to report it, then fades it out and

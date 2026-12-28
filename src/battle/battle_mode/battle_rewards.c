@@ -835,7 +835,7 @@ void resolveBattleAction(struct Battle *battle, s32 unit) {
 
 /* Adds delta to a unit's HP (or its paired enemy's in a linked battle), clamps it between 0 and its
  * max HP, and marks a unit at 0 HP as defeated; returns the HP. */
-s32 addBattleUnitHp(struct Battle *battle, s32 index, s32 delta) {
+s32 addBattleUnitHp(struct Battle *battle, s8 index, s16 delta) {
     s32 i;
     struct BattleUnit *unit;
     struct BattleUnit *enemy;
@@ -865,7 +865,7 @@ s32 addBattleUnitHp(struct Battle *battle, s32 index, s32 delta) {
 
 /* Adds delta to a unit's MP (or its paired enemy's in a linked battle), keeping it between 0 and
  * its max MP while it has MP; returns the MP. */
-s32 addBattleUnitMp(struct Battle *battle, s32 index, s32 delta) {
+s32 addBattleUnitMp(struct Battle *battle, s8 index, s16 delta) {
     s32 i;
     struct BattleUnit *unit;
     struct BattleUnit *enemy;

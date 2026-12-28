@@ -1,7 +1,11 @@
 #include "battle/battle_mode/enemy_marks.h"
 #include "battle/battle_mode/battle_bg.h"
 #include "battle/battle_mode/battle_end.h"
+#include "battle/battle_mode/battle_end_flow.h"
 #include "battle/battle_mode/data.h"
+#include "battle/battle_mode/enemy_marks_scripts.h"
+#include "battle/battle_mode/enemy_marks_touch.h"
+#include "battle/battle_mode/enemy_marks_windows.h"
 #include "battle/battle_mode/turn_order.h"
 #include "battle/battle_state.h"
 #include "battle/characters/chr.h"
@@ -11,6 +15,7 @@
 #include "battle/sprite_slots.h"
 #include "battle/unit_panel_draw.h"
 #include "battle/unit_panels.h"
+#include "engine/bg/bg_affine.h"
 #include "engine/bg/bg_layers.h"
 #include "engine/data.h"
 #include "engine/digimon/game_data.h"
@@ -78,23 +83,6 @@ struct BattleEndFields {
 };
 #define BATTLE_END_FIELDS(battle) ((struct BattleEndFields *) (battle))
 
-extern u8 data_ov002_022589dc[];
-extern struct Rect data_ov002_02258be4[4];
-extern struct Pair data_ov002_022589e4;
-extern u16 data_ov002_022589fc[];
-extern struct WindowLayout data_ov002_02258ff4;
-extern struct WindowLayout data_ov002_02259020;
-extern struct WindowLayout data_ov002_02259c58;
-extern struct WindowLayout data_ov002_02259c84;
-extern struct WindowLayout data_ov002_02259cb0;
-extern struct WindowLayout data_ov002_02259d08;
-extern struct WindowLayout data_ov002_02258f9c;
-extern struct WindowLayout data_ov002_02258fc8;
-extern struct WindowLayout data_ov002_02258f44;
-extern struct WindowLayout data_ov002_02258f70;
-extern s16 data_ov002_02258b50[][2];
-extern s16 data_ov002_02258c2c[][2];
-
 struct BattleActionWork {
     s8 unk0;
     u8 unk1;
@@ -122,10 +110,6 @@ struct BattleActionResults {
     struct BattleActionWork actions[5][8];
 };
 
-extern s16 data_ov002_02258bc4[];
-extern s16 *data_ov002_02258dac[];
-extern s16 data_ov002_02259b8c[];
-
 /* Extra headers and types used by the final action UI function. match
  * depends on the cast call forms for the different prototypes: the shared
  * headers declare moveSlotSprite and disableBattleMainBlend void, the
@@ -140,8 +124,6 @@ extern s16 data_ov002_02259b8c[];
 #include "engine/text/font.h"
 #include "engine/ui/digimon_list.h"
 #include "menus/widgets/text_list.h"
-
-void *getBgGraphicsFiles(s32 index);
 
 struct BattleCount {
     u16 id;
@@ -244,6 +226,8 @@ struct ActionResult {
     u8 pad[3];
 };
 
+/* WindowParams's gfxSlot is signed in engine/data.h, but the window parameter
+ * tables are read with it as an unsigned byte. */
 struct WindowParamsSrc {
     u16 flags;
     s16 x;
@@ -272,25 +256,8 @@ struct WindowParamsSrc {
 #define BATTLE_TARGET ((struct BattleTargetState *) BATTLE)
 #define BATTLE_SKILLS(stats) ((struct BattleStatsSkillsView *) (stats))
 
-extern s16 data_ov002_02258a04[];
-extern s16 data_ov002_02258a28[];
 #define data_ov002_02258a2a ((s16 *) ((u8 *) data_ov002_02258a28 + 2))
-extern u8 data_ov002_02258a40[];
-extern s16 data_ov002_02258a64[];
 #define data_ov002_02258a66 ((s16 *) ((u8 *) data_ov002_02258a64 + 2))
-extern u8 data_ov002_02258a7c[];
-extern s16 data_ov002_02258b08[];
-extern struct TouchRect data_ov002_02258b64[];
-extern struct TouchRect data_ov002_02258b7c[];
-extern s16 data_ov002_02258b94[][2];
-extern struct TouchRect data_ov002_02258c04[];
-extern struct TouchRect data_ov002_02258c64[];
-extern struct TouchRect data_ov002_02258c7c[];
-extern struct TouchRect data_ov002_02258cfc[];
-extern struct TouchRect data_ov002_02258d14[];
-extern struct TouchRect data_ov002_02258d2c[];
-extern struct TouchRect data_ov002_02258d34[];
-extern struct WindowParamsSrc data_ov002_02258dec[];
 
 /* The battle's target-selection screen: shows the range marks and lets the player pick the units
  * and slots for a skill or an item on the touch screen and the pad. */
@@ -2084,7 +2051,7 @@ void tickBattleActionSelect(struct BattleTask *task) {
             break;
         case 22:
             if (isUnitPanelStill(BATTLE_TARGET->unit) == 1) {
-                windowParams = data_ov002_02258dec;
+                windowParams = (struct WindowParamsSrc *) data_ov002_02258dec;
                 mark         = &BATTLE_MARKS->marks[0];
                 i            = 0;
                 do {

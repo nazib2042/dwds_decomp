@@ -1,6 +1,8 @@
 #include "battle/battle_mode/battle_end.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_bg.h"
+#include "battle/battle_mode/battle_end_flow.h"
+#include "battle/battle_mode/battle_rewards.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/enemy_marks.h"
 #include "battle/battle_mode/map_scroll.h"
@@ -58,16 +60,6 @@
 #include "field/map/map_character.h"
 #include "nitro/pad.h"
 
-/* The parts of the battle's screen effects and unit helpers that are not
- * declared in their headers yet. */
-void showBattleMessage(u8 kind, u16 id);
-u16 showSpriteNumber(s16 value, s16 x, s16 y, s32 halfWidth);
-void setupBattleEndUnitSprites(void);
-void setupBattleEndSubBgs(void);
-void cleanupBattleSubScreen(void);
-void addBattleUnitMp(struct Battle *battle, s8 unit, s16 value);
-void addBattleUnitHp(struct Battle *battle, s8 unit, s16 value);
-
 /* The battle's background scroll state at Battle.unk6A52, which data.h has
  * only as bytes: the main and sub screens' four scroll entries, the auto
  * scroll delta, and the main and sub screens' four background offsets. */
@@ -121,22 +113,6 @@ struct BattleShake {
     /* 0x1C */ u32 chrHead; /* chr->unk00 and chr->x */
     /* 0x20 */ u32 chrBody; /* chr->unk04 and chr->y */
 };
-
-/* The battle's background and panel-position tables, not declared in data.h
- * yet. */
-extern u16 data_ov002_02258a1c[];
-extern s16 data_ov002_02258a58[];
-extern struct TouchRect data_ov002_02258a88[1];
-extern struct TouchRect data_ov002_02258a90[1];
-extern s16 data_ov002_02258a70[];
-extern s16 data_ov002_02258b28[][2];
-extern struct Rect data_ov002_02258be4[4];
-extern struct WindowParams data_ov002_02258dec[2];
-extern s16 data_ov002_02258c2c[][2];
-extern struct TouchRect data_ov002_02258c64[3];
-extern struct TouchRect data_ov002_02258c7c[5];
-extern s16 data_ov002_02258d6c[][2];
-extern s32 data_ov002_02258e2c[];
 
 struct BattleBgLoads {
     /* 0x0000 */ u8 pad0[0x1B88];

@@ -1,3 +1,4 @@
+#include "battle/battle_mode/enemy_marks_windows.h"
 #include "battle/battle_mode/data.h"
 #include "types.h"
 

@@ -1,3 +1,4 @@
+#include "battle/battle_mode/battle_end_flow_windows.h"
 #include "battle/battle_mode/data.h"
 #include "types.h"
 

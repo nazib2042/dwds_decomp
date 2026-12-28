@@ -7,6 +7,8 @@
 #include "types.h"
 
 struct BattleTask;
+struct Rect;
+struct TouchRect;
 struct UnitNumber;
 
 void buildActionResultDisplay(void);
@@ -31,5 +33,12 @@ void setItemRangeColors(u32 id);
 void showMainSkillCost(u16 skillId);
 void setSkillRangeColors(u32 id);
 void tickBattleActionSelect(struct BattleTask *task);
+
+extern struct Rect data_ov002_02258be4[4];
+extern s16 data_ov002_02258b94[6][2];
+extern s16 data_ov002_02258bac[6][2];
+extern s16 data_ov002_02258bc4[16];
+extern struct TouchRect data_ov002_02258c04[5];
+extern s16 data_ov002_02258c2c[14][2];
 
 #endif /* BATTLE_BATTLE_MODE_ENEMY_MARKS_H */

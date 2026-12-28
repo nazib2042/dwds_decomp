@@ -8,6 +8,8 @@
 
 #include "types.h"
 
+struct WindowLayout;
+
 void initBattleScreens(void);
 void setupUnitPanelStatus(s8 unit, s32 id, s16 maxHp, s16 maxMp);
 void setUnitPanelPriority(s8 unit, s32 priority);
@@ -30,5 +32,8 @@ void applyAdjacentAbilityBonuses(s32 side);
 void updateAdjacentAbilities(s8 *units);
 void applySubBg3Setup(void);
 void loadBattleBgs(void);
+
+extern struct WindowLayout data_ov002_02259d08;
+extern s32 data_ov002_02259d34[];
 
 #endif /* BATTLE_BATTLE_MODE_BATTLE_BG_H */

@@ -1,3 +1,4 @@
+#include "battle/battle_mode/enemy_marks_touch.h"
 #include "battle/battle_mode/data.h"
 #include "types.h"
 

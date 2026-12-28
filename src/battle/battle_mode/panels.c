@@ -2,6 +2,9 @@
 #include "battle/ability_bonus.h"
 #include "battle/battle_mode/battle.h"
 #include "battle/battle_mode/battle_bg.h"
+#include "battle/battle_mode/battle_end.h"
+#include "battle/battle_mode/battle_end_flow.h"
+#include "battle/battle_mode/battle_rewards.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/map_scroll.h"
 #include "battle/battle_mode/turn_order.h"
@@ -42,22 +45,6 @@
 /* match depends on the u16 return type: display_modes.h declares it s32, which
  * would truncate each caller's id. */
 u16 getSpeciesUnkC(s32 species);
-
-/* The battle's other data, not declared in data.h yet. */
-extern s16 data_ov002_02258a10[];
-extern s16 data_ov002_02258a34[];
-extern s16 data_ov002_02258b28[][2];
-extern struct WindowLayout data_ov002_02258cd0;
-extern s32 data_ov002_02259d34[];
-
-/* The battle's functions in other files, not declared in their headers yet. */
-void fillBattleRewardEnemyRates(struct Battle *battle);
-u8 fillBattleUnitFromSource(u8 unit);
-void initBattleUnitStats(u8 unit);
-void setupBattleScene(struct BattleTask *task);
-
-/* Not declared in the headers yet. */
-u16 showSpriteNumber(s16 value, s16 x, s16 y, s32 halfWidth);
 
 /* One of Battle.unk3614's 50 four-byte counts: an id and how many are left. */
 struct BattleCount {

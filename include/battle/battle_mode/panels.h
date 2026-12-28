@@ -9,6 +9,8 @@
 struct BattlePanel;
 struct BattleTask;
 struct TextWindow;
+struct TouchRect;
+struct WindowLayout;
 union Fixed16;
 
 void exchangeBattleRandomTable(struct BattleTask *task);
@@ -36,6 +38,12 @@ void closeUnitPanel(s32 index);
 void closeFirstUnitPanel(void);
 
 extern struct UnitPanel data_ov002_0225a9e8[5]; /* the panels after the first */
-extern struct UnitPanel data_ov002_0225a7c8; /* the first unit's panel */
+extern struct UnitPanel data_ov002_0225a7c8;    /* the first unit's panel */
+extern struct TouchRect data_ov002_02258c64[3];
+extern struct TouchRect data_ov002_02258c7c[5];
+extern struct WindowLayout data_ov002_02258ca4;
+extern struct WindowLayout data_ov002_02258cd0;
+extern u8 data_ov002_0225a7b0[5];
+extern s16 data_ov002_0225a7b8[4][2];
 
 #endif /* BATTLE_BATTLE_MODE_PANELS_H */

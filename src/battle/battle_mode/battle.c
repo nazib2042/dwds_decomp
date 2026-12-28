@@ -2,6 +2,7 @@
 #include "battle/battle_mode/battle_bg.h"
 #include "battle/battle_mode/battle_end.h"
 #include "battle/battle_mode/battle_end_flow.h"
+#include "battle/battle_mode/battle_special_actions.h"
 #include "battle/battle_mode/data.h"
 #include "battle/battle_mode/enemy_ai.h"
 #include "battle/battle_mode/enemy_marks.h"
@@ -23,10 +24,6 @@
 #include "link/link_session.h"
 #include "nitro/gx.h"
 #include "nitro/pad.h"
-
-u8 tickStatChangeTimer(struct Battle *, s32);
-u8 fillBattleUnitFromSource(u8 unit);
-void initBattleUnitStats(u8 unit);
 
 /* The battle's task: follows the link battle's packets, runs the battle's
  * phases from its start to its end, and shows the screen that chooses the
