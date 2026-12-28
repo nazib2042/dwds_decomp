@@ -327,7 +327,7 @@ def main():
 
         n.rule(
             name="objdiff",
-            command=f"{DSD} {DSD_BASE_FLAGS} objdiff --config-path $config_path {DSD_OBJDIFF_ARGS}"
+            command=f"{PYTHON} tools/objdiff_config.py {DSD} objdiff --config-path $config_path {DSD_OBJDIFF_ARGS}"
         )
         n.newline()
 

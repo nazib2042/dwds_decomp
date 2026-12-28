@@ -23,7 +23,7 @@ def count_complete_files(version):
     total = 0
     for path in (ROOT / "config" / version / "arm9").rglob("delinks.txt"):
         text = path.read_text()
-        for match in re.finditer(r"(?m)^(\S+\.c):\n((?:    .*\n?)+)", text):
+        for match in re.finditer(r"(?m)^(src/\S+\.c):\n((?:    .*\n?)+)", text):
             total += 1
             if re.search(r"(?m)^\s+complete\b", match.group(2)):
                 complete += 1
@@ -42,7 +42,7 @@ def main():
     report = json.loads(report_path.read_text())
     measures = report["measures"]
 
-    game_units = [u for u in report["units"] if not u["name"].startswith("_dsd_gap")]
+    game_units = [u for u in report["units"] if u["name"].startswith("src/")]
     matched_functions = sum(int(u["measures"].get("matched_functions", 0) or 0) for u in game_units)
     matched_code = sum(int(u["measures"].get("matched_code", 0) or 0) for u in game_units)
     complete_code = sum(int(u["measures"].get("complete_code", 0) or 0) for u in game_units)

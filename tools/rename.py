@@ -47,14 +47,19 @@ def main() -> None:
             sys.exit(f"{new} already names another symbol in {defined[new].relative_to(ROOT)}")
 
     paths = [*ROOT.glob("src/**/*.[ch]"), *ROOT.glob("include/**/*.h"), *symbol_files]
+    mapping = dict(pairs)
+    identifier = re.compile(r"[A-Za-z_]\w*")
     changed = 0
     for path in paths:
         text = original = path.read_text()
-        for old, new in pairs:
-            if path.name == "symbols.txt":
-                text = re.sub(rf"^{re.escape(old)}(?= )", new, text, flags=re.M)
-            else:
-                text = re.sub(rf"\b{re.escape(old)}\b", new, text)
+        if path.name == "symbols.txt":
+            lines = []
+            for line in text.splitlines(keepends=True):
+                first, sep, rest = line.partition(" ")
+                lines.append(mapping.get(first, first) + sep + rest)
+            text = "".join(lines)
+        else:
+            text = identifier.sub(lambda match: mapping.get(match.group(), match.group()), text)
         if text != original:
             path.write_text(text)
             changed += 1
