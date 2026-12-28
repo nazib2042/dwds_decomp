@@ -25,7 +25,7 @@ report to `build/usa/report.json`, and `python tools/progress.py` summarizes
 it.
 
 As of 2026-12-27, all 3665 of the game's functions are C and match (100%):
-1,065,540 of its 1,065,540 bytes of code (100%) in 227 of 227 files. These
+1,065,540 of its 1,065,540 bytes of code (100%) in 233 of 233 files. These
 figures count the game alone, the ARM9 program's game code and overlays 0, 1,
 2, 5 and 6, from objdiff's report and the functions' sizes in `symbols.txt`.
 `tools/progress.py` also prints objdiff's totals for all modules (3,665 of
