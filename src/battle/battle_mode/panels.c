@@ -2045,3 +2045,22 @@ void func_ov002_02242e0c(struct BattleTask *task) {
             break;
     }
 }
+
+/* The overlay 2 data object sections, in mwccarm's section order. */
+u8 data_ov002_0225a7b0[5];
+s16 data_ov002_0225a7b8[4][2];
+struct UnitPanel data_ov002_0225a7c8;
+struct UnitPanel data_ov002_0225a9e8[5];
+
+struct TouchRect data_ov002_02258c64[3] = {
+    {104, 136, 151, 184},
+    {152, 136, 199, 184},
+    {200, 136, 247, 184},
+};
+struct TouchRect data_ov002_02258c7c[5] = {
+    {8, 80, 55, 128}, {56, 80, 103, 128}, {104, 80, 151, 128}, {152, 80, 199, 128}, {200, 80, 247, 128},
+};
+struct WindowLayout data_ov002_02258ca4 = {
+    3, 21, {128, 0, 0, 0, 65535, 2, 0, 0, 25, 2, 0, 0, (void *) 0xffffffffu, (void *) 0xffffffffu, 0, 0}};
+struct WindowLayout data_ov002_02258cd0 = {
+    0, 0, {1, 3, 0, 0, 65535, 1, 0, 0, 9, 2, 0, 0, (void *) 0xffffffffu, (void *) 0xffffffffu, 0, 0}};

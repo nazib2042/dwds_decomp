@@ -7,26 +7,34 @@
 src/battle/battle_mode/map_scroll.c:
     complete
     .text       start:0x0222b240 end:0x0222bac8
+    .data       start:0x02256f60 end:0x02256f80
+    .bss        start:0x0225a760 end:0x0225a7b0
 
 src/battle/battle_mode/battle_map.c:
     complete
     .text       start:0x0222bac8 end:0x0222c3bc
+    .data       start:0x02256f80 end:0x02256ff8
 
 src/battle/battle_mode/battle_end_flow.c:
     complete
     .text       start:0x0222c3bc end:0x02230abc
+    .data       start:0x022589d8 end:0x02258a88
 
 src/battle/battle_mode/turn_order.c:
     complete
     .text       start:0x02247240 end:0x0224b4d4
+    .data       start:0x02258d2c end:0x02258f44
 
 src/battle/battle_mode/battle_bg.c:
     complete
     .text       start:0x0224b4d4 end:0x0224bd58
+    .data       start:0x02259d08 end:0x02259e48
 
 src/battle/battle_mode/battle.c:
     complete
     .text       start:0x0224bd58 end:0x0224c8f4
+    .data       start:0x0225a580 end:0x0225a590
+    .bss        start:0x0225b488 end:0x02262460
 
 src/battle/battle_mode/enemy_ai.c:
     complete
@@ -35,10 +43,14 @@ src/battle/battle_mode/enemy_ai.c:
 src/battle/battle_mode/movie.c:
     complete
     .text       start:0x02250f14 end:0x022518a8
+    .data       start:0x0225a590 end:0x0225a5c0
+    .bss        start:0x02262460 end:0x022624d0
 
 src/battle/battle_mode/link_setup.c:
     complete
     .text       start:0x022518a8 end:0x0225427c
+    .data       start:0x0225a5c0 end:0x0225a760
+    .bss        start:0x022624d0 end:0x02263800
 
 src/battle/battle_mode/link_wait.c:
     complete
@@ -51,14 +63,18 @@ src/battle/battle_mode/start_battle.c:
 src/battle/battle_mode/panels.c:
     complete
     .text       start:0x02242e0c end:0x02247240
+    .data       start:0x02258c64 end:0x02258cfc
+    .bss        start:0x0225a7b0 end:0x0225b488
 
 src/battle/battle_mode/battle_end.c:
     complete
     .text       start:0x02230abc end:0x0223764c
+    .data       start:0x02258a88 end:0x02258b94
 
 src/battle/battle_mode/enemy_marks.c:
     complete
     .text       start:0x0223764c end:0x02242e0c
+    .data       start:0x02258b94 end:0x02258c64
 
 src/battle/battle_mode/battle_special_actions.c:
     complete
@@ -67,3 +83,28 @@ src/battle/battle_mode/battle_special_actions.c:
 src/battle/battle_mode/battle_rewards.c:
     complete
     .text       start:0x0224d15c end:0x0224f520
+
+src/battle/battle_mode/battle_map_files.c:
+    complete
+    .rodata     start:0x02254650 end:0x02256f48
+    .data       start:0x02256ff8 end:0x022589d8
+
+src/battle/battle_mode/enemy_marks_touch.c:
+    complete
+    .data       start:0x02258cfc end:0x02258d2c
+
+src/battle/battle_mode/enemy_marks_scripts.c:
+    complete
+    .data       start:0x02258f44 end:0x02259c58
+
+src/battle/battle_mode/enemy_marks_windows.c:
+    complete
+    .data       start:0x02259c58 end:0x02259d08
+
+src/battle/battle_mode/battle_end_windows.c:
+    complete
+    .data       start:0x02259e48 end:0x0225a108
+
+src/battle/battle_mode/battle_end_flow_windows.c:
+    complete
+    .data       start:0x0225a108 end:0x0225a580

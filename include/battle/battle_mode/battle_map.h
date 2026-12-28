@@ -13,10 +13,10 @@ void func_ov002_0222c318(void);
 void func_ov002_0222be1c(s32 map);
 void func_ov002_0222bac8(void);
 
-extern struct BattleMapFiles *data_ov002_022587b0[]; /* the layers' "%sa..." files */
-extern struct BattleMapFiles *data_ov002_022588c4[]; /* the second layers' "%sb..." files */
-extern struct BattleMapLayerFile *data_ov002_02258588[]; /* the layers' file names */
-extern struct BattleMapLayerFile *data_ov002_0225869c[]; /* the second layers' file names */
+extern const struct BattleMapFiles *data_ov002_022587b0[]; /* the layers' "%sa..." files */
+extern const struct BattleMapFiles *data_ov002_022588c4[]; /* the second layers' "%sb..." files */
+extern const struct BattleMapLayerFile *data_ov002_02258588[]; /* the layers' file names */
+extern const struct BattleMapLayerFile *data_ov002_0225869c[]; /* the second layers' file names */
 extern char data_ov002_02256f80[];
 extern char data_ov002_02256f8c[];
 extern char data_ov002_02256f98[];

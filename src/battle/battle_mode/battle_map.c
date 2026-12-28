@@ -56,12 +56,12 @@ void startMapScrollTask(void) {
 void func_ov002_0222be1c(s32 map) {
     /* match depends on the order of these declarations and the order the
      * map's state is cleared: both set the registers the file setup uses. */
-    struct BattleMapFiles *files;
-    struct BattleMapFiles *secondFiles;
+    const struct BattleMapFiles *files;
+    const struct BattleMapFiles *secondFiles;
     char path[24];
     s32 i;
-    struct BattleMapLayerFile *layerFiles;
-    struct BattleMapLayerFile *secondLayerFiles;
+    const struct BattleMapLayerFile *layerFiles;
+    const struct BattleMapLayerFile *secondLayerFiles;
 
     findTask(BATTLE_MAP_SCROLL.taskId);
     files                       = data_ov002_022587b0[map];
@@ -244,3 +244,15 @@ void func_ov002_0222bac8(void) {
         queueVramTransfer(&copy);
     }
 }
+
+/* The overlay 2 data object sections, in mwccarm's section order. */
+char data_ov002_02256fe0[] = "/dat/btmap/";
+char data_ov002_02256fd4[] = "/dat/btmap/";
+char data_ov002_02256fc8[] = "/dat/btmap/";
+char data_ov002_02256fbc[] = "/dat/btmap/";
+char data_ov002_02256fb0[] = "/dat/btmap/";
+char data_ov002_02256fa4[] = "/dat/btmap/";
+char data_ov002_02256f98[] = "/dat/btmap/";
+char data_ov002_02256f8c[] = "/dat/btmap/";
+char data_ov002_02256f80[] = "/dat/btmap/";
+char data_ov002_02256fec[] = "/dat/btmap/";

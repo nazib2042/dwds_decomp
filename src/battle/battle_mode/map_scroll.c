@@ -266,3 +266,18 @@ void func_ov002_0222b240(union Fixed16 dx, union Fixed16 dy) {
     BATTLE_MAP_SCROLL.x[0].value += dx.value;
     BATTLE_MAP_SCROLL.y[0].value += dy.value;
 }
+
+/* The overlay 2 data object sections, in mwccarm's section order. */
+u16 data_ov002_0225a760;
+struct NNSG2dPaletteData *data_ov002_0225a778;
+struct CharacterData *data_ov002_0225a764;
+struct CharacterData *data_ov002_0225a77c;
+struct NNSG2dPaletteData *data_ov002_0225a76c;
+s32 data_ov002_0225a770;
+struct ScreenData *data_ov002_0225a774;
+struct ScreenData *data_ov002_0225a768;
+struct BgGraphics data_ov002_0225a798;
+struct BgGraphics data_ov002_0225a780;
+
+u16 data_ov002_02256f60[16] = {32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767,
+                               32767, 32767, 32767, 32767, 32767, 32767, 32767, 32767};

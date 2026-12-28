@@ -409,3 +409,8 @@ void freeBattleBgGraphics(struct BgGraphics *gfx) {
 void applyBattleDispSelect(void) {
     GX_SetDispSelect(BATTLE->dispSelect);
 }
+
+/* The overlay 2 data object sections, in mwccarm's section order. */
+struct Battle data_ov002_0225b488;
+
+char data_ov002_0225a580[] = "Encount No: %d";

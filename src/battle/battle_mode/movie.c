@@ -366,3 +366,16 @@ u8 isBattleMovieFrameShown(void) {
     }
     return TRUE;
 }
+
+/* The overlay 2 data object sections, in mwccarm's section order. */
+s32 data_ov002_02262460;
+s32 data_ov002_02262468;
+s32 data_ov002_02262464;
+u16 *data_ov002_0226246c;
+struct BgGraphics BATTLE_MOVIE_GRAPHICS;
+struct FSFile data_ov002_02262488;
+
+char data_ov002_0225a59c[] = "/dat/movie/";
+char data_ov002_0225a5a8[] = "/dat/movie/";
+char data_ov002_0225a5b4[] = "/dat/movie/";
+char data_ov002_0225a590[] = "/dat/movie/";

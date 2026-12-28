@@ -1230,3 +1230,53 @@ BOOL readFileAsync(void *dest, const char *path) {
     }
     return TRUE;
 }
+
+/* The overlay 2 data object sections, in mwccarm's section order. */
+u8 LINK_SETUP_RESULT;
+u8 LINK_WAIT_RESULT;
+struct BattleBg data_ov002_022624d8;
+struct LinkBg data_ov002_02262f74[4];
+struct LinkBg data_ov002_022626f4[4];
+
+u8 data_ov002_0225a5c0                  = 20;
+struct TouchRect data_ov002_0225a5c4[1] = {
+    {16, 168, 63, 183},
+};
+struct TouchRect data_ov002_0225a5cc[1] = {
+    {16, 168, 63, 183},
+};
+struct LinkBgSource data_ov002_0225a604[2] = {
+    {3, 159, 0, 0},
+    {1, 158, 0, 0},
+};
+struct LinkBgSource data_ov002_0225a5d4[2] = {
+    {3, 154, 0, 0},
+    {1, 157, 0, 0},
+};
+struct LinkBgSource data_ov002_0225a5ec[2] = {
+    {3, 159, 0, 0},
+    {2, 156, 0, 0},
+};
+struct TouchRect data_ov002_0225a61c[4] = {
+    {64, 16, 191, 47},
+    {64, 48, 191, 79},
+    {64, 80, 191, 111},
+    {64, 112, 191, 143},
+};
+struct LinkBgSource data_ov002_0225a63c[3] = {
+    {3, 154, 0, 0},
+    {2, 156, 0, 0},
+    {2, 0, 0, 6},
+};
+struct WindowLayout data_ov002_0225a68c = {
+    7, 13, {133, 0, 12, 0, 100, 2, 0, 0, 18, 4, 0, 0, (void *) 0xffffffffu, (void *) 0xffffffffu, 0, 0}};
+struct WindowLayout data_ov002_0225a6b8 = {
+    10, 2, {129, 0, 12, 0, 65535, 2, 0, 0, 20, 4, 0, 0, (void *) 0xffffffffu, (void *) 0xffffffffu, 0, 0}};
+struct WindowLayout data_ov002_0225a6e4 = {
+    7, 13, {133, 0, 12, 0, 100, 2, 0, 0, 18, 4, 0, 0, (void *) 0xffffffffu, (void *) 0xffffffffu, 0, 0}};
+struct WindowLayout data_ov002_0225a660 = {
+    10, 2, {129, 0, 12, 0, 65535, 2, 0, 0, 20, 4, 0, 0, (void *) 0xffffffffu, (void *) 0xffffffffu, 0, 0}};
+struct TouchRect data_ov002_0225a710[10] = {
+    {8, 48, 55, 95},     {56, 48, 103, 95},   {104, 48, 151, 95},  {152, 48, 199, 95}, {200, 48, 247, 95},
+    {104, 96, 151, 143}, {152, 96, 199, 143}, {200, 96, 247, 143}, {0, 0, 0, 0},       {0, 0, 0, 0},
+};

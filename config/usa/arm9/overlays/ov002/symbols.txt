@@ -1236,13 +1236,11 @@ data_ov002_02258a04 kind:data(any) addr:0x02258a04
 data_ov002_02258a10 kind:data(any) addr:0x02258a10
 data_ov002_02258a1c kind:data(any) addr:0x02258a1c
 data_ov002_02258a28 kind:data(any) addr:0x02258a28
-data_ov002_02258a2a kind:data(any) addr:0x02258a2a
 data_ov002_02258a34 kind:data(any) addr:0x02258a34
 data_ov002_02258a40 kind:data(any) addr:0x02258a40
 data_ov002_02258a4c kind:data(any) addr:0x02258a4c
 data_ov002_02258a58 kind:data(any) addr:0x02258a58
 data_ov002_02258a64 kind:data(any) addr:0x02258a64
-data_ov002_02258a66 kind:data(any) addr:0x02258a66
 data_ov002_02258a70 kind:data(any) addr:0x02258a70
 data_ov002_02258a7c kind:data(any) addr:0x02258a7c
 data_ov002_02258a88 kind:data(any) addr:0x02258a88
@@ -1259,7 +1257,6 @@ data_ov002_02258b18 kind:data(any) addr:0x02258b18
 data_ov002_02258b28 kind:data(any) addr:0x02258b28
 data_ov002_02258b3c kind:data(any) addr:0x02258b3c
 data_ov002_02258b50 kind:data(any) addr:0x02258b50
-data_ov002_02258b52 kind:data(any) addr:0x02258b52
 data_ov002_02258b64 kind:data(any) addr:0x02258b64
 data_ov002_02258b7c kind:data(any) addr:0x02258b7c
 data_ov002_02258b94 kind:data(any) addr:0x02258b94
@@ -1354,43 +1351,20 @@ data_ov002_0225a774 kind:bss addr:0x0225a774
 data_ov002_0225a778 kind:bss addr:0x0225a778
 data_ov002_0225a77c kind:bss addr:0x0225a77c
 data_ov002_0225a780 kind:bss addr:0x0225a780
-data_ov002_0225a784 kind:bss addr:0x0225a784
-data_ov002_0225a788 kind:bss addr:0x0225a788
-data_ov002_0225a78c kind:bss addr:0x0225a78c
-data_ov002_0225a790 kind:bss addr:0x0225a790
-data_ov002_0225a794 kind:bss addr:0x0225a794
 data_ov002_0225a798 kind:bss addr:0x0225a798
-data_ov002_0225a79c kind:bss addr:0x0225a79c
-data_ov002_0225a7a0 kind:bss addr:0x0225a7a0
-data_ov002_0225a7a4 kind:bss addr:0x0225a7a4
-data_ov002_0225a7a8 kind:bss addr:0x0225a7a8
-data_ov002_0225a7ac kind:bss addr:0x0225a7ac
 data_ov002_0225a7b0 kind:bss addr:0x0225a7b0
 data_ov002_0225a7b8 kind:bss addr:0x0225a7b8
 data_ov002_0225a7c8 kind:bss addr:0x0225a7c8
-data_ov002_0225a84c kind:bss addr:0x0225a84c
-data_ov002_0225a8c8 kind:bss addr:0x0225a8c8
 data_ov002_0225a9e8 kind:bss addr:0x0225a9e8
-data_ov002_0225aae8 kind:bss addr:0x0225aae8
 data_ov002_0225b488 kind:bss addr:0x0225b488
-data_ov002_02260004 kind:bss addr:0x02260004 ambiguous
-data_ov002_02260212 kind:bss addr:0x02260212 ambiguous
-data_ov002_02260226 kind:bss addr:0x02260226 ambiguous
-data_ov002_02260240 kind:bss addr:0x02260240 ambiguous
 data_ov002_02262460 kind:bss addr:0x02262460
 data_ov002_02262464 kind:bss addr:0x02262464
 data_ov002_02262468 kind:bss addr:0x02262468
 data_ov002_0226246c kind:bss addr:0x0226246c
 BATTLE_MOVIE_GRAPHICS kind:bss addr:0x02262470
-data_ov002_0226247c kind:bss addr:0x0226247c
-data_ov002_02262480 kind:bss addr:0x02262480
-data_ov002_02262484 kind:bss addr:0x02262484
 data_ov002_02262488 kind:bss addr:0x02262488
 LINK_SETUP_RESULT kind:bss addr:0x022624d0
 LINK_WAIT_RESULT kind:bss addr:0x022624d4
 data_ov002_022624d8 kind:bss addr:0x022624d8
-data_ov002_022626d8 kind:bss addr:0x022626d8
 data_ov002_022626f4 kind:bss addr:0x022626f4
-data_ov002_02262d54 kind:bss addr:0x02262d54
 data_ov002_02262f74 kind:bss addr:0x02262f74
-data_ov002_022635d4 kind:bss addr:0x022635d4
