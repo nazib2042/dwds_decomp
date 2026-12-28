@@ -1,13 +1,13 @@
 #ifndef MENUS_WIDGETS_ICON_DISPLAY_H
 #define MENUS_WIDGETS_ICON_DISPLAY_H
 
+/* The icon display of ov006's item menu (struct IconDisplay), and the drawing
+ * of the item icons' display (redrawItemMenuPanels). */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct IconDisplay ICON_DISPLAY;
-
-/* The icon display of ov006's item menu (struct IconDisplay), and the drawing
- * of the item icons' display (redrawItemMenuPanels). */
 
 /* struct IconDisplay's fields beyond the ones named in engine/data.h. */
 struct IconDisplayView {

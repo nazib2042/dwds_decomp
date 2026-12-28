@@ -1,14 +1,14 @@
 #ifndef ENGINE_UI_CAPTIONS_H
 #define ENGINE_UI_CAPTIONS_H
 
+/* The OAM's setup, the captions' slots and the lists of resources that the
+ * field's characters keep. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern s16 data_021b4978;
 extern s32 CAPTION_TASK_IDS[4]; /* the captions' task ids, -1 for none */
-
-/* The OAM's setup, the captions' slots and the lists of resources that the
- * field's characters keep. */
 
 struct Resource;
 typedef void (*ResourceCallback)(struct Resource *resource, void *data);

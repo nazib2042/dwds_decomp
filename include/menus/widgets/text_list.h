@@ -1,6 +1,9 @@
 #ifndef MENUS_WIDGETS_TEXT_LIST_H
 #define MENUS_WIDGETS_TEXT_LIST_H
 
+/* The text lists: 4 slots of tasks, each drawing rows of text into a window's
+ * images. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -9,9 +12,6 @@ extern s16 data_021b53dc[8];
 extern s16 data_021b53ec[8];
 extern s16 *data_021b53fc[8];
 extern u16 data_021167d4[];
-
-/* The text lists: 4 slots of tasks, each drawing rows of text into a window's
- * images. */
 
 #define TEXT_LIST_COUNT 4
 #define TEXT_LIST_ROWS 8

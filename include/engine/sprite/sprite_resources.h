@@ -1,6 +1,8 @@
 #ifndef ENGINE_SPRITE_SPRITE_RESOURCES_H
 #define ENGINE_SPRITE_SPRITE_RESOURCES_H
 
+/* The lookup of the sprite resources: palettes, cells and characters. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -18,8 +20,6 @@ extern char data_0212f070[];
 extern char data_0212f074[];
 extern char data_0212f080[];
 extern char data_0212f084[];
-
-/* The lookup of the sprite resources: palettes, cells and characters. */
 
 struct Sprite;
 

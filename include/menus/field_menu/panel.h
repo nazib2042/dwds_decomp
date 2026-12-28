@@ -1,13 +1,13 @@
 #ifndef MENUS_FIELD_MENU_PANEL_H
 #define MENUS_FIELD_MENU_PANEL_H
 
+/* The panels of menus/field_menu/panel.c's: 10 by 4 tile areas of a window with two
+ * images and a sprite, and the party panels of redrawPartyPanels. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct Panel PANELS[PANEL_COUNT];
-
-/* The panels of menus/field_menu/panel.c's: 10 by 4 tile areas of a window with two
- * images and a sprite, and the party panels of redrawPartyPanels. */
 
 #define PANEL_WIDTH 10 /* in tiles */
 #define PANEL_HEIGHT 4

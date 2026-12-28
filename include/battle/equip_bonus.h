@@ -1,6 +1,9 @@
 #ifndef BATTLE_EQUIP_BONUS_H
 #define BATTLE_EQUIP_BONUS_H
 
+/* What a Digimon's equipment adds to its stats in battle, and the cache of the
+ * equipment records of /dat/eq/ it reads them from. */
+
 #include "battle/battle_state.h"
 #include "battle/link_party.h"
 #include "engine/data.h"
@@ -9,9 +12,6 @@
 
 extern u8 ITEM_CACHE_REGISTERED;
 extern struct ItemCacheEntry ITEM_CACHE[ITEM_CACHE_COUNT];
-
-/* What a Digimon's equipment adds to its stats in battle, and the cache of the
- * equipment records of /dat/eq/ it reads them from. */
 
 /* Whose a Digimon is, for the stats: the kind argument of these functions and
  * of battle/ability_bonus.c's. */

@@ -1,15 +1,15 @@
 #ifndef BATTLE_EXP_LEVEL_UP_H
 #define BATTLE_EXP_LEVEL_UP_H
 
+/* What the equipment adds to the four main stats, experience and level ups,
+ * and touch rectangles. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern s32 data_02135834[][5];
 extern s32 EXP_CURVES[][99];
 extern struct StatGrowth STAT_GROWTHS[][6];
-
-/* What the equipment adds to the four main stats, experience and level ups,
- * and touch rectangles. */
 
 #define LEVEL_CAP 99
 #define EXP_CAP 99999 /* for each of a Digimon's kinds of experience */

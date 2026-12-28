@@ -1,6 +1,9 @@
 #ifndef ENGINE_PALETTE_PALETTE_UPLOAD_H
 #define ENGINE_PALETTE_PALETTE_UPLOAD_H
 
+/* Stepping and uploading palette effects, and marking, locking and clearing
+ * palettes. */
+
 #include "engine/data.h"
 #include "types.h"
 

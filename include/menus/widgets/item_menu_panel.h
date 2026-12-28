@@ -1,13 +1,13 @@
 #ifndef MENUS_WIDGETS_ITEM_MENU_PANEL_H
 #define MENUS_WIDGETS_ITEM_MENU_PANEL_H
 
+/* The item panels of ov006's item menu (struct ItemMenuPanel), and the
+ * drawing of the key items' display (redrawKeyItemDisplay). */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct ItemMenuPanel ITEM_MENU_PANELS[PANEL_COUNT];
-
-/* The item panels of ov006's item menu (struct ItemMenuPanel), and the
- * drawing of the key items' display (redrawKeyItemDisplay). */
 
 struct Params0204e910 {
     /* 0x00 */ u8 window;

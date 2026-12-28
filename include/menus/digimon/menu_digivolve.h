@@ -1,14 +1,14 @@
 #ifndef MENUS_DIGIMON_MENU_DIGIVOLVE_H
 #define MENUS_DIGIMON_MENU_DIGIVOLVE_H
 
+/* The start of the conversion scene (startConvert), and the digivolution
+ * scene the Digimon menu starts (startMenuDigivolve and startMenuDigivolveWithUnk50) with its
+ * task. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct MenuDigivolveTask *MENU_DIGIVOLVE_TASK;
-
-/* The start of the conversion scene (startConvert), and the digivolution
- * scene the Digimon menu starts (startMenuDigivolve and startMenuDigivolveWithUnk50) with its
- * task. */
 
 #define MENU_DIGIVOLVE_TASK_PRIORITY 0x120
 

@@ -89,13 +89,6 @@ enum ActorAnimation {
 
 #define ACTOR_COUNT 48
 
-/* The actor VRAM managers of main: reserve blocks from a screen's actor pool
- * and drop what was in use past a point. */
-s32 func_020c1fe0(s32 blocks);
-s32 func_020c2034(s32 blocks);
-void func_020c1fc8(s32 used);
-void func_020c201c(s32 used);
-
 void freeMapCharacterFiles(s32 character);
 void endSubActor(u32 index);
 void endMainActor(u32 index);

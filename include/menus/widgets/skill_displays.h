@@ -1,6 +1,8 @@
 #ifndef MENUS_WIDGETS_SKILL_DISPLAYS_H
 #define MENUS_WIDGETS_SKILL_DISPLAYS_H
 
+/* The skill displays: the moves and the abilities, each as a list and as one. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -8,8 +10,6 @@ extern struct AbilityDisplay ABILITY_DISPLAY[1];
 extern struct MoveListDisplay MOVE_LIST_DISPLAY[1];
 extern struct MoveDisplay MOVE_DISPLAY[1];
 extern struct AbilityListDisplay ABILITY_LIST_DISPLAY[1];
-
-/* The skill displays: the moves and the abilities, each as a list and as one. */
 
 struct Digimon;
 
@@ -33,7 +33,6 @@ void redrawAbilityListDisplay(void);
 void openMoveDisplay(s16 index, struct Params020539ac *params);
 void closeMoveDisplay(s16 index);
 void freeMoveDisplaySprite(s16 index);
-void setMoveDisplayMoveAndSpecies(s16 index, u16 value, s32 source);
 void redrawMoveDisplay(void);
 void openMoveListDisplay(s16 index, struct Params02053200 *params);
 void closeMoveListDisplay(s16 index);
@@ -44,7 +43,6 @@ s32 redrawMoveDisplay();
 s32 redrawAbilityListDisplay();
 s32 freeAbilityListDisplaySprites();
 s32 redrawAbilityDisplay();
-void setMoveDisplayMoveAndSpecies(s16 index, u16 arg1, s32 arg2);
 void closeMoveListDisplay(s16 index);
 void openMoveListDisplay();
 void openMoveDisplay();
@@ -61,5 +59,7 @@ void freeAbilityDisplaySprites(s16 index);
 void closeAbilityDisplay(s16 index);
 void fillAbilityListDisplay(s32 index, struct Digimon *digimon);
 #endif
+
+void setMoveDisplayMoveAndSpecies(s16 index, u16 value, s32 source);
 
 #endif /* MENUS_WIDGETS_SKILL_DISPLAYS_H */

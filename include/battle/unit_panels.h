@@ -1,6 +1,10 @@
 #ifndef BATTLE_UNIT_PANELS_H
 #define BATTLE_UNIT_PANELS_H
 
+/* The battle units' panels: what they show of the units, and moving and drawing
+ * them once a frame. Then a few lists and modes that the shop screens of
+ * menus/shop/farm_shops.c and menus/shop/item_equipment_shop.c read. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -14,10 +18,6 @@ extern u16 data_021bb800[2][19];
 extern u16 data_021bb84c[2][23];
 extern u8 UNIT_CHANGES[UNIT_COUNT];
 extern s8 PANEL_UNITS[UNIT_PANEL_COUNT];
-
-/* The battle units' panels: what they show of the units, and moving and drawing
- * them once a frame. Then a few lists and modes that the shop screens of
- * menus/shop/farm_shops.c and menus/shop/item_equipment_shop.c read. */
 
 /* Why a unit's panel is redrawn (UNIT_CHANGES). */
 enum UnitChange {

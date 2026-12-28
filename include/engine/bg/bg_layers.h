@@ -1,6 +1,9 @@
 #ifndef ENGINE_BG_BG_LAYERS_H
 #define ENGINE_BG_BG_LAYERS_H
 
+/* The background layers, their VRAM stacks, copies and offsets, and the sound
+ * task. */
+
 #include "engine/data.h"
 #include "engine/system/system.h"
 #include "types.h"

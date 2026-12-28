@@ -1,6 +1,9 @@
 #ifndef ENGINE_BG_BG_AFFINE_H
 #define ENGINE_BG_BG_AFFINE_H
 
+/* The affine (rotated and scaled) backgrounds: BG2 and BG3 of both screens,
+ * and the start of the digivolution scene from the Digimon menu. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -10,9 +13,6 @@ extern u8 MAIN_BG_AFFINE_CHANGED[2]; /* the main screen's */
 extern struct BgAffine MAIN_BG_AFFINE[2]; /* the main screen's BG2 and BG3 */
 extern struct BgAffine SUB_BG_AFFINE[2]; /* the sub screen's */
 extern void *data_0213537c[]; /* the background graphics entries, each a list of file paths */
-
-/* The affine (rotated and scaled) backgrounds: BG2 and BG3 of both screens,
- * and the start of the digivolution scene from the Digimon menu. */
 
 #define REG_DISPCNT_ADDR 0x04000000
 #define REG_BG2PA_ADDR 0x04000020

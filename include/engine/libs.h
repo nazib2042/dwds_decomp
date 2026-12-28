@@ -49,6 +49,12 @@ s32 NNS_SndArcLoadBank();
 s32 NNS_SndArcLoadSeqArc();
 s32 NNS_SndArcPlayerSetup();
 s32 func_020c0020();
+/* The actor VRAM managers of main, in ARM9 gap 11: reserve blocks from a
+ * screen's actor pool and drop what was in use past a point. */
+s32 func_020c1fe0(s32 blocks);
+s32 func_020c2034(s32 blocks);
+void func_020c1fc8(s32 used);
+void func_020c201c(s32 used);
 s32 FS_ReadFileAsync();
 s32 FS_OpenFile();
 s32 FS_InitFile();
@@ -179,20 +185,21 @@ void func_020b6d70(void);
 /* the bitmap of the DS connected */
 u16 func_020b7604(void);
 
-/* MSL, the Metrowerks C library */
+/* MSL, the Metrowerks C library. Some internal entries keep their argument
+ * meanings unresolved, so only known parameters are named. */
 s32 ExitTail();
-void exit(s32 arg0);
+void exit(s32 status);
 void abort(void);
 void nan(void);
-s32 Abs(s32 arg0);
-void AssertionFailed(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void FileResetBuffer(void *arg0);
+s32 Abs(s32 value);
+void AssertionFailed(s32, s32, s32, s32);
+void FileResetBuffer(void *);
 void ConvertNewlinesNop();
 s32 fwrite();
 double LdexpViaFrexp(double value, s32 shift);
-void wctomb(s32 arg0, s32 arg1);
-s32 WctombSingleByte(s8 *arg0, s8 arg1);
-s32 MbtowcSingleByte(s16 *arg0, u8 *arg1, s32 arg2);
+void wctomb(s32, s32);
+s32 WctombSingleByte(s8 *, s8);
+s32 MbtowcSingleByte(s16 *, u8 *, s32);
 s32 memcmp(u8 *a, u8 *b, s32 count);
 void memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
@@ -202,9 +209,9 @@ s32 sprintf(char *buffer, const char *fmt, ...);
 s32 snprintf(char *buffer, s32 size, const char *fmt, ...);
 s32 vsnprintf();
 s32 printf();
-s32 FormatPutBuffer(void *arg0, const void *arg1, s32 arg2);
-s32 FormatPutFwrite(s32 arg0, s32 arg1, s32 arg2);
-void srand(s32 arg0);
+s32 FormatPutBuffer(void *, const void *, s32);
+s32 FormatPutFwrite(s32, s32, s32);
+void srand(s32 seed);
 s32 rand(void);
 s32 sscanf(const u8 *str, const char *fmt, ...);
 s32 vsscanf(const u8 *str, const char *fmt, char *args);
@@ -215,16 +222,16 @@ s32 strncmp(u8 *s1, u8 *s2, s32 n);
 u8 *strcat(u8 *dst, const u8 *src);
 s32 strncpy();
 s32 strcpy();
-s32 strlen(u8 *arg0);
-void atof(s32 arg0);
+s32 strlen(u8 *str);
+void atof(s32);
 s32 strtod();
-void StrtolBase10(s32 arg0);
+void StrtolBase10(s32);
 s32 strtol();
-s32 fwide(void *arg0, s32 arg1);
+s32 fwide(void *stream, s32 mode);
 u16 *wmemchr(u16 *buffer, s32 value, s32 count);
 void *wmemcpy(u16 *dst, const u16 *src, s32 count);
 void vswprintf();
-void swprintf(s32 arg0, s32 arg1, s32 format, ...);
+void swprintf(s32 buffer, s32 size, s32 format, ...);
 void *FormatPutWideBuffer(void *stream, const u16 *src, s32 count);
 u16 *wcscpy(u16 *dst, u16 *src);
 s32 wcslen(u16 *str);

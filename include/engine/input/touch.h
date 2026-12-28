@@ -1,13 +1,13 @@
 #ifndef ENGINE_INPUT_TOUCH_H
 #define ENGINE_INPUT_TOUCH_H
 
+/* The touch screen: its state, sampled each frame, and its taps. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern s32 TOUCH_DISABLED;
 extern struct Touch TOUCH;
-
-/* The touch screen: its state, sampled each frame, and its taps. */
 
 struct Touch;
 

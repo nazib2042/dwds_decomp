@@ -380,9 +380,9 @@ void *getNameEntryName(void) {
 
 /* Sets up the name entry: its mode, a value the scripts leave 0, the longest
  * name it takes and where it writes the name. */
-void setNameEntry(s8 mode, s8 arg1, s8 maxLength, void *name) {
+void setNameEntry(s8 mode, s8 value, s8 maxLength, void *name) {
     NAME_ENTRY_MODE       = mode;
-    data_021bc6a0         = arg1;
+    data_021bc6a0         = value;
     NAME_ENTRY_MAX_LENGTH = maxLength;
     NAME_ENTRY_NAME       = name;
 }
@@ -397,10 +397,11 @@ u8 getNameEntrySecondValue(void) {
     return data_021bc6ac;
 }
 
-/* Keeps two values for the name entry; the scripts pass 8 and 0. */
-void setNameEntryValues(s8 arg0, s8 arg1) {
-    data_021bc6a8 = arg0;
-    data_021bc6ac = arg1;
+/* Keeps the first and second values for the name entry; the scripts pass 8
+ * and 0. */
+void setNameEntryValues(s8 firstValue, s8 secondValue) {
+    data_021bc6a8 = firstValue;
+    data_021bc6ac = secondValue;
 }
 
 /* The own Digimon whose name the name entry changes in mode 1. */

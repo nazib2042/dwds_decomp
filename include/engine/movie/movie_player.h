@@ -1,6 +1,8 @@
 #ifndef ENGINE_MOVIE_MOVIE_PLAYER_H
 #define ENGINE_MOVIE_MOVIE_PLAYER_H
 
+/* The movie player: its task, its files and the ranges of frames it plays. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -9,8 +11,6 @@ extern struct MovieTask *MOVIE_TASK;
 extern void *MOVIE_BUFFER;
 extern struct FSFile MOVIE_FILE; /* the movie's file */
 extern void *MOVIE_GRAPHICS[3]; /* the movie's palette, characters and screen */
-
-/* The movie player: its task, its files and the ranges of frames it plays. */
 
 struct MovieFrame;
 struct NNSG2dPaletteData;

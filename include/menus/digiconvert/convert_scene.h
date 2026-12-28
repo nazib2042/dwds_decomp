@@ -1,17 +1,17 @@
 #ifndef MENUS_DIGICONVERT_CONVERT_SCENE_H
 #define MENUS_DIGICONVERT_CONVERT_SCENE_H
 
+/* The conversion scene: the converter screen (menus/digiconvert/digiconvert.c) turns a species
+ * scanned to 100% into a new Digimon. The scene clears the species' scan
+ * percentage and makes the Digimon (createConvertedDigimon). Its task, its setup and
+ * its teardown. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct ConvertTask *CONVERT_TASK;
 extern s32 CONVERTED_DIGIMON; /* the id of the Digimon the conversion made */
 extern s32 CONVERT_TASK_ID;
-
-/* The conversion scene: the converter screen (menus/digiconvert/digiconvert.c) turns a species
- * scanned to 100% into a new Digimon. The scene clears the species' scan
- * percentage and makes the Digimon (createConvertedDigimon). Its task, its setup and
- * its teardown. */
 
 /* The scene's block of the heap. */
 struct ConvertWork {

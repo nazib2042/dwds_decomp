@@ -1,6 +1,9 @@
 #ifndef ENGINE_SYSTEM_SYSTEM_H
 #define ENGINE_SYSTEM_SYSTEM_H
 
+/* The game's systems: the tasks, the random numbers, the pads, the sound,
+ * the screens' fades, the loading of files, the VRAM and the heaps. */
+
 #include "engine/data.h"
 #include "engine/libs.h"
 #include "engine/ui/buttons.h"
@@ -36,9 +39,6 @@ extern struct Task **FREE_TASK_SLOTS_TOP; /* the free slots' top, = FREE_TASK_SL
 extern u32 RANDOM_SEED;          /* the random seed */
 extern u32 NEXT_TASK_ID;           /* the next task's id */
 extern struct Task *FREE_TASK_SLOTS[80]; /* the free slots, NULL once taken */
-
-/* The game's systems: the tasks, the random numbers, the pads, the sound,
- * the screens' fades, the loading of files, the VRAM and the heaps. */
 
 struct NNSG2dPaletteData;
 struct Pad;

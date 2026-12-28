@@ -1,6 +1,9 @@
 #ifndef ENGINE_BG_BG_LOAD_H
 #define ENGINE_BG_BG_LOAD_H
 
+/* Loading and drawing background graphics and text, clearing areas, and the
+ * deferred freeing of heap blocks. */
+
 #include "engine/data.h"
 #include "types.h"
 

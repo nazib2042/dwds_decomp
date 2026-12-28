@@ -1,6 +1,9 @@
 #ifndef MENUS_NAME_ENTRY_NAME_ENTRY_H
 #define MENUS_NAME_ENTRY_NAME_ENTRY_H
 
+/* The name entry screen: a keyboard of three pages on the touch screen, which
+ * the script commands open to name the player or a Digimon (engine/palette/palette_buffers.c). */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -18,9 +21,6 @@ extern u16 data_021362d0[66];
 extern u16 data_02136354[66];
 extern u16 data_021363d8[66];
 extern struct NameEntrySprite data_02136474[17];
-
-/* The name entry screen: a keyboard of three pages on the touch screen, which
- * the script commands open to name the player or a Digimon (engine/palette/palette_buffers.c). */
 
 /* The states of tickNameEntry, the name entry's task. */
 enum NameEntryState {

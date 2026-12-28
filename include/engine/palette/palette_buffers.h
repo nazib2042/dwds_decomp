@@ -1,6 +1,8 @@
 #ifndef ENGINE_PALETTE_PALETTE_BUFFERS_H
 #define ENGINE_PALETTE_PALETTE_BUFFERS_H
 
+/* The two screens' palette buffers. */
+
 #include "engine/data.h"
 #include "types.h"
 
@@ -25,17 +27,15 @@ extern u16 MAIN_PALETTE_BASE[PALETTE_COLOR_COUNT];
 #define data_021c428c ((u8 *) &MAIN_PALETTE_COLORS[PALETTE_BG_EXT])
 #define data_021c528c ((u8 *) &MAIN_PALETTE_COLORS[PALETTE_OBJ])
 #define data_021c548c ((u8 *) &MAIN_PALETTE_COLORS[PALETTE_OBJ_EXT])
-
-/* The two screens' palette buffers. */
 #define MAIN_PALETTES ((struct PaletteSet *) MAIN_PALETTE_COLORS)
 #define SUB_PALETTES ((struct PaletteSet *) SUB_PALETTE_COLORS)
 
 void setNameEntryDigimon(s32 id);
 s32 getNameEntryDigimon(void);
-void setNameEntryValues(s8 arg0, s8 arg1);
+void setNameEntryValues(s8 firstValue, s8 secondValue);
 u8 getNameEntrySecondValue(void);
 u8 getNameEntryFirstValue(void);
-void setNameEntry(s8 mode, s8 arg1, s8 maxLength, void *name);
+void setNameEntry(s8 mode, s8 value, s8 maxLength, void *name);
 void *getNameEntryName(void);
 u8 getNameEntryMaxLength(void);
 u8 getNameEntryMode(void);

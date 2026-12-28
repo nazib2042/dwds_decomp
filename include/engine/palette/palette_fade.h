@@ -35,6 +35,6 @@ void stopMainPaletteEffects(s32 index);
 s32 fadeOutSubPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
 s32 fadeOutMainPalette(s16 start, s16 count, u16 color, s16 interval, s16 step);
 void shiftMainPalette(s16 start, s16 count, s16 delta);
-void shiftSubPalette(s16 arg0, s32 arg1, s32 arg2);
+void shiftSubPalette(s16 start, s32 count, s32 delta);
 
 #endif /* ENGINE_PALETTE_PALETTE_FADE_H */

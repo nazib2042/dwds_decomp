@@ -1,12 +1,12 @@
 #ifndef MENUS_WIDGETS_DIGIMON_DETAIL_H
 #define MENUS_WIDGETS_DIGIMON_DETAIL_H
 
+/* The Digimon details displays (struct DigimonDetail). */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct DigimonDetail DIGIMON_DETAILS[DIGIMON_DETAIL_COUNT];
-
-/* The Digimon details displays (struct DigimonDetail). */
 
 struct Digimon;
 struct Params02059d8c;

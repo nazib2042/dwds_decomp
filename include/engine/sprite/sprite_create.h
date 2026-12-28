@@ -1,13 +1,13 @@
 #ifndef ENGINE_SPRITE_SPRITE_CREATE_H
 #define ENGINE_SPRITE_SPRITE_CREATE_H
 
+/* The sprites' creation and freeing, and their kinds' resources and
+ * characters in VRAM. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct SpriteKind SPRITE_KINDS[];
-
-/* The sprites' creation and freeing, and their kinds' resources and
- * characters in VRAM. */
 
 struct SpriteChars;
 struct SpriteCells;

@@ -1,13 +1,13 @@
 #ifndef MENUS_WIDGETS_STATUS_WINDOW_H
 #define MENUS_WIDGETS_STATUS_WINDOW_H
 
+/* The status windows (struct StatusWindow): a Digimon's status, drawn by
+ * drawStatusWindow. */
+
 #include "engine/data.h"
 #include "types.h"
 
 extern struct StatusWindow STATUS_WINDOWS[STATUS_WINDOW_COUNT];
-
-/* The status windows (struct StatusWindow): a Digimon's status, drawn by
- * drawStatusWindow. */
 
 /* struct StatusWindow's fields beyond the ones named in engine/data.h. */
 struct StatusWindowView {
