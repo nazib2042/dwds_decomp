@@ -41,9 +41,9 @@ extern struct BgEffect MAIN_BG_EFFECTS[BG_EFFECT_COUNT];
 extern struct BgEffect SUB_BG_EFFECTS[BG_EFFECT_COUNT];
 /* The VRAM base functions each background of either screen uses, indexed by
  * an effect's background: start and tick of the main and sub screens. */
-extern s32 (*data_ov001_02200524[4])(void);
-extern s32 (*data_ov001_02200534[4])(void);
-extern s32 (*data_ov001_02200544[4])(void);
-extern s32 (*data_ov001_02200554[4])(void);
+extern s32 (*const data_ov001_02200524[4])(void);
+extern s32 (*const data_ov001_02200534[4])(void);
+extern s32 (*const data_ov001_02200544[4])(void);
+extern s32 (*const data_ov001_02200554[4])(void);
 
 #endif /* BATTLE_CHARACTERS_CHR_SYSTEM_H */

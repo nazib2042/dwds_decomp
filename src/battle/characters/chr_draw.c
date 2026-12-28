@@ -601,3 +601,17 @@ u8 isSubBattleChrSeqDone(u32 slot) {
     }
     return 1;
 }
+
+/* Overlay 1's data object sections, in mwccarm's section order. */
+u8 data_ov001_02208ce0;
+s16 MAIN_BATTLE_CHR_TILES_USED;
+s16 SUB_BATTLE_CHR_VRAM;
+s16 MAIN_BATTLE_CHR_VRAM;
+s16 SUB_BATTLE_CHR_TILES_USED;
+struct BattleChr *SUB_BATTLE_CHR_ORDER[BATTLE_CHR_COUNT];
+struct BattleChr *MAIN_BATTLE_CHR_ORDER[BATTLE_CHR_COUNT];
+struct ChrPlaceTask *MAIN_BATTLE_CHR_PLACE_TASKS[BATTLE_CHR_COUNT];
+struct ChrPlaceTask *SUB_BATTLE_CHR_PLACE_TASKS[BATTLE_CHR_COUNT];
+
+char data_ov001_02201300[] = "%d.p";
+char data_ov001_02201308[] = "/dat/btchr/";

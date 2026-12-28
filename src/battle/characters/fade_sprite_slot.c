@@ -456,3 +456,9 @@ void stopMainBgEffectTask(void) {
     endTask(MAIN_BG_EFFECT_TASK);
     stopListSpriteTask();
 }
+
+/* Overlay 1's data object sections, in mwccarm's section order. */
+s32 data_ov001_0222aff4;
+struct Task *LIST_SPRITE_TASK;
+struct ListSprite SUB_LIST_SPRITES[LIST_SPRITE_COUNT];
+struct ListSprite MAIN_LIST_SPRITES[LIST_SPRITE_COUNT];

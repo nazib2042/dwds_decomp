@@ -109,32 +109,11 @@ runMoveScript kind:function(arm,size=0xb0) addr:0x021ff894
 freeMoveScript kind:function(arm,size=0x70) addr:0x021ff944
 initMoveScripts kind:function(arm,size=0x94) addr:0x021ff9b4
 BATTLE_CHR_FILES kind:data(any) addr:0x021ffa48
-data_ov001_021ffa4a kind:data(any) addr:0x021ffa4a
-data_ov001_021ffa4c kind:data(any) addr:0x021ffa4c
-data_ov001_021ffa4e kind:data(any) addr:0x021ffa4e
-data_ov001_021ffa50 kind:data(any) addr:0x021ffa50
-data_ov001_02200000 kind:data(any) addr:0x02200000
-data_ov001_02200001 kind:data(any) addr:0x02200001
-data_ov001_02200003 kind:data(any) addr:0x02200003
-data_ov001_02200006 kind:data(any) addr:0x02200006
-data_ov001_02200009 kind:data(any) addr:0x02200009
-data_ov001_02200025 kind:data(any) addr:0x02200025
-data_ov001_022000ad kind:data(any) addr:0x022000ad
-data_ov001_02200119 kind:data(any) addr:0x02200119
-data_ov001_0220012c kind:data(any) addr:0x0220012c
-data_ov001_022001ab kind:data(any) addr:0x022001ab
-data_ov001_022001b3 kind:data(any) addr:0x022001b3
-data_ov001_022001cb kind:data(any) addr:0x022001cb
-data_ov001_022001ee kind:data(any) addr:0x022001ee
-data_ov001_02200220 kind:data(any) addr:0x02200220
-data_ov001_0220023a kind:data(any) addr:0x0220023a
 data_ov001_02200524 kind:data(any) addr:0x02200524
 data_ov001_02200534 kind:data(any) addr:0x02200534
 data_ov001_02200544 kind:data(any) addr:0x02200544
 data_ov001_02200554 kind:data(any) addr:0x02200554
 data_ov001_02200564 kind:data(any) addr:0x02200564
-data_ov001_0220056c kind:data(any) addr:0x0220056c
-data_ov001_02200570 kind:data(any) addr:0x02200570
 data_ov001_02201300 kind:data(any) addr:0x02201300
 data_ov001_02201308 kind:data(any) addr:0x02201308
 data_ov001_02201314 kind:data(any) addr:0x02201314
@@ -3427,23 +3406,7 @@ data_ov001_022091a4 kind:bss addr:0x022091a4
 BTCHR_C_USERS kind:bss addr:0x022092bc
 data_ov001_022093d4 kind:bss addr:0x022093d4
 MAIN_BATTLE_CHRS kind:bss addr:0x022094ec
-data_ov001_02209514 kind:bss addr:0x02209514
-data_ov001_0220951c kind:bss addr:0x0220951c
-data_ov001_0220951e kind:bss addr:0x0220951e
-data_ov001_02209526 kind:bss addr:0x02209526
-data_ov001_02209528 kind:bss addr:0x02209528
-data_ov001_0220952a kind:bss addr:0x0220952a
-data_ov001_0220952e kind:bss addr:0x0220952e
-data_ov001_0220954c kind:bss addr:0x0220954c
 SUB_BATTLE_CHRS kind:bss addr:0x022096e0
-data_ov001_02209708 kind:bss addr:0x02209708
-data_ov001_02209710 kind:bss addr:0x02209710
-data_ov001_02209712 kind:bss addr:0x02209712
-data_ov001_0220971a kind:bss addr:0x0220971a
-data_ov001_0220971c kind:bss addr:0x0220971c
-data_ov001_0220971e kind:bss addr:0x0220971e
-data_ov001_02209722 kind:bss addr:0x02209722
-data_ov001_02209740 kind:bss addr:0x02209740
 data_ov001_022098d4 kind:bss addr:0x022098d4
 BTCHR_C_FILES kind:bss addr:0x02209d2c
 BTCHR_PALETTES kind:bss addr:0x0220a184
@@ -3454,25 +3417,6 @@ data_ov001_0220b2e4 kind:bss addr:0x0220b2e4
 data_ov001_0220b73c kind:bss addr:0x0220b73c
 BTCHR_CHAR_DATA kind:bss addr:0x0220bb94
 data_ov001_0220bfec kind:bss addr:0x0220bfec
-data_ov001_0220d954 kind:bss addr:0x0220d954 ambiguous
-data_ov001_0220d958 kind:bss addr:0x0220d958 ambiguous
-data_ov001_0220d95c kind:bss addr:0x0220d95c ambiguous
-data_ov001_0220d9a8 kind:bss addr:0x0220d9a8 ambiguous
-data_ov001_0220d9aa kind:bss addr:0x0220d9aa ambiguous
-data_ov001_0220d9ac kind:bss addr:0x0220d9ac ambiguous
-data_ov001_0220d9ae kind:bss addr:0x0220d9ae ambiguous
-data_ov001_0220d9b0 kind:bss addr:0x0220d9b0 ambiguous
-data_ov001_0220dae8 kind:bss addr:0x0220dae8 ambiguous
-data_ov001_0220daea kind:bss addr:0x0220daea ambiguous
-data_ov001_0220daec kind:bss addr:0x0220daec ambiguous
-data_ov001_0220daee kind:bss addr:0x0220daee ambiguous
-data_ov001_0220daf0 kind:bss addr:0x0220daf0 ambiguous
-data_ov001_02210003 kind:bss addr:0x02210003
-data_ov001_022100ad kind:bss addr:0x022100ad
-data_ov001_02210119 kind:bss addr:0x02210119
-data_ov001_02210220 kind:bss addr:0x02210220
-data_ov001_02210221 kind:bss addr:0x02210221
-data_ov001_0221023b kind:bss addr:0x0221023b
 EFFECT_TILE_OFFSET_OFF kind:bss addr:0x02211b24
 EFFECT_TILE_OFFSET_Y kind:bss addr:0x02211b28
 EFFECT_TILE_OFFSET_X kind:bss addr:0x02211b2c
@@ -3492,26 +3436,15 @@ data_ov001_02212df0 kind:bss addr:0x02212df0
 SUB_BG_EFFECT_VRAM kind:bss addr:0x02213154
 MAIN_BG_EFFECT_VRAM kind:bss addr:0x02213ee4
 MAIN_BG_EFFECTS kind:bss addr:0x02214c74
-data_ov001_02214c7c kind:bss addr:0x02214c7c
 SUB_BG_EFFECTS kind:bss addr:0x02215b74
-data_ov001_02215b7c kind:bss addr:0x02215b7c
 data_ov001_02216a74 kind:bss addr:0x02216a74
 data_ov001_0221a0b4 kind:bss addr:0x0221a0b4
 data_ov001_0221d6f4 kind:bss addr:0x0221d6f4
-data_ov001_02220003 kind:bss addr:0x02220003
-data_ov001_022200ad kind:bss addr:0x022200ad
-data_ov001_02220119 kind:bss addr:0x02220119
-data_ov001_02220222 kind:bss addr:0x02220222
-data_ov001_0222023c kind:bss addr:0x0222023c
 data_ov001_02224374 kind:bss addr:0x02224374
 data_ov001_0222aff4 kind:bss addr:0x0222aff4
 LIST_SPRITE_TASK kind:bss addr:0x0222aff8
 SUB_LIST_SPRITES kind:bss addr:0x0222affc
-data_ov001_0222b000 kind:bss addr:0x0222b000
-data_ov001_0222b008 kind:bss addr:0x0222b008
 MAIN_LIST_SPRITES kind:bss addr:0x0222b0fc
-data_ov001_0222b100 kind:bss addr:0x0222b100
-data_ov001_0222b108 kind:bss addr:0x0222b108
 data_ov001_0222b1fc kind:bss addr:0x0222b1fc
 data_ov001_0222b200 kind:bss addr:0x0222b200
 data_ov001_0222b204 kind:bss addr:0x0222b204

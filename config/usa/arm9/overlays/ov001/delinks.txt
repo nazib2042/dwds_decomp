@@ -7,23 +7,51 @@
 src/battle/characters/chr_draw.c:
     complete
     .text       start:0x021f9be0 end:0x021faf38
+    .data       start:0x02201300 end:0x02201314
+    .bss        start:0x02208ce0 end:0x02208d44
 
 src/battle/characters/chr.c:
     complete
     .text       start:0x021faf38 end:0x021fc894
+    .rodata     start:0x021ffa48 end:0x02200524
+    .data       start:0x02201314 end:0x02201328
+    .bss        start:0x02208d44 end:0x02211b24
 
 src/battle/characters/chr_system.c:
     complete
     .text       start:0x021fc894 end:0x021fdd34
+    .data       start:0x02201328 end:0x0220133c
+    .bss        start:0x02211b24 end:0x0222aff4
 
 src/battle/characters/fade_sprite_slot.c:
     complete
     .text       start:0x021fe548 end:0x021ff7c4
+    .bss        start:0x0222aff4 end:0x0222b1fc
 
 src/battle/characters/move_script.c:
     complete
     .text       start:0x021ff7c4 end:0x021ffa48
+    .data       start:0x02208cc0 end:0x02208ce0
+    .bss        start:0x0222b1fc end:0x0222b240
 
 src/battle/characters/bg_effect_files.c:
     complete
     .text       start:0x021fdd34 end:0x021fe548
+    .data       start:0x02201378 end:0x022013cc
+
+src/battle/characters/battle_chr_paths_1.c:
+    complete
+    .data       start:0x0220133c end:0x02201350
+
+src/battle/characters/battle_chr_paths_2.c:
+    complete
+    .data       start:0x02201350 end:0x02201364
+
+src/battle/characters/battle_chr_paths_3.c:
+    complete
+    .data       start:0x02201364 end:0x02201378
+
+src/battle/characters/bg_effect_data.c:
+    complete
+    .rodata     start:0x02200524 end:0x022012f4
+    .data       start:0x022013cc end:0x02208cc0

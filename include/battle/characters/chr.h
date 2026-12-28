@@ -49,7 +49,7 @@ extern struct ChrPlaceTask *SUB_BATTLE_CHR_PLACE_TASKS[BATTLE_CHR_COUNT];
 extern struct ChrPlaceTask *MAIN_BATTLE_CHR_PLACE_TASKS[BATTLE_CHR_COUNT];
 extern u8 SUB_BATTLE_CHR_RELOAD[BATTLE_CHR_FILE_COUNT];
 extern u8 MAIN_BATTLE_CHR_RELOAD[BATTLE_CHR_FILE_COUNT];
-extern struct BtchrFiles BATTLE_CHR_FILES[BATTLE_CHR_FILE_COUNT];
+extern const struct BtchrFiles BATTLE_CHR_FILES[BATTLE_CHR_FILE_COUNT];
 extern char data_ov001_02201300[];
 extern char data_ov001_02201308[];
 extern char data_ov001_02201314[];

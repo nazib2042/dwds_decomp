@@ -197,3 +197,12 @@ void loadSubBgEffectPalette(s32 effect, s32 palette) {
     }
     BG_EFFECT_PALETTE_USERS[effect]++;
 }
+
+/* Overlay 1's data object sections, in mwccarm's section order. */
+char data_ov001_022013b4[] = "/dat/bgeff/";
+char data_ov001_022013a8[] = "/dat/bgeff/";
+char data_ov001_0220139c[] = "/dat/bgeff/";
+char data_ov001_02201390[] = "/dat/bgeff/";
+char data_ov001_02201384[] = "/dat/bgeff/";
+char data_ov001_02201378[] = "/dat/bgeff/";
+char data_ov001_022013c0[] = "/dat/bgeff/";

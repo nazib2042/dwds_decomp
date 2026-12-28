@@ -29,11 +29,11 @@ extern u16 MAIN_BG_EFFECT_PALETTES[BG_EFFECT_FILE_COUNT];
 extern s16 SUB_BG_EFFECT_VRAM[BG_EFFECT_FILE_COUNT][8];
 extern s16 MAIN_BG_EFFECT_VRAM[BG_EFFECT_FILE_COUNT][8];
 /* The effects' names in /dat/bgeff/ are a table at data_ov001_02200564, four
- * an effect: two lists of names, then its "<n>p" and "<n>d" files. The symbols
- * after the first start at the table's later columns: the "p" and "d" files. */
-extern char **data_ov001_02200564[][4];
-extern char *data_ov001_0220056c[][4];
-extern char *data_ov001_02200570[][4];
+ * an effect: two lists of names, then its "<n>p" and "<n>d" files. The "p" and
+ * "d" files are the table's third and fourth pointers. */
+extern char **const data_ov001_02200564[][4];
+#define data_ov001_0220056c ((char *(*) [4])((u8 *) data_ov001_02200564 + 8))
+#define data_ov001_02200570 ((char *(*) [4])((u8 *) data_ov001_02200564 + 12))
 extern char data_ov001_02201378[];
 extern char data_ov001_02201384[];
 extern char data_ov001_02201390[];

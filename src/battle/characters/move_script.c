@@ -94,3 +94,18 @@ void tickMoveScriptTask(void) {
     while (runMoveScriptCommand() == 0) {
     }
 }
+
+/* Overlay 1's data object sections, in mwccarm's section order. */
+s16 data_ov001_0222b20c;
+s16 data_ov001_0222b1fc;
+s16 data_ov001_0222b204;
+s16 data_ov001_0222b200;
+s16 FADE_LEVEL;
+void *MOVE_SCRIPT_FILE;
+struct FadeTask *FADE_TASK;
+s32 MOVE_SCRIPT_TASK_ID;
+struct MoveScriptTask *MOVE_SCRIPT_TASK;
+s16 *data_ov001_0222b218;
+
+char data_ov001_02208cc0[] = "%dd";
+char data_ov001_02208cc4[] = "/dat/wz/";
